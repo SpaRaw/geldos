@@ -28,7 +28,7 @@ Patterns:
 - Money: `int` cents everywhere. DB column `BIGINT` named `*_cents`. EUR only. Never float. Split remainders: deterministic, documented in the domain service.
 - Dates: `CarbonImmutable` (`Date::use(CarbonImmutable::class)`), stored UTC.
 - Authorization: Policies, never inline `if ($user->id ...)` in controllers.
-- Contexts (namespaces): `Identity` (auth, profile, settings), `Friendship`, `Accounts`, `Ledger` (transactions, categories, recurring), `SharedAccounts` (members, splits, settlements), `Savings`, `Dashboard`, `Notifications`.
+- Contexts (namespaces): `Shared` (value objects used by every context, e.g. `Money`), `Identity` (auth, profile, settings), `Friendship`, `Accounts`, `Ledger` (transactions, categories, recurring), `SharedAccounts` (members, splits, settlements), `Savings`, `Dashboard`, `Notifications`.
 
 ## Frontend (`frontend/src`)
 
