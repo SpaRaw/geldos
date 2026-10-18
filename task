@@ -22,12 +22,24 @@ Usage: ./task <command> [args]
   be-test    Backend tests, e.g. ./task be-test --filter=AccountTest
   fe-test    Frontend tests, e.g. ./task fe-test src/features/accounts
   stan       PHPStan only
+  graph      Rebuild the graphify knowledge graph (AST only, no LLM)
   e2e        Playwright vs Laravel + built SPA, e.g. E2E_PORT=8110 ./task e2e e2e/x.spec.ts
   artisan    php artisan in Docker, e.g. ./task artisan make:model Account -mf
   dev        Start MySQL, Mailpit, API (:8000), then Vite (:5173)
   down       Stop the dev stack
   image      Rebuild the PHP 8.5 dev image
 TXT
+}
+
+# Knowledge graph (graphify). Agents query it before reading code; rebuilt by setup/fix/check.
+# Optional in CI (not installed there): skipped when graphify is missing.
+graph() {
+    if command -v graphify >/dev/null 2>&1; then
+        graphify update . >/dev/null 2>&1 || graphify update . --force >/dev/null
+    elif [[ "${CI:-}" == "" ]]; then
+        echo "graphify missing: uv tool install graphifyy" >&2
+        return 1
+    fi
 }
 
 be_check() { (cd backend && "${composer[@]}" check 2>&1 | "$filter"); }
@@ -84,18 +96,21 @@ case "$command" in
             (cd backend && "${php[@]}" artisan key:generate --no-interaction --quiet)
         fi
         (cd frontend && npm ci --no-audit --no-fund --prefer-offline --loglevel=error)
+        graph
         ;;
-    check) be_check && fe_check ;;
+    check) be_check && fe_check && graph ;;
     be-check) be_check ;;
     fe-check) fe_check ;;
     fix)
         (cd backend && "${composer[@]}" fix --quiet)
         (cd frontend && npm run --silent fix)
+        graph
         ;;
     test) be_test && fe_test ;;
     be-test) be_test "$@" ;;
     fe-test) fe_test "$@" ;;
     stan) (cd backend && "${composer[@]}" stan 2>&1 | "$filter") ;;
+    graph) graph ;;
     e2e) e2e "$@" ;;
     artisan) (cd backend && "${php[@]}" artisan "$@") ;;
     dev)

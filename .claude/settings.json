@@ -43,7 +43,8 @@
       "Bash(npx shadcn@latest add *)",
       "Bash(docker compose *)",
       "Bash(docker image inspect *)",
-      "Bash(docker build *)"
+      "Bash(docker build *)",
+      "Bash(graphify *)"
     ],
     "deny": [
       "Bash(git push origin main)",
@@ -53,6 +54,30 @@
       "Bash(gh api -X DELETE *)",
       "Bash(gh api --method DELETE *)",
       "Read(**/.env)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/scripts/graphify-guard.sh search",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/scripts/graphify-guard.sh read",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

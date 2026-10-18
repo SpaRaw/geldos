@@ -14,3 +14,6 @@ backend/public/spa/
 
 # Sprint state (GitHub is the source of truth)
 .claude/sprints/
+
+# Knowledge graph: rebuilt locally per checkout/worktree by ./task (AST only, ~2 s)
+graphify-out/

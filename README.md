@@ -8,7 +8,7 @@ Laravel 13 / PHP 8.5 REST API (`backend/`) · React 19 + TypeScript + shadcn/ui 
 
 ## Requirements
 
-Docker (PHP 8.5 runs in the `geldos-php:8.5` image), Node 24, GitHub CLI (`gh`). Host PHP is not used.
+Docker (PHP 8.5 runs in the `geldos-php:8.5` image), Node 24, GitHub CLI (`gh`), [graphify](https://github.com/Graphify-Labs/graphify) (`uv tool install graphifyy`). Host PHP is not used.
 
 ## Quick start
 
@@ -34,10 +34,13 @@ E2E: `./task e2e` (Playwright, mobile + desktop, against Laravel + built SPA). C
 
 - `/plan-sprint [file | issues | text]` plans a sprint and runs it:
   - Planning: the `project-manager` agent (Opus, xhigh effort) turns the input into deduplicated, labeled GitHub issues, a milestone and 5 lanes.
-  - Building: the `sprint-orchestrator` (Sonnet) runs 5 dev agents in parallel git worktrees. Each works TDD and opens a PR.
-  - Review: agents gate every PR (`code`, `security`, `api`/`ui`). PRs merge when all gates say GO and CI is green.
+  - Building: the `sprint-orchestrator` (Sonnet) runs 5 dev agents in parallel git worktrees, **one feature branch per ticket**. Each explores via the knowledge graph, works TDD and pushes its branch.
+  - Review: agents gate every ticket branch (`code`, `security`, `api`/`ui`) and post verdicts on the ticket.
+  - Finished ticket (all gates GO + CI green): a **PR from the feature branch into `main`** is created and assigned to you. You merge. Nothing auto-merges.
+  - After merging: `/plan-sprint resume` rebases conflicting PRs and starts tickets that waited on merged work.
 - Agents: `.claude/agents/`. Roles are adapted from [agency-agents](https://github.com/msitarzewski/agency-agents). Workflows: `.claude/skills/{dev,review}-workflow`.
 - Token economy:
+  - [graphify](https://github.com/Graphify-Labs/graphify) knowledge graph: agents run `graphify query|explain|path|affected` instead of grepping and reading files. It is AST-only and local (no LLM, nothing leaves the machine). `./task setup|fix|check|graph` rebuild it in about 2 s, and a PreToolUse hook (`.claude/scripts/graphify-guard.sh`) steers Grep/Read to the graph. Requires `uv tool install graphifyy`. Open `graphify-out/graph.html` to browse it.
   - All agent text uses [caveman](https://github.com/JuliusBrussee/caveman) style (`.claude/skills/caveman`).
   - `laravel/pao` + `bin/agent-filter` compress tool output.
   - Fresh agents per issue keep context small.

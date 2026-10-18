@@ -1,9 +1,9 @@
 name: CI
 
+# Every push runs CI, so ticket branches are verified before their PR exists. PRs show the same runs (same SHA).
 on:
-  pull_request:
   push:
-    branches: [main]
+    branches: ["**"]
 
 concurrency:
   group: ci-${{ github.ref }}
