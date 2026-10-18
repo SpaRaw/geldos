@@ -1,0 +1,205 @@
+# Geldos – Anforderungen
+
+Stand: 2026-10-18. Die Verweise `(R…)` beziehen sich auf die Nummern der ursprünglichen Anforderungsliste.
+
+## 1. Ziel & Rahmen
+
+- **Zweck:** Private Finanz-App: eigene Konten und Budget verwalten, Ausgaben mit Freunden teilen und ausgleichen.
+- **Zielgruppe:** Privat / Freundeskreis, kleine Nutzerzahl, selbst gehostet.
+- **Sprache der Oberfläche:** Deutsch und Englisch (i18n von Anfang an).
+- **Währung:** Nur EUR, Beträge mit 2 Nachkommastellen.
+
+## 2. Stack & Architektur
+
+| Bereich       | Entscheidung |
+|---------------|--------------|
+| Backend       | PHP 8.5, Laravel, REST-API |
+| Auth (API)    | Laravel Sanctum (SPA-Cookie-Auth) |
+| Datenbank     | MySQL (bei Hetzner gehostet) |
+| Frontend      | React-SPA, getrennt von Laravel, UI mit **shadcn/ui** (R37) |
+| App-Typ       | **PWA**: installierbar auf Handy und Desktop, eine Codebasis |
+| Mail          | Hetzner-SMTP |
+| Hosting       | Hetzner Managed Server (siehe Kapitel 9) |
+
+- Die SPA wird lokal gebaut und unter derselben Domain wie die API ausgeliefert (aus Laravels `public/`), damit die Sanctum-Cookie-Auth ohne CORS-Aufwand funktioniert.
+- Keine native App und keine Bankanbindung.
+
+## 3. Begriffe
+
+| Begriff | Bedeutung |
+|---------|-----------|
+| **Privatkonto** | Virtuelles Konto eines Nutzers (kein echtes Bankkonto). Ein Nutzer kann mehrere haben. |
+| **Hauptkonto** | Das Privatkonto, das bei der Registrierung automatisch angelegt wird. |
+| **Gemeinschaftskonto** | Konto, das mehrere befreundete Nutzer gemeinsam nutzen. |
+| **Anteil** | Der Teil einer Gemeinschaftstransaktion, der auf ein Mitglied entfällt. |
+| **Ausgleich** | Berechnung und Begleichung der Schulden in einem Gemeinschaftskonto (früher „Abrechnung“, R18/R19). |
+| **Ausgleichszahlung** | Eine konkrete Zahlung „A zahlt B x €“, die beim Ausgleich entsteht. |
+| **Umbuchung** | Geldbewegung zwischen zwei eigenen Privatkonten. Zählt nicht als Einnahme oder Ausgabe. |
+| **Monatsbericht** | PDF-Übersicht zum Monatsende (früher „Abrechnung“, R31–R35). |
+
+## 4. Anforderungen MVP (Phase 1)
+
+### 4.1 Nutzer & Authentifizierung
+
+- **AUTH-01** Ein Nutzer kann einen Account mit Username, E-Mail-Adresse und Passwort erstellen. Username und E-Mail sind eindeutig. (R1, R2)
+- **AUTH-02** E-Mail-Verifizierung nach der Registrierung, Passwort-Reset per E-Mail.
+- **AUTH-03** Optionale Zwei-Faktor-Authentifizierung, vom Nutzer aktivierbar: TOTP (Authenticator-App) oder Code per E-Mail. Standardmäßig aus.
+- **AUTH-04** Jeder Nutzer kann ein Profilbild hochladen. (R3)
+- **AUTH-05** Bei der Registrierung wird automatisch ein Hauptkonto angelegt. (R4)
+- **AUTH-06** Einstellungen: Sprache (DE/EN), PayPal.me-Name (optional), Zielkonto für Gemeinschaftstransaktionen (siehe 4.6).
+- Nicht vorgesehen: Social Login, Passkeys.
+
+### 4.2 Freunde
+
+- **FRE-01** Jeder Nutzer hat einen eindeutigen QR-Code. Er enthält einen Freundschafts-Link mit Token, nicht die Nutzer-ID. (R5)
+- **FRE-02** **QR-Scan vor Ort:** Ein Nutzer scannt mit der Kamera den QR-Code eines anderen. Die Freundschaft besteht danach sofort für beide. (R6)
+- **FRE-03** **Freundschafts-Link:** Der QR-Code bzw. Link kann geteilt werden (z. B. per WhatsApp). Wer den Link öffnet, sendet eine Freundschaftsanfrage, die der Link-Inhaber bestätigen muss.
+- **FRE-04** Ein Nutzer kann seinen QR-Code bzw. Link neu erzeugen. Der alte wird dadurch ungültig.
+- **FRE-05** Freunde können entfernt werden. Bestehende Gemeinschaftskonten bleiben davon unberührt.
+- Nicht vorgesehen: Suche nach Username.
+
+### 4.3 Privatkonten
+
+- **KON-01** Ein Nutzer kann mehrere virtuelle Privatkonten anlegen, umbenennen und archivieren, z. B. Girokonto, Bargeld, Sparkonto. (R4)
+- **KON-02** Das Hauptkonto kann nicht gelöscht werden.
+- **KON-03** Beim Anlegen kann ein Startsaldo angegeben werden. Der Kontostand ergibt sich aus Startsaldo + Transaktionen.
+- **KON-04** Umbuchungen zwischen eigenen Privatkonten sind möglich.
+- **KON-05** Für jedes Konto gibt es eine Liste aller Transaktionen, filterbar nach Zeitraum und Kategorie. (R11)
+- **KON-06** Das Datenmodell soll später weitere Kontotypen zulassen, z. B. Investment/Depot (siehe Kapitel 6).
+
+### 4.4 Transaktionen & Kategorien
+
+- **TRA-01** Felder einer Transaktion: Typ (Einnahme / Ausgabe / Umbuchung), Betrag, Datum, Beschreibung, Kategorie, Konto. (R10)
+- **TRA-02** Transaktionen können in Privat- und Gemeinschaftskonten erstellt werden. (R8)
+- **TRA-03** Ein Nutzer kann seine eigenen Transaktionen bearbeiten und löschen.
+- **TRA-04** **Kategorien:** Es gibt eine globale Kategorienliste für alle Nutzer und Konten. Die Eingabe erfolgt per Autocomplete. Wird ein Name eingegeben, der noch nicht existiert, wird die Kategorie neu angelegt. Groß- und Kleinschreibung wird beim Abgleich ignoriert, damit keine Duplikate entstehen. (R16)
+- **TRA-05** **Wiederkehrende Transaktionen** sind möglich, mit Intervall **monatlich** oder **jährlich**, Startdatum und optionalem Enddatum. Sie werden vom Scheduler automatisch erstellt, in Privat- und Gemeinschaftskonten. (R22)
+
+### 4.5 Gemeinschaftskonten
+
+- **GEM-01** Ein Nutzer kann mit Freunden ein Gemeinschaftskonto erstellen. Eingeladen werden können nur Freunde des Einladenden. (R7)
+- **GEM-02** **Rechte:** Alle Mitglieder können Transaktionen anlegen und Freunde einladen. Bearbeiten und Löschen darf jedes Mitglied nur die eigenen Transaktionen. (R17)
+- **GEM-03** **Zahler:** Beim Erfassen wird gewählt, welches Mitglied bezahlt hat (Standard: man selbst). Bearbeitungsrechte hat derjenige, der die Transaktion erfasst hat.
+- **GEM-04** **Aufteilung:** Gleichmäßig (Standard), in absoluten Beträgen oder prozentual. Es wird gewählt, welche Mitglieder beteiligt sind. Die Summe muss dem Gesamtbetrag bzw. 100 % entsprechen. (R9)
+- **GEM-05** **Saldo-Übersicht:** Jedes Mitglied sieht, wie viel es jedem anderen schuldet und wie viel die anderen ihm schulden. (R20)
+- **GEM-06** **Ausgleich:** Die App berechnet die Ausgleichszahlungen mit möglichst wenigen Überweisungen. Bezahlt wird außerhalb der App. Der Zahler markiert die Zahlung als „bezahlt“, der Empfänger bestätigt den Erhalt.
+- **GEM-07** Hat der Empfänger einen PayPal.me-Namen hinterlegt, wird beim Ausgleich ein PayPal.me-Link mit dem Betrag angezeigt.
+- **GEM-08** **Ausgleichsmodus** pro Gemeinschaftskonto einstellbar (R18):
+  - *Manuell:* Ein Mitglied löst den Ausgleich per Knopfdruck aus. (R19)
+  - *Automatisch:* Der Ausgleich wird zum Monatsende berechnet und die Mitglieder werden benachrichtigt.
+- **GEM-09** Ein Mitglied kann das Gemeinschaftskonto nur verlassen, wenn sein Saldo 0 € beträgt.
+
+### 4.6 Gemeinschaftskonto ↔ Privatkonto (R21)
+
+Alle Ausgaben und Einnahmen aus Gemeinschaftskonten erscheinen im Privatkonto. Es gelten zwei Sichten:
+
+**Kontostand = tatsächlicher Geldfluss (Cashflow)**
+
+- **VER-01** Bezahlt ein Nutzer eine Gemeinschaftsausgabe, erscheint der volle Betrag als Ausgabe in seinem Privatkonto.
+- **VER-02** Erhält er eine Ausgleichszahlung, erscheint sie als Einnahme und ist als *Rückerstattung* markiert. Leistet er eine Ausgleichszahlung, erscheint sie als Ausgabe.
+- **VER-03** Bezahlt ein anderes Mitglied, ändert sich der eigene Kontostand erst, wenn man selbst die Ausgleichszahlung leistet.
+
+**Auswertungen = eigener Anteil** (Dashboard, Diagramme, Monatsbericht)
+
+- **VER-04** Kategorie-Statistiken zählen nur den eigenen Anteil, im Monat der ursprünglichen Ausgabe. Rückerstattungen zählen nicht als Einnahme.
+
+> Beispiel: Ich bezahle ein Abendessen für 90 €, mein Anteil ist 30 €.
+> Kontostand: −90 €, später +60 € (Rückerstattung).
+> Statistik: 30 € in der Kategorie „Restaurant“, keine Einnahme.
+
+- **VER-05** **Zielkonto:** Standard ist das Hauptkonto. In den Einstellungen des Gemeinschaftskontos kann jedes Mitglied ein anderes eigenes Privatkonto festlegen.
+- **VER-06** Die gespiegelten Einträge im Privatkonto sind mit der Gemeinschaftstransaktion verknüpft. Bearbeitet werden sie nur dort.
+
+### 4.7 Sparziele
+
+- **SPA-01** Ein Nutzer kann Sparziele anlegen mit Name, Zielbetrag, Enddatum, monatlicher Sparrate (manuell festgelegt) und einem verknüpften Privatkonto. (R23, R24)
+- **SPA-02** Der aktuelle Betrag eines Sparziels entspricht dem Saldo des verknüpften Kontos. Gespart wird per Umbuchung auf dieses Konto. Ein Konto gehört zu höchstens einem Sparziel. (R24)
+- **SPA-03** Sparziele werden im Dashboard mit Fortschritt angezeigt. (R25)
+
+### 4.8 Dashboard & Auswertungen
+
+- **DAS-01** **Freies Geld** für den aktuellen Monat: `Einnahmen − (Ausgaben + Summe der monatlichen Sparraten)`. Grundlage ist die Anteil-Sicht (4.6). Umbuchungen und Rückerstattungen zählen nicht. (R26)
+- **DAS-02** Die Sparziele werden im Dashboard angezeigt. (R25)
+- **DAS-03** Ein Diagramm zeigt Einnahmen und Ausgaben pro Kategorie. Der Zeitraum ist wählbar, Standard ist der aktuelle Monat. (R36)
+
+### 4.9 Benachrichtigungen (MVP: nur In-App)
+
+- **NOT-01** In der App gibt es eine Liste mit Benachrichtigungen zu folgenden Ereignissen: Freundschaftsanfrage, Einladung in ein Gemeinschaftskonto, neue Transaktion, die mich betrifft, Ausgleich berechnet, Zahlung als bezahlt markiert, Zahlung bestätigt.
+
+### 4.10 Oberfläche & Bedienung
+
+- **UI-01** Die Oberfläche nutzt shadcn/ui. (R37)
+- **UI-02** Mobile-first und responsiv, für Mobilgeräte optimiert. (R27)
+- **UI-03** Auch am Desktop voll nutzbar. (R30)
+- **UI-04** Als PWA installierbar (Manifest, Icons). Der Offline-Modus folgt in Phase 2.
+- **UI-05** Schnell, einfach und verständlich (R15). Ziel: Vom Dashboard aus ist eine Transaktion in höchstens 3 Schritten erfasst.
+- **UI-06** Alle Texte sind übersetzbar (DE/EN).
+- **UI-07** Durch den zentralen Server sind die Daten auf allen Geräten verfügbar, sobald man online ist. (R29, Basis)
+
+## 5. Phase 2
+
+### 5.1 OCR für Kassenzettel (R12–R14)
+
+- **OCR-01** Die OCR läuft **lokal auf dem Gerät im Browser** (z. B. Tesseract.js). Das Bild verlässt das Gerät nicht, und die Erkennung funktioniert auch offline.
+- **OCR-02** Das Bild kommt entweder von der Kamera oder aus einer hochgeladenen Bilddatei. (R13)
+- **OCR-03** Erkannt werden Händlername (wird zur Beschreibung), Datum und Gesamtbetrag. (R14)
+- **OCR-04** Der Nutzer prüft und korrigiert die erkannten Werte, bevor er speichert.
+
+### 5.2 Offline & Synchronisation (R28, R29)
+
+- **OFF-01** Ein Service Worker cached App und Daten. Die Daten sind offline lesbar.
+- **OFF-02** Transaktionen können offline erfasst werden. Sie landen in einer Warteschlange und werden synchronisiert, sobald wieder eine Verbindung besteht.
+- **OFF-03** Bei Konflikten gewinnt die letzte Änderung (last-write-wins).
+
+### 5.3 Monatsbericht (R31–R35)
+
+- **BER-01** Zu jedem Monatsende wird automatisch ein Bericht erstellt. (R31)
+- **BER-02** Der Bericht ist als PDF in der App einsehbar (R32) und wird per E-Mail verschickt (R33).
+- **BER-03** Inhalt: alle Transaktionen, Einnahmen, Ausgaben, Sparziele (R34) und Ausgaben pro Kategorie (R35). Umfang: alle Privatkonten plus die eigenen Anteile an Gemeinschaftskonten.
+- **BER-04** Das PDF wird serverseitig mit einer reinen PHP-Bibliothek erzeugt (z. B. dompdf), weil auf dem Managed Server kein Headless-Browser verfügbar ist.
+
+### 5.4 Weitere Benachrichtigungskanäle
+
+- **NOT-02** Web-Push (PWA, VAPID).
+- **NOT-03** E-Mail-Benachrichtigungen.
+- **NOT-04** Der Nutzer kann pro Kanal einstellen, welche Benachrichtigungen er erhält.
+
+## 6. Spätere Erweiterungen (nicht eingeplant)
+
+- Explizite Investment-Konten (Depot).
+
+## 7. Nicht im Umfang
+
+- Bankanbindung (FinTS/PSD2) und echte Zahlungen in der App
+- Mehrere Währungen
+- Native Apps (iOS/Android)
+- Social Login, Passkeys
+- Suche nach Username
+- Erkennung einzelner Positionen auf dem Kassenzettel
+
+## 8. Annahmen (bitte prüfen)
+
+1. Die globale Kategorienliste gilt app-weit für alle Nutzer. Nutzer können Kategorien im MVP weder umbenennen noch löschen.
+2. Das Zielkonto für Gemeinschaftstransaktionen wird pro Gemeinschaftskonto in dessen Einstellungen festgelegt.
+3. Ein QR-Scan vor Ort erzeugt die Freundschaft sofort. Eine Anfrage über den geteilten Link muss der Link-Inhaber bestätigen.
+4. Die Einstellungen eines Gemeinschaftskontos (Name, Ausgleichsmodus) darf jedes Mitglied ändern.
+5. Eine Ausgleichszahlung gilt erst als erledigt, wenn der Empfänger sie bestätigt hat.
+6. Ein Gemeinschaftskonto kann man erst bei einem Saldo von 0 € verlassen.
+7. Ein Konto gehört zu höchstens einem Sparziel.
+8. Profilbilder: JPG, PNG oder WebP, maximal 5 MB. Sie werden serverseitig verkleinert.
+
+## 9. Betrieb & Deployment
+
+- **Server:** Hetzner Managed Server ohne SSH-Zugang. Die Datenbank ist Hetzner-MySQL, E-Mails laufen über Hetzner-SMTP.
+- **Deployment (manuell):** Lokal `composer install --no-dev` ausführen und die SPA bauen (`npm run build`). Danach den kompletten Stand inklusive `vendor/` hochladen. Das Document Root muss auf `public/` zeigen.
+- **Migrationen ohne SSH:** Ein geschützter Deploy-Mechanismus führt `php artisan migrate --force` aus, z. B. über einen einmaligen Cronjob oder eine abgesicherte Route.
+- **Scheduler:** Ein Hetzner-Cronjob ruft regelmäßig `php artisan schedule:run` auf. Der Scheduler erledigt wiederkehrende Transaktionen, den automatischen Ausgleich zum Monatsende und später die Monatsberichte.
+- **Queue:** Database-Treiber. Die Queue wird per Cron mit `queue:work --stop-when-empty` abgearbeitet, weil keine dauerhaft laufenden Worker möglich sind.
+- **HTTPS** ist Pflicht, sonst funktionieren PWA, Kamerazugriff und Web-Push nicht.
+
+## 10. Offene Punkte / Risiken
+
+- **PHP 8.5** auf dem Hetzner Managed Server: Verfügbarkeit prüfen.
+- **Cron:** Kleinstes Intervall auf dem Managed Server prüfen. Laravel erwartet minütlich.
+- **Kategorien:** Wer pflegt die globale Liste (Tippfehler, Duplikate)? Wird eine Admin-Rolle gebraucht?
+- **Account löschen:** Was passiert mit den Daten in Gemeinschaftskonten und mit offenen Salden?

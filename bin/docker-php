@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Run a command inside the PHP 8.5 dev image. Repo root is mounted at /app; cwd is preserved.
+# GELDOS_PHP=native runs the command on the host instead (CI with setup-php).
+set -euo pipefail
+
+if [[ "${GELDOS_PHP:-docker}" == "native" ]]; then
+    exec "$@"
+fi
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+image="geldos-php:8.5"
+rel=""
+if [[ "$PWD" == "$root"* ]]; then
+    rel="${PWD#"$root"}"
+fi
+
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/composer"
+mkdir -p "$cache"
+
+if ! docker image inspect "$image" >/dev/null 2>&1; then
+    docker build -q -t "$image" "$root/docker/php" >/dev/null
+fi
+
+tty=()
+if [[ -t 0 && -t 1 ]]; then
+    tty=(-it)
+fi
+
+# Join the compose network when the dev stack runs, so artisan reaches MySQL/Mailpit.
+net=()
+if docker network inspect geldos_default >/dev/null 2>&1; then
+    net=(--network geldos_default)
+fi
+
+exec docker run --rm "${tty[@]}" "${net[@]}" \
+    --user "$(id -u):$(id -g)" \
+    -e HOME=/tmp \
+    -e CLAUDECODE -e AI_AGENT -e PAO_FORCE -e PAO_DISABLE \
+    -v "$root:/app" \
+    -v "$cache:/tmp/composer-cache" \
+    -w "/app$rel" \
+    "$image" "$@"

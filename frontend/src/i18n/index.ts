@@ -1,0 +1,30 @@
+import i18next from "i18next";
+import LanguageDetector from "i18next-browser-languagedetector";
+import { initReactI18next } from "react-i18next";
+
+import de from "@/i18n/locales/de.json";
+import en from "@/i18n/locales/en.json";
+
+export const supportedLanguages = ["de", "en"] as const;
+export type SupportedLanguage = (typeof supportedLanguages)[number];
+
+export const defaultNS = "common";
+export const resources = { de, en } as const;
+
+export const i18n = i18next.createInstance();
+
+void i18n
+  .use(LanguageDetector)
+  .use(initReactI18next)
+  .init({
+    resources: { de: { common: de }, en: { common: en } },
+    defaultNS,
+    fallbackLng: "de",
+    supportedLngs: supportedLanguages,
+    initAsync: false,
+    interpolation: { escapeValue: false },
+    detection: {
+      order: ["localStorage", "navigator"],
+      caches: ["localStorage"],
+    },
+  });

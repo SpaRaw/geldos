@@ -1,0 +1,16 @@
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Claude Code: worktrees and local settings stay local; agents/skills/settings.json are shared.
+.claude/worktrees/
+.claude/settings.local.json
+.claude/agent-memory-local/
+
+# Build output of frontend served by Laravel
+backend/public/spa/
+
+# Sprint state (GitHub is the source of truth)
+.claude/sprints/

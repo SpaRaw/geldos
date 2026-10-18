@@ -1,0 +1,7 @@
+# Served from backend/public/spa. The service worker controls the whole origin (manifest scope "/").
+<IfModule mod_headers.c>
+    <Files "sw.js">
+        Header set Service-Worker-Allowed "/"
+        Header set Cache-Control "no-cache"
+    </Files>
+</IfModule>

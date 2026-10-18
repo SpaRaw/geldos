@@ -1,0 +1,14 @@
+{
+  "app": {
+    "name": "Geldos"
+  },
+  "language": {
+    "label": "Sprache",
+    "de": "Deutsch",
+    "en": "English"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "backHome": "Zur Startseite"
+  }
+}
