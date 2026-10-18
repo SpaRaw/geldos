@@ -9,6 +9,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 use Override;
 
 final class AppServiceProvider extends ServiceProvider
@@ -25,5 +26,6 @@ final class AppServiceProvider extends ServiceProvider
     {
         Date::use(CarbonImmutable::class);
         Model::shouldBeStrict(! $this->app->isProduction());
+        Password::defaults(static fn(): Password => Password::min(10));
     }
 }
