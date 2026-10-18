@@ -5,10 +5,17 @@ declare(strict_types=1);
 namespace Tests\Feature\Providers;
 
 use App\Providers\AppServiceProvider;
+use Illuminate\Auth\AuthManager;
+use Illuminate\Cache\RateLimiter;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
+use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
 
@@ -37,5 +44,52 @@ final class AppServiceProviderTest extends TestCase
         self::assertTrue(Model::preventsLazyLoading());
         self::assertTrue(Model::preventsSilentlyDiscardingAttributes());
         self::assertTrue(Model::preventsAccessingMissingAttributes());
+    }
+
+    public function test_the_login_limiter_allows_five_attempts_per_minute_per_lowercase_email_and_ip(): void
+    {
+        $limiter = $this->app->make(RateLimiter::class)->limiter('login');
+        self::assertNotNull($limiter);
+
+        $limit = $limiter($this->loginRequest(['email' => 'Ada@Example.TEST']));
+
+        self::assertInstanceOf(Limit::class, $limit);
+        self::assertSame(5, $limit->maxAttempts);
+        self::assertSame(60, $limit->decaySeconds);
+        self::assertSame('ada@example.test|203.0.113.7', $limit->key);
+    }
+
+    public function test_the_login_limiter_tolerates_non_string_emails(): void
+    {
+        $limiter = $this->app->make(RateLimiter::class)->limiter('login');
+        self::assertNotNull($limiter);
+
+        $limit = $limiter($this->loginRequest(['email' => ['ada@example.test']]));
+
+        self::assertInstanceOf(Limit::class, $limit);
+        self::assertSame('|203.0.113.7', $limit->key);
+    }
+
+    public function test_the_stateful_guard_resolves_to_the_shared_web_guard(): void
+    {
+        self::assertSame(Auth::guard('web'), $this->app->make(StatefulGuard::class));
+    }
+
+    public function test_the_stateful_guard_binding_refuses_a_web_guard_without_sessions(): void
+    {
+        config()->set('auth.guards.web', ['driver' => 'token', 'provider' => 'users']);
+        $this->app->make(AuthManager::class)->forgetGuards();
+
+        $this->expectException(LogicException::class);
+
+        $this->app->make(StatefulGuard::class);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    private function loginRequest(array $payload): Request
+    {
+        return Request::create('/api/v1/auth/login', 'POST', $payload, server: ['REMOTE_ADDR' => '203.0.113.7']);
     }
 }
