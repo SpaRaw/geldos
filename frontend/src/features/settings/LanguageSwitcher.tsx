@@ -13,6 +13,7 @@ export function LanguageSwitcher(): JSX.Element {
         <Button
           key={language}
           size="sm"
+          className="min-h-11 md:min-h-7"
           variant={i18n.language === language ? "secondary" : "ghost"}
           aria-pressed={i18n.language === language}
           lang={language}

@@ -4,7 +4,7 @@ test("the installable app shell loads from Laravel", async ({ page }) => {
   await page.goto("/");
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "Geldos" }),
+    page.getByRole("heading", { level: 1, name: "Übersicht" }),
   ).toBeVisible();
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
     "href",

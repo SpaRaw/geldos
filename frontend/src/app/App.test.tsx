@@ -7,7 +7,7 @@ describe(App, () => {
     render(<App />);
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Geldos" }),
+      await screen.findByRole("heading", { level: 1, name: "Übersicht" }),
     ).toBeInTheDocument();
   });
 });
