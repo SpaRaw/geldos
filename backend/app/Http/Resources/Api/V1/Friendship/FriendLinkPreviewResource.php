@@ -30,7 +30,7 @@ final class FriendLinkPreviewResource extends JsonResource
         return [
             'user' => [
                 'id' => $this->resource->id,
-                'username' => $this->resource->name,
+                'username' => $this->resource->username,
             ],
         ];
     }

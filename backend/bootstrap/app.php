@@ -50,6 +50,7 @@ return Application::configure(basePath: \dirname(__DIR__))
                 : null,
         );
 
+        $exceptions->dontReport(FriendLinkNotFound::class);
         $exceptions->render(static fn(FriendLinkNotFound $exception): JsonResponse => response()->json(
             ['message' => __('friendship.link_not_found')],
             Response::HTTP_NOT_FOUND,

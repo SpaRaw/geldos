@@ -19,7 +19,10 @@ final readonly class PreviewFriendLinkAction
      */
     public function handle(User $viewer, FriendToken $token): User
     {
-        $owner = User::query()->where('friend_token', $token->value)->first();
+        $owner = User::query()
+            ->select(['id', 'username', 'friend_token'])
+            ->where('friend_token', $token->value)
+            ->first();
 
         // The lookup may be case-insensitive depending on the collation: only an exact match counts.
         if ($owner === null || ! hash_equals($owner->friend_token ?? '', $token->value)) {

@@ -17,6 +17,8 @@ use App\Http\Resources\Api\V1\Friendship\FriendLinkPreviewResource;
 use App\Http\Resources\Api\V1\Friendship\FriendLinkResource;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -168,12 +170,12 @@ final class FriendLinkTest extends TestCase
 
     public function test_preview_returns_only_id_and_username_of_the_owner(): void
     {
-        $owner = $this->userWithToken($token = FriendToken::generate()->value);
+        $owner = $this->userWithToken($token = FriendToken::generate()->value, ['username' => 'anna']);
         $visitor = User::factory()->createOne();
 
         $this->actingAs($visitor)->getJson("/api/v1/friend-link/{$token}")
             ->assertOk()
-            ->assertExactJson(['user' => ['id' => $owner->id, 'username' => $owner->name]]);
+            ->assertExactJson(['user' => ['id' => $owner->id, 'username' => 'anna']]);
     }
 
     public function test_preview_of_an_unknown_token_is_not_found(): void
@@ -258,13 +260,87 @@ final class FriendLinkTest extends TestCase
         $this->actingAs($visitor)->getJson('/api/v1/friend-link')->assertOk();
     }
 
-    private function userWithToken(string $token): User
+    public function test_preview_loads_only_the_columns_it_needs(): void
+    {
+        $this->userWithToken($token = FriendToken::generate()->value);
+        $visitor = User::factory()->createOne();
+        DB::enableQueryLog();
+
+        $this->actingAs($visitor)->getJson("/api/v1/friend-link/{$token}")->assertOk();
+
+        $lookups = array_values(array_filter(
+            array_column(DB::getQueryLog(), 'query'),
+            static fn(string $query): bool => preg_match('/where [`"]friend_token[`"] = \?/', $query) === 1,
+        ));
+        self::assertCount(1, $lookups);
+        self::assertMatchesRegularExpression(
+            '/\Aselect [`"]id[`"], [`"]username[`"], [`"]friend_token[`"] from /',
+            $lookups[0],
+        );
+    }
+
+    public function test_unknown_tokens_are_not_reported_to_the_log(): void
+    {
+        $log = Log::spy();
+
+        $this->actingAs(User::factory()->createOne())
+            ->getJson('/api/v1/friend-link/' . FriendToken::generate()->value)
+            ->assertNotFound();
+
+        $log->shouldNotHaveReceived('error');
+    }
+
+    public function test_regenerate_is_rate_limited_to_10_requests_per_minute(): void
     {
         $user = User::factory()->createOne();
+
+        for ($attempt = 1; $attempt <= 10; $attempt++) {
+            $this->actingAs($user)->postJson('/api/v1/friend-link/regenerate')->assertOk();
+        }
+
+        $this->actingAs($user)->postJson('/api/v1/friend-link/regenerate')->assertTooManyRequests();
+    }
+
+    public function test_regenerate_rejects_stateful_requests_without_a_csrf_token(): void
+    {
+        $user = $this->userWithToken($token = FriendToken::generate()->value);
+        $this->enableCsrfProtectionForSpaOrigin();
+
+        $this->actingAs($user)->postJson('/api/v1/friend-link/regenerate')->assertStatus(419);
+
+        self::assertSame($token, $user->refresh()->friend_token);
+    }
+
+    public function test_regenerate_accepts_stateful_requests_with_a_valid_csrf_token(): void
+    {
+        $user = $this->userWithToken(FriendToken::generate()->value);
+        $this->enableCsrfProtectionForSpaOrigin();
+
+        $this->withSession(['_token' => 'csrf-token'])->withHeader('X-CSRF-TOKEN', 'csrf-token')
+            ->actingAs($user)->postJson('/api/v1/friend-link/regenerate')->assertOk();
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    private function userWithToken(string $token, array $attributes = []): User
+    {
+        $user = User::factory()->createOne($attributes);
         $user->friend_token = $token;
         $user->save();
 
         return $user;
+    }
+
+    /**
+     * Laravel skips CSRF verification while the environment is "testing", and Sanctum only treats
+     * requests from a configured stateful origin as session based.
+     */
+    private function enableCsrfProtectionForSpaOrigin(): void
+    {
+        app()->instance('env', 'local');
+        config()->set('sanctum.stateful', ['spa.example']);
+        $this->withHeader('Origin', 'https://spa.example');
     }
 
     /**
