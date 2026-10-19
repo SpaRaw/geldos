@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Accounts\Exceptions\MainAccountCannotBeArchived;
 use App\Domain\Friendship\Exceptions\FriendLinkNotFound;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,6 +24,7 @@ return Application::configure(basePath: \dirname(__DIR__))
     )
     ->withMiddleware(static function (Middleware $middleware): void {
         $middleware->statefulApi();
+        $middleware->api(append: [SetLocale::class]);
     })
     ->withExceptions(static function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

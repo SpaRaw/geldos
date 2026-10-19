@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\Identity\LoginController;
 use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use App\Http\RateLimiting\LoginRateLimit;
+use App\Http\Controllers\Api\V1\Identity\SettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(static function (): void {
@@ -57,5 +58,7 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->middleware('throttle:30,1,friend-link-preview')
                 ->name('preview');
         });
+        Route::get('/settings', [SettingsController::class, 'show'])->name('settings.show');
+        Route::patch('/settings', [SettingsController::class, 'update'])->name('settings.update');
     });
 });

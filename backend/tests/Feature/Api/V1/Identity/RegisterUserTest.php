@@ -245,7 +245,7 @@ final class RegisterUserTest extends TestCase
 
     public function test_validation_messages_are_english(): void
     {
-        app()->setLocale('en');
+        $this->withHeader('Accept-Language', 'en');
 
         $this->postJson(self::URL, [...self::validPayload(), 'username' => null])
             ->assertUnprocessable()
@@ -259,7 +259,7 @@ final class RegisterUserTest extends TestCase
 
     public function test_validation_messages_are_german(): void
     {
-        app()->setLocale('de');
+        $this->withHeader('Accept-Language', 'de');
 
         $this->postJson(self::URL, [...self::validPayload(), 'username' => null])
             ->assertUnprocessable()
