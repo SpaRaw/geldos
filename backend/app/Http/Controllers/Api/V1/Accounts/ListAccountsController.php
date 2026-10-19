@@ -17,8 +17,12 @@ final readonly class ListAccountsController
 
     public function __invoke(ListAccountsRequest $request, #[CurrentUser] User $user): AnonymousResourceCollection
     {
-        return AccountResource::collection(
-            $this->listAccounts->handle($user, $request->boolean('archived')),
+        $accounts = $this->listAccounts->handle(
+            user: $user,
+            includeArchived: $request->boolean('archived'),
+            perPage: $request->integer('per_page', ListAccountsRequest::DEFAULT_PER_PAGE),
         );
+
+        return AccountResource::collection($accounts->withQueryString());
     }
 }

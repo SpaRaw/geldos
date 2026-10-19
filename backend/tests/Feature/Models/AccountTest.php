@@ -7,8 +7,10 @@ namespace Tests\Feature\Models;
 use App\Models\Account;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 #[CoversClass(Account::class)]
@@ -60,5 +62,35 @@ final class AccountTest extends TestCase
         $account = Account::factory()->createOne(['opening_balance_cents' => -12_345]);
 
         self::assertSame(-12_345, $account->balance()->cents());
+    }
+
+    /**
+     * @return iterable<string, array{string, mixed}>
+     */
+    public static function protectedAttributes(): iterable
+    {
+        yield 'main flag (KON-02)' => ['is_main', true];
+
+        yield 'type' => ['type', 'private'];
+
+        yield 'owner' => ['user_id', 1];
+
+        yield 'archive date' => ['archived_at', '2026-01-01 00:00:00'];
+    }
+
+    #[DataProvider('protectedAttributes')]
+    public function test_protected_attributes_cannot_be_mass_assigned(string $attribute, mixed $value): void
+    {
+        $this->expectException(MassAssignmentException::class);
+
+        Account::query()->create(['name' => 'Bargeld', $attribute => $value]);
+    }
+
+    public function test_name_and_opening_balance_can_be_mass_assigned(): void
+    {
+        $account = new Account(['name' => 'Bargeld', 'opening_balance_cents' => 500]);
+
+        self::assertSame('Bargeld', $account->name);
+        self::assertSame(500, $account->opening_balance_cents);
     }
 }

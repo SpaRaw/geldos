@@ -9,6 +9,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: \dirname(__DIR__))
     ->withRouting(
@@ -25,10 +26,24 @@ return Application::configure(basePath: \dirname(__DIR__))
             static fn(Request $request): bool => $request->is('api/*') || $request->expectsJson(),
         );
 
+        $exceptions->dontReport(MainAccountCannotBeArchived::class);
+
         $exceptions->render(
-            static fn(MainAccountCannotBeArchived $exception): JsonResponse => new JsonResponse(
-                ['message' => __('accounts.main_account_cannot_be_archived')],
-                Response::HTTP_UNPROCESSABLE_ENTITY,
-            ),
+            static function (MainAccountCannotBeArchived $exception): JsonResponse {
+                $message = __('accounts.main_account_cannot_be_archived');
+
+                return new JsonResponse(
+                    ['message' => $message, 'errors' => ['account' => [$message]]],
+                    Response::HTTP_UNPROCESSABLE_ENTITY,
+                );
+            },
+        );
+
+        // Also covers missing route-bound models: the framework turns them into a NotFoundHttpException
+        // whose message names the model class and id.
+        $exceptions->render(
+            static fn(NotFoundHttpException $exception, Request $request): ?JsonResponse => $request->is('api/*')
+                ? new JsonResponse(['message' => __('errors.not_found')], Response::HTTP_NOT_FOUND)
+                : null,
         );
     })->create();

@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Policies\AccountPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Exceptions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
 
@@ -83,7 +84,10 @@ final class ArchiveAccountTest extends TestCase
         $this->actingAs($user)
             ->postJson("/api/v1/accounts/{$main->id}/archive")
             ->assertUnprocessable()
-            ->assertExactJson(['message' => 'The main account cannot be archived.']);
+            ->assertExactJson([
+                'message' => 'The main account cannot be archived.',
+                'errors' => ['account' => ['The main account cannot be archived.']],
+            ]);
 
         self::assertNull($main->refresh()->archived_at);
     }
@@ -97,7 +101,10 @@ final class ArchiveAccountTest extends TestCase
         $this->actingAs($user)
             ->postJson("/api/v1/accounts/{$main->id}/archive")
             ->assertUnprocessable()
-            ->assertExactJson(['message' => 'Das Hauptkonto kann nicht archiviert werden.']);
+            ->assertExactJson([
+                'message' => 'Das Hauptkonto kann nicht archiviert werden.',
+                'errors' => ['account' => ['Das Hauptkonto kann nicht archiviert werden.']],
+            ]);
     }
 
     public function test_foreign_accounts_are_forbidden(): void
@@ -120,11 +127,42 @@ final class ArchiveAccountTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_unknown_accounts_are_not_found(): void
+    public function test_unknown_accounts_are_not_found_without_leaking_model_details(): void
     {
+        config(['app.debug' => false]);
+        $this->app->setLocale('en');
+
         $this->actingAs(User::factory()->createOne())
             ->postJson('/api/v1/accounts/999999/archive')
-            ->assertNotFound();
+            ->assertNotFound()
+            ->assertExactJson(['message' => 'Not found.']);
+    }
+
+    public function test_the_not_found_message_is_translated(): void
+    {
+        config(['app.debug' => false]);
+        $this->app->setLocale('de');
+
+        $this->actingAs(User::factory()->createOne())
+            ->postJson('/api/v1/accounts/999999/archive')
+            ->assertNotFound()
+            ->assertExactJson(['message' => 'Nicht gefunden.']);
+    }
+
+    public function test_guests_get_unauthorized_before_the_account_lookup(): void
+    {
+        $this->postJson('/api/v1/accounts/999999/archive')->assertUnauthorized();
+    }
+
+    public function test_archive_attempts_on_the_main_account_are_not_reported(): void
+    {
+        Exceptions::fake();
+        $user = User::factory()->createOne();
+        $main = Account::factory()->for($user)->main()->createOne();
+
+        $this->actingAs($user)->postJson("/api/v1/accounts/{$main->id}/archive")->assertUnprocessable();
+
+        Exceptions::assertNotReported(MainAccountCannotBeArchived::class);
     }
 
     public function test_accounts_cannot_be_deleted(): void

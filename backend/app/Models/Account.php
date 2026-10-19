@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
-#[Fillable(['name', 'type', 'is_main', 'opening_balance_cents'])]
+#[Fillable(['name', 'opening_balance_cents'])]
 final class Account extends Model
 {
     /** @use HasFactory<AccountFactory> */

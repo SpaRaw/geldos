@@ -110,11 +110,15 @@ final class RenameAccountTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_unknown_accounts_are_not_found(): void
+    public function test_unknown_accounts_are_not_found_without_leaking_model_details(): void
     {
+        config(['app.debug' => false]);
+        $this->app->setLocale('en');
+
         $this->actingAs(User::factory()->createOne())
             ->patchJson('/api/v1/accounts/999999', ['name' => 'Neu'])
-            ->assertNotFound();
+            ->assertNotFound()
+            ->assertExactJson(['message' => 'Not found.']);
     }
 
     public function test_non_numeric_account_ids_are_not_found(): void

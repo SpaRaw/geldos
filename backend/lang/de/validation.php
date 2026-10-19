@@ -27,6 +27,7 @@ return [
         'name' => 'Name',
         'opening_balance_cents' => 'Startsaldo',
         'password' => 'Passwort',
+        'per_page' => 'Seitengröße',
         'username' => 'Benutzername',
     ],
 ];

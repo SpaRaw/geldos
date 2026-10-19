@@ -8,6 +8,10 @@ use Illuminate\Foundation\Http\FormRequest;
 
 final class ListAccountsRequest extends FormRequest
 {
+    public const int DEFAULT_PER_PAGE = 100;
+
+    public const int MAX_PER_PAGE = 100;
+
     public function authorize(): bool
     {
         return true;
@@ -20,6 +24,7 @@ final class ListAccountsRequest extends FormRequest
     {
         return [
             'archived' => ['sometimes', 'boolean'],
+            'per_page' => ['sometimes', 'integer', 'between:1,' . self::MAX_PER_PAGE],
         ];
     }
 }

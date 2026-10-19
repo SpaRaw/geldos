@@ -74,10 +74,14 @@ final class UnarchiveAccountTest extends TestCase
         self::assertNotNull($account->refresh()->archived_at);
     }
 
-    public function test_unknown_accounts_are_not_found(): void
+    public function test_unknown_accounts_are_not_found_without_leaking_model_details(): void
     {
+        config(['app.debug' => false]);
+        $this->app->setLocale('en');
+
         $this->actingAs(User::factory()->createOne())
             ->postJson('/api/v1/accounts/999999/unarchive')
-            ->assertNotFound();
+            ->assertNotFound()
+            ->assertExactJson(['message' => 'Not found.']);
     }
 }
