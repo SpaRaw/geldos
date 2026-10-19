@@ -18,8 +18,9 @@ const layoutClasses: Record<NavLayout, { base: string; active: string }> = {
       "bg-sidebar-accent text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-sidebar-foreground",
   },
   // Exception to the text-sm minimum of the type scale: the five tab bar labels use text-xs.
-  // At 320 px each tab is 64 px wide and "Einstellungen" does not fit in text-sm without wrapping
-  // (e2e "narrowest supported viewport" guards that the labels stay on one line).
+  // Tabs are content-sized (flex-auto), so the five labels share the row. At 320 px text-sm needs
+  // about 334 px for them but only about 300 px are free: the built app overflows (scrollWidth 323)
+  // and fails the e2e "narrowest supported viewport" check, which also keeps labels on one line.
   bottom: {
     base: "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 px-0.5 text-center text-xs font-medium wrap-break-word",
     active:
