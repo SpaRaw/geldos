@@ -78,12 +78,23 @@ final class LoginRateLimitTest extends TestCase
     }
 
     /**
-     * MySQL's utf8mb4_unicode_ci collation treats these as the same account as `victim@example.test`.
+     * MySQL's utf8mb4_unicode_ci collation matches all of these to `victim@example.test`, but each one
+     * would get its own rate limit bucket. The login must reject them before it checks any credentials.
      *
      * @return iterable<string, array{string}>
      */
     public static function collationEquivalentVariants(): iterable
     {
+        $base = 'victim@example.test';
+
+        for ($position = 1; $position <= 7; ++$position) {
+            yield "combining grapheme joiner at position {$position}" => [mb_substr($base, 0, $position) . "\u{034F}" . mb_substr($base, $position)];
+        }
+
+        yield 'several joiners in a row' => ["vi\u{034F}\u{034F}\u{034F}ctim@example.test"];
+
+        yield 'letterlike script capital i' => ['vℐctim@example.test'];
+
         yield 'acute accent' => ['víctim@example.test'];
 
         yield 'diaeresis' => ['vïctim@example.test'];
@@ -91,38 +102,31 @@ final class LoginRateLimitTest extends TestCase
         yield 'fullwidth letter' => ['vｉctim@example.test'];
 
         yield 'uppercase accent' => ['VÍCTIM@example.test'];
-
-        yield 'fullwidth consonant' => ['viｃtim@example.test'];
     }
 
     #[DataProvider('collationEquivalentVariants')]
-    public function test_accent_variants_of_an_email_share_one_bucket(string $variant): void
+    public function test_collation_equivalent_variants_are_rejected_instead_of_getting_a_fresh_bucket(string $variant): void
     {
-        $this->failedLoginsFor('victim@example.test', 5);
+        $this->userWithPassword();
 
-        $this->failedLogin($variant)->assertTooManyRequests();
+        $this->failedLogin($variant)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email' => $this->asciiMessage()]);
+
+        $this->assertGuest();
     }
 
-    public function test_every_variant_attempt_counts_against_the_same_bucket(): void
+    #[DataProvider('collationEquivalentVariants')]
+    public function test_the_correct_password_does_not_log_in_under_a_variant(string $variant): void
     {
-        $variants = ['víctim@example.test', 'vïctim@example.test', 'vｉctim@example.test', 'vîctim@example.test', 'victim@example.test'];
+        // Stored as typed, like the database would match it with a case and accent insensitive collation.
+        $user = User::factory()->createOne(['email' => $variant, 'password' => self::PASSWORD]);
 
-        foreach ($variants as $variant) {
-            $this->failedLogin($variant)->assertUnprocessable();
-        }
+        $this->successfulLogin($user)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email' => $this->asciiMessage()]);
 
-        $this->failedLogin('víctim@example.test')->assertTooManyRequests();
-    }
-
-    public function test_a_successful_login_under_a_variant_clears_the_shared_counter(): void
-    {
-        $user = User::factory()->createOne(['email' => 'víctim@example.test', 'password' => self::PASSWORD]);
-        $this->failedLoginsFor('victim@example.test', 4);
-
-        $this->successfulLogin($user)->assertNoContent();
-
-        $this->failedLoginsFor('victim@example.test', 5);
-        $this->failedLogin('victim@example.test')->assertTooManyRequests();
+        $this->assertGuest();
     }
 
     public function test_other_emails_are_not_throttled(): void
@@ -150,6 +154,14 @@ final class LoginRateLimitTest extends TestCase
         }
 
         $this->postJson(self::URL, ['email' => ['a@example.test'], 'password' => 'x'])->assertTooManyRequests();
+    }
+
+    private function asciiMessage(): string
+    {
+        $message = $this->app->make('translator')->string('validation.ascii', ['attribute' => 'email']);
+        self::assertNotSame('validation.ascii', $message, 'the translation must exist');
+
+        return $message;
     }
 
     private function userWithPassword(): User

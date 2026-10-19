@@ -7,7 +7,6 @@ namespace App\Http\RateLimiting;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 use function is_string;
 
@@ -37,14 +36,14 @@ final readonly class LoginRateLimit
 
     /**
      * The email is part of the key, so an attacker cannot lock a victim out from another IP.
-     * The key is case-folded and transliterated to ASCII, because the database collation matches
-     * `víctim@…` and `vｉctim@…` to `victim@…`. Without it each variant would get its own bucket.
+     * The key is case-folded, because the database collation compares emails case-insensitively.
+     * Other lookalikes cannot reach the login: `LoginRequest` only accepts ASCII emails.
      * A non-string email (malformed input) shares one bucket instead of breaking the middleware.
      */
     private function key(Request $request): string
     {
         $email = $request->input('email');
 
-        return Str::transliterate(mb_strtolower(is_string($email) ? $email : '')) . '|' . ($request->ip() ?? '');
+        return mb_strtolower(is_string($email) ? $email : '') . '|' . ($request->ip() ?? '');
     }
 }

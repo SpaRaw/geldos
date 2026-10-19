@@ -52,6 +52,8 @@ final class LoginTest extends TestCase
 
         yield 'array email' => [['email' => ['ada@example.test'], 'password' => self::PASSWORD], 'email'];
 
+        yield 'non ascii email' => [['email' => 'víctim@example.test', 'password' => self::PASSWORD], 'email'];
+
         yield 'oversized email' => [['email' => str_repeat('a', 256) . '@example.test', 'password' => self::PASSWORD], 'email'];
 
         yield 'missing password' => [['email' => 'ada@example.test'], 'password'];

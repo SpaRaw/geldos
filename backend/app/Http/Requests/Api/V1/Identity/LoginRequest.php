@@ -17,12 +17,16 @@ final class LoginRequest extends FormRequest
     }
 
     /**
+     * The email must be ASCII. The database collation (utf8mb4_unicode_ci) ignores many code points,
+     * like combining marks, and folds accents, so `vi\u{034F}ctim@…` would match `victim@…` while
+     * the login rate limiter sees another email and starts a fresh bucket.
+     *
      * @return array<string, list<string>>
      */
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email', 'max:255'],
+            'email' => ['required', 'string', 'ascii', 'email', 'max:255'],
             'password' => ['required', 'string', 'max:255'],
             'remember' => ['sometimes', 'boolean'],
         ];
