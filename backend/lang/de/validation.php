@@ -3,8 +3,13 @@
 declare(strict_types=1);
 
 return [
+    'between' => [
+        'numeric' => 'Das Feld :attribute muss zwischen :min und :max liegen.',
+    ],
+    'boolean' => 'Das Feld :attribute muss wahr oder falsch sein.',
     'confirmed' => 'Die Bestätigung des Feldes :attribute stimmt nicht überein.',
     'email' => 'Das Feld :attribute muss eine gültige E-Mail-Adresse enthalten.',
+    'integer' => 'Das Feld :attribute muss eine ganze Zahl sein.',
     'max' => [
         'string' => 'Das Feld :attribute darf höchstens :max Zeichen enthalten.',
     ],
@@ -17,8 +22,12 @@ return [
     'unique' => ':Attribute ist bereits vergeben.',
 
     'attributes' => [
+        'archived' => 'Archiviert',
         'email' => 'E-Mail-Adresse',
+        'name' => 'Name',
+        'opening_balance_cents' => 'Startsaldo',
         'password' => 'Passwort',
+        'per_page' => 'Seitengröße',
         'username' => 'Benutzername',
     ],
 ];

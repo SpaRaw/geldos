@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Domain\Accounts\AccountBalance;
+use App\Domain\Accounts\AccountType;
+use App\Domain\Shared\Money;
+use Carbon\CarbonImmutable;
+use Database\Factories\AccountFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property string $name
+ * @property AccountType $type
+ * @property bool $is_main
+ * @property int $opening_balance_cents
+ * @property CarbonImmutable|null $archived_at
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
+ */
+#[Fillable(['name', 'opening_balance_cents'])]
+final class Account extends Model
+{
+    /** @use HasFactory<AccountFactory> */
+    use HasFactory;
+
+    /**
+     * Mirrors the column defaults so a freshly created model is complete without a reload.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'type' => 'private',
+        'is_main' => false,
+        'opening_balance_cents' => 0,
+        'archived_at' => null,
+    ];
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function balance(): Money
+    {
+        return new AccountBalance()->of(Money::ofCents($this->opening_balance_cents));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'type' => AccountType::class,
+            'is_main' => 'boolean',
+            'opening_balance_cents' => 'integer',
+            'archived_at' => 'immutable_datetime',
+        ];
+    }
+}

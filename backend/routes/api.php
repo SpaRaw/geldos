@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\Accounts\ArchiveAccountController;
+use App\Http\Controllers\Api\V1\Accounts\CreateAccountController;
+use App\Http\Controllers\Api\V1\Accounts\ListAccountsController;
+use App\Http\Controllers\Api\V1\Accounts\RenameAccountController;
+use App\Http\Controllers\Api\V1\Accounts\UnarchiveAccountController;
 use App\Http\Controllers\Api\V1\Identity\CurrentUserController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use Illuminate\Support\Facades\Route;
@@ -13,5 +18,21 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
 
     Route::middleware('auth:sanctum')->group(static function (): void {
         Route::get('/user', CurrentUserController::class)->name('user');
+
+        Route::get('/accounts', ListAccountsController::class)->name('accounts.index');
+        Route::post('/accounts', CreateAccountController::class)->name('accounts.store');
+
+        Route::patch('/accounts/{account}', RenameAccountController::class)
+            ->whereNumber('account')
+            ->can('update', 'account')
+            ->name('accounts.update');
+        Route::post('/accounts/{account}/archive', ArchiveAccountController::class)
+            ->whereNumber('account')
+            ->can('archive', 'account')
+            ->name('accounts.archive');
+        Route::post('/accounts/{account}/unarchive', UnarchiveAccountController::class)
+            ->whereNumber('account')
+            ->can('unarchive', 'account')
+            ->name('accounts.unarchive');
     });
 });
