@@ -51,19 +51,6 @@ test.describe("mobile shell", () => {
     expect(Math.round(y + height)).toBe(page.viewportSize()?.height);
   });
 
-  test("gives header controls touch-sized targets", async ({ page }) => {
-    await page.goto("/");
-
-    for (const button of await page
-      .getByRole("banner")
-      .getByRole("button")
-      .all()) {
-      expect((await boxOf(button)).height).toBeGreaterThanOrEqual(
-        minTouchTarget,
-      );
-    }
-  });
-
   test("navigates between destinations and marks the current one", async ({
     page,
   }) => {
@@ -120,6 +107,30 @@ test.describe("narrowest supported viewport", () => {
       expect(height).toBeLessThanOrEqual(singleLineLabelHeight);
     }
   });
+});
+
+test.describe("touch targets", () => {
+  // Phone, tablet just above the md breakpoint (touch devices) and desktop.
+  for (const width of [412, 768, 1280]) {
+    test(`header controls and nav items are at least 44 px high at ${String(width)} px wide`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+
+      const controls = [
+        ...(await page.getByRole("banner").getByRole("button").all()),
+        ...(await mainNav(page).getByRole("link").all()),
+      ];
+
+      expect(controls).toHaveLength(2 + labels.length);
+      for (const control of controls) {
+        expect((await boxOf(control)).height).toBeGreaterThanOrEqual(
+          minTouchTarget,
+        );
+      }
+    });
+  }
 });
 
 test.describe("desktop shell", () => {

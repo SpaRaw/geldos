@@ -1,5 +1,7 @@
 import { screen, within } from "@testing-library/react";
 
+import { navItems } from "@/app/nav";
+import { i18n } from "@/i18n";
 import { renderRoute } from "@/test/render";
 
 describe("app routes", () => {
@@ -20,6 +22,20 @@ describe("app routes", () => {
       expect(
         within(screen.getByRole("main")).getByRole("heading", { level: 1 }),
       ).toHaveTextContent(heading);
+    },
+  );
+
+  it.each(navItems)(
+    "has a page for the $to nav destination so routes and nav cannot drift",
+    async ({ to, labelKey }) => {
+      renderRoute(to);
+
+      expect(
+        await screen.findByRole("heading", {
+          level: 1,
+          name: i18n.t(labelKey),
+        }),
+      ).toBeInTheDocument();
     },
   );
 
