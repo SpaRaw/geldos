@@ -90,7 +90,7 @@ final class RegisterUserTest extends TestCase
     }
 
     /**
-     * @param array<string, string|null> $overrides
+     * @param array<string, list<string>|string|null> $overrides
      */
     #[DataProvider('invalidFields')]
     public function test_invalid_input_is_rejected(array $overrides, string $invalidField): void
@@ -104,7 +104,7 @@ final class RegisterUserTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{array<string, string|null>, string}>
+     * @return iterable<string, array{array<string, list<string>|string|null>, string}>
      */
     public static function invalidFields(): iterable
     {
@@ -120,11 +120,15 @@ final class RegisterUserTest extends TestCase
 
         yield 'username with umlaut' => [['username' => 'jürgen'], 'username'];
 
+        yield 'username as array' => [['username' => ['max']], 'username'];
+
         yield 'email missing' => [['email' => null], 'email'];
 
         yield 'email malformed' => [['email' => 'not-an-email'], 'email'];
 
         yield 'email too long' => [['email' => str_repeat('a', 250) . '@example.com'], 'email'];
+
+        yield 'email as array' => [['email' => ['max@example.com']], 'email'];
 
         yield 'password missing' => [['password' => null, 'password_confirmation' => null], 'password'];
 
@@ -243,6 +247,22 @@ final class RegisterUserTest extends TestCase
         $this->postJson(self::URL, self::validPayload())->assertTooManyRequests();
 
         $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_throttle_counts_per_ip_even_when_the_client_keeps_its_session(): void
+    {
+        for ($attempt = 1; $attempt <= 5; ++$attempt) {
+            $this->postJson(self::URL, [
+                ...self::validPayload(),
+                'username' => "user{$attempt}",
+                'email' => "user{$attempt}@example.com",
+            ])->assertCreated();
+            $this->assertAuthenticated();
+        }
+
+        $this->postJson(self::URL, self::validPayload())->assertTooManyRequests();
+
+        $this->assertDatabaseCount('users', 5);
     }
 
     public function test_throttle_is_scoped_to_registration_and_the_client_ip(): void
