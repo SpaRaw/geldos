@@ -3,8 +3,13 @@
 declare(strict_types=1);
 
 return [
+    'between' => [
+        'numeric' => 'The :attribute must be between :min and :max.',
+    ],
+    'boolean' => 'The :attribute field must be true or false.',
     'confirmed' => 'The :attribute confirmation does not match.',
     'email' => 'The :attribute must be a valid email address.',
+    'integer' => 'The :attribute must be an integer.',
     'max' => [
         'string' => 'The :attribute must not be greater than :max characters.',
     ],
@@ -17,7 +22,10 @@ return [
     'unique' => 'The :attribute has already been taken.',
 
     'attributes' => [
+        'archived' => 'archived',
         'email' => 'email',
+        'name' => 'name',
+        'opening_balance_cents' => 'opening balance',
         'password' => 'password',
         'username' => 'username',
     ],
