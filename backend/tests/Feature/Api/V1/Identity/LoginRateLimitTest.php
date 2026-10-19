@@ -12,6 +12,7 @@ use Illuminate\Http\Response;
 use Illuminate\Testing\TestResponse;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\SendsSpaRequests;
 use Tests\TestCase;
 
@@ -74,6 +75,54 @@ final class LoginRateLimitTest extends TestCase
         $this->failedLoginsFor(mb_strtoupper($user->email), 5);
 
         $this->failedLogin(mb_strtolower($user->email))->assertTooManyRequests();
+    }
+
+    /**
+     * MySQL's utf8mb4_unicode_ci collation treats these as the same account as `victim@example.test`.
+     *
+     * @return iterable<string, array{string}>
+     */
+    public static function collationEquivalentVariants(): iterable
+    {
+        yield 'acute accent' => ['víctim@example.test'];
+
+        yield 'diaeresis' => ['vïctim@example.test'];
+
+        yield 'fullwidth letter' => ['vｉctim@example.test'];
+
+        yield 'uppercase accent' => ['VÍCTIM@example.test'];
+
+        yield 'fullwidth consonant' => ['viｃtim@example.test'];
+    }
+
+    #[DataProvider('collationEquivalentVariants')]
+    public function test_accent_variants_of_an_email_share_one_bucket(string $variant): void
+    {
+        $this->failedLoginsFor('victim@example.test', 5);
+
+        $this->failedLogin($variant)->assertTooManyRequests();
+    }
+
+    public function test_every_variant_attempt_counts_against_the_same_bucket(): void
+    {
+        $variants = ['víctim@example.test', 'vïctim@example.test', 'vｉctim@example.test', 'vîctim@example.test', 'victim@example.test'];
+
+        foreach ($variants as $variant) {
+            $this->failedLogin($variant)->assertUnprocessable();
+        }
+
+        $this->failedLogin('víctim@example.test')->assertTooManyRequests();
+    }
+
+    public function test_a_successful_login_under_a_variant_clears_the_shared_counter(): void
+    {
+        $user = User::factory()->createOne(['email' => 'víctim@example.test', 'password' => self::PASSWORD]);
+        $this->failedLoginsFor('victim@example.test', 4);
+
+        $this->successfulLogin($user)->assertNoContent();
+
+        $this->failedLoginsFor('victim@example.test', 5);
+        $this->failedLogin('victim@example.test')->assertTooManyRequests();
     }
 
     public function test_other_emails_are_not_throttled(): void

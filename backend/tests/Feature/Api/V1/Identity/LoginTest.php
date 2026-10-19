@@ -52,6 +52,8 @@ final class LoginTest extends TestCase
 
         yield 'array email' => [['email' => ['ada@example.test'], 'password' => self::PASSWORD], 'email'];
 
+        yield 'oversized email' => [['email' => str_repeat('a', 256) . '@example.test', 'password' => self::PASSWORD], 'email'];
+
         yield 'missing password' => [['email' => 'ada@example.test'], 'password'];
 
         yield 'array password' => [['email' => 'ada@example.test', 'password' => [self::PASSWORD]], 'password'];
@@ -70,7 +72,13 @@ final class LoginTest extends TestCase
         $response->assertNoContent();
         self::assertSame('', $response->getContent());
         $this->assertAuthenticatedAs($user);
-        $this->getJson('/api/v1/user')->assertOk()->assertJsonPath('id', $user->id);
+        $this->getJson('/api/v1/user')
+            ->assertOk()
+            ->assertExactJsonStructure(['id', 'name', 'email', 'email_verified_at', 'created_at', 'updated_at'])
+            ->assertJsonPath('id', $user->id)
+            ->assertJsonPath('email', $user->email)
+            ->assertJsonMissingPath('password')
+            ->assertJsonMissingPath('remember_token');
     }
 
     public function test_the_session_id_is_regenerated_on_login(): void
@@ -125,6 +133,16 @@ final class LoginTest extends TestCase
     {
         $this->postJson(self::URL, $payload)->assertUnprocessable()->assertJsonValidationErrors($field);
 
+        $this->assertGuest();
+    }
+
+    public function test_an_oversized_email_reports_the_max_length_error(): void
+    {
+        $response = $this->postJson(self::URL, ['email' => str_repeat('a', 256) . '@example.test', 'password' => self::PASSWORD]);
+
+        $message = trans('validation.max.string', ['attribute' => 'email', 'max' => 255]);
+        self::assertNotSame('validation.max.string', $message, 'the translation must exist');
+        $response->assertUnprocessable()->assertJsonValidationErrors(['email' => $message]);
         $this->assertGuest();
     }
 
