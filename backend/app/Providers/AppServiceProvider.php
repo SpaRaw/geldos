@@ -5,14 +5,19 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Http\Controllers\SpaController;
+use App\Http\RateLimiting\LoginRateLimit;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Auth\Factory as AuthFactory;
+use Illuminate\Contracts\Auth\StatefulGuard;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use LogicException;
 use Override;
 
 final class AppServiceProvider extends ServiceProvider
@@ -23,6 +28,15 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->when(SpaController::class)
             ->needs('$indexPath')
             ->giveConfig('geldos.spa_index');
+
+        // The SPA authenticates with the session-based "web" guard.
+        $this->app->bind(StatefulGuard::class, static function (Application $app): StatefulGuard {
+            $guard = $app->make(AuthFactory::class)->guard('web');
+
+            return $guard instanceof StatefulGuard
+                ? $guard
+                : throw new LogicException('The "web" guard must be a session guard.');
+        });
     }
 
     public function boot(): void
@@ -34,5 +48,11 @@ final class AppServiceProvider extends ServiceProvider
         // Keyed by IP only. The default throttle key switches to the user id once a session exists,
         // which would give every freshly registered account its own bucket.
         RateLimiter::for('register', static fn(Request $request): Limit => Limit::perMinute(5)->by($request->ip()));
+
+        $app = $this->app;
+        RateLimiter::for(
+            LoginRateLimit::NAME,
+            static fn(Request $request): Limit => $app->make(LoginRateLimit::class)->limit($request),
+        );
     }
 }

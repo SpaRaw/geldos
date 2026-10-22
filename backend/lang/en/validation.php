@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'ascii' => 'The :attribute may only contain ASCII characters (no accents or other special letters).',
     'between' => [
         'numeric' => 'The :attribute must be between :min and :max.',
     ],
@@ -28,6 +29,7 @@ return [
         'opening_balance_cents' => 'opening balance',
         'password' => 'password',
         'per_page' => 'page size',
+        'remember' => 'remember me',
         'username' => 'username',
     ],
 ];
