@@ -10,5 +10,13 @@
   "notFound": {
     "title": "Seite nicht gefunden",
     "backHome": "Zur Startseite"
+  },
+  "validation": {
+    "amount": {
+      "required": "Bitte einen Betrag eingeben.",
+      "invalid": "Ungültiger Betrag. Beispiel: 12,50",
+      "negative": "Der Betrag darf nicht negativ sein.",
+      "tooLarge": "Der Betrag ist zu groß."
+    }
   }
 }
