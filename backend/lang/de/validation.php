@@ -30,6 +30,7 @@ return [
         'password' => 'Passwort',
         'per_page' => 'Seitengröße',
         'remember' => 'Angemeldet bleiben',
+        'q' => 'Suchbegriff',
         'username' => 'Benutzername',
     ],
 ];

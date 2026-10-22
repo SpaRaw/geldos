@@ -30,6 +30,7 @@ return [
         'password' => 'password',
         'per_page' => 'page size',
         'remember' => 'remember me',
+        'q' => 'search term',
         'username' => 'username',
     ],
 ];

@@ -16,6 +16,8 @@ use App\Http\Controllers\Api\V1\Identity\LoginController;
 use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use App\Http\RateLimiting\LoginRateLimit;
+use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
+use App\Http\Controllers\Api\V1\Ledger\SearchCategoriesController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(static function (): void {
@@ -57,5 +59,9 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->middleware('throttle:30,1,friend-link-preview')
                 ->name('preview');
         });
+        Route::get('/categories', SearchCategoriesController::class)->name('categories.index');
+        Route::post('/categories', FindOrCreateCategoryController::class)
+            ->middleware('throttle:30,1,categories')
+            ->name('categories.store');
     });
 });
