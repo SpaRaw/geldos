@@ -61,7 +61,7 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
         });
         Route::get('/categories', SearchCategoriesController::class)->name('categories.index');
         Route::post('/categories', FindOrCreateCategoryController::class)
-            ->middleware('throttle:30,1,categories')
+            ->middleware('throttle:categories')
             ->name('categories.store');
     });
 });

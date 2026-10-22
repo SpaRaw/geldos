@@ -69,7 +69,7 @@ final class FindOrCreateCategoryTest extends TestCase
 
         yield 'umlaut the other way round' => ['äpfel', 'ÄPFEL'];
 
-        yield 'inner whitespace' => ['Lebens Mittel', "lebens \t  mittel"];
+        yield 'inner whitespace' => ['Lebens Mittel', "lebens \u{00A0}  mittel"];
 
         yield 'surrounding whitespace' => ['Lebensmittel', "  lebensmittel \u{00A0}"];
     }
@@ -168,6 +168,14 @@ final class FindOrCreateCategoryTest extends TestCase
 
         yield 'only tabs and line breaks' => ["\n\t\r"];
 
+        yield 'tab inside' => ["Lebens\tMittel"];
+
+        yield 'line break inside' => ["Lebens\nMittel"];
+
+        yield 'NUL inside' => ["Leben\x00smittel"];
+
+        yield 'bell character at the end' => ["Lebensmittel\x07"];
+
         yield 'too long' => [str_repeat('a', 51)];
 
         yield 'too long in multibyte characters' => [str_repeat('ä', 51)];
@@ -248,6 +256,41 @@ final class FindOrCreateCategoryTest extends TestCase
         self::assertSame(1, Category::query()->count());
     }
 
+    public function test_users_sharing_an_ip_are_throttled_together(): void
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9']);
+        $first = User::factory()->createOne();
+        $second = User::factory()->createOne();
+
+        for ($attempt = 1; $attempt <= 30; ++$attempt) {
+            $this->actingAs($first)->postJson(self::URL, ['name' => 'Lebensmittel'])->assertSuccessful();
+            $this->actingAs($second)->postJson(self::URL, ['name' => 'Lebensmittel'])->assertSuccessful();
+        }
+
+        $this->actingAs(User::factory()->createOne())
+            ->postJson(self::URL, ['name' => 'Miete'])
+            ->assertTooManyRequests();
+
+        self::assertSame(1, Category::query()->count());
+    }
+
+    public function test_the_ip_throttle_does_not_reach_other_addresses(): void
+    {
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9']);
+        $first = User::factory()->createOne();
+        $second = User::factory()->createOne();
+
+        for ($attempt = 1; $attempt <= 30; ++$attempt) {
+            $this->actingAs($first)->postJson(self::URL, ['name' => 'Lebensmittel'])->assertSuccessful();
+            $this->actingAs($second)->postJson(self::URL, ['name' => 'Lebensmittel'])->assertSuccessful();
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.10'])
+            ->actingAs(User::factory()->createOne())
+            ->postJson(self::URL, ['name' => 'Miete'])
+            ->assertCreated();
+    }
+
     public function test_throttling_is_per_user_and_leaves_the_search_alone(): void
     {
         $user = User::factory()->createOne();
@@ -260,6 +303,23 @@ final class FindOrCreateCategoryTest extends TestCase
         $this->actingAs(User::factory()->createOne())
             ->postJson(self::URL, ['name' => 'Miete'])
             ->assertCreated();
+    }
+
+    public function test_an_existing_name_needs_one_query_and_a_new_name_two(): void
+    {
+        Category::factory()->createOne(['name' => 'Lebensmittel']);
+        $this->actingAs(User::factory()->createOne());
+        DB::enableQueryLog();
+
+        $this->postJson(self::URL, ['name' => 'LEBENSMITTEL'])->assertOk();
+        $existingQueries = count(DB::getQueryLog());
+
+        DB::flushQueryLog();
+        $this->postJson(self::URL, ['name' => 'Miete'])->assertCreated();
+        $newQueries = count(DB::getQueryLog());
+
+        self::assertSame(1, $existingQueries, 'one lookup');
+        self::assertSame(2, $newQueries, 'one lookup and one insert');
     }
 
     public function test_categories_cannot_be_updated_or_deleted(): void

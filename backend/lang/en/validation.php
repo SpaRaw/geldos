@@ -17,6 +17,7 @@ return [
     'min' => [
         'string' => 'The :attribute must be at least :min characters.',
     ],
+    'not_regex' => 'The :attribute format is invalid.',
     'regex' => 'The :attribute format is invalid.',
     'required' => 'The :attribute field is required.',
     'string' => 'The :attribute must be a string.',

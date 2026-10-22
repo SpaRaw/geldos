@@ -11,6 +11,7 @@ use App\Http\Resources\Api\V1\Ledger\CategoryResource;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -244,5 +245,29 @@ final class SearchCategoriesTest extends TestCase
             ->getJson(self::URL . '?q=' . str_repeat('a', 51))
             ->assertUnprocessable()
             ->assertJsonPath('errors.q.0', 'Das Feld Suchbegriff darf höchstens 50 Zeichen enthalten.');
+    }
+
+    public function test_searching_needs_one_query_however_many_categories_exist(): void
+    {
+        foreach (range(1, 3) as $number) {
+            Category::factory()->createOne(['name' => "Kategorie {$number}"]);
+        }
+
+        $this->actingAs(User::factory()->createOne());
+        DB::enableQueryLog();
+
+        $this->getJson(self::URL . '?q=kat')->assertOk()->assertJsonCount(3, 'data');
+        $fewQueries = count(DB::getQueryLog());
+
+        foreach (range(4, 15) as $number) {
+            Category::factory()->createOne(['name' => "Kategorie {$number}"]);
+        }
+        DB::flushQueryLog();
+        $this->getJson(self::URL . '?q=kat')->assertOk()->assertJsonCount(10, 'data');
+
+        $manyQueries = count(DB::getQueryLog());
+
+        self::assertSame(1, $fewQueries);
+        self::assertSame(1, $manyQueries);
     }
 }

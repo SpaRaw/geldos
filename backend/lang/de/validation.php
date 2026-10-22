@@ -17,6 +17,7 @@ return [
     'min' => [
         'string' => 'Das Feld :attribute muss mindestens :min Zeichen enthalten.',
     ],
+    'not_regex' => 'Das Format des Feldes :attribute ist ungültig.',
     'regex' => 'Das Format des Feldes :attribute ist ungültig.',
     'required' => 'Das Feld :attribute ist erforderlich.',
     'string' => 'Das Feld :attribute muss ein Text sein.',

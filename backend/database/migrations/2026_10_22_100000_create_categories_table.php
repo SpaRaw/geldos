@@ -18,7 +18,7 @@ return new class extends Migration {
             // ("apfel" = "äpfel"), which would merge categories the user keeps apart.
             $normalized = $table->string('name_normalized', 50);
 
-            if (DB::getDriverName() === 'mysql') {
+            if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
                 $normalized->collation('utf8mb4_bin');
             }
             $normalized->unique();
