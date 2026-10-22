@@ -2,6 +2,18 @@
   "app": {
     "name": "Geldos"
   },
+  "nav": {
+    "label": "Hauptnavigation",
+    "skipToContent": "Zum Inhalt springen",
+    "overview": "Übersicht",
+    "accounts": "Konten",
+    "shared": "Gemeinsam",
+    "friends": "Freunde",
+    "settings": "Einstellungen"
+  },
+  "placeholder": {
+    "comingSoon": "Dieser Bereich folgt bald."
+  },
   "language": {
     "label": "Sprache",
     "de": "Deutsch",

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { i18n } from "@/i18n";
@@ -22,5 +22,24 @@ describe("LanguageSwitcher", () => {
     expect(
       screen.getByRole("heading", { name: "Seite nicht gefunden" }),
     ).toBeInTheDocument();
+  });
+
+  it("keeps every language button at least 44 px high at all breakpoints", async () => {
+    renderRoute("/does-not-exist");
+
+    const group = await screen.findByRole("group", { name: "Sprache" });
+    const buttons = within(group).getAllByRole("button");
+
+    expect(buttons).toHaveLength(2);
+
+    for (const button of buttons) {
+      const breakpointMinHeights = button.className
+        .split(/\s+/u)
+        .filter((token) => /^[a-z0-9-]+:min-h-/u.test(token));
+
+      // min-h-11 = 44 px. A breakpoint override such as md:min-h-7 would shrink it again.
+      expect(button).toHaveClass("min-h-11");
+      expect(breakpointMinHeights).toStrictEqual([]);
+    }
   });
 });
