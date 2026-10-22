@@ -10,5 +10,13 @@
   "notFound": {
     "title": "Page not found",
     "backHome": "Back to home"
+  },
+  "validation": {
+    "amount": {
+      "required": "Enter an amount.",
+      "invalid": "Invalid amount. Example: 12.50",
+      "negative": "The amount must not be negative.",
+      "tooLarge": "The amount is too large."
+    }
   }
 }
