@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'ascii' => 'Das Feld :attribute darf nur ASCII-Zeichen enthalten (keine Umlaute oder Akzente).',
     'between' => [
         'numeric' => 'Das Feld :attribute muss zwischen :min und :max liegen.',
     ],
@@ -28,6 +29,7 @@ return [
         'opening_balance_cents' => 'Startsaldo',
         'password' => 'Passwort',
         'per_page' => 'Seitengröße',
+        'remember' => 'Angemeldet bleiben',
         'username' => 'Benutzername',
     ],
 ];

@@ -12,6 +12,7 @@ use Illuminate\Contracts\Session\Session;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Response;
 use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -76,7 +77,7 @@ final class LoginTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $this->getJson('/api/v1/user')
             ->assertOk()
-            ->assertExactJsonStructure(['id', 'name', 'email', 'email_verified_at', 'created_at', 'updated_at'])
+            ->assertExactJsonStructure(['id', 'username', 'email', 'email_verified_at'])
             ->assertJsonPath('id', $user->id)
             ->assertJsonPath('email', $user->email)
             ->assertJsonMissingPath('password')
@@ -140,12 +141,39 @@ final class LoginTest extends TestCase
 
     public function test_an_oversized_email_reports_the_max_length_error(): void
     {
-        $response = $this->postJson(self::URL, ['email' => str_repeat('a', 256) . '@example.test', 'password' => self::PASSWORD]);
-
-        $message = trans('validation.max.string', ['attribute' => 'email', 'max' => 255]);
+        $translator = $this->app->make('translator');
+        $message = $translator->string('validation.max.string', [
+            'attribute' => $translator->string('validation.attributes.email'),
+            'max' => 255,
+        ]);
         self::assertNotSame('validation.max.string', $message, 'the translation must exist');
-        $response->assertUnprocessable()->assertJsonValidationErrors(['email' => $message]);
+
+        $this->postJson(self::URL, ['email' => str_repeat('a', 256) . '@example.test', 'password' => self::PASSWORD])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email' => $message]);
+
         $this->assertGuest();
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function locales(): iterable
+    {
+        yield 'german' => ['de'];
+
+        yield 'english' => ['en'];
+    }
+
+    #[DataProvider('locales')]
+    public function test_every_login_validation_rule_has_a_message_in_both_languages(string $locale): void
+    {
+        $messages = require lang_path("{$locale}/validation.php");
+        self::assertIsArray($messages);
+
+        foreach (['required', 'string', 'ascii', 'email', 'max.string', 'boolean', 'attributes.email', 'attributes.password', 'attributes.remember'] as $key) {
+            self::assertTrue(Arr::has($messages, $key), "{$locale}/validation.php lacks {$key}");
+        }
     }
 
     public function test_unverified_users_can_log_in(): void

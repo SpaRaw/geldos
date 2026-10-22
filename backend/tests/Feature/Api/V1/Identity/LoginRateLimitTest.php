@@ -158,7 +158,8 @@ final class LoginRateLimitTest extends TestCase
 
     private function asciiMessage(): string
     {
-        $message = $this->app->make('translator')->string('validation.ascii', ['attribute' => 'email']);
+        $translator = $this->app->make('translator');
+        $message = $translator->string('validation.ascii', ['attribute' => $translator->string('validation.attributes.email')]);
         self::assertNotSame('validation.ascii', $message, 'the translation must exist');
 
         return $message;
