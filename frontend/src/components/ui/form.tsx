@@ -1,3 +1,7 @@
+// Local deviations from the shadcn template (re-apply after `shadcn add --overwrite`):
+// - React 19 contexts (`<Ctx value>`, `use`) with a null default instead of `{} as` casts
+// - explicit `undefined` checks instead of `!!`/truthiness
+// - `FormMessage` has `role="alert"` so late server errors are announced
 import * as React from "react";
 import { cn } from "cn";
 import type { Label as LabelPrimitive } from "radix-ui";

@@ -2,7 +2,10 @@ import { http as mswHttp, HttpResponse, type JsonBodyType } from "msw";
 import type { Path, UseFormSetError } from "react-hook-form";
 
 import { http } from "@/lib/api/http";
-import { applyServerErrors } from "@/lib/forms/applyServerErrors";
+import {
+  applyServerErrors,
+  readValidationErrors,
+} from "@/lib/forms/applyServerErrors";
 import { server } from "@/test/msw-server";
 
 interface Values {
@@ -121,6 +124,11 @@ describe(applyServerErrors, () => {
     ["a non-422 response", 500, { message: "Server Error" }],
     ["a 403 response", 403, { message: "Forbidden." }],
     ["a 422 without errors", 422, { message: "Invalid." }],
+    [
+      "a 422 with an empty errors map",
+      422,
+      { message: "Invalid.", errors: {} },
+    ],
     ["a 422 with a malformed errors map", 422, { errors: { name: "nope" } }],
     ["a 422 with a non-object body", 422, "oops"],
   ])("ignores %s", async (_label, status, body) => {
@@ -141,5 +149,19 @@ describe(applyServerErrors, () => {
 
     expect(setError).not.toHaveBeenCalled();
     expect(unknown).toStrictEqual([]);
+  });
+});
+
+describe(readValidationErrors, () => {
+  it("reads the field errors of a 422", async () => {
+    const error = await failWith(422, { errors: { name: ["Required."] } });
+
+    expect(readValidationErrors(error)).toStrictEqual({ name: ["Required."] });
+  });
+
+  it("returns null for a 422 without any field error so the caller can toast it", async () => {
+    const error = await failWith(422, { message: "Invalid.", errors: {} });
+
+    expect(readValidationErrors(error)).toBeNull();
   });
 });

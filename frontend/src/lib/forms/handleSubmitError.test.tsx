@@ -245,6 +245,36 @@ describe(handleSubmitError, () => {
     expect(await screen.findByText("Die Daten sind ungültig.")).toBeVisible();
   });
 
+  it("toasts the server message of a 422 with an empty errors map", async () => {
+    respondWith(422, { message: "Die Daten sind ungültig.", errors: {} });
+    renderForm();
+
+    await submit();
+
+    expect(await screen.findByText("Die Daten sind ungültig.")).toBeVisible();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("toasts a generic message for a 422 with an empty errors map and no message", async () => {
+    respondWith(422, { errors: {} });
+    renderForm();
+
+    await submit();
+
+    expect(await screen.findByText(genericMessage)).toBeVisible();
+  });
+
+  it("renders a server message containing markup as literal text", async () => {
+    const markup = "<img src=x onerror=alert(1)>";
+    respondWith(400, { message: markup });
+    renderForm();
+
+    await submit();
+
+    expect(await screen.findByText(markup)).toBeVisible();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
   it("clears server errors on the next successful submit", async () => {
     respondWith(422, { errors: { name: ["Name ist bereits vergeben."] } });
     renderForm();
