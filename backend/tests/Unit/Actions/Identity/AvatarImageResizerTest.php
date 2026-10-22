@@ -24,7 +24,7 @@ final class AvatarImageResizerTest extends TestCase
     private const int BLUE = 0x0000FF;
 
     /**
-     * @return iterable<string, array{int, int}>
+     * @return iterable<string, array{positive-int, positive-int}>
      */
     public static function sourceSizes(): iterable
     {
@@ -39,6 +39,12 @@ final class AvatarImageResizerTest extends TestCase
         yield 'extreme panorama' => [4_000, 20];
     }
 
+    /**
+     * @param positive-int $width
+     * @param positive-int $height
+     *
+     * @throws UnreadableAvatarImage
+     */
     #[DataProvider('sourceSizes')]
     public function test_every_image_becomes_a_256_pixel_square_webp(int $width, int $height): void
     {
@@ -53,6 +59,9 @@ final class AvatarImageResizerTest extends TestCase
         self::assertSame('WEBP', mb_substr($webp, 8, 4, '8bit'));
     }
 
+    /**
+     * @throws UnreadableAvatarImage
+     */
     public function test_jpeg_and_webp_sources_are_accepted(): void
     {
         $resizer = new AvatarImageResizer();
@@ -68,6 +77,9 @@ final class AvatarImageResizerTest extends TestCase
         }
     }
 
+    /**
+     * @throws UnreadableAvatarImage
+     */
     public function test_the_image_is_cropped_to_cover_the_square_around_its_centre(): void
     {
         // 400x200: left half red, right half blue. Cropping the centre 200x200 keeps 100 px of each colour.
@@ -83,6 +95,9 @@ final class AvatarImageResizerTest extends TestCase
         self::assertLessThan(60, $right['red']);
     }
 
+    /**
+     * @throws UnreadableAvatarImage
+     */
     public function test_the_exif_orientation_is_applied_before_the_metadata_is_dropped(): void
     {
         // Left red, right blue, flagged "rotate 90 degrees clockwise": displayed, red is on top and blue at the bottom.
@@ -96,6 +111,9 @@ final class AvatarImageResizerTest extends TestCase
         self::assertGreaterThan(200, $bottom['blue']);
     }
 
+    /**
+     * @throws UnreadableAvatarImage
+     */
     public function test_exif_and_comment_metadata_is_not_kept(): void
     {
         $jpeg = GdImages::encode(GdImages::split(64, 64, self::RED, self::RED), imagejpeg(...));
@@ -114,6 +132,9 @@ final class AvatarImageResizerTest extends TestCase
         self::assertStringNotContainsString('XMP', $webp);
     }
 
+    /**
+     * @throws UnreadableAvatarImage
+     */
     public function test_transparent_pngs_stay_valid(): void
     {
         $image = GdImages::blank(64, 64);
@@ -146,6 +167,9 @@ final class AvatarImageResizerTest extends TestCase
         yield 'truncated png' => [mb_substr(GdImages::encode(GdImages::blank(64, 64), imagepng(...)), 0, 40, '8bit')];
     }
 
+    /**
+     * @throws UnreadableAvatarImage
+     */
     #[DataProvider('unreadableInput')]
     public function test_input_that_is_not_a_decodable_image_is_rejected(string $bytes): void
     {

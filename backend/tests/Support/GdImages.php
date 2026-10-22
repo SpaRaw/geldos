@@ -12,6 +12,10 @@ use PHPUnit\Framework\Assert;
  */
 final class GdImages
 {
+    /**
+     * @param positive-int $width
+     * @param positive-int $height
+     */
     public static function blank(int $width, int $height): GdImage
     {
         $image = imagecreatetruecolor($width, $height);
@@ -22,6 +26,9 @@ final class GdImages
 
     /**
      * Left half in one colour, right half in another, both as 0xRRGGBB.
+     *
+     * @param positive-int $width
+     * @param positive-int $height
      */
     public static function split(int $width, int $height, int $leftRgb, int $rightRgb): GdImage
     {

@@ -63,7 +63,8 @@ final class UploadAvatarRequest extends FormRequest
     public function avatarContents(): string
     {
         $file = $this->file('avatar');
+        $contents = $file instanceof UploadedFile ? $file->get() : '';
 
-        return $file instanceof UploadedFile ? $file->get() : '';
+        return $contents === false ? '' : $contents;
     }
 }

@@ -47,6 +47,9 @@ final class AvatarStorageTest extends TestCase
         self::assertMatchesRegularExpression('#^avatars/[0-9a-f-]{36}\.webp$#', $first);
     }
 
+    /**
+     * @throws AvatarNotFound
+     */
     public function test_a_missing_file_is_reported_as_not_found(): void
     {
         $disk = self::createStub(Filesystem::class);
@@ -57,6 +60,9 @@ final class AvatarStorageTest extends TestCase
         $this->storageOn($disk)->get('avatars/gone.webp');
     }
 
+    /**
+     * @throws AvatarNotFound
+     */
     public function test_an_existing_file_is_read_from_the_private_disk(): void
     {
         $disk = $this->createMock(Filesystem::class);

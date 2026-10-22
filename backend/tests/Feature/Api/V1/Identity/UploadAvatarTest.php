@@ -14,7 +14,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\GdImages;
@@ -85,8 +84,7 @@ final class UploadAvatarTest extends TestCase
             ->assertOk()
             ->assertExactJson(['avatar_url' => $this->expectedUrl($user)]);
 
-        $path = $user->refresh()->avatar_path;
-        self::assertIsString($path);
+        $path = $this->storedPath($user);
         self::assertMatchesRegularExpression(
             '#^avatars/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$#',
             $path,
@@ -112,8 +110,7 @@ final class UploadAvatarTest extends TestCase
             ->postJson('/api/v1/profile/avatar', ['avatar' => UploadedFile::fake()->image('../../public/evil.php.jpg')])
             ->assertOk();
 
-        $path = $user->refresh()->avatar_path;
-        self::assertIsString($path);
+        $path = $this->storedPath($user);
         self::assertStringNotContainsString('evil', $path);
         self::assertStringNotContainsString('..', $path);
     }
@@ -122,15 +119,13 @@ final class UploadAvatarTest extends TestCase
     {
         $user = User::factory()->createOne();
         $this->upload($user, 'a.jpg');
-        $first = $user->refresh()->avatar_path;
-        self::assertIsString($first);
+        $first = $this->storedPath($user);
 
         $response = $this->actingAs($user)
             ->postJson('/api/v1/profile/avatar', ['avatar' => UploadedFile::fake()->image('b.png')])
             ->assertOk();
 
-        $second = $user->refresh()->avatar_path;
-        self::assertIsString($second);
+        $second = $this->storedPath($user);
         self::assertNotSame($first, $second);
         Storage::disk('local')->assertMissing($first);
         self::assertSame([$second], Storage::disk('local')->allFiles());
@@ -140,9 +135,11 @@ final class UploadAvatarTest extends TestCase
     public function test_a_replacement_changes_the_url_so_browsers_reload_the_image(): void
     {
         $user = User::factory()->createOne();
-        $first = $this->upload($user, 'a.jpg')->json('avatar_url');
+        $this->upload($user, 'a.jpg');
+        $first = $this->expectedUrl($user);
 
-        $second = $this->upload($user, 'b.jpg')->json('avatar_url');
+        $this->upload($user, 'b.jpg');
+        $second = $this->expectedUrl($user);
 
         self::assertNotSame($first, $second);
     }
@@ -151,8 +148,7 @@ final class UploadAvatarTest extends TestCase
     {
         $other = User::factory()->createOne();
         $this->upload($other, 'o.jpg');
-        $otherPath = $other->refresh()->avatar_path;
-        self::assertIsString($otherPath);
+        $otherPath = $this->storedPath($other);
 
         $this->upload(User::factory()->createOne(), 'u.jpg');
 
@@ -256,8 +252,7 @@ final class UploadAvatarTest extends TestCase
             ->postJson('/api/v1/profile/avatar', ['avatar' => $this->realUpload('polyglot.jpg', $polyglot)])
             ->assertOk();
 
-        $path = $user->refresh()->avatar_path;
-        self::assertIsString($path);
+        $path = $this->storedPath($user);
         $stored = Storage::disk('local')->get($path);
         self::assertIsString($stored);
         self::assertStringNotContainsString('<?php', $stored);
@@ -268,8 +263,7 @@ final class UploadAvatarTest extends TestCase
     {
         $user = User::factory()->createOne();
         $this->upload($user, 'a.jpg');
-        $current = $user->refresh()->avatar_path;
-        self::assertIsString($current);
+        $current = $this->storedPath($user);
 
         $this->actingAs($user)
             ->postJson('/api/v1/profile/avatar', ['avatar' => UploadedFile::fake()->image('anim.gif')])
@@ -335,17 +329,24 @@ final class UploadAvatarTest extends TestCase
             ->assertTooManyRequests();
     }
 
-    private function upload(User $user, string $name): TestResponse
+    private function upload(User $user, string $name): void
     {
-        return $this->actingAs($user)
+        $this->actingAs($user)
             ->postJson('/api/v1/profile/avatar', ['avatar' => UploadedFile::fake()->image($name)])
             ->assertOk();
     }
 
-    private function expectedUrl(User $user): string
+    private function storedPath(User $user): string
     {
         $path = $user->refresh()->avatar_path;
         self::assertIsString($path);
+
+        return $path;
+    }
+
+    private function expectedUrl(User $user): string
+    {
+        $path = $this->storedPath($user);
 
         return '/api/v1/users/' . $user->id . '/avatar?v=' . mb_substr(hash('sha256', $path), 0, 12);
     }
