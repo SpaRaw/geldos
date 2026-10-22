@@ -2,11 +2,15 @@
 
 declare(strict_types=1);
 
+use App\Domain\Friendship\FriendToken;
 use App\Http\Controllers\Api\V1\Accounts\ArchiveAccountController;
 use App\Http\Controllers\Api\V1\Accounts\CreateAccountController;
 use App\Http\Controllers\Api\V1\Accounts\ListAccountsController;
 use App\Http\Controllers\Api\V1\Accounts\RenameAccountController;
 use App\Http\Controllers\Api\V1\Accounts\UnarchiveAccountController;
+use App\Http\Controllers\Api\V1\Friendship\PreviewFriendLinkController;
+use App\Http\Controllers\Api\V1\Friendship\RegenerateFriendLinkController;
+use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
 use App\Http\Controllers\Api\V1\Identity\CurrentUserController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use Illuminate\Support\Facades\Route;
@@ -34,5 +38,16 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
             ->whereNumber('account')
             ->can('unarchive', 'account')
             ->name('accounts.unarchive');
+
+        Route::prefix('friend-link')->name('friend-link.')->group(static function (): void {
+            Route::get('/', ShowFriendLinkController::class)->name('show');
+            Route::post('/regenerate', RegenerateFriendLinkController::class)
+                ->middleware('throttle:10,1,friend-link-regenerate')
+                ->name('regenerate');
+            Route::get('/{token}', PreviewFriendLinkController::class)
+                ->where('token', FriendToken::PATTERN)
+                ->middleware('throttle:30,1,friend-link-preview')
+                ->name('preview');
+        });
     });
 });
