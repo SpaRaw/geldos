@@ -67,8 +67,11 @@ final class UploadAvatarTest extends TestCase
     public static function acceptedImageNames(): iterable
     {
         yield 'jpg' => ['me.jpg'];
+
         yield 'jpeg' => ['me.jpeg'];
+
         yield 'png' => ['me.png'];
+
         yield 'webp' => ['me.webp'];
     }
 
@@ -163,11 +166,17 @@ final class UploadAvatarTest extends TestCase
     public static function rejectedFakeFiles(): iterable
     {
         yield 'gif' => [static fn(): UploadedFile => UploadedFile::fake()->image('anim.gif')];
+
         yield 'svg' => [static fn(): UploadedFile => UploadedFile::fake()->createWithContent('logo.svg', self::svg())];
+
         yield 'pdf' => [static fn(): UploadedFile => UploadedFile::fake()->create('doc.pdf', 10, 'application/pdf')];
+
         yield 'empty file' => [static fn(): UploadedFile => UploadedFile::fake()->createWithContent('empty.jpg', '')];
+
         yield '6 MB jpg' => [static fn(): UploadedFile => UploadedFile::fake()->image('big.jpg', 100, 100)->size(6_144)];
+
         yield 'wider than 8000 px' => [static fn(): UploadedFile => UploadedFile::fake()->image('wide.png', 8_001, 10)];
+
         yield 'taller than 8000 px' => [static fn(): UploadedFile => UploadedFile::fake()->image('tall.png', 10, 8_001)];
     }
 
@@ -197,11 +206,17 @@ final class UploadAvatarTest extends TestCase
     public static function spoofedFiles(): iterable
     {
         yield 'gif renamed to jpg' => ['photo.jpg', self::gifBytes()];
+
         yield 'svg renamed to jpg' => ['photo.jpg', self::svg()];
+
         yield 'html renamed to jpg' => ['photo.jpg', '<!DOCTYPE html><html><script>alert(1)</script></html>'];
+
         yield 'php renamed to jpg' => ['photo.jpg', '<?php system($_GET["c"]);'];
+
         yield 'php renamed to png' => ['photo.png', "<?php echo 'x';"];
+
         yield 'php with double extension' => ['photo.php.jpg', '<?php system($_GET["c"]);'];
+
         yield 'text renamed to webp' => ['photo.webp', 'just some text'];
     }
 

@@ -8,9 +8,13 @@ use App\Actions\Identity\AvatarImageResizer;
 use App\Domain\Identity\Exceptions\UnreadableAvatarImage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 use Tests\Support\GdImages;
+use Tests\TestCase;
 
+/**
+ * Extends the Laravel test case on purpose: GD reports undecodable input as a warning that the decoder suppresses
+ * with `@`. The framework error handler honours that, while PHPUnit's own handler would fail the run.
+ */
 #[CoversClass(AvatarImageResizer::class)]
 #[CoversClass(UnreadableAvatarImage::class)]
 final class AvatarImageResizerTest extends TestCase
@@ -25,9 +29,13 @@ final class AvatarImageResizerTest extends TestCase
     public static function sourceSizes(): iterable
     {
         yield 'landscape' => [600, 300];
+
         yield 'portrait' => [300, 600];
+
         yield 'square' => [256, 256];
+
         yield 'smaller than the target' => [40, 20];
+
         yield 'extreme panorama' => [4_000, 20];
     }
 
@@ -128,9 +136,13 @@ final class AvatarImageResizerTest extends TestCase
     public static function unreadableInput(): iterable
     {
         yield 'empty' => [''];
+
         yield 'text' => ['not an image'];
+
         yield 'html' => ['<html><script>alert(1)</script></html>'];
+
         yield 'php' => ['<?php echo 1;'];
+
         yield 'truncated png' => [mb_substr(GdImages::encode(GdImages::blank(64, 64), imagepng(...)), 0, 40, '8bit')];
     }
 

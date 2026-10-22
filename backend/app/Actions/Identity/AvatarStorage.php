@@ -23,9 +23,9 @@ final readonly class AvatarStorage
     public function __construct(private Factory $filesystems) {}
 
     /**
-     * @return string the new path, relative to the disk root
-     *
      * @throws RuntimeException when the file cannot be written
+     *
+     * @return string the new path, relative to the disk root
      */
     public function put(string $webp): string
     {

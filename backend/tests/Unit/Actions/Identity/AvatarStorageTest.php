@@ -18,7 +18,7 @@ final class AvatarStorageTest extends TestCase
 {
     public function test_a_failed_write_is_reported_instead_of_losing_the_avatar_silently(): void
     {
-        $disk = $this->createStub(Filesystem::class);
+        $disk = self::createStub(Filesystem::class);
         $disk->method('put')->willReturn(false);
 
         $this->expectException(RuntimeException::class);
@@ -29,7 +29,7 @@ final class AvatarStorageTest extends TestCase
     public function test_files_get_random_names_below_the_avatars_directory_on_the_private_disk(): void
     {
         $paths = [];
-        $disk = $this->createStub(Filesystem::class);
+        $disk = self::createStub(Filesystem::class);
         $disk->method('put')->willReturnCallback(static function (string $path) use (&$paths): bool {
             $paths[] = $path;
 
@@ -49,7 +49,7 @@ final class AvatarStorageTest extends TestCase
 
     public function test_a_missing_file_is_reported_as_not_found(): void
     {
-        $disk = $this->createStub(Filesystem::class);
+        $disk = self::createStub(Filesystem::class);
         $disk->method('get')->willReturn(null);
 
         $this->expectException(AvatarNotFound::class);
@@ -67,7 +67,7 @@ final class AvatarStorageTest extends TestCase
 
     private function storageOn(Filesystem $disk): AvatarStorage
     {
-        $factory = $this->createStub(Factory::class);
+        $factory = self::createStub(Factory::class);
         $factory->method('disk')->willReturn($disk);
 
         return new AvatarStorage($factory);

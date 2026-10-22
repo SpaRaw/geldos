@@ -30,9 +30,9 @@ final readonly class AvatarImageResizer
     }
 
     /**
-     * @return string WebP bytes, AvatarLimits::OUTPUT_EDGE_PIXELS pixels wide and high
-     *
      * @throws UnreadableAvatarImage when the bytes are not a decodable image
+     *
+     * @return string WebP bytes, AvatarLimits::OUTPUT_EDGE_PIXELS pixels wide and high
      */
     public function resize(string $image): string
     {
