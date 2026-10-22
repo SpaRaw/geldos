@@ -16,6 +16,9 @@ use App\Http\Controllers\Api\V1\Identity\LoginController;
 use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use App\Http\RateLimiting\LoginRateLimit;
+use App\Http\Controllers\Api\V1\Identity\RemoveAvatarController;
+use App\Http\Controllers\Api\V1\Identity\ShowAvatarController;
+use App\Http\Controllers\Api\V1\Identity\UploadAvatarController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(static function (): void {
@@ -57,5 +60,14 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->middleware('throttle:30,1,friend-link-preview')
                 ->name('preview');
         });
+
+        // The uploaded image is decoded and re-encoded, which is CPU and memory heavy: throttle per user.
+        Route::post('/profile/avatar', UploadAvatarController::class)
+            ->middleware('throttle:10,1,avatar-upload')
+            ->name('profile.avatar.update');
+        Route::delete('/profile/avatar', RemoveAvatarController::class)->name('profile.avatar.destroy');
+        Route::get('/users/{user}/avatar', ShowAvatarController::class)
+            ->whereNumber('user')
+            ->name('users.avatar');
     });
 });
