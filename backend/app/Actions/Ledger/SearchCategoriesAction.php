@@ -21,9 +21,9 @@ final readonly class SearchCategoriesAction
      * Autocomplete: names that start with the term come before names that merely contain it, then by name.
      * An empty term lists the first names alphabetically. At most CategoryLimits::SEARCH_RESULT_LIMIT results.
      *
-     * @return Collection<int, Category>
-     *
      * @throws InvalidCategoryName
+     *
+     * @return Collection<int, Category>
      */
     public function handle(string $term): Collection
     {

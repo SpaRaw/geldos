@@ -17,6 +17,7 @@ return new class extends Migration {
             // The key is lower-cased by the application. MySQL's default collations also fold accents
             // ("apfel" = "äpfel"), which would merge categories the user keeps apart.
             $normalized = $table->string('name_normalized', 50);
+
             if (DB::getDriverName() === 'mysql') {
                 $normalized->collation('utf8mb4_bin');
             }
