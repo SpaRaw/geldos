@@ -35,13 +35,27 @@ describe(formatCents, () => {
     expect(formatCents(cents, "en")).toBe(expected);
   });
 
-  it("keeps every cent of very large amounts", () => {
-    expect(formatCents(999_999_999_999_999, "en")).toBe(
-      "€9,999,999,999,999.99",
-    );
-    expect(formatCents(-999_999_999_999_999, "de")).toBe(
-      `-9.999.999.999.999,99${NBSP}€`,
-    );
+  // cents / 100 as a double prints .90 for MAX_SAFE_INTEGER and .56 for 7_684_318_559_351_457.
+  it.each([
+    [Number.MAX_SAFE_INTEGER, "€90,071,992,547,409.91"],
+    [-Number.MAX_SAFE_INTEGER, "-€90,071,992,547,409.91"],
+    [7_684_318_559_351_457, "€76,843,185,593,514.57"],
+    [4_503_599_627_370_497, "€45,035,996,273,704.97"],
+    [999_999_999_999_999, "€9,999,999,999,999.99"],
+  ])("keeps every cent of %i cents in English", (cents, expected) => {
+    expect(formatCents(cents, "en")).toBe(expected);
+  });
+
+  it.each([
+    [Number.MAX_SAFE_INTEGER, `90.071.992.547.409,91${NBSP}€`],
+    [-7_684_318_559_351_457, `-76.843.185.593.514,57${NBSP}€`],
+  ])("keeps every cent of %i cents in German", (cents, expected) => {
+    expect(formatCents(cents, "de")).toBe(expected);
+  });
+
+  it("prints negative zero without a minus sign", () => {
+    expect(formatCents(-0, "de")).toBe(`0,00${NBSP}€`);
+    expect(formatCents(-0, "en")).toBe("€0.00");
   });
 
   it.each([12.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 53])(
@@ -261,7 +275,7 @@ describe("amount cents schema", () => {
       expect(keys).toHaveLength(4);
 
       for (const key of keys) {
-        expect(i18n.exists(key, { lng: language })).toBe(true);
+        expect(i18n.getResource(language, "common", key)).toBeTypeOf("string");
       }
     },
   );

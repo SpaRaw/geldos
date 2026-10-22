@@ -10,17 +10,36 @@ const formatters: Record<SupportedLanguage, Intl.NumberFormat> = {
   en: new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }),
 };
 
-/**
- * Formats integer cents as EUR for display: `1.234,56 €` (de, with a no-break space) or `€1,234.56` (en).
- * Negative amounts get a minus sign. Display only: `cents / 100` is exact for every amount below 10^15 cents,
- * far above what the app handles. Parsing never goes through floats (see `parseAmountToCents`).
- */
-export function formatCents(cents: number, lang: SupportedLanguage): string {
-  if (!Number.isSafeInteger(cents)) {
+const DECIMAL_LITERAL = /^-?\d+\.\d{2}$/u;
+
+// Intl.NumberFormat.format() types its string argument as `${number}`; a computed string needs this guard.
+function isDecimalLiteral(text: string): text is `${number}` {
+  return DECIMAL_LITERAL.test(text);
+}
+
+/** Exact decimal string for integer cents (`-1234` -> `-12.34`), built from integers only. */
+function toDecimalLiteral(cents: number): `${number}` {
+  const absolute = Math.abs(cents);
+  const hundredths = absolute % 100;
+  // `absolute - hundredths` is a multiple of 100, so this division is exact.
+  const euros = (absolute - hundredths) / 100;
+  const sign = cents < 0 ? "-" : "";
+  const text = `${sign}${String(euros)}.${String(hundredths).padStart(2, "0")}`;
+
+  if (!Number.isSafeInteger(cents) || !isDecimalLiteral(text)) {
     throw new RangeError(`Cents must be a safe integer, got ${String(cents)}.`);
   }
 
-  return formatters[lang].format(cents / 100);
+  return text;
+}
+
+/**
+ * Formats integer cents as EUR for display: `1.234,56 €` (de, with a no-break space) or `€1,234.56` (en).
+ * Negative amounts get a minus sign, negative zero does not. `cents / 100` is never used: it is a double and
+ * prints the wrong cent for large amounts, so Intl receives an exact decimal string instead.
+ */
+export function formatCents(cents: number, lang: SupportedLanguage): string {
+  return formatters[lang].format(toDecimalLiteral(cents));
 }
 
 export interface AmountParseOptions {
