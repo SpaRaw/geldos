@@ -15,7 +15,7 @@ use Illuminate\Validation\Rules\Enum;
  */
 final class UpdateSettingsRequest extends FormRequest
 {
-    private const string PAYPAL_ME_NAME_PATTERN = '/^[A-Za-z0-9]{1,20}$/';
+    private const string PAYPAL_ME_NAME_PATTERN = '/^[A-Za-z0-9]{1,20}$/D';
 
     /**
      * @return array<string, list<Enum|string>>

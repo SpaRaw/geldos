@@ -34,9 +34,11 @@ final class UserSettingsColumnsTest extends TestCase
 
     public function test_the_migration_is_reversible(): void
     {
+        $path = 'database/migrations/2026_10_19_100000_add_settings_to_users_table.php';
+
         self::assertTrue(Schema::hasColumns('users', ['locale', 'paypal_me_name']));
 
-        self::assertSame(0, Artisan::call('migrate:rollback', ['--step' => 1]));
+        self::assertSame(0, Artisan::call('migrate:rollback', ['--path' => $path]));
 
         self::assertFalse(Schema::hasColumn('users', 'locale'));
         self::assertFalse(Schema::hasColumn('users', 'paypal_me_name'));

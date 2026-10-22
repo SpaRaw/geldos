@@ -11,6 +11,7 @@ use App\Http\Requests\Api\V1\Identity\UpdateSettingsRequest;
 use App\Http\Resources\Api\V1\Identity\SettingsResource;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Validator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -196,6 +197,15 @@ final class SettingsTest extends TestCase
         $user->refresh();
         self::assertSame(Locale::De, $user->locale);
         self::assertSame('Max123', $user->paypal_me_name);
+    }
+
+    public function test_the_paypal_me_name_rule_rejects_a_trailing_newline(): void
+    {
+        // Straight against the rules: the TrimStrings middleware would strip the newline from a real request.
+        $validator = Validator::make(['paypal_me_name' => "abc\n"], new UpdateSettingsRequest()->rules());
+
+        self::assertTrue($validator->fails());
+        self::assertTrue($validator->errors()->has('paypal_me_name'));
     }
 
     public function test_one_invalid_field_prevents_the_valid_one_from_being_stored(): void
