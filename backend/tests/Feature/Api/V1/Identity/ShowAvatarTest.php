@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\V1\Identity;
 
+use App\Actions\Identity\AvatarFile;
 use App\Actions\Identity\AvatarStorage;
 use App\Actions\Identity\ReadAvatarAction;
 use App\Http\Controllers\Api\V1\Identity\ShowAvatarController;
@@ -18,6 +19,7 @@ use Tests\TestCase;
 
 #[CoversClass(ShowAvatarController::class)]
 #[CoversClass(ReadAvatarAction::class)]
+#[CoversClass(AvatarFile::class)]
 #[CoversClass(AvatarStorage::class)]
 final class ShowAvatarTest extends TestCase
 {
