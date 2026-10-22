@@ -6,6 +6,7 @@ namespace Tests\Feature\Http\Middleware;
 
 use App\Domain\Identity\Locale;
 use App\Http\Middleware\SetLocale;
+use App\Models\Account;
 use App\Models\User;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -85,6 +86,17 @@ final class SetLocaleTest extends TestCase
     public function test_guests_with_an_empty_accept_language_get_german(): void
     {
         $this->get(self::PROBE, ['Accept-Language' => ''])->assertOk()->assertContent('de');
+    }
+
+    public function test_the_locale_is_set_before_route_model_binding_fails(): void
+    {
+        config(['app.debug' => false]);
+        Route::middleware('api')->get(self::PROBE . '/{account}', static fn(Account $account): string => (string) $account->id);
+
+        $this->actingAs(User::factory()->createOne(['locale' => Locale::De]))
+            ->getJson(self::PROBE . '/999999')
+            ->assertNotFound()
+            ->assertExactJson(['message' => 'Nicht gefunden.']);
     }
 
     public function test_the_locale_is_not_applied_outside_the_api(): void
