@@ -139,6 +139,39 @@ final class RegisterUserTest extends TestCase
         yield 'password confirmation differs' => [['password_confirmation' => 'something-else-entirely'], 'password'];
     }
 
+    /**
+     * Login only accepts ASCII emails (rate limiter vs. collation), so registration must not create
+     * an account that can never log in.
+     */
+    #[DataProvider('nonAsciiEmails')]
+    public function test_non_ascii_email_is_rejected(string $email): void
+    {
+        $translator = $this->app->make('translator');
+        $message = $translator->string('validation.ascii', ['attribute' => $translator->string('validation.attributes.email')]);
+        self::assertNotSame('validation.ascii', $message, 'the translation must exist');
+
+        $this->postJson(self::URL, [...self::validPayload(), 'email' => $email])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email' => $message]);
+
+        $this->assertGuest();
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function nonAsciiEmails(): iterable
+    {
+        yield 'acute accent' => ['víctim@example.com'];
+
+        yield 'combining grapheme joiner' => ["vi\u{034F}ctim@example.com"];
+
+        yield 'letterlike script capital i' => ['vℐctim@example.com'];
+
+        yield 'fullwidth letter' => ['vｉctim@example.com'];
+    }
+
     public function test_password_with_ten_characters_is_accepted(): void
     {
         $this->postJson(self::URL, [...self::validPayload(), 'password' => 'abcdefghij', 'password_confirmation' => 'abcdefghij'])
