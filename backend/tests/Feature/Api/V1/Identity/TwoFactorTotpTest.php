@@ -22,6 +22,7 @@ use Illuminate\Contracts\Session\Session;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Testing\TestResponse;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -201,35 +202,34 @@ final class TwoFactorTotpTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{mixed}>
+     * @return iterable<string, array{mixed, string}>
      */
     public static function invalidCodes(): iterable
     {
-        yield 'missing' => [null];
+        yield 'missing' => [null, 'required'];
 
-        yield 'too short' => ['12345'];
+        yield 'too short' => ['12345', 'regex'];
 
-        yield 'too long' => ['1234567'];
+        yield 'too long' => ['1234567', 'regex'];
 
-        yield 'letters' => ['12a456'];
+        yield 'letters' => ['12a456', 'regex'];
 
-        yield 'spaces' => ['123 456'];
+        yield 'spaces' => ['123 456', 'regex'];
 
-        yield 'trailing newline' => ["123456\n"];
+        yield 'array' => [['123456'], 'string'];
 
-        yield 'array' => [['123456']];
-
-        yield 'integer' => [123456];
+        yield 'integer' => [123456, 'string'];
     }
 
     #[DataProvider('invalidCodes')]
-    public function test_malformed_codes_are_rejected_before_any_check(mixed $code): void
+    public function test_malformed_codes_are_rejected_by_validation(mixed $code, string $rule): void
     {
         $user = $this->userWithPendingSetup();
         $payload = $code === null ? [] : ['code' => $code];
 
         $this->actingAs($user)->postJson('/api/v1/two-factor/totp/confirm', $payload)
-            ->assertUnprocessable()->assertJsonValidationErrors('code');
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['code' => $this->validationMessage($rule)]);
     }
 
     public function test_disabling_requires_the_password_and_clears_every_column(): void
@@ -517,25 +517,34 @@ final class TwoFactorTotpTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{mixed}>
+     * @return iterable<string, array{mixed, string}>
      */
     public static function invalidChallengeCodes(): iterable
     {
-        yield 'missing' => [null];
+        yield 'missing' => [null, 'required'];
 
-        yield 'short' => ['123'];
+        yield 'short' => ['123', 'regex'];
 
-        yield 'array' => [['123456']];
+        yield 'array' => [['123456'], 'string'];
 
-        yield 'integer' => [123456];
+        yield 'integer' => [123456, 'string'];
     }
 
     #[DataProvider('invalidChallengeCodes')]
-    public function test_the_challenge_validates_the_code_format(mixed $code): void
+    public function test_the_challenge_validates_the_code_format(mixed $code, string $rule): void
     {
         $this->postJson('/api/v1/auth/two-factor-challenge', $code === null ? [] : ['code' => $code])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('code');
+            ->assertJsonValidationErrors(['code' => $this->validationMessage($rule)]);
+    }
+
+    public function test_the_code_rule_rejects_a_trailing_newline(): void
+    {
+        // The TrimStrings middleware strips the newline from real requests. The rule must hold on its own.
+        $validator = Validator::make(['code' => "123456\n"], new TotpCodeRequest()->rules());
+
+        self::assertTrue($validator->fails());
+        self::assertTrue($validator->errors()->has('code'));
     }
 
     public function test_the_messages_exist_in_both_languages(): void
@@ -545,6 +554,13 @@ final class TwoFactorTotpTest extends TestCase
                 self::assertNotSame($key, trans($key, [], $locale), "{$locale} lacks {$key}");
             }
         }
+    }
+
+    private function validationMessage(string $rule): string
+    {
+        $translator = $this->app->make('translator');
+
+        return $translator->string("validation.{$rule}", ['attribute' => $translator->string('validation.attributes.code')]);
     }
 
     private function code(): string

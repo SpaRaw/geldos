@@ -8,6 +8,7 @@ use App\Actions\Identity\StartTotpSetupAction;
 use App\Domain\Identity\Exceptions\TwoFactorAlreadyEnabled;
 use App\Http\Requests\Api\V1\Identity\ConfirmPasswordRequest;
 use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
 
 final readonly class StartTotpSetupController
@@ -17,11 +18,8 @@ final readonly class StartTotpSetupController
     /**
      * @throws TwoFactorAlreadyEnabled
      */
-    public function __invoke(ConfirmPasswordRequest $request): JsonResponse
+    public function __invoke(#[CurrentUser] User $user, ConfirmPasswordRequest $request): JsonResponse
     {
-        $user = $request->user();
-        assert($user instanceof User);
-
         $setup = $this->start->handle($user, config()->string('app.name'));
 
         return response()
