@@ -267,16 +267,17 @@ describe("parseAmountToCents with one separator before exactly three digits", ()
 });
 
 describe("parseAmountToCents with arbitrary input", () => {
-  // Deterministic pseudo-random strings (LCG), so a failure is reproducible.
+  // Deterministic pseudo-random strings (Park-Miller LCG; the product stays below 2^53), so a failure
+  // is reproducible.
   function* randomInputs(count: number): Generator<string> {
     const alphabet = "0123456789.,.,- \u2212\u00a0a€+e";
     let seed = 20_261_025;
     for (let index = 0; index < count; index += 1) {
       let text = "";
-      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+      seed = (seed * 48_271) % 2_147_483_647;
       const length = seed % 14;
       for (let char = 0; char < length; char += 1) {
-        seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+        seed = (seed * 48_271) % 2_147_483_647;
         text += alphabet.charAt(seed % alphabet.length);
       }
       yield text;
@@ -286,13 +287,19 @@ describe("parseAmountToCents with arbitrary input", () => {
   it.each(supportedLanguages)(
     "never throws in %s and returns null or a safe integer",
     (lang) => {
+      let grouped = 0;
       for (const input of randomInputs(5000)) {
         for (const allowNegative of [false, true]) {
           const cents = parseAmountToCents(input, lang, { allowNegative });
 
           expect(cents === null || Number.isSafeInteger(cents)).toBe(true);
+
+          grouped += Number(cents !== null && /\d[.,]\d{3}/u.test(input));
         }
       }
+
+      // Guards the generator itself: the corpus must reach the grouping code.
+      expect(grouped).toBeGreaterThan(0);
     },
   );
 });
