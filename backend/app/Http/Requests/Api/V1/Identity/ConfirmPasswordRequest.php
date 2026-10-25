@@ -23,7 +23,7 @@ final class ConfirmPasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'password' => ['required', 'string', 'max:255', 'current_password'],
+            'password' => ['bail', 'required', 'string', 'max:255', 'current_password'],
         ];
     }
 }

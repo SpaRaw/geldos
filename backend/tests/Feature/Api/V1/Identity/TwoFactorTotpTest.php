@@ -260,6 +260,35 @@ final class TwoFactorTotpTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    /**
+     * @return iterable<string, array{string, string, array<string, mixed>}>
+     */
+    public static function invalidPasswordPayloads(): iterable
+    {
+        foreach (['POST' => '/api/v1/two-factor/totp', 'DELETE' => '/api/v1/two-factor'] as $method => $url) {
+            yield "{$method} missing" => [$method, $url, []];
+
+            yield "{$method} array" => [$method, $url, ['password' => [self::PASSWORD]]];
+
+            yield "{$method} oversized" => [$method, $url, ['password' => str_repeat('a', 256)]];
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    #[DataProvider('invalidPasswordPayloads')]
+    public function test_the_password_is_validated_on_setup_and_disable(string $method, string $url, array $payload): void
+    {
+        $user = $this->userWithTwoFactor();
+
+        $this->actingAs($user)->json($method, $url, $payload)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('password');
+
+        self::assertTrue($user->fresh()?->hasTwoFactorEnabled());
+    }
+
     public function test_the_management_routes_need_a_session(): void
     {
         $this->postJson('/api/v1/two-factor/totp', ['password' => self::PASSWORD])->assertUnauthorized();
@@ -497,6 +526,8 @@ final class TwoFactorTotpTest extends TestCase
         yield 'short' => ['123'];
 
         yield 'array' => [['123456']];
+
+        yield 'integer' => [123456];
     }
 
     #[DataProvider('invalidChallengeCodes')]
