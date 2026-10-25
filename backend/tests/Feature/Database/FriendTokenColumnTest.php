@@ -92,6 +92,7 @@ final class FriendTokenColumnTest extends TestCase
             ->getJson("/api/v1/friend-link/{$plaintext}")
             ->assertOk()
             ->assertExactJson(['user' => ['id' => $owner->id, 'username' => 'anna']]);
+        $this->actingAs($owner)->getJson('/api/v1/friend-link')->assertOk()->assertJsonPath('token', $plaintext);
     }
 
     public function test_rolling_back_restores_plaintext_tokens(): void

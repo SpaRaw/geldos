@@ -112,6 +112,26 @@ final class FriendLinkTest extends TestCase
         self::assertSame(1, $transactions);
     }
 
+    public function test_a_concurrent_first_read_keeps_the_token_created_by_the_other_request(): void
+    {
+        $user = User::factory()->createOne();
+        $rival = FriendToken::generate();
+        $rivalRow = [
+            'friend_token' => Crypt::encryptString($rival->value),
+            'friend_token_hash' => $this->app->make(FriendTokenHasher::class)->hash($rival),
+        ];
+        // Another request creates the token between the unlocked read and the locked re-check.
+        Event::listen(TransactionBeginning::class, static function () use ($user, $rivalRow): void {
+            DB::table('users')->where('id', $user->id)->update($rivalRow);
+        });
+
+        $this->actingAs($user)->getJson('/api/v1/friend-link')
+            ->assertOk()
+            ->assertJsonPath('token', $rival->value);
+
+        self::assertSame($rivalRow, (array) DB::table('users')->where('id', $user->id)->first(['friend_token', 'friend_token_hash']));
+    }
+
     public function test_token_is_stable_across_reads(): void
     {
         $user = User::factory()->createOne();
