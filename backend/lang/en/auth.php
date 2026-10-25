@@ -13,5 +13,12 @@ return [
         'action' => 'Reset password',
         'expiry' => 'This link expires in :count minutes.',
         'ignore' => 'If you did not request a password reset, no further action is needed.',
+    'verify_email' => [
+        'subject' => 'Verify your email address',
+        'greeting' => 'Hello :username,',
+        'intro' => 'Please confirm your email address to start using Geldos.',
+        'action' => 'Verify email address',
+        'expiry' => 'This link expires in :minutes minutes.',
+        'outro' => 'If you did not create an account, you can ignore this email.',
     ],
 ];

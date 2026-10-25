@@ -13,5 +13,12 @@ return [
         'action' => 'Passwort zurücksetzen',
         'expiry' => 'Dieser Link läuft in :count Minuten ab.',
         'ignore' => 'Falls du das nicht angefordert hast, ist keine weitere Aktion nötig.',
+    'verify_email' => [
+        'subject' => 'Bestätige deine E-Mail-Adresse',
+        'greeting' => 'Hallo :username,',
+        'intro' => 'Bitte bestätige deine E-Mail-Adresse, um Geldos zu nutzen.',
+        'action' => 'E-Mail-Adresse bestätigen',
+        'expiry' => 'Dieser Link ist :minutes Minuten gültig.',
+        'outro' => 'Falls du kein Konto erstellt hast, kannst du diese E-Mail ignorieren.',
     ],
 ];
