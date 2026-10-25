@@ -24,6 +24,16 @@ describe("LanguageSwitcher", () => {
     ).toBeInTheDocument();
   });
 
+  it("mirrors the active language on the html lang attribute", async () => {
+    await i18n.changeLanguage("en");
+
+    expect(document.documentElement.lang).toBe("en");
+
+    await i18n.changeLanguage("de");
+
+    expect(document.documentElement.lang).toBe("de");
+  });
+
   it("keeps every language button at least 44 px high at all breakpoints", async () => {
     renderRoute("/does-not-exist");
 
