@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\Friendship\DeclineFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\ListFriendRequestsController;
 use App\Http\Controllers\Api\V1\Friendship\ListFriendsController;
 use App\Http\Controllers\Api\V1\Friendship\SendFriendRequestController;
+use App\Http\Requests\Api\V1\Friendship\ListFriendRequestsRequest;
 use App\Http\Requests\Api\V1\Friendship\ListFriendsRequest;
 use App\Http\Requests\Api\V1\Friendship\SendFriendRequestRequest;
 use App\Http\Resources\Api\V1\Friendship\FriendRequestResource;
@@ -25,6 +26,7 @@ use App\Models\Friendship;
 use App\Models\User;
 use App\Policies\FriendshipPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
 
@@ -40,6 +42,7 @@ use Tests\TestCase;
 #[CoversClass(ListFriendRequestsAction::class)]
 #[CoversClass(SendFriendRequestRequest::class)]
 #[CoversClass(ListFriendsRequest::class)]
+#[CoversClass(ListFriendRequestsRequest::class)]
 #[CoversClass(FriendRequestResource::class)]
 #[CoversClass(FriendResource::class)]
 #[CoversClass(FriendshipPolicy::class)]
@@ -252,7 +255,7 @@ final class FriendRequestTest extends TestCase
 
         $this->actingAs($me)->getJson('/api/v1/friend-requests')
             ->assertOk()
-            ->assertExactJson(['data' => [
+            ->assertJsonPath('data', [
                 'incoming' => [[
                     'id' => $incoming->id,
                     'status' => 'pending',
@@ -263,14 +266,108 @@ final class FriendRequestTest extends TestCase
                     'status' => 'pending',
                     'user' => ['id' => $to->id, 'username' => $to->username],
                 ]],
-            ]]);
+            ])
+            ->assertJsonPath('meta.incoming.total', 1)
+            ->assertJsonPath('meta.outgoing.total', 1);
     }
 
     public function test_requests_list_is_empty_for_a_new_user(): void
     {
         $this->actingAs(User::factory()->createOne())->getJson('/api/v1/friend-requests')
             ->assertOk()
-            ->assertExactJson(['data' => ['incoming' => [], 'outgoing' => []]]);
+            ->assertJsonPath('data', ['incoming' => [], 'outgoing' => []])
+            ->assertJsonPath('meta.incoming.total', 0)
+            ->assertJsonPath('meta.outgoing.total', 0);
+    }
+
+    public function test_requests_list_is_paginated_per_direction(): void
+    {
+        $me = User::factory()->createOne();
+
+        foreach (User::factory()->count(3)->create() as $sender) {
+            Friendship::factory()->between($sender, $me)->requestedBy($sender)->create();
+        }
+        Friendship::factory()->between($me, User::factory()->createOne())->requestedBy($me)->create();
+
+        $first = $this->actingAs($me)->getJson('/api/v1/friend-requests?per_page=2')->assertOk();
+        $first->assertJsonCount(2, 'data.incoming')
+            ->assertJsonCount(1, 'data.outgoing')
+            ->assertJsonPath('meta.incoming.total', 3)
+            ->assertJsonPath('meta.incoming.last_page', 2)
+            ->assertJsonPath('meta.outgoing.last_page', 1);
+
+        $this->actingAs($me)->getJson('/api/v1/friend-requests?per_page=2&incoming_page=2')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.incoming')
+            ->assertJsonPath('meta.incoming.current_page', 2);
+    }
+
+    public function test_page_size_above_100_is_422_on_both_lists(): void
+    {
+        $user = User::factory()->createOne();
+
+        $this->actingAs($user)->getJson('/api/v1/friend-requests?per_page=101')
+            ->assertUnprocessable()->assertJsonValidationErrors('per_page');
+        $this->actingAs($user)->getJson('/api/v1/friends?per_page=101')
+            ->assertUnprocessable()->assertJsonValidationErrors('per_page');
+        $this->actingAs($user)->getJson('/api/v1/friend-requests?incoming_page=0')->assertUnprocessable();
+    }
+
+    public function test_listing_friends_needs_the_same_queries_however_many_friends_exist(): void
+    {
+        $me = User::factory()->createOne();
+        Friendship::factory()->between($me, User::factory()->createOne())->accepted()->create();
+
+        $this->actingAs($me);
+        DB::enableQueryLog();
+        $this->getJson('/api/v1/friends')->assertOk()->assertJsonCount(1, 'data');
+        $few = count(DB::getQueryLog());
+
+        foreach (User::factory()->count(5)->create() as $friend) {
+            Friendship::factory()->between($me, $friend)->accepted()->create();
+        }
+        DB::flushQueryLog();
+        $this->getJson('/api/v1/friends')->assertOk()->assertJsonCount(6, 'data');
+        $many = count(DB::getQueryLog());
+
+        self::assertGreaterThan(0, $few);
+        self::assertSame($few, $many);
+    }
+
+    public function test_listing_requests_needs_the_same_queries_however_many_requests_exist(): void
+    {
+        $me = User::factory()->createOne();
+        Friendship::factory()->between(User::factory()->createOne(), $me)->create();
+        Friendship::factory()->between($me, User::factory()->createOne())->create();
+
+        $this->actingAs($me);
+        DB::enableQueryLog();
+        $this->getJson('/api/v1/friend-requests')->assertOk()->assertJsonCount(1, 'data.incoming');
+        $few = count(DB::getQueryLog());
+
+        foreach (User::factory()->count(5)->create() as $other) {
+            Friendship::factory()->between($other, $me)->create();
+            Friendship::factory()->between($me, User::factory()->createOne())->create();
+        }
+        DB::flushQueryLog();
+        $this->getJson('/api/v1/friend-requests')->assertOk()->assertJsonCount(6, 'data.incoming');
+        $many = count(DB::getQueryLog());
+
+        self::assertGreaterThan(0, $few);
+        self::assertSame($few, $many);
+    }
+
+    public function test_accept_and_decline_are_throttled_to_ten_per_minute(): void
+    {
+        $user = User::factory()->createOne();
+
+        for ($i = 0; $i < 10; ++$i) {
+            $this->actingAs($user)->postJson('/api/v1/friend-requests/999/accept')->assertNotFound();
+            $this->actingAs($user)->postJson('/api/v1/friend-requests/999/decline')->assertNotFound();
+        }
+
+        $this->actingAs($user)->postJson('/api/v1/friend-requests/999/accept')->assertTooManyRequests();
+        $this->actingAs($user)->postJson('/api/v1/friend-requests/999/decline')->assertTooManyRequests();
     }
 
     public function test_sending_is_throttled_to_ten_per_minute(): void

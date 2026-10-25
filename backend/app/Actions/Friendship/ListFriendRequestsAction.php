@@ -7,29 +7,41 @@ namespace App\Actions\Friendship;
 use App\Domain\Friendship\FriendshipStatus;
 use App\Models\Friendship;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 final readonly class ListFriendRequestsAction
 {
-    public const int LIMIT = 100;
+    public const string INCOMING_PAGE = 'incoming_page';
+
+    public const string OUTGOING_PAGE = 'outgoing_page';
 
     /**
-     * Newest first, at most LIMIT per direction.
+     * Pending requests, newest first, one page per direction.
      *
-     * @return array{incoming: Collection<int, Friendship>, outgoing: Collection<int, Friendship>}
+     * @return array{incoming: LengthAwarePaginator<int, Friendship>, outgoing: LengthAwarePaginator<int, Friendship>}
      */
-    public function handle(User $user): array
+    public function handle(User $user, int $perPage): array
     {
-        $pending = static fn() => Friendship::query()
+        return [
+            'incoming' => $this->pending($user)
+                ->where('requester_id', '!=', $user->id)
+                ->paginate($perPage, pageName: self::INCOMING_PAGE),
+            'outgoing' => $this->pending($user)
+                ->where('requester_id', $user->id)
+                ->paginate($perPage, pageName: self::OUTGOING_PAGE),
+        ];
+    }
+
+    /**
+     * @return Builder<Friendship>
+     */
+    private function pending(User $user): Builder
+    {
+        return Friendship::query()
             ->involving($user)
             ->where('status', FriendshipStatus::Pending)
             ->with(['userLow:id,username', 'userHigh:id,username'])
-            ->latest('id')
-            ->limit(self::LIMIT);
-
-        return [
-            'incoming' => $pending()->where('requester_id', '!=', $user->id)->get(),
-            'outgoing' => $pending()->where('requester_id', $user->id)->get(),
-        ];
+            ->latest('id');
     }
 }
