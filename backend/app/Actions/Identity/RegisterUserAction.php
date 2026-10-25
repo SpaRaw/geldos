@@ -17,12 +17,19 @@ final readonly class RegisterUserAction
 
     public function handle(string $username, string $email, string $password): User
     {
-        $user = User::query()->create([
-            'username' => $username,
-            'email' => mb_strtolower($email),
-            'password' => $password,
-        ]);
+        $user = $this->database->transaction(function () use ($username, $email, $password): User {
+            $user = User::query()->create([
+                'username' => $username,
+                'email' => mb_strtolower($email),
+                'password' => $password,
+            ]);
 
+            $this->createMainAccount->handle($user);
+
+            return $user;
+        });
+
+        // Sent after commit, so a failed registration never mails a verification link.
         $user->sendEmailVerificationNotification();
 
         return $user;

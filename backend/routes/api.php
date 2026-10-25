@@ -84,54 +84,45 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                     ->middleware('throttle:30,1,friend-link-preview')
                     ->name('preview');
             });
-        Route::get('/savings-goals', ListSavingsGoalsController::class)->name('savings-goals.index');
-        Route::post('/savings-goals', CreateSavingsGoalController::class)->name('savings-goals.store');
-        Route::get('/savings-goals/{savingsGoal}', ShowSavingsGoalController::class)
-            ->whereNumber('savingsGoal')
-            ->can('view', 'savingsGoal')
-            ->name('savings-goals.show');
-        Route::patch('/savings-goals/{savingsGoal}', UpdateSavingsGoalController::class)
-            ->whereNumber('savingsGoal')
-            ->can('update', 'savingsGoal')
-            ->name('savings-goals.update');
-        Route::delete('/savings-goals/{savingsGoal}', DeleteSavingsGoalController::class)
-            ->whereNumber('savingsGoal')
-            ->can('delete', 'savingsGoal')
-            ->name('savings-goals.destroy');
 
-        Route::prefix('friend-link')->name('friend-link.')->group(static function (): void {
-            Route::get('/', ShowFriendLinkController::class)->name('show');
-            Route::post('/regenerate', RegenerateFriendLinkController::class)
-                ->middleware('throttle:10,1,friend-link-regenerate')
-                ->name('regenerate');
-            Route::get('/{token}', PreviewFriendLinkController::class)
-                ->where('token', FriendToken::PATTERN)
-                ->middleware('throttle:30,1,friend-link-preview')
-                ->name('preview');
-        });
+            Route::get('/savings-goals', ListSavingsGoalsController::class)->name('savings-goals.index');
+            Route::post('/savings-goals', CreateSavingsGoalController::class)->name('savings-goals.store');
+            Route::get('/savings-goals/{savingsGoal}', ShowSavingsGoalController::class)
+                ->whereNumber('savingsGoal')
+                ->can('view', 'savingsGoal')
+                ->name('savings-goals.show');
+            Route::patch('/savings-goals/{savingsGoal}', UpdateSavingsGoalController::class)
+                ->whereNumber('savingsGoal')
+                ->can('update', 'savingsGoal')
+                ->name('savings-goals.update');
+            Route::delete('/savings-goals/{savingsGoal}', DeleteSavingsGoalController::class)
+                ->whereNumber('savingsGoal')
+                ->can('delete', 'savingsGoal')
+                ->name('savings-goals.destroy');
 
-        Route::prefix('notifications')->name('notifications.')->group(static function (): void {
-            Route::get('/', ListNotificationsController::class)->name('index');
-            Route::get('/unread-count', UnreadNotificationCountController::class)->name('unread-count');
-            Route::post('/read-all', MarkAllNotificationsReadController::class)->name('read-all');
-            Route::post('/{notification}/read', MarkNotificationReadController::class)
-                ->whereUuid('notification')
-                ->name('read');
+            Route::prefix('notifications')->name('notifications.')->group(static function (): void {
+                Route::get('/', ListNotificationsController::class)->name('index');
+                Route::get('/unread-count', UnreadNotificationCountController::class)->name('unread-count');
+                Route::post('/read-all', MarkAllNotificationsReadController::class)->name('read-all');
+                Route::post('/{notification}/read', MarkNotificationReadController::class)
+                    ->whereUuid('notification')
+                    ->name('read');
+            });
+            Route::get('/friends', ListFriendsController::class)->name('friends.index');
+            Route::get('/friend-requests', ListFriendRequestsController::class)->name('friend-requests.index');
+            Route::post('/friend-requests', SendFriendRequestController::class)
+                ->middleware('throttle:10,1,friend-request-send')
+                ->name('friend-requests.store');
+            Route::post('/friend-requests/{friendship}/accept', AcceptFriendRequestController::class)
+                ->whereNumber('friendship')
+                ->can('accept', 'friendship')
+                ->middleware('throttle:10,1,friend-request-accept')
+                ->name('friend-requests.accept');
+            Route::post('/friend-requests/{friendship}/decline', DeclineFriendRequestController::class)
+                ->whereNumber('friendship')
+                ->can('decline', 'friendship')
+                ->middleware('throttle:10,1,friend-request-decline')
+                ->name('friend-requests.decline');
         });
-        Route::get('/friends', ListFriendsController::class)->name('friends.index');
-        Route::get('/friend-requests', ListFriendRequestsController::class)->name('friend-requests.index');
-        Route::post('/friend-requests', SendFriendRequestController::class)
-            ->middleware('throttle:10,1,friend-request-send')
-            ->name('friend-requests.store');
-        Route::post('/friend-requests/{friendship}/accept', AcceptFriendRequestController::class)
-            ->whereNumber('friendship')
-            ->can('accept', 'friendship')
-            ->middleware('throttle:10,1,friend-request-accept')
-            ->name('friend-requests.accept');
-        Route::post('/friend-requests/{friendship}/decline', DeclineFriendRequestController::class)
-            ->whereNumber('friendship')
-            ->can('decline', 'friendship')
-            ->middleware('throttle:10,1,friend-request-decline')
-            ->name('friend-requests.decline');
     });
 });
