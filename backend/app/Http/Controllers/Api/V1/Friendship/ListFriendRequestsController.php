@@ -23,16 +23,40 @@ final readonly class ListFriendRequestsController
             $request->integer('per_page', ListFriendRequestsRequest::DEFAULT_PER_PAGE),
         );
 
+        $incoming = $requests['incoming']->withQueryString();
+        $outgoing = $requests['outgoing']->withQueryString();
+
         return new JsonResponse([
             'data' => [
-                'incoming' => FriendRequestResource::collection($requests['incoming']->items()),
-                'outgoing' => FriendRequestResource::collection($requests['outgoing']->items()),
+                'incoming' => FriendRequestResource::collection($incoming->items()),
+                'outgoing' => FriendRequestResource::collection($outgoing->items()),
+            ],
+            'links' => [
+                'incoming' => $this->links($incoming),
+                'outgoing' => $this->links($outgoing),
             ],
             'meta' => [
                 'incoming' => $this->meta($requests['incoming']),
                 'outgoing' => $this->meta($requests['outgoing']),
             ],
         ]);
+    }
+
+    /**
+     * @template TItem
+     *
+     * @param LengthAwarePaginator<int, TItem> $page
+     *
+     * @return array{first: string, last: string, prev: string|null, next: string|null}
+     */
+    private function links(LengthAwarePaginator $page): array
+    {
+        return [
+            'first' => $page->url(1),
+            'last' => $page->url($page->lastPage()),
+            'prev' => $page->previousPageUrl(),
+            'next' => $page->nextPageUrl(),
+        ];
     }
 
     /**

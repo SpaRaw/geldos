@@ -69,13 +69,12 @@ final class FriendRequestTest extends TestCase
 
         $response = $this->actingAs($visitor)->postJson('/api/v1/friend-requests', ['token' => $token]);
 
-        $response->assertCreated()
-            ->assertJsonPath('data.status', 'pending')
-            ->assertJsonPath('data.user.id', $owner->id)
-            ->assertJsonPath('data.user.username', $owner->username)
-            ->assertJsonMissingPath('data.user.email')
-            ->assertJsonMissingPath('data.user.friend_token');
         $row = Friendship::query()->sole();
+        $response->assertCreated()->assertExactJson(['data' => [
+            'id' => $row->id,
+            'status' => 'pending',
+            'user' => ['id' => $owner->id, 'username' => $owner->username],
+        ]]);
         self::assertSame($visitor->id, $row->requester_id);
         self::assertSame(min($owner->id, $visitor->id), $row->user_low_id);
         self::assertSame(max($owner->id, $visitor->id), $row->user_high_id);
@@ -146,8 +145,11 @@ final class FriendRequestTest extends TestCase
 
         $this->actingAs($addressee)->postJson("/api/v1/friend-requests/{$request->id}/accept")
             ->assertOk()
-            ->assertJsonPath('data.status', 'accepted')
-            ->assertJsonPath('data.user.id', $requester->id);
+            ->assertExactJson(['data' => [
+                'id' => $request->id,
+                'status' => 'accepted',
+                'user' => ['id' => $requester->id, 'username' => $requester->username],
+            ]]);
 
         $request->refresh();
         self::assertSame('accepted', $request->status->value);
@@ -294,7 +296,12 @@ final class FriendRequestTest extends TestCase
             ->assertJsonCount(1, 'data.outgoing')
             ->assertJsonPath('meta.incoming.total', 3)
             ->assertJsonPath('meta.incoming.last_page', 2)
-            ->assertJsonPath('meta.outgoing.last_page', 1);
+            ->assertJsonPath('meta.outgoing.last_page', 1)
+            ->assertJsonPath('links.incoming.first', url('/api/v1/friend-requests?per_page=2&incoming_page=1'))
+            ->assertJsonPath('links.incoming.last', url('/api/v1/friend-requests?per_page=2&incoming_page=2'))
+            ->assertJsonPath('links.incoming.prev', null)
+            ->assertJsonPath('links.incoming.next', url('/api/v1/friend-requests?per_page=2&incoming_page=2'))
+            ->assertJsonPath('links.outgoing.next', null);
 
         $this->actingAs($me)->getJson('/api/v1/friend-requests?per_page=2&incoming_page=2')
             ->assertOk()
