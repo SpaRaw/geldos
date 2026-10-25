@@ -15,6 +15,8 @@ use App\Http\Controllers\Api\V1\Identity\CurrentUserController;
 use App\Http\Controllers\Api\V1\Identity\LoginController;
 use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
+use App\Http\Controllers\Api\V1\Identity\ResendVerificationController;
+use App\Http\Controllers\Api\V1\Identity\VerifyEmailController;
 use App\Http\RateLimiting\LoginRateLimit;
 use Illuminate\Support\Facades\Route;
 
@@ -27,35 +29,47 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
         ->middleware('throttle:' . LoginRateLimit::NAME)
         ->name('auth.login');
 
+    // Signed link from the mail; works without a session (opened on another device).
+    Route::get('/auth/verify-email/{id}/{hash}', VerifyEmailController::class)
+        ->middleware('signed')
+        ->name('auth.verify-email');
+
     Route::middleware('auth:sanctum')->group(static function (): void {
         Route::post('/auth/logout', LogoutController::class)->name('auth.logout');
         Route::get('/user', CurrentUserController::class)->name('user');
 
-        Route::get('/accounts', ListAccountsController::class)->name('accounts.index');
-        Route::post('/accounts', CreateAccountController::class)->name('accounts.store');
+        Route::post('/auth/verification-notification', ResendVerificationController::class)
+            ->middleware('throttle:3,1')
+            ->name('auth.verification-notification');
 
-        Route::patch('/accounts/{account}', RenameAccountController::class)
-            ->whereNumber('account')
-            ->can('update', 'account')
-            ->name('accounts.update');
-        Route::post('/accounts/{account}/archive', ArchiveAccountController::class)
-            ->whereNumber('account')
-            ->can('archive', 'account')
-            ->name('accounts.archive');
-        Route::post('/accounts/{account}/unarchive', UnarchiveAccountController::class)
-            ->whereNumber('account')
-            ->can('unarchive', 'account')
-            ->name('accounts.unarchive');
+        // Everything below needs a verified email (AUTH-02). Auth, user and settings routes stay above.
+        Route::middleware('verified')->group(static function (): void {
+            Route::get('/accounts', ListAccountsController::class)->name('accounts.index');
+            Route::post('/accounts', CreateAccountController::class)->name('accounts.store');
 
-        Route::prefix('friend-link')->name('friend-link.')->group(static function (): void {
-            Route::get('/', ShowFriendLinkController::class)->name('show');
-            Route::post('/regenerate', RegenerateFriendLinkController::class)
-                ->middleware('throttle:10,1,friend-link-regenerate')
-                ->name('regenerate');
-            Route::get('/{token}', PreviewFriendLinkController::class)
-                ->where('token', FriendToken::PATTERN)
-                ->middleware('throttle:30,1,friend-link-preview')
-                ->name('preview');
+            Route::patch('/accounts/{account}', RenameAccountController::class)
+                ->whereNumber('account')
+                ->can('update', 'account')
+                ->name('accounts.update');
+            Route::post('/accounts/{account}/archive', ArchiveAccountController::class)
+                ->whereNumber('account')
+                ->can('archive', 'account')
+                ->name('accounts.archive');
+            Route::post('/accounts/{account}/unarchive', UnarchiveAccountController::class)
+                ->whereNumber('account')
+                ->can('unarchive', 'account')
+                ->name('accounts.unarchive');
+
+            Route::prefix('friend-link')->name('friend-link.')->group(static function (): void {
+                Route::get('/', ShowFriendLinkController::class)->name('show');
+                Route::post('/regenerate', RegenerateFriendLinkController::class)
+                    ->middleware('throttle:10,1,friend-link-regenerate')
+                    ->name('regenerate');
+                Route::get('/{token}', PreviewFriendLinkController::class)
+                    ->where('token', FriendToken::PATTERN)
+                    ->middleware('throttle:30,1,friend-link-preview')
+                    ->name('preview');
+            });
         });
     });
 });

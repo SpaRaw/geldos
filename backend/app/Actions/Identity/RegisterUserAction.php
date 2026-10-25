@@ -10,10 +10,14 @@ final readonly class RegisterUserAction
 {
     public function handle(string $username, string $email, string $password): User
     {
-        return User::query()->create([
+        $user = User::query()->create([
             'username' => $username,
             'email' => mb_strtolower($email),
             'password' => $password,
         ]);
+
+        $user->sendEmailVerificationNotification();
+
+        return $user;
     }
 }
