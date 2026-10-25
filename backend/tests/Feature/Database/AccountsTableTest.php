@@ -71,11 +71,15 @@ final class AccountsTableTest extends TestCase
     public function test_migration_is_reversible(): void
     {
         $path = 'database/migrations/2026_10_18_140000_create_accounts_table.php';
+        $dependentPath = 'database/migrations/2026_10_25_090000_create_savings_goals_table.php';
 
+        self::assertSame(0, Artisan::call('migrate:rollback', ['--path' => $dependentPath]));
         self::assertSame(0, Artisan::call('migrate:rollback', ['--path' => $path]));
         self::assertFalse(Schema::hasTable('accounts'));
 
         self::assertSame(0, Artisan::call('migrate', ['--path' => $path]));
+        self::assertSame(0, Artisan::call('migrate', ['--path' => $dependentPath]));
         self::assertTrue(Schema::hasTable('accounts'));
+        self::assertTrue(Schema::hasTable('savings_goals'));
     }
 }

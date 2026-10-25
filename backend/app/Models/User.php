@@ -37,6 +37,14 @@ final class User extends Authenticatable
     public function hasTwoFactorEnabled(): bool
     {
         return $this->two_factor_method !== null && $this->two_factor_confirmed_at !== null;
+      
+    }
+  /**
+     * @return HasMany<SavingsGoal, $this>
+     */
+    public function savingsGoals(): HasMany
+    {
+        return $this->hasMany(SavingsGoal::class);
     }
 
     /**

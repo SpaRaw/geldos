@@ -11,12 +11,14 @@ use App\Domain\Identity\Exceptions\InvalidTotpCode;
 use App\Domain\Identity\Exceptions\NoPendingTwoFactorLogin;
 use App\Domain\Identity\Exceptions\TooManyTwoFactorAttempts;
 use App\Domain\Identity\Exceptions\TwoFactorAlreadyEnabled;
+use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -55,6 +57,13 @@ return Application::configure(basePath: \dirname(__DIR__))
             static fn(NotFoundHttpException $exception, Request $request): ?JsonResponse => $request->is('api/*')
                 ? new JsonResponse(['message' => __('errors.not_found')], Response::HTTP_NOT_FOUND)
                 : null,
+        );
+
+        $exceptions->map(
+            AccountAlreadyLinked::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'account_id' => Lang::string('savings.account_already_linked'),
+            ]),
         );
 
         $exceptions->dontReport(FriendLinkNotFound::class);
