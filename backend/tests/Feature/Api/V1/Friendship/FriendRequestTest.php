@@ -392,10 +392,6 @@ final class FriendRequestTest extends TestCase
 
     private function userWithToken(string $token): User
     {
-        $user = User::factory()->createOne();
-        $user->friend_token = $token;
-        $user->save();
-
-        return $user;
+        return User::factory()->withFriendToken($token)->createOne();
     }
 }

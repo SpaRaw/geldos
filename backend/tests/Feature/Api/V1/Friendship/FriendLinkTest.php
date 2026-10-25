@@ -11,14 +11,18 @@ use App\Domain\Friendship\Exceptions\FriendLinkNotFound;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
 use App\Domain\Friendship\FriendToken;
 use App\Domain\Identity\Locale;
+use App\Domain\Friendship\FriendTokenHasher;
 use App\Http\Controllers\Api\V1\Friendship\PreviewFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\RegenerateFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
 use App\Http\Resources\Api\V1\Friendship\FriendLinkPreviewResource;
 use App\Http\Resources\Api\V1\Friendship\FriendLinkResource;
 use App\Models\User;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -66,6 +70,46 @@ final class FriendLinkTest extends TestCase
 
         self::assertMatchesRegularExpression(self::TOKEN_PATTERN, $token);
         self::assertSame($token, $user->refresh()->friend_token);
+    }
+
+    public function test_the_token_is_stored_encrypted_with_a_lookup_hash(): void
+    {
+        $user = User::factory()->createOne();
+
+        $token = $this->tokenFrom($this->actingAs($user)->getJson('/api/v1/friend-link')->assertOk());
+
+        $row = DB::table('users')->where('id', $user->id)->first(['friend_token', 'friend_token_hash']);
+        self::assertNotNull($row);
+        self::assertIsString($row->friend_token);
+        self::assertStringNotContainsString($token, $row->friend_token);
+        self::assertSame($token, Crypt::decryptString($row->friend_token));
+        self::assertSame($this->app->make(FriendTokenHasher::class)->hash(new FriendToken($token)), $row->friend_token_hash);
+    }
+
+    public function test_reading_an_existing_token_starts_no_transaction(): void
+    {
+        $user = $this->userWithToken(FriendToken::generate()->value);
+        $transactions = 0;
+        Event::listen(TransactionBeginning::class, static function () use (&$transactions): void {
+            ++$transactions;
+        });
+
+        $this->actingAs($user)->getJson('/api/v1/friend-link')->assertOk();
+
+        self::assertSame(0, $transactions);
+    }
+
+    public function test_the_first_read_creates_the_token_inside_a_transaction(): void
+    {
+        $user = User::factory()->createOne();
+        $transactions = 0;
+        Event::listen(TransactionBeginning::class, static function () use (&$transactions): void {
+            ++$transactions;
+        });
+
+        $this->actingAs($user)->getJson('/api/v1/friend-link')->assertOk();
+
+        self::assertSame(1, $transactions);
     }
 
     public function test_token_is_stable_across_reads(): void
@@ -271,11 +315,11 @@ final class FriendLinkTest extends TestCase
 
         $lookups = array_values(array_filter(
             array_column(DB::getQueryLog(), 'query'),
-            static fn(string $query): bool => preg_match('/where [`"]friend_token[`"] = \?/', $query) === 1,
+            static fn(string $query): bool => preg_match('/where [`"]friend_token_hash[`"] = \?/', $query) === 1,
         ));
         self::assertCount(1, $lookups);
         self::assertMatchesRegularExpression(
-            '/\Aselect [`"]id[`"], [`"]username[`"], [`"]friend_token[`"] from /',
+            '/\Aselect [`"]id[`"], [`"]username[`"] from /',
             $lookups[0],
         );
     }
@@ -326,11 +370,7 @@ final class FriendLinkTest extends TestCase
      */
     private function userWithToken(string $token, array $attributes = []): User
     {
-        $user = User::factory()->createOne($attributes);
-        $user->friend_token = $token;
-        $user->save();
-
-        return $user;
+        return User::factory()->withFriendToken($token)->createOne($attributes);
     }
 
     /**
