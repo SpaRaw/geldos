@@ -16,13 +16,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['username', 'email', 'password'])]
-<<<<<<< HEAD
 #[Hidden(['password', 'remember_token', 'friend_token'])]
-final class User extends Authenticatable
-=======
-#[Hidden(['password', 'remember_token'])]
 final class User extends Authenticatable implements HasLocalePreference
->>>>>>> d8ebe0c (feat(identity): add user settings API for language and PayPal.me (#10))
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;

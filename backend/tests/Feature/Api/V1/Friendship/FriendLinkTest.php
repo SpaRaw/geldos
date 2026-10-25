@@ -226,7 +226,6 @@ final class FriendLinkTest extends TestCase
     public function test_error_messages_are_localized(): void
     {
         $user = $this->userWithToken($token = FriendToken::generate()->value);
-        app()->setLocale('de');
 
         $this->actingAs($user)->getJson("/api/v1/friend-link/{$token}")
             ->assertUnprocessable()

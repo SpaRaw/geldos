@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-return [
+return  [
     'accepted' => ':attribute muss akzeptiert werden.',
     'accepted_if' => ':attribute muss akzeptiert werden, wenn :other :value ist.',
     'active_url' => ':attribute muss eine gültige URL sein.',
@@ -18,12 +18,13 @@ return [
     'base64' => ':attribute muss eine gültige Base64-Zeichenkette sein.',
     'before' => ':attribute muss ein Datum vor dem :date sein.',
     'before_or_equal' => ':attribute muss ein Datum am oder vor dem :date sein.',
-    'between' => [
-        'array' => ':attribute muss zwischen :min und :max Einträge haben.',
-        'file' => ':attribute muss zwischen :min und :max Kilobyte groß sein.',
-        'numeric' => 'Das Feld :attribute muss zwischen :min und :max liegen.',
-        'string' => ':attribute muss zwischen :min und :max Zeichen lang sein.',
-    ],
+    'between'
+     => [
+         'array' => ':attribute muss zwischen :min und :max Einträge haben.',
+         'file' => ':attribute muss zwischen :min und :max Kilobyte groß sein.',
+         'numeric' => 'Das Feld :attribute muss zwischen :min und :max liegen.',
+         'string' => ':attribute muss zwischen :min und :max Zeichen lang sein.',
+     ],
     'boolean' => 'Das Feld :attribute muss wahr oder falsch sein.',
     'can' => ':attribute enthält einen nicht erlaubten Wert.',
     'confirmed' => 'Die Bestätigung des Feldes :attribute stimmt nicht überein.',
@@ -51,18 +52,20 @@ return [
     'extensions' => ':attribute muss eine der folgenden Dateiendungen haben: :values.',
     'file' => ':attribute muss eine Datei sein.',
     'filled' => ':attribute muss einen Wert haben.',
-    'gt' => [
-        'array' => ':attribute muss mehr als :value Einträge haben.',
-        'file' => ':attribute muss größer als :value Kilobyte sein.',
-        'numeric' => ':attribute muss größer als :value sein.',
-        'string' => ':attribute muss länger als :value Zeichen sein.',
-    ],
-    'gte' => [
-        'array' => ':attribute muss mindestens :value Einträge haben.',
-        'file' => ':attribute muss mindestens :value Kilobyte groß sein.',
-        'numeric' => ':attribute muss mindestens :value sein.',
-        'string' => ':attribute muss mindestens :value Zeichen lang sein.',
-    ],
+    'gt'
+     => [
+         'array' => ':attribute muss mehr als :value Einträge haben.',
+         'file' => ':attribute muss größer als :value Kilobyte sein.',
+         'numeric' => ':attribute muss größer als :value sein.',
+         'string' => ':attribute muss länger als :value Zeichen sein.',
+     ],
+    'gte'
+     => [
+         'array' => ':attribute muss mindestens :value Einträge haben.',
+         'file' => ':attribute muss mindestens :value Kilobyte groß sein.',
+         'numeric' => ':attribute muss mindestens :value sein.',
+         'string' => ':attribute muss mindestens :value Zeichen lang sein.',
+     ],
     'hex_color' => ':attribute muss eine gültige hexadezimale Farbe sein.',
     'image' => ':attribute muss ein Bild sein.',
     'in' => 'Der ausgewählte Wert für :attribute ist ungültig.',
@@ -75,34 +78,38 @@ return [
     'json' => ':attribute muss eine gültige JSON-Zeichenkette sein.',
     'list' => ':attribute muss eine Liste sein.',
     'lowercase' => ':attribute muss in Kleinbuchstaben geschrieben sein.',
-    'lt' => [
-        'array' => ':attribute muss weniger als :value Einträge haben.',
-        'file' => ':attribute muss kleiner als :value Kilobyte sein.',
-        'numeric' => ':attribute muss kleiner als :value sein.',
-        'string' => ':attribute muss kürzer als :value Zeichen sein.',
-    ],
-    'lte' => [
-        'array' => ':attribute darf höchstens :value Einträge haben.',
-        'file' => ':attribute darf höchstens :value Kilobyte groß sein.',
-        'numeric' => ':attribute darf höchstens :value sein.',
-        'string' => ':attribute darf höchstens :value Zeichen lang sein.',
-    ],
+    'lt'
+     => [
+         'array' => ':attribute muss weniger als :value Einträge haben.',
+         'file' => ':attribute muss kleiner als :value Kilobyte sein.',
+         'numeric' => ':attribute muss kleiner als :value sein.',
+         'string' => ':attribute muss kürzer als :value Zeichen sein.',
+     ],
+    'lte'
+     => [
+         'array' => ':attribute darf höchstens :value Einträge haben.',
+         'file' => ':attribute darf höchstens :value Kilobyte groß sein.',
+         'numeric' => ':attribute darf höchstens :value sein.',
+         'string' => ':attribute darf höchstens :value Zeichen lang sein.',
+     ],
     'mac_address' => ':attribute muss eine gültige MAC-Adresse sein.',
-    'max' => [
-        'array' => ':attribute darf höchstens :max Einträge haben.',
-        'file' => ':attribute darf höchstens :max Kilobyte groß sein.',
-        'numeric' => ':attribute darf höchstens :max sein.',
-        'string' => 'Das Feld :attribute darf höchstens :max Zeichen enthalten.',
-    ],
+    'max'
+     => [
+         'array' => ':attribute darf höchstens :max Einträge haben.',
+         'file' => ':attribute darf höchstens :max Kilobyte groß sein.',
+         'numeric' => ':attribute darf höchstens :max sein.',
+         'string' => 'Das Feld :attribute darf höchstens :max Zeichen enthalten.',
+     ],
     'max_digits' => ':attribute darf höchstens :max Ziffern haben.',
     'mimes' => ':attribute muss eine Datei des Typs :values sein.',
     'mimetypes' => ':attribute muss eine Datei des Typs :values sein.',
-    'min' => [
-        'array' => ':attribute muss mindestens :min Einträge haben.',
-        'file' => ':attribute muss mindestens :min Kilobyte groß sein.',
-        'numeric' => ':attribute muss mindestens :min sein.',
-        'string' => 'Das Feld :attribute muss mindestens :min Zeichen enthalten.',
-    ],
+    'min'
+     => [
+         'array' => ':attribute muss mindestens :min Einträge haben.',
+         'file' => ':attribute muss mindestens :min Kilobyte groß sein.',
+         'numeric' => ':attribute muss mindestens :min sein.',
+         'string' => 'Das Feld :attribute muss mindestens :min Zeichen enthalten.',
+     ],
     'min_digits' => ':attribute muss mindestens :min Ziffern haben.',
     'missing' => ':attribute darf nicht vorhanden sein.',
     'missing_if' => ':attribute darf nicht vorhanden sein, wenn :other :value ist.',
@@ -113,13 +120,14 @@ return [
     'not_in' => 'Der ausgewählte Wert für :attribute ist ungültig.',
     'not_regex' => 'Das Format von :attribute ist ungültig.',
     'numeric' => ':attribute muss eine Zahl sein.',
-    'password' => [
-        'letters' => ':attribute muss mindestens einen Buchstaben enthalten.',
-        'mixed' => ':attribute muss mindestens einen Groß- und einen Kleinbuchstaben enthalten.',
-        'numbers' => ':attribute muss mindestens eine Zahl enthalten.',
-        'symbols' => ':attribute muss mindestens ein Sonderzeichen enthalten.',
-        'uncompromised' => ':attribute ist in einem Datenleck aufgetaucht. Bitte wähle ein anderes :attribute.',
-    ],
+    'password'
+     => [
+         'letters' => ':attribute muss mindestens einen Buchstaben enthalten.',
+         'mixed' => ':attribute muss mindestens einen Groß- und einen Kleinbuchstaben enthalten.',
+         'numbers' => ':attribute muss mindestens eine Zahl enthalten.',
+         'symbols' => ':attribute muss mindestens ein Sonderzeichen enthalten.',
+         'uncompromised' => ':attribute ist in einem Datenleck aufgetaucht. Bitte wähle ein anderes :attribute.',
+     ],
     'present' => ':attribute muss vorhanden sein.',
     'present_if' => ':attribute muss vorhanden sein, wenn :other :value ist.',
     'present_unless' => ':attribute muss vorhanden sein, außer :other ist :value.',
@@ -143,12 +151,13 @@ return [
     'required_without' => ':attribute ist erforderlich, wenn :values nicht vorhanden ist.',
     'required_without_all' => ':attribute ist erforderlich, wenn keiner der Werte :values vorhanden ist.',
     'same' => ':attribute muss mit :other übereinstimmen.',
-    'size' => [
-        'array' => ':attribute muss :size Einträge enthalten.',
-        'file' => ':attribute muss :size Kilobyte groß sein.',
-        'numeric' => ':attribute muss :size sein.',
-        'string' => ':attribute muss :size Zeichen lang sein.',
-    ],
+    'size'
+     => [
+         'array' => ':attribute muss :size Einträge enthalten.',
+         'file' => ':attribute muss :size Kilobyte groß sein.',
+         'numeric' => ':attribute muss :size sein.',
+         'string' => ':attribute muss :size Zeichen lang sein.',
+     ],
     'starts_with' => ':attribute muss mit einem der folgenden Werte beginnen: :values.',
     'string' => 'Das Feld :attribute muss ein Text sein.',
     'timezone' => ':attribute muss eine gültige Zeitzone sein.',
@@ -158,18 +167,20 @@ return [
     'url' => ':attribute muss eine gültige URL sein.',
     'ulid' => ':attribute muss eine gültige ULID sein.',
     'uuid' => ':attribute muss eine gültige UUID sein.',
-
-    'custom' => [],
-
-    'attributes' => [
-        'archived' => 'Archiviert',
-        'email' => 'E-Mail-Adresse',
-        'locale' => 'Sprache',
-        'name' => 'Name',
-        'opening_balance_cents' => 'Startsaldo',
-        'password' => 'Passwort',
-        'paypal_me_name' => 'PayPal.me-Name',
-        'per_page' => 'Seitengröße',
-        'username' => 'Benutzername',
-    ],
+    'custom'
+     => [
+     ],
+    'attributes'
+     => [
+         'archived' => 'Archiviert',
+         'email' => 'E-Mail-Adresse',
+         'locale' => 'Sprache',
+         'name' => 'Name',
+         'opening_balance_cents' => 'Startsaldo',
+         'password' => 'Passwort',
+         'paypal_me_name' => 'PayPal.me-Name',
+         'per_page' => 'Seitengröße',
+         'username' => 'Benutzername',
+         'remember' => 'Angemeldet bleiben',
+     ],
 ];

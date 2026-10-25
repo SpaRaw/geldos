@@ -146,6 +146,8 @@ final class RegisterUserTest extends TestCase
     #[DataProvider('nonAsciiEmails')]
     public function test_non_ascii_email_is_rejected(string $email): void
     {
+        // Guests get the Accept-Language locale; the HTTP test client sends English by default.
+        $this->withHeader('Accept-Language', 'de');
         $translator = $this->app->make('translator');
         $message = $translator->string('validation.ascii', ['attribute' => $translator->string('validation.attributes.email')]);
         self::assertNotSame('validation.ascii', $message, 'the translation must exist');
