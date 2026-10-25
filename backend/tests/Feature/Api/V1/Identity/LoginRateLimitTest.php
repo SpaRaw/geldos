@@ -27,6 +27,8 @@ final class LoginRateLimitTest extends TestCase
 
     private const string PASSWORD = 'correct-horse-battery';
 
+    private const string VICTIM = 'victim@example.test';
+
     #[Override]
     protected function setUp(): void
     {
@@ -77,15 +79,25 @@ final class LoginRateLimitTest extends TestCase
         $this->failedLogin(mb_strtolower($user->email))->assertTooManyRequests();
     }
 
+    public function test_the_bucket_follows_the_user_when_the_email_changes(): void
+    {
+        $user = $this->userWithPassword();
+        $this->failedLoginsFor($user->email, 5);
+
+        $user->forceFill(['email' => 'renamed@example.test'])->save();
+
+        $this->failedLogin('renamed@example.test')->assertTooManyRequests();
+    }
+
     /**
-     * MySQL's utf8mb4_unicode_ci collation matches all of these to `victim@example.test`, but each one
-     * would get its own rate limit bucket. The login must reject them before it checks any credentials.
+     * MySQL's utf8mb4_unicode_ci collation matches all of these to `victim@example.test`, so the login would
+     * authenticate the victim under any of them. They must count against the victim's bucket.
      *
      * @return iterable<string, array{string}>
      */
     public static function collationEquivalentVariants(): iterable
     {
-        $base = 'victim@example.test';
+        $base = self::VICTIM;
 
         for ($position = 1; $position <= 7; ++$position) {
             yield "combining grapheme joiner at position {$position}" => [mb_substr($base, 0, $position) . "\u{034F}" . mb_substr($base, $position)];
@@ -104,29 +116,31 @@ final class LoginRateLimitTest extends TestCase
         yield 'uppercase accent' => ['VÍCTIM@example.test'];
     }
 
+    /**
+     * Whether the variant reaches the victim depends on the collation (MySQL: yes, SQLite: no). Either way the
+     * correct password under a variant must not get a fresh bucket and log in.
+     */
     #[DataProvider('collationEquivalentVariants')]
-    public function test_collation_equivalent_variants_are_rejected_instead_of_getting_a_fresh_bucket(string $variant): void
+    public function test_a_variant_of_the_victims_email_never_gets_a_fresh_bucket(string $variant): void
     {
-        $this->userWithPassword();
+        User::factory()->createOne(['email' => self::VICTIM, 'password' => self::PASSWORD]);
+        $this->failedLoginsFor(self::VICTIM, 5);
 
-        $this->failedLogin($variant)
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['email' => $this->asciiMessage()]);
+        $response = $this->postJson(self::URL, ['email' => $variant, 'password' => self::PASSWORD]);
 
+        User::query()->where('email', $variant)->exists()
+            ? $response->assertTooManyRequests()
+            : $response->assertUnprocessable();
         $this->assertGuest();
     }
 
-    #[DataProvider('collationEquivalentVariants')]
-    public function test_the_correct_password_does_not_log_in_under_a_variant(string $variant): void
+    public function test_a_user_with_a_non_ascii_email_can_log_in(): void
     {
-        // Stored as typed, like the database would match it with a case and accent insensitive collation.
-        $user = User::factory()->createOne(['email' => $variant, 'password' => self::PASSWORD]);
+        $user = User::factory()->createOne(['email' => 'jürgen@example.test', 'password' => self::PASSWORD]);
 
-        $this->successfulLogin($user)
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['email' => $this->asciiMessage()]);
+        $this->successfulLogin($user)->assertNoContent();
 
-        $this->assertGuest();
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_other_emails_are_not_throttled(): void
@@ -154,15 +168,6 @@ final class LoginRateLimitTest extends TestCase
         }
 
         $this->postJson(self::URL, ['email' => ['a@example.test'], 'password' => 'x'])->assertTooManyRequests();
-    }
-
-    private function asciiMessage(): string
-    {
-        $translator = $this->app->make('translator');
-        $message = $translator->string('validation.ascii', ['attribute' => $translator->string('validation.attributes.email')]);
-        self::assertNotSame('validation.ascii', $message, 'the translation must exist');
-
-        return $message;
     }
 
     private function userWithPassword(): User
