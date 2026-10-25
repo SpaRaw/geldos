@@ -37,6 +37,14 @@ final class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * @return HasMany<SavingsGoal, $this>
+     */
+    public function savingsGoals(): HasMany
+    {
+        return $this->hasMany(SavingsGoal::class);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array{email_verified_at: 'datetime', password: 'hashed'}

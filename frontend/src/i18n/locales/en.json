@@ -30,5 +30,14 @@
       "negative": "The amount must not be negative.",
       "tooLarge": "The amount is too large."
     }
+  },
+  "common": {
+    "close": "Close"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again."
+  },
+  "notifications": {
+    "label": "Notifications"
   }
 }

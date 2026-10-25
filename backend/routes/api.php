@@ -22,6 +22,15 @@ use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use App\Http\Controllers\Api\V1\Identity\ResendVerificationController;
 use App\Http\Controllers\Api\V1\Identity\VerifyEmailController;
+use App\Http\Controllers\Api\V1\Notifications\ListNotificationsController;
+use App\Http\Controllers\Api\V1\Notifications\MarkAllNotificationsReadController;
+use App\Http\Controllers\Api\V1\Notifications\MarkNotificationReadController;
+use App\Http\Controllers\Api\V1\Notifications\UnreadNotificationCountController;
+use App\Http\Controllers\Api\V1\Savings\CreateSavingsGoalController;
+use App\Http\Controllers\Api\V1\Savings\DeleteSavingsGoalController;
+use App\Http\Controllers\Api\V1\Savings\ListSavingsGoalsController;
+use App\Http\Controllers\Api\V1\Savings\ShowSavingsGoalController;
+use App\Http\Controllers\Api\V1\Savings\UpdateSavingsGoalController;
 use App\Http\RateLimiting\LoginRateLimit;
 use Illuminate\Support\Facades\Route;
 
@@ -75,8 +84,40 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                     ->middleware('throttle:30,1,friend-link-preview')
                     ->name('preview');
             });
+        Route::get('/savings-goals', ListSavingsGoalsController::class)->name('savings-goals.index');
+        Route::post('/savings-goals', CreateSavingsGoalController::class)->name('savings-goals.store');
+        Route::get('/savings-goals/{savingsGoal}', ShowSavingsGoalController::class)
+            ->whereNumber('savingsGoal')
+            ->can('view', 'savingsGoal')
+            ->name('savings-goals.show');
+        Route::patch('/savings-goals/{savingsGoal}', UpdateSavingsGoalController::class)
+            ->whereNumber('savingsGoal')
+            ->can('update', 'savingsGoal')
+            ->name('savings-goals.update');
+        Route::delete('/savings-goals/{savingsGoal}', DeleteSavingsGoalController::class)
+            ->whereNumber('savingsGoal')
+            ->can('delete', 'savingsGoal')
+            ->name('savings-goals.destroy');
+
+        Route::prefix('friend-link')->name('friend-link.')->group(static function (): void {
+            Route::get('/', ShowFriendLinkController::class)->name('show');
+            Route::post('/regenerate', RegenerateFriendLinkController::class)
+                ->middleware('throttle:10,1,friend-link-regenerate')
+                ->name('regenerate');
+            Route::get('/{token}', PreviewFriendLinkController::class)
+                ->where('token', FriendToken::PATTERN)
+                ->middleware('throttle:30,1,friend-link-preview')
+                ->name('preview');
         });
 
+        Route::prefix('notifications')->name('notifications.')->group(static function (): void {
+            Route::get('/', ListNotificationsController::class)->name('index');
+            Route::get('/unread-count', UnreadNotificationCountController::class)->name('unread-count');
+            Route::post('/read-all', MarkAllNotificationsReadController::class)->name('read-all');
+            Route::post('/{notification}/read', MarkNotificationReadController::class)
+                ->whereUuid('notification')
+                ->name('read');
+        });
         Route::get('/friends', ListFriendsController::class)->name('friends.index');
         Route::get('/friend-requests', ListFriendRequestsController::class)->name('friend-requests.index');
         Route::post('/friend-requests', SendFriendRequestController::class)
