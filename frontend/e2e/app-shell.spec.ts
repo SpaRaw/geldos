@@ -1,5 +1,11 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { signUp } from "./session.ts";
+
+test.beforeEach(async ({ page }) => {
+  await signUp(page);
+});
+
 const labels = [
   "Übersicht",
   "Konten",
@@ -74,6 +80,10 @@ test.describe("mobile shell", () => {
 
   test("lets keyboard users skip the navigation", async ({ page }) => {
     await page.goto("/");
+    // The shell renders once the session check is done; Tab before that finds no skip link.
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Übersicht" }),
+    ).toBeVisible();
 
     await page.keyboard.press("Tab");
     await expect(
@@ -117,13 +127,16 @@ test.describe("touch targets", () => {
     }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/");
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Übersicht" }),
+      ).toBeVisible();
 
       const controls = [
         ...(await page.getByRole("banner").getByRole("button").all()),
         ...(await mainNav(page).getByRole("link").all()),
       ];
 
-      expect(controls).toHaveLength(2 + labels.length);
+      expect(controls).toHaveLength(3 + labels.length);
       for (const control of controls) {
         expect((await boxOf(control)).height).toBeGreaterThanOrEqual(
           minTouchTarget,

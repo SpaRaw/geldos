@@ -1,0 +1,42 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { LogOut } from "lucide-react";
+import type { JSX } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { logout } from "@/features/identity/api";
+import { currentUserKey } from "@/features/identity/queries";
+
+/** Ends the session, drops every cached query (no data of the old user stays) and shows the login page. */
+export function LogoutButton(): JSX.Element {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const mutation = useMutation({
+    mutationFn: logout,
+    onSuccess: async () => {
+      queryClient.clear();
+      queryClient.setQueryData(currentUserKey, null);
+      await navigate("/login", { replace: true });
+    },
+    onError: () => {
+      toast.error(t("errors.generic"));
+    },
+  });
+
+  return (
+    <Button
+      variant="ghost"
+      className="min-h-11 min-w-11"
+      disabled={mutation.isPending}
+      onClick={() => {
+        mutation.mutate();
+      }}
+    >
+      <LogOut aria-hidden="true" />
+      <span className="sr-only sm:not-sr-only">{t("identity.logout")}</span>
+    </Button>
+  );
+}

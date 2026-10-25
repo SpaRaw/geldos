@@ -32,12 +32,54 @@
     }
   },
   "common": {
-    "close": "Close"
+    "close": "Close",
+    "retry": "Try again",
+    "loading": "Loading"
   },
   "errors": {
     "generic": "Something went wrong. Please try again."
   },
   "notifications": {
     "label": "Notifications"
+  },
+  "identity": {
+    "login": {
+      "title": "Log in",
+      "submit": "Log in",
+      "toRegister": "No account yet? Register",
+      "twoFactorUnavailable": "Two-factor login is not supported here yet."
+    },
+    "register": {
+      "title": "Create account",
+      "submit": "Register",
+      "toLogin": "Already have an account? Log in",
+      "passwordHint": "At least 10 characters."
+    },
+    "fields": {
+      "username": "Username",
+      "email": "Email address",
+      "password": "Password",
+      "passwordConfirmation": "Repeat password",
+      "remember": "Stay logged in"
+    },
+    "validation": {
+      "usernameRequired": "Enter a username.",
+      "usernameTooShort": "The username needs at least 3 characters.",
+      "usernameTooLong": "The username must not exceed 30 characters.",
+      "usernameInvalid": "Use letters, digits, dot, underscore and hyphen only.",
+      "emailRequired": "Enter an email address.",
+      "emailInvalid": "Enter a valid email address.",
+      "emailTooLong": "The email address must not exceed 255 characters.",
+      "passwordRequired": "Enter a password.",
+      "passwordTooShort": "The password needs at least 10 characters.",
+      "passwordTooLong": "The password must not exceed 255 characters.",
+      "passwordMismatch": "The passwords do not match."
+    },
+    "rateLimit": {
+      "wait": "Too many attempts. Please wait a moment and try again.",
+      "waitSeconds": "Too many attempts. Please try again in {{seconds}} seconds."
+    },
+    "sessionError": "Could not check your session. Please check your connection.",
+    "logout": "Log out"
   }
 }

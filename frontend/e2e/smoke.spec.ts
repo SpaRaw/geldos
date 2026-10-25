@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+import { signUp } from "./session.ts";
+
+test.beforeEach(async ({ page }) => {
+  await signUp(page);
+});
+
 test("the installable app shell loads from Laravel", async ({ page }) => {
   await page.goto("/");
 

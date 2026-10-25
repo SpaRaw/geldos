@@ -1,5 +1,11 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { signUp } from "./session.ts";
+
+test.beforeEach(async ({ page }) => {
+  await signUp(page);
+});
+
 function switcher(page: Page): Locator {
   return page
     .getByRole("banner")
