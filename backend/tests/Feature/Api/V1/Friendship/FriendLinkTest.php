@@ -10,8 +10,8 @@ use App\Actions\Friendship\RegenerateFriendLinkAction;
 use App\Domain\Friendship\Exceptions\FriendLinkNotFound;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
 use App\Domain\Friendship\FriendToken;
-use App\Domain\Identity\Locale;
 use App\Domain\Friendship\FriendTokenHasher;
+use App\Domain\Identity\Locale;
 use App\Http\Controllers\Api\V1\Friendship\PreviewFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\RegenerateFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
@@ -27,6 +27,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionParameter;
+use SensitiveParameter;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
@@ -342,6 +344,13 @@ final class FriendLinkTest extends TestCase
             '/\Aselect [`"]id[`"], [`"]username[`"] from /',
             $lookups[0],
         );
+    }
+
+    public function test_the_preview_token_is_hidden_from_stack_traces(): void
+    {
+        $token = new ReflectionParameter([PreviewFriendLinkController::class, '__invoke'], 'token');
+
+        self::assertCount(1, $token->getAttributes(SensitiveParameter::class));
     }
 
     public function test_unknown_tokens_are_not_reported_to_the_log(): void

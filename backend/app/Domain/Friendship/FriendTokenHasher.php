@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Friendship;
 
 use InvalidArgumentException;
+use LogicException;
 use SensitiveParameter;
 
 /**
@@ -19,6 +20,26 @@ final readonly class FriendTokenHasher
     private const string PURPOSE = 'geldos:friend-token-lookup';
 
     private function __construct(#[SensitiveParameter] private string $key) {}
+
+    /**
+     * Keeps the key out of `print_r` and `var_dump`.
+     *
+     * @return array{key: string}
+     */
+    public function __debugInfo(): array
+    {
+        return ['key' => '[hidden]'];
+    }
+
+    /**
+     * The key must not end up in a cache, queue payload or session.
+     *
+     * @return never-returns
+     */
+    public function __serialize(): array
+    {
+        throw new LogicException('The friend token hasher holds a secret key and cannot be serialized.');
+    }
 
     public static function fromAppKey(#[SensitiveParameter] string $appKey): self
     {

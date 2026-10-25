@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Friendship;
 
 use InvalidArgumentException;
+use SensitiveParameter;
 
 /**
  * Secret that identifies a user's friend link instead of their id.
@@ -20,7 +21,7 @@ final readonly class FriendToken
 
     private const int BYTES = 32;
 
-    public function __construct(public string $value)
+    public function __construct(#[SensitiveParameter] public string $value)
     {
         if (preg_match('/\A' . self::PATTERN . '\z/', $value) !== 1) {
             throw new InvalidArgumentException('A friend token is 43 base64url characters.');

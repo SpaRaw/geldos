@@ -7,6 +7,7 @@ namespace Tests\Unit\Domain\Friendship;
 use App\Domain\Friendship\FriendToken;
 use App\Domain\Friendship\FriendTokenHasher;
 use InvalidArgumentException;
+use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -62,6 +63,26 @@ final class FriendTokenHasherTest extends TestCase
             FriendTokenHasher::fromAppKey(self::APP_KEY)->hash($token),
             FriendTokenHasher::fromAppKey('base64:ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=')->hash($token),
         );
+    }
+
+    public function test_dumping_the_hasher_does_not_show_the_key(): void
+    {
+        $hasher = FriendTokenHasher::fromAppKey(self::APP_KEY);
+        $purposeKey = hash_hmac('sha256', 'geldos:friend-token-lookup', self::APP_KEY, true);
+
+        self::assertStringNotContainsString($purposeKey, print_r($hasher, true));
+        ob_start();
+        var_dump($hasher);
+        $dump = ob_get_clean();
+        self::assertIsString($dump);
+        self::assertStringNotContainsString($purposeKey, $dump);
+    }
+
+    public function test_the_hasher_cannot_be_serialized(): void
+    {
+        $this->expectException(LogicException::class);
+
+        serialize(FriendTokenHasher::fromAppKey(self::APP_KEY));
     }
 
     public function test_an_empty_app_key_is_refused(): void
