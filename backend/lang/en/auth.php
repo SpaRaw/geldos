@@ -13,6 +13,7 @@ return [
         'action' => 'Reset password',
         'expiry' => 'This link expires in :count minutes.',
         'ignore' => 'If you did not request a password reset, no further action is needed.',
+    ],
     'verify_email' => [
         'subject' => 'Verify your email address',
         'greeting' => 'Hello :username,',

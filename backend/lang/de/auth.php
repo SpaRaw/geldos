@@ -13,6 +13,7 @@ return [
         'action' => 'Passwort zurücksetzen',
         'expiry' => 'Dieser Link läuft in :count Minuten ab.',
         'ignore' => 'Falls du das nicht angefordert hast, ist keine weitere Aktion nötig.',
+    ],
     'verify_email' => [
         'subject' => 'Bestätige deine E-Mail-Adresse',
         'greeting' => 'Hallo :username,',
