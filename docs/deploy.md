@@ -32,4 +32,4 @@ No HTTP route runs migrations. Instead:
 2. Upload an empty file to `backend/storage/app/deploy/migrate.flag` (create the `deploy/` folder if missing).
 3. Within a minute the scheduler runs `deploy:migrate`: it deletes the flag, then runs `php artisan migrate --force`.
 
-Without the flag the command does nothing. The flag is deleted before the migration starts, so a failing migration does not retry every minute; check `storage/logs/` and upload a new flag after fixing it.
+Without the flag the command does nothing. The flag is deleted before the migration starts, so a failing migration does not retry every minute; read `backend/storage/logs/deploy-migrate.log` (output of every `deploy:migrate` run) and upload a new flag after fixing it.

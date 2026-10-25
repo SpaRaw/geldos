@@ -68,6 +68,9 @@ final class DeployMigrateCommandTest extends TestCase
         self::assertStringContainsString('--stop-when-empty', (string) $queue->command);
         self::assertStringContainsString('--max-time=50', (string) $queue->command);
         self::assertTrue($queue->withoutOverlapping);
+        self::assertSame(2, $migrate->expiresAt);
+        self::assertSame(2, $queue->expiresAt);
+        self::assertSame(storage_path('logs/deploy-migrate.log'), $migrate->output);
     }
 
     public function test_no_http_route_triggers_migrations(): void

@@ -24,7 +24,11 @@ final class DeployMigrate extends Command
         }
 
         // Delete first: a failing migration must not re-run every minute.
-        File::delete($flag);
+        if (!File::delete($flag)) {
+            $this->error('Cannot delete deploy flag, skipping migration.');
+
+            return self::FAILURE;
+        }
 
         return $this->call('migrate', ['--force' => true]);
     }
