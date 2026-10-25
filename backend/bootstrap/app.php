@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Domain\Accounts\Exceptions\MainAccountCannotBeArchived;
+use App\Domain\Friendship\Exceptions\AlreadyFriends;
 use App\Domain\Friendship\Exceptions\FriendLinkNotFound;
+use App\Domain\Friendship\Exceptions\FriendRequestPending;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use Illuminate\Foundation\Application;
@@ -61,6 +63,18 @@ return Application::configure(basePath: \dirname(__DIR__))
             OwnFriendLink::class,
             static fn(): ValidationException => ValidationException::withMessages([
                 'token' => __('friendship.own_link'),
+            ]),
+        );
+        $exceptions->map(
+            AlreadyFriends::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'token' => __('friendship.already_friends'),
+            ]),
+        );
+        $exceptions->map(
+            FriendRequestPending::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'token' => __('friendship.request_pending'),
             ]),
         );
     })->create();
