@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Api\V1\Accounts;
 
 use App\Actions\Accounts\RenameAccountAction;
+use App\Domain\Identity\Locale;
 use App\Http\Controllers\Api\V1\Accounts\RenameAccountController;
 use App\Http\Requests\Api\V1\Accounts\RenameAccountRequest;
 use App\Http\Resources\Api\V1\Accounts\AccountResource;
@@ -113,9 +114,8 @@ final class RenameAccountTest extends TestCase
     public function test_unknown_accounts_are_not_found_without_leaking_model_details(): void
     {
         config(['app.debug' => false]);
-        $this->app->setLocale('en');
 
-        $this->actingAs(User::factory()->createOne())
+        $this->actingAs(User::factory()->createOne(['locale' => Locale::En]))
             ->patchJson('/api/v1/accounts/999999', ['name' => 'Neu'])
             ->assertNotFound()
             ->assertExactJson(['message' => 'Not found.']);

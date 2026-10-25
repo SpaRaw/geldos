@@ -6,6 +6,7 @@ namespace Tests\Feature\Api\V1\Accounts;
 
 use App\Actions\Accounts\ArchiveAccountAction;
 use App\Domain\Accounts\Exceptions\MainAccountCannotBeArchived;
+use App\Domain\Identity\Locale;
 use App\Http\Controllers\Api\V1\Accounts\ArchiveAccountController;
 use App\Http\Resources\Api\V1\Accounts\AccountResource;
 use App\Models\Account;
@@ -77,8 +78,7 @@ final class ArchiveAccountTest extends TestCase
 
     public function test_the_main_account_cannot_be_archived(): void
     {
-        $this->app->setLocale('en');
-        $user = User::factory()->createOne();
+        $user = User::factory()->createOne(['locale' => Locale::En]);
         $main = Account::factory()->for($user)->main()->createOne();
 
         $this->actingAs($user)
@@ -94,8 +94,7 @@ final class ArchiveAccountTest extends TestCase
 
     public function test_the_main_account_error_is_translated(): void
     {
-        $this->app->setLocale('de');
-        $user = User::factory()->createOne();
+        $user = User::factory()->createOne(['locale' => Locale::De]);
         $main = Account::factory()->for($user)->main()->createOne();
 
         $this->actingAs($user)
@@ -130,9 +129,8 @@ final class ArchiveAccountTest extends TestCase
     public function test_unknown_accounts_are_not_found_without_leaking_model_details(): void
     {
         config(['app.debug' => false]);
-        $this->app->setLocale('en');
 
-        $this->actingAs(User::factory()->createOne())
+        $this->actingAs(User::factory()->createOne(['locale' => Locale::En]))
             ->postJson('/api/v1/accounts/999999/archive')
             ->assertNotFound()
             ->assertExactJson(['message' => 'Not found.']);
@@ -141,9 +139,8 @@ final class ArchiveAccountTest extends TestCase
     public function test_the_not_found_message_is_translated(): void
     {
         config(['app.debug' => false]);
-        $this->app->setLocale('de');
 
-        $this->actingAs(User::factory()->createOne())
+        $this->actingAs(User::factory()->createOne(['locale' => Locale::De]))
             ->postJson('/api/v1/accounts/999999/archive')
             ->assertNotFound()
             ->assertExactJson(['message' => 'Nicht gefunden.']);

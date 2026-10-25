@@ -6,6 +6,7 @@ namespace Tests\Feature\Api\V1\Identity;
 
 use App\Actions\Accounts\CreateMainAccountAction;
 use App\Actions\Identity\RegisterUserAction;
+use App\Domain\Identity\Locale;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use App\Http\Requests\Api\V1\Identity\RegisterRequest;
 use App\Http\Resources\Api\V1\Identity\UserResource;
@@ -66,7 +67,7 @@ final class RegisterUserTest extends TestCase
 
     public function test_registration_creates_exactly_one_main_account(): void
     {
-        app()->setLocale('en');
+        $this->withHeader('Accept-Language', 'en');
 
         $this->postJson(self::URL, self::validPayload())->assertCreated();
 
@@ -79,7 +80,7 @@ final class RegisterUserTest extends TestCase
 
     public function test_main_account_name_follows_the_request_locale(): void
     {
-        app()->setLocale('de');
+        $this->withHeader('Accept-Language', 'de');
 
         $this->postJson(self::URL, self::validPayload())->assertCreated();
 
@@ -104,11 +105,11 @@ final class RegisterUserTest extends TestCase
 
     public function test_the_registered_main_account_cannot_be_archived(): void
     {
-        app()->setLocale('en');
         $this->postJson(self::URL, self::validPayload())->assertCreated();
         $main = Account::query()->sole();
-        // Account routes need a verified email.
+        // Account routes need a verified email; the signed-in user's locale picks the language.
         $user = User::query()->sole();
+        $user->locale = Locale::En;
         $user->markEmailAsVerified();
         $this->actingAs($user);
 
@@ -205,6 +206,8 @@ final class RegisterUserTest extends TestCase
     #[DataProvider('nonAsciiEmails')]
     public function test_non_ascii_email_is_rejected(string $email): void
     {
+        // Symfony's Request::create (used by the test client) defaults Accept-Language to en-us, so ask for German explicitly.
+        $this->withHeader('Accept-Language', 'de');
         $translator = $this->app->make('translator');
         $message = $translator->string('validation.ascii', ['attribute' => $translator->string('validation.attributes.email')]);
         self::assertNotSame('validation.ascii', $message, 'the translation must exist');
@@ -304,7 +307,7 @@ final class RegisterUserTest extends TestCase
 
     public function test_validation_messages_are_english(): void
     {
-        app()->setLocale('en');
+        $this->withHeader('Accept-Language', 'en');
 
         $this->postJson(self::URL, [...self::validPayload(), 'username' => null])
             ->assertUnprocessable()
@@ -318,7 +321,7 @@ final class RegisterUserTest extends TestCase
 
     public function test_validation_messages_are_german(): void
     {
-        app()->setLocale('de');
+        $this->withHeader('Accept-Language', 'de');
 
         $this->postJson(self::URL, [...self::validPayload(), 'username' => null])
             ->assertUnprocessable()
