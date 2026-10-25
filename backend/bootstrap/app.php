@@ -9,6 +9,7 @@ use App\Domain\Friendship\Exceptions\FriendRequestPending;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\EnsureEmailIsVerified;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;

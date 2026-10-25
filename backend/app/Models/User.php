@@ -8,6 +8,9 @@ namespace App\Models;
 use App\Domain\Identity\Locale;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Translation\HasLocalePreference;
+use App\Notifications\VerifyEmailNotification;
+use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -45,6 +48,11 @@ final class User extends Authenticatable implements HasLocalePreference
     public function accounts(): HasMany
     {
         return $this->hasMany(Account::class);
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerifyEmailNotification());
     }
 
     /**
