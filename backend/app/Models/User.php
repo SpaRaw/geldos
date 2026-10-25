@@ -41,10 +41,10 @@ final class User extends Authenticatable
     {
         SendPasswordResetNotification::dispatch($this, $token);
     }
-      /**
+
+    /**
      * @return HasMany<SavingsGoal, $this>
      */
-      
     public function savingsGoals(): HasMany
     {
         return $this->hasMany(SavingsGoal::class);
