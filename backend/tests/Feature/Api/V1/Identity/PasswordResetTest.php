@@ -16,6 +16,7 @@ use App\Notifications\PasswordResetLink;
 use App\Providers\AppServiceProvider;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
@@ -89,6 +90,21 @@ final class PasswordResetTest extends TestCase
         $this->postJson(self::FORGOT, ['email' => 'max@example.com'])->assertStatus(202);
 
         Queue::assertPushed(SendPasswordResetNotification::class);
+    }
+
+    public function test_queued_job_payload_is_encrypted_so_the_token_is_not_stored_in_plaintext(): void
+    {
+        config()->set('queue.default', 'database');
+        User::factory()->create(['email' => 'max@example.com']);
+
+        $this->postJson(self::FORGOT, ['email' => 'max@example.com'])->assertStatus(202);
+
+        $payload = DB::table('jobs')->value('payload');
+        self::assertIsString($payload);
+        $command = data_get(json_decode($payload, true, flags: JSON_THROW_ON_ERROR), 'data.command');
+        self::assertIsString($command);
+        self::assertStringNotContainsString('SendPasswordResetNotification', $command);
+        self::assertStringNotContainsString('token', $command);
     }
 
     public function test_reset_token_lifetime_is_60_minutes(): void

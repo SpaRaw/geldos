@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\SerializesModels;
@@ -16,7 +17,7 @@ use SensitiveParameter;
  * Sends the reset mail off the request. A mail transport error or slow SMTP then cannot change the
  * response of the forgot-password endpoint (always 202, no timing difference for unknown emails).
  */
-final class SendPasswordResetNotification implements ShouldQueue
+final class SendPasswordResetNotification implements ShouldBeEncrypted, ShouldQueue
 {
     use Dispatchable;
     use Queueable;
