@@ -4,4 +4,14 @@ declare(strict_types=1);
 
 return [
     'failed' => 'These credentials do not match our records.',
+    'reset_link_sent' => 'If an account with this email exists, a reset link is on its way.',
+    'reset_failed' => 'This password reset link is invalid or has expired.',
+    'reset_mail' => [
+        'subject' => 'Reset your Geldos password',
+        'greeting' => 'Hello!',
+        'intro' => 'You are receiving this email because we got a password reset request for your account.',
+        'action' => 'Reset password',
+        'expiry' => 'This link expires in :count minutes.',
+        'ignore' => 'If you did not request a password reset, no further action is needed.',
+    ],
 ];
