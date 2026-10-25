@@ -1,0 +1,297 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Api\V1\Friendship;
+
+use App\Actions\Friendship\AcceptFriendRequestAction;
+use App\Actions\Friendship\DeclineFriendRequestAction;
+use App\Actions\Friendship\ListFriendRequestsAction;
+use App\Actions\Friendship\ListFriendsAction;
+use App\Actions\Friendship\SendFriendRequestAction;
+use App\Domain\Friendship\Exceptions\AlreadyFriends;
+use App\Domain\Friendship\Exceptions\FriendRequestPending;
+use App\Domain\Friendship\FriendToken;
+use App\Http\Controllers\Api\V1\Friendship\AcceptFriendRequestController;
+use App\Http\Controllers\Api\V1\Friendship\DeclineFriendRequestController;
+use App\Http\Controllers\Api\V1\Friendship\ListFriendRequestsController;
+use App\Http\Controllers\Api\V1\Friendship\ListFriendsController;
+use App\Http\Controllers\Api\V1\Friendship\SendFriendRequestController;
+use App\Http\Requests\Api\V1\Friendship\ListFriendsRequest;
+use App\Http\Requests\Api\V1\Friendship\SendFriendRequestRequest;
+use App\Http\Resources\Api\V1\Friendship\FriendRequestResource;
+use App\Http\Resources\Api\V1\Friendship\FriendResource;
+use App\Models\Friendship;
+use App\Models\User;
+use App\Policies\FriendshipPolicy;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\TestCase;
+
+#[CoversClass(SendFriendRequestController::class)]
+#[CoversClass(AcceptFriendRequestController::class)]
+#[CoversClass(DeclineFriendRequestController::class)]
+#[CoversClass(ListFriendsController::class)]
+#[CoversClass(ListFriendRequestsController::class)]
+#[CoversClass(SendFriendRequestAction::class)]
+#[CoversClass(AcceptFriendRequestAction::class)]
+#[CoversClass(DeclineFriendRequestAction::class)]
+#[CoversClass(ListFriendsAction::class)]
+#[CoversClass(ListFriendRequestsAction::class)]
+#[CoversClass(SendFriendRequestRequest::class)]
+#[CoversClass(ListFriendsRequest::class)]
+#[CoversClass(FriendRequestResource::class)]
+#[CoversClass(FriendResource::class)]
+#[CoversClass(FriendshipPolicy::class)]
+#[CoversClass(AlreadyFriends::class)]
+#[CoversClass(FriendRequestPending::class)]
+#[CoversClass(Friendship::class)]
+final class FriendRequestTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guests_are_rejected_everywhere(): void
+    {
+        $this->postJson('/api/v1/friend-requests', [])->assertUnauthorized();
+        $this->getJson('/api/v1/friend-requests')->assertUnauthorized();
+        $this->getJson('/api/v1/friends')->assertUnauthorized();
+        $this->postJson('/api/v1/friend-requests/1/accept')->assertUnauthorized();
+        $this->postJson('/api/v1/friend-requests/1/decline')->assertUnauthorized();
+    }
+
+    public function test_opening_a_link_creates_a_pending_request(): void
+    {
+        $owner = $this->userWithToken($token = FriendToken::generate()->value);
+        $visitor = User::factory()->createOne();
+
+        $response = $this->actingAs($visitor)->postJson('/api/v1/friend-requests', ['token' => $token]);
+
+        $response->assertCreated()
+            ->assertJsonPath('data.status', 'pending')
+            ->assertJsonPath('data.user.id', $owner->id)
+            ->assertJsonPath('data.user.username', $owner->username)
+            ->assertJsonMissingPath('data.user.email')
+            ->assertJsonMissingPath('data.user.friend_token');
+        $row = Friendship::query()->sole();
+        self::assertSame($visitor->id, $row->requester_id);
+        self::assertSame(min($owner->id, $visitor->id), $row->user_low_id);
+        self::assertSame(max($owner->id, $visitor->id), $row->user_high_id);
+        self::assertSame('pending', $row->status->value);
+        self::assertNull($row->accepted_at);
+    }
+
+    public function test_token_is_required_and_must_look_like_a_token(): void
+    {
+        $user = User::factory()->createOne();
+
+        $this->actingAs($user)->postJson('/api/v1/friend-requests', [])
+            ->assertUnprocessable()->assertJsonValidationErrors('token');
+        $this->actingAs($user)->postJson('/api/v1/friend-requests', ['token' => 'short'])
+            ->assertUnprocessable()->assertJsonValidationErrors('token');
+        $this->actingAs($user)->postJson('/api/v1/friend-requests', ['token' => ['x']])
+            ->assertUnprocessable()->assertJsonValidationErrors('token');
+    }
+
+    public function test_unknown_token_is_404(): void
+    {
+        $this->actingAs(User::factory()->createOne())
+            ->postJson('/api/v1/friend-requests', ['token' => FriendToken::generate()->value])
+            ->assertNotFound();
+        self::assertSame(0, Friendship::query()->count());
+    }
+
+    public function test_own_token_is_422(): void
+    {
+        $user = $this->userWithToken($token = FriendToken::generate()->value);
+
+        $this->actingAs($user)->postJson('/api/v1/friend-requests', ['token' => $token])
+            ->assertUnprocessable()->assertJsonValidationErrors('token');
+        self::assertSame(0, Friendship::query()->count());
+    }
+
+    public function test_already_friends_is_422(): void
+    {
+        $owner = $this->userWithToken($token = FriendToken::generate()->value);
+        $visitor = User::factory()->createOne();
+        Friendship::factory()->between($owner, $visitor)->accepted()->create();
+
+        $this->actingAs($visitor)->postJson('/api/v1/friend-requests', ['token' => $token])
+            ->assertUnprocessable()->assertJsonValidationErrors('token');
+        self::assertSame(1, Friendship::query()->count());
+    }
+
+    public function test_pending_request_in_either_direction_is_422(): void
+    {
+        $owner = $this->userWithToken($token = FriendToken::generate()->value);
+        $visitor = User::factory()->createOne();
+        $existing = Friendship::factory()->between($owner, $visitor)->requestedBy($visitor)->create();
+
+        $this->actingAs($visitor)->postJson('/api/v1/friend-requests', ['token' => $token])
+            ->assertUnprocessable()->assertJsonValidationErrors('token');
+
+        $existing->update(['requester_id' => $owner->id]);
+        $this->actingAs($visitor)->postJson('/api/v1/friend-requests', ['token' => $token])
+            ->assertUnprocessable()->assertJsonValidationErrors('token');
+        self::assertSame(1, Friendship::query()->count());
+    }
+
+    public function test_accept_by_addressee_makes_friends(): void
+    {
+        $requester = User::factory()->createOne();
+        $addressee = User::factory()->createOne();
+        $request = Friendship::factory()->between($requester, $addressee)->requestedBy($requester)->create();
+
+        $this->actingAs($addressee)->postJson("/api/v1/friend-requests/{$request->id}/accept")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'accepted')
+            ->assertJsonPath('data.user.id', $requester->id);
+
+        $request->refresh();
+        self::assertSame('accepted', $request->status->value);
+        self::assertNotNull($request->accepted_at);
+    }
+
+    public function test_requester_cannot_accept_or_decline_own_request(): void
+    {
+        $requester = User::factory()->createOne();
+        $request = Friendship::factory()->between($requester, User::factory()->createOne())->requestedBy($requester)->create();
+
+        $this->actingAs($requester)->postJson("/api/v1/friend-requests/{$request->id}/accept")->assertForbidden();
+        $this->actingAs($requester)->postJson("/api/v1/friend-requests/{$request->id}/decline")->assertForbidden();
+        self::assertSame('pending', $request->refresh()->status->value);
+    }
+
+    public function test_third_party_cannot_accept_or_decline(): void
+    {
+        $requester = User::factory()->createOne();
+        $request = Friendship::factory()->between($requester, User::factory()->createOne())->requestedBy($requester)->create();
+        $stranger = User::factory()->createOne();
+
+        $this->actingAs($stranger)->postJson("/api/v1/friend-requests/{$request->id}/accept")->assertForbidden();
+        $this->actingAs($stranger)->postJson("/api/v1/friend-requests/{$request->id}/decline")->assertForbidden();
+        self::assertSame(1, Friendship::query()->count());
+    }
+
+    public function test_an_accepted_friendship_cannot_be_accepted_or_declined_again(): void
+    {
+        $requester = User::factory()->createOne();
+        $addressee = User::factory()->createOne();
+        $friendship = Friendship::factory()->between($requester, $addressee)->requestedBy($requester)->accepted()->create();
+
+        $this->actingAs($addressee)->postJson("/api/v1/friend-requests/{$friendship->id}/accept")->assertForbidden();
+        $this->actingAs($addressee)->postJson("/api/v1/friend-requests/{$friendship->id}/decline")->assertForbidden();
+        self::assertSame(1, Friendship::query()->count());
+    }
+
+    public function test_decline_deletes_the_row_and_allows_a_new_request(): void
+    {
+        $owner = $this->userWithToken($token = FriendToken::generate()->value);
+        $visitor = User::factory()->createOne();
+        $request = Friendship::factory()->between($owner, $visitor)->requestedBy($visitor)->create();
+
+        $this->actingAs($owner)->postJson("/api/v1/friend-requests/{$request->id}/decline")->assertNoContent();
+
+        self::assertSame(0, Friendship::query()->count());
+        $this->actingAs($visitor)->postJson('/api/v1/friend-requests', ['token' => $token])->assertCreated();
+    }
+
+    public function test_unknown_request_is_404(): void
+    {
+        $user = User::factory()->createOne();
+
+        $this->actingAs($user)->postJson('/api/v1/friend-requests/999/accept')->assertNotFound();
+        $this->actingAs($user)->postJson('/api/v1/friend-requests/999/decline')->assertNotFound();
+    }
+
+    public function test_friends_lists_only_accepted_friends_of_the_user(): void
+    {
+        $me = User::factory()->createOne();
+        $low = User::factory()->createOne(['username' => 'alice_a']);
+        $high = User::factory()->createOne(['username' => 'bob_b']);
+        $pending = User::factory()->createOne();
+        $other = User::factory()->createOne();
+        Friendship::factory()->between($me, $low)->accepted()->create();
+        Friendship::factory()->between($high, $me)->accepted()->create();
+        Friendship::factory()->between($me, $pending)->requestedBy($pending)->create();
+        Friendship::factory()->between($low, $other)->accepted()->create();
+
+        $this->actingAs($me)->getJson('/api/v1/friends')
+            ->assertOk()
+            ->assertJsonPath('data', [
+                ['id' => $low->id, 'username' => 'alice_a'],
+                ['id' => $high->id, 'username' => 'bob_b'],
+            ]);
+    }
+
+    public function test_friends_list_is_paginated(): void
+    {
+        $me = User::factory()->createOne();
+
+        foreach (User::factory()->count(3)->create() as $friend) {
+            Friendship::factory()->between($me, $friend)->accepted()->create();
+        }
+
+        $this->actingAs($me)->getJson('/api/v1/friends?per_page=2')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('meta.total', 3);
+        $this->actingAs($me)->getJson('/api/v1/friends?per_page=0')->assertUnprocessable();
+    }
+
+    public function test_requests_list_splits_incoming_and_outgoing_pending(): void
+    {
+        $me = User::factory()->createOne();
+        $from = User::factory()->createOne();
+        $to = User::factory()->createOne();
+        $friend = User::factory()->createOne();
+        $unrelated = User::factory()->createOne();
+        $incoming = Friendship::factory()->between($from, $me)->requestedBy($from)->create();
+        $outgoing = Friendship::factory()->between($me, $to)->requestedBy($me)->create();
+        Friendship::factory()->between($me, $friend)->accepted()->create();
+        Friendship::factory()->between($unrelated, $from)->requestedBy($from)->create();
+
+        $this->actingAs($me)->getJson('/api/v1/friend-requests')
+            ->assertOk()
+            ->assertExactJson(['data' => [
+                'incoming' => [[
+                    'id' => $incoming->id,
+                    'status' => 'pending',
+                    'user' => ['id' => $from->id, 'username' => $from->username],
+                ]],
+                'outgoing' => [[
+                    'id' => $outgoing->id,
+                    'status' => 'pending',
+                    'user' => ['id' => $to->id, 'username' => $to->username],
+                ]],
+            ]]);
+    }
+
+    public function test_requests_list_is_empty_for_a_new_user(): void
+    {
+        $this->actingAs(User::factory()->createOne())->getJson('/api/v1/friend-requests')
+            ->assertOk()
+            ->assertExactJson(['data' => ['incoming' => [], 'outgoing' => []]]);
+    }
+
+    public function test_sending_is_throttled_to_ten_per_minute(): void
+    {
+        $user = User::factory()->createOne();
+
+        for ($i = 0; $i < 10; ++$i) {
+            $this->actingAs($user)->postJson('/api/v1/friend-requests', ['token' => FriendToken::generate()->value])
+                ->assertNotFound();
+        }
+
+        $this->actingAs($user)->postJson('/api/v1/friend-requests', ['token' => FriendToken::generate()->value])
+            ->assertTooManyRequests();
+    }
+
+    private function userWithToken(string $token): User
+    {
+        $user = User::factory()->createOne();
+        $user->friend_token = $token;
+        $user->save();
+
+        return $user;
+    }
+}
