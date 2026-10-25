@@ -7,6 +7,8 @@ use App\Domain\Friendship\Exceptions\AlreadyFriends;
 use App\Domain\Friendship\Exceptions\FriendLinkNotFound;
 use App\Domain\Friendship\Exceptions\FriendRequestPending;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
+use App\Domain\Identity\Exceptions\AvatarNotFound;
+use App\Domain\Identity\Exceptions\UnreadableAvatarImage;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\SetLocale;
@@ -65,6 +67,22 @@ return Application::configure(basePath: \dirname(__DIR__))
             static fn(): ValidationException => ValidationException::withMessages([
                 'account_id' => Lang::string('savings.account_already_linked'),
             ]),
+        );
+
+        $exceptions->dontReport([AvatarNotFound::class, UnreadableAvatarImage::class]);
+        $exceptions->render(static fn(AvatarNotFound $exception): JsonResponse => new JsonResponse(
+            ['message' => __('errors.not_found')],
+            Response::HTTP_NOT_FOUND,
+        ));
+        $exceptions->render(
+            static function (UnreadableAvatarImage $exception): JsonResponse {
+                $message = __('avatars.unreadable');
+
+                return new JsonResponse(
+                    ['message' => $message, 'errors' => ['avatar' => [$message]]],
+                    Response::HTTP_UNPROCESSABLE_ENTITY,
+                );
+            },
         );
 
         $exceptions->dontReport(FriendLinkNotFound::class);

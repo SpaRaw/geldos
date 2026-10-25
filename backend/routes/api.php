@@ -21,9 +21,12 @@ use App\Http\Controllers\Api\V1\Identity\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Identity\LoginController;
 use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
+use App\Http\Controllers\Api\V1\Identity\RemoveAvatarController;
 use App\Http\Controllers\Api\V1\Identity\ResendVerificationController;
 use App\Http\Controllers\Api\V1\Identity\ResetPasswordController;
 use App\Http\Controllers\Api\V1\Identity\SettingsController;
+use App\Http\Controllers\Api\V1\Identity\ShowAvatarController;
+use App\Http\Controllers\Api\V1\Identity\UploadAvatarController;
 use App\Http\Controllers\Api\V1\Identity\VerifyEmailController;
 use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
 use App\Http\Controllers\Api\V1\Ledger\SearchCategoriesController;
@@ -144,6 +147,15 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->can('decline', 'friendship')
                 ->middleware('throttle:10,1,friend-request-decline')
                 ->name('friend-requests.decline');
+
+            // The uploaded image is decoded and re-encoded, which is CPU and memory heavy: throttle per user.
+            Route::post('/profile/avatar', UploadAvatarController::class)
+                ->middleware('throttle:10,1,avatar-upload')
+                ->name('profile.avatar.update');
+            Route::delete('/profile/avatar', RemoveAvatarController::class)->name('profile.avatar.destroy');
+            Route::get('/users/{user}/avatar', ShowAvatarController::class)
+                ->whereNumber('user')
+                ->name('users.avatar');
         });
     });
 });
