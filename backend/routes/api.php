@@ -15,6 +15,10 @@ use App\Http\Controllers\Api\V1\Identity\CurrentUserController;
 use App\Http\Controllers\Api\V1\Identity\LoginController;
 use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
+use App\Http\Controllers\Api\V1\Notifications\ListNotificationsController;
+use App\Http\Controllers\Api\V1\Notifications\MarkAllNotificationsReadController;
+use App\Http\Controllers\Api\V1\Notifications\MarkNotificationReadController;
+use App\Http\Controllers\Api\V1\Notifications\UnreadNotificationCountController;
 use App\Http\RateLimiting\LoginRateLimit;
 use Illuminate\Support\Facades\Route;
 
@@ -56,6 +60,15 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->where('token', FriendToken::PATTERN)
                 ->middleware('throttle:30,1,friend-link-preview')
                 ->name('preview');
+        });
+
+        Route::prefix('notifications')->name('notifications.')->group(static function (): void {
+            Route::get('/', ListNotificationsController::class)->name('index');
+            Route::get('/unread-count', UnreadNotificationCountController::class)->name('unread-count');
+            Route::post('/read-all', MarkAllNotificationsReadController::class)->name('read-all');
+            Route::post('/{notification}/read', MarkNotificationReadController::class)
+                ->whereUuid('notification')
+                ->name('read');
         });
     });
 });
