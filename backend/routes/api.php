@@ -52,6 +52,7 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
     Route::post('/auth/two-factor-challenge', TwoFactorChallengeController::class)
         ->middleware('throttle:5,1,two-factor-challenge')
         ->name('auth.two-factor-challenge');
+
     // Signed link from the mail; works without a session (opened on another device).
     Route::get('/auth/verify-email/{id}/{hash}', VerifyEmailController::class)
         ->middleware('signed')
@@ -66,6 +67,7 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
             Route::post('/totp/confirm', ConfirmTotpController::class)->name('totp.confirm');
             Route::delete('/', DisableTwoFactorController::class)->name('disable');
         });
+
         Route::get('/user', CurrentUserController::class)->name('user');
 
         Route::post('/auth/verification-notification', ResendVerificationController::class)

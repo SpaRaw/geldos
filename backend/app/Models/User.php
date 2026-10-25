@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Domain\Identity\TwoFactorMethod;
 use App\Notifications\VerifyEmailNotification;
 use Database\Factories\UserFactory;
@@ -18,7 +17,7 @@ use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['username', 'email', 'password'])]
 #[Hidden(['password', 'remember_token', 'friend_token', 'two_factor_method', 'two_factor_secret', 'two_factor_confirmed_at', 'two_factor_last_step'])]
-final class User extends Authenticatable
+final class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;
