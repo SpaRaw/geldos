@@ -28,3 +28,11 @@ void i18n
       caches: ["localStorage"],
     },
   });
+
+// Keep <html lang> in sync for screen readers, hyphenation and search engines.
+function syncDocumentLanguage(): void {
+  document.documentElement.lang = i18n.resolvedLanguage ?? "de";
+}
+
+syncDocumentLanguage();
+i18n.on("languageChanged", syncDocumentLanguage);
