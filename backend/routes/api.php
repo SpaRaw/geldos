@@ -17,12 +17,17 @@ use App\Http\Controllers\Api\V1\Friendship\RegenerateFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\SendFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
 use App\Http\Controllers\Api\V1\Identity\CurrentUserController;
+use App\Http\Controllers\Api\V1\Identity\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Identity\LoginController;
 use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use App\Http\Controllers\Api\V1\Identity\RemoveAvatarController;
+use App\Http\Controllers\Api\V1\Identity\ResendVerificationController;
+use App\Http\Controllers\Api\V1\Identity\ResetPasswordController;
+use App\Http\Controllers\Api\V1\Identity\SettingsController;
 use App\Http\Controllers\Api\V1\Identity\ShowAvatarController;
 use App\Http\Controllers\Api\V1\Identity\UploadAvatarController;
+use App\Http\Controllers\Api\V1\Identity\VerifyEmailController;
 use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
 use App\Http\Controllers\Api\V1\Ledger\SearchCategoriesController;
 use App\Http\Controllers\Api\V1\Notifications\ListNotificationsController;
@@ -46,6 +51,14 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
         ->middleware('throttle:' . LoginRateLimit::NAME)
         ->name('auth.login');
 
+    Route::post('/auth/forgot-password', ForgotPasswordController::class)
+        ->middleware('throttle:5,1,forgot-password')
+        ->name('auth.forgot-password');
+
+    Route::post('/auth/reset-password', ResetPasswordController::class)
+        ->middleware('throttle:5,1,reset-password')
+        ->name('auth.reset-password');
+
     // Signed link from the mail; works without a session (opened on another device).
     Route::get('/auth/verify-email/{id}/{hash}', VerifyEmailController::class)
         ->middleware('signed')
@@ -58,6 +71,9 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
         Route::post('/auth/verification-notification', ResendVerificationController::class)
             ->middleware('throttle:3,1')
             ->name('auth.verification-notification');
+
+        Route::get('/settings', [SettingsController::class, 'show'])->name('settings.show');
+        Route::patch('/settings', [SettingsController::class, 'update'])->name('settings.update');
 
         // Everything below needs a verified email (AUTH-02). Auth, user and settings routes stay above.
         Route::middleware('verified')->group(static function (): void {
@@ -108,21 +124,38 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->middleware('throttle:categories')
                 ->name('categories.store');
 
-        // The uploaded image is decoded and re-encoded, which is CPU and memory heavy: throttle per user.
-        Route::post('/profile/avatar', UploadAvatarController::class)
-            ->middleware('throttle:10,1,avatar-upload')
-            ->name('profile.avatar.update');
-        Route::delete('/profile/avatar', RemoveAvatarController::class)->name('profile.avatar.destroy');
-        Route::get('/users/{user}/avatar', ShowAvatarController::class)
-            ->whereNumber('user')
-            ->name('users.avatar');
-        Route::prefix('notifications')->name('notifications.')->group(static function (): void {
-            Route::get('/', ListNotificationsController::class)->name('index');
-            Route::get('/unread-count', UnreadNotificationCountController::class)->name('unread-count');
-            Route::post('/read-all', MarkAllNotificationsReadController::class)->name('read-all');
-            Route::post('/{notification}/read', MarkNotificationReadController::class)
-                ->whereUuid('notification')
-                ->name('read');
+            Route::prefix('notifications')->name('notifications.')->group(static function (): void {
+                Route::get('/', ListNotificationsController::class)->name('index');
+                Route::get('/unread-count', UnreadNotificationCountController::class)->name('unread-count');
+                Route::post('/read-all', MarkAllNotificationsReadController::class)->name('read-all');
+                Route::post('/{notification}/read', MarkNotificationReadController::class)
+                    ->whereUuid('notification')
+                    ->name('read');
+            });
+            Route::get('/friends', ListFriendsController::class)->name('friends.index');
+            Route::get('/friend-requests', ListFriendRequestsController::class)->name('friend-requests.index');
+            Route::post('/friend-requests', SendFriendRequestController::class)
+                ->middleware('throttle:10,1,friend-request-send')
+                ->name('friend-requests.store');
+            Route::post('/friend-requests/{friendship}/accept', AcceptFriendRequestController::class)
+                ->whereNumber('friendship')
+                ->can('accept', 'friendship')
+                ->middleware('throttle:10,1,friend-request-accept')
+                ->name('friend-requests.accept');
+            Route::post('/friend-requests/{friendship}/decline', DeclineFriendRequestController::class)
+                ->whereNumber('friendship')
+                ->can('decline', 'friendship')
+                ->middleware('throttle:10,1,friend-request-decline')
+                ->name('friend-requests.decline');
+
+            // The uploaded image is decoded and re-encoded, which is CPU and memory heavy: throttle per user.
+            Route::post('/profile/avatar', UploadAvatarController::class)
+                ->middleware('throttle:10,1,avatar-upload')
+                ->name('profile.avatar.update');
+            Route::delete('/profile/avatar', RemoveAvatarController::class)->name('profile.avatar.destroy');
+            Route::get('/users/{user}/avatar', ShowAvatarController::class)
+                ->whereNumber('user')
+                ->name('users.avatar');
         });
     });
 });

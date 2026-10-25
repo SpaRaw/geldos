@@ -29,6 +29,7 @@ Patterns:
 - Money: `int` cents everywhere. DB column `BIGINT` named `*_cents`. EUR only. Never float. Split remainders: deterministic, documented in the domain service.
 - Dates: `CarbonImmutable` (`Date::use(CarbonImmutable::class)`), stored UTC.
 - Authorization: Policies, never inline `if ($user->id ...)` in controllers.
+- Locale: the `SetLocale` middleware (api group, after the Sanctum stateful middleware and before `SubstituteBindings`) sets the locale per request: signed-in user's `locale`, else `Accept-Language` (`de|en`), else `de` (`Locale::DEFAULT`). `User` implements `HasLocalePreference`, so mails and notifications follow `locale`. Backend messages live in `backend/lang/{de,en}`; the German validation file must stay complete (parity test).
 - Contexts (namespaces): `Shared` (value objects used by every context, e.g. `Money`), `Identity` (auth, profile, settings), `Friendship`, `Accounts`, `Ledger` (transactions, categories, recurring), `SharedAccounts` (members, splits, settlements), `Savings`, `Dashboard`, `Notifications`.
 
 ## Frontend (`frontend/src`)
