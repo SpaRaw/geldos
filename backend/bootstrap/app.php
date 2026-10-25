@@ -98,6 +98,7 @@ return Application::configure(basePath: \dirname(__DIR__))
         $exceptions->map(
             TwoFactorAlreadyEnabled::class,
             static fn(): ValidationException => ValidationException::withMessages(['password' => __('auth.two_factor_already_enabled')]),
+        );
         $exceptions->map(
             AlreadyFriends::class,
             static fn(): ValidationException => ValidationException::withMessages([
