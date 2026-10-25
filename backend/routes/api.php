@@ -8,8 +8,13 @@ use App\Http\Controllers\Api\V1\Accounts\CreateAccountController;
 use App\Http\Controllers\Api\V1\Accounts\ListAccountsController;
 use App\Http\Controllers\Api\V1\Accounts\RenameAccountController;
 use App\Http\Controllers\Api\V1\Accounts\UnarchiveAccountController;
+use App\Http\Controllers\Api\V1\Friendship\AcceptFriendRequestController;
+use App\Http\Controllers\Api\V1\Friendship\DeclineFriendRequestController;
+use App\Http\Controllers\Api\V1\Friendship\ListFriendRequestsController;
+use App\Http\Controllers\Api\V1\Friendship\ListFriendsController;
 use App\Http\Controllers\Api\V1\Friendship\PreviewFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\RegenerateFriendLinkController;
+use App\Http\Controllers\Api\V1\Friendship\SendFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
 use App\Http\Controllers\Api\V1\Identity\CurrentUserController;
 use App\Http\Controllers\Api\V1\Identity\LoginController;
@@ -19,6 +24,11 @@ use App\Http\Controllers\Api\V1\Notifications\ListNotificationsController;
 use App\Http\Controllers\Api\V1\Notifications\MarkAllNotificationsReadController;
 use App\Http\Controllers\Api\V1\Notifications\MarkNotificationReadController;
 use App\Http\Controllers\Api\V1\Notifications\UnreadNotificationCountController;
+use App\Http\Controllers\Api\V1\Savings\CreateSavingsGoalController;
+use App\Http\Controllers\Api\V1\Savings\DeleteSavingsGoalController;
+use App\Http\Controllers\Api\V1\Savings\ListSavingsGoalsController;
+use App\Http\Controllers\Api\V1\Savings\ShowSavingsGoalController;
+use App\Http\Controllers\Api\V1\Savings\UpdateSavingsGoalController;
 use App\Http\RateLimiting\LoginRateLimit;
 use Illuminate\Support\Facades\Route;
 
@@ -51,6 +61,21 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
             ->can('unarchive', 'account')
             ->name('accounts.unarchive');
 
+        Route::get('/savings-goals', ListSavingsGoalsController::class)->name('savings-goals.index');
+        Route::post('/savings-goals', CreateSavingsGoalController::class)->name('savings-goals.store');
+        Route::get('/savings-goals/{savingsGoal}', ShowSavingsGoalController::class)
+            ->whereNumber('savingsGoal')
+            ->can('view', 'savingsGoal')
+            ->name('savings-goals.show');
+        Route::patch('/savings-goals/{savingsGoal}', UpdateSavingsGoalController::class)
+            ->whereNumber('savingsGoal')
+            ->can('update', 'savingsGoal')
+            ->name('savings-goals.update');
+        Route::delete('/savings-goals/{savingsGoal}', DeleteSavingsGoalController::class)
+            ->whereNumber('savingsGoal')
+            ->can('delete', 'savingsGoal')
+            ->name('savings-goals.destroy');
+
         Route::prefix('friend-link')->name('friend-link.')->group(static function (): void {
             Route::get('/', ShowFriendLinkController::class)->name('show');
             Route::post('/regenerate', RegenerateFriendLinkController::class)
@@ -70,5 +95,20 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereUuid('notification')
                 ->name('read');
         });
+        Route::get('/friends', ListFriendsController::class)->name('friends.index');
+        Route::get('/friend-requests', ListFriendRequestsController::class)->name('friend-requests.index');
+        Route::post('/friend-requests', SendFriendRequestController::class)
+            ->middleware('throttle:10,1,friend-request-send')
+            ->name('friend-requests.store');
+        Route::post('/friend-requests/{friendship}/accept', AcceptFriendRequestController::class)
+            ->whereNumber('friendship')
+            ->can('accept', 'friendship')
+            ->middleware('throttle:10,1,friend-request-accept')
+            ->name('friend-requests.accept');
+        Route::post('/friend-requests/{friendship}/decline', DeclineFriendRequestController::class)
+            ->whereNumber('friendship')
+            ->can('decline', 'friendship')
+            ->middleware('throttle:10,1,friend-request-decline')
+            ->name('friend-requests.decline');
     });
 });

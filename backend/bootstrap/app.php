@@ -3,13 +3,17 @@
 declare(strict_types=1);
 
 use App\Domain\Accounts\Exceptions\MainAccountCannotBeArchived;
+use App\Domain\Friendship\Exceptions\AlreadyFriends;
 use App\Domain\Friendship\Exceptions\FriendLinkNotFound;
+use App\Domain\Friendship\Exceptions\FriendRequestPending;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
+use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -50,6 +54,13 @@ return Application::configure(basePath: \dirname(__DIR__))
                 : null,
         );
 
+        $exceptions->map(
+            AccountAlreadyLinked::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'account_id' => Lang::string('savings.account_already_linked'),
+            ]),
+        );
+
         $exceptions->dontReport(FriendLinkNotFound::class);
         $exceptions->render(static fn(FriendLinkNotFound $exception): JsonResponse => response()->json(
             ['message' => __('friendship.link_not_found')],
@@ -59,6 +70,18 @@ return Application::configure(basePath: \dirname(__DIR__))
             OwnFriendLink::class,
             static fn(): ValidationException => ValidationException::withMessages([
                 'token' => __('friendship.own_link'),
+            ]),
+        );
+        $exceptions->map(
+            AlreadyFriends::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'token' => __('friendship.already_friends'),
+            ]),
+        );
+        $exceptions->map(
+            FriendRequestPending::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'token' => __('friendship.request_pending'),
             ]),
         );
     })->create();
