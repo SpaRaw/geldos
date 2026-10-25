@@ -20,6 +20,11 @@ use App\Http\Controllers\Api\V1\Identity\CurrentUserController;
 use App\Http\Controllers\Api\V1\Identity\LoginController;
 use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
+use App\Http\Controllers\Api\V1\Savings\CreateSavingsGoalController;
+use App\Http\Controllers\Api\V1\Savings\DeleteSavingsGoalController;
+use App\Http\Controllers\Api\V1\Savings\ListSavingsGoalsController;
+use App\Http\Controllers\Api\V1\Savings\ShowSavingsGoalController;
+use App\Http\Controllers\Api\V1\Savings\UpdateSavingsGoalController;
 use App\Http\RateLimiting\LoginRateLimit;
 use Illuminate\Support\Facades\Route;
 
@@ -51,6 +56,21 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
             ->whereNumber('account')
             ->can('unarchive', 'account')
             ->name('accounts.unarchive');
+
+        Route::get('/savings-goals', ListSavingsGoalsController::class)->name('savings-goals.index');
+        Route::post('/savings-goals', CreateSavingsGoalController::class)->name('savings-goals.store');
+        Route::get('/savings-goals/{savingsGoal}', ShowSavingsGoalController::class)
+            ->whereNumber('savingsGoal')
+            ->can('view', 'savingsGoal')
+            ->name('savings-goals.show');
+        Route::patch('/savings-goals/{savingsGoal}', UpdateSavingsGoalController::class)
+            ->whereNumber('savingsGoal')
+            ->can('update', 'savingsGoal')
+            ->name('savings-goals.update');
+        Route::delete('/savings-goals/{savingsGoal}', DeleteSavingsGoalController::class)
+            ->whereNumber('savingsGoal')
+            ->can('delete', 'savingsGoal')
+            ->name('savings-goals.destroy');
 
         Route::prefix('friend-link')->name('friend-link.')->group(static function (): void {
             Route::get('/', ShowFriendLinkController::class)->name('show');
