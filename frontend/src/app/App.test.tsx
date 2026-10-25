@@ -19,7 +19,7 @@ describe(App, () => {
 
   it("mounts a single toast region so any feature can show notifications", async () => {
     render(<App />);
-    await screen.findByRole("heading", { level: 1, name: "Geldos" });
+    await screen.findByRole("heading", { level: 1, name: "Übersicht" });
 
     act(() => {
       toast("Gespeichert");
