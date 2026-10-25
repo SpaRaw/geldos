@@ -60,5 +60,20 @@ final class AppServiceProvider extends ServiceProvider
             LoginRateLimit::NAME,
             static fn(Request $request): Limit => $app->make(LoginRateLimit::class)->limit($request),
         );
+        RateLimiter::for('categories', self::categoryLimits(...));
+    }
+
+    /**
+     * Categories are shared by all users and cannot be deleted, so creating them is capped per user and per IP.
+     * The user cap alone would let one client register accounts and give each its own bucket.
+     *
+     * @return list<Limit>
+     */
+    private static function categoryLimits(Request $request): array
+    {
+        return [
+            Limit::perMinute(30)->by($request->user()?->getAuthIdentifier()),
+            Limit::perMinute(60)->by($request->ip()),
+        ];
     }
 }

@@ -22,6 +22,8 @@ use App\Http\Controllers\Api\V1\Identity\LoginController;
 use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use App\Http\Controllers\Api\V1\Identity\ResetPasswordController;
+use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
+use App\Http\Controllers\Api\V1\Ledger\SearchCategoriesController;
 use App\Http\Controllers\Api\V1\Notifications\ListNotificationsController;
 use App\Http\Controllers\Api\V1\Notifications\MarkAllNotificationsReadController;
 use App\Http\Controllers\Api\V1\Notifications\MarkNotificationReadController;
@@ -96,6 +98,10 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->middleware('throttle:30,1,friend-link-preview')
                 ->name('preview');
         });
+        Route::get('/categories', SearchCategoriesController::class)->name('categories.index');
+        Route::post('/categories', FindOrCreateCategoryController::class)
+            ->middleware('throttle:categories')
+            ->name('categories.store');
 
         Route::prefix('notifications')->name('notifications.')->group(static function (): void {
             Route::get('/', ListNotificationsController::class)->name('index');
