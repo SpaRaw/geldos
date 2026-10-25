@@ -8,8 +8,13 @@ use App\Http\Controllers\Api\V1\Accounts\CreateAccountController;
 use App\Http\Controllers\Api\V1\Accounts\ListAccountsController;
 use App\Http\Controllers\Api\V1\Accounts\RenameAccountController;
 use App\Http\Controllers\Api\V1\Accounts\UnarchiveAccountController;
+use App\Http\Controllers\Api\V1\Friendship\AcceptFriendRequestController;
+use App\Http\Controllers\Api\V1\Friendship\DeclineFriendRequestController;
+use App\Http\Controllers\Api\V1\Friendship\ListFriendRequestsController;
+use App\Http\Controllers\Api\V1\Friendship\ListFriendsController;
 use App\Http\Controllers\Api\V1\Friendship\PreviewFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\RegenerateFriendLinkController;
+use App\Http\Controllers\Api\V1\Friendship\SendFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
 use App\Http\Controllers\Api\V1\Identity\ConfirmTotpController;
 use App\Http\Controllers\Api\V1\Identity\CurrentUserController;
@@ -72,5 +77,21 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->middleware('throttle:30,1,friend-link-preview')
                 ->name('preview');
         });
+
+        Route::get('/friends', ListFriendsController::class)->name('friends.index');
+        Route::get('/friend-requests', ListFriendRequestsController::class)->name('friend-requests.index');
+        Route::post('/friend-requests', SendFriendRequestController::class)
+            ->middleware('throttle:10,1,friend-request-send')
+            ->name('friend-requests.store');
+        Route::post('/friend-requests/{friendship}/accept', AcceptFriendRequestController::class)
+            ->whereNumber('friendship')
+            ->can('accept', 'friendship')
+            ->middleware('throttle:10,1,friend-request-accept')
+            ->name('friend-requests.accept');
+        Route::post('/friend-requests/{friendship}/decline', DeclineFriendRequestController::class)
+            ->whereNumber('friendship')
+            ->can('decline', 'friendship')
+            ->middleware('throttle:10,1,friend-request-decline')
+            ->name('friend-requests.decline');
     });
 });
