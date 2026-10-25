@@ -440,6 +440,51 @@ final class SavingsGoalApiTest extends TestCase
         $this->actingAs($user)->postJson('/api/v1/savings-goals', $this->payload($account))->assertCreated();
     }
 
+    public function test_a_concurrent_link_on_create_is_a_validation_error(): void
+    {
+        $user = User::factory()->createOne();
+        $account = Account::factory()->for($user)->createOne();
+        SavingsGoal::creating(fn() => $this->linkAccountForAnotherUser($account->id));
+
+        $this->actingAs($user)
+            ->postJson('/api/v1/savings-goals', $this->payload($account))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['account_id']);
+
+        self::assertSame(1, SavingsGoal::query()->count());
+    }
+
+    public function test_a_concurrent_link_on_update_is_a_validation_error(): void
+    {
+        $user = User::factory()->createOne();
+        $goal = SavingsGoal::factory()->for($user)->createOne();
+        $target = Account::factory()->for($user)->createOne();
+        SavingsGoal::updating(fn() => $this->linkAccountForAnotherUser($target->id));
+
+        $this->actingAs($user)
+            ->patchJson("/api/v1/savings-goals/{$goal->id}", ['account_id' => $target->id])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['account_id']);
+
+        self::assertNotSame($target->id, $goal->refresh()->account_id);
+    }
+
+    public function test_list_query_count_does_not_grow_with_the_number_of_goals(): void
+    {
+        $user = User::factory()->createOne();
+        SavingsGoal::factory()->for($user)->createOne();
+
+        DB::enableQueryLog();
+        $this->actingAs($user)->getJson('/api/v1/savings-goals')->assertOk();
+        $single = count(DB::getQueryLog());
+
+        SavingsGoal::factory()->for($user)->count(4)->create();
+        DB::flushQueryLog();
+        $this->actingAs($user)->getJson('/api/v1/savings-goals')->assertOk();
+
+        self::assertCount($single, DB::getQueryLog());
+    }
+
     /**
      * @param array<string, mixed> $overrides
      *
@@ -455,5 +500,17 @@ final class SavingsGoalApiTest extends TestCase
             'ends_on' => Date::now()->addMonths(10)->toDateString(),
             ...$overrides,
         ];
+    }
+
+    private function linkAccountForAnotherUser(int $accountId): void
+    {
+        DB::table('savings_goals')->insert([
+            'user_id' => User::factory()->createOne()->id,
+            'account_id' => $accountId,
+            'name' => 'Rennen',
+            'target_cents' => 1,
+            'monthly_rate_cents' => 0,
+            'ends_on' => '2030-01-01',
+        ]);
     }
 }

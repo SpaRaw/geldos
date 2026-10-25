@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Savings;
 
 use App\Actions\Savings\CreateSavingsGoalAction;
+use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use App\Domain\Shared\Money;
 use App\Http\Requests\Api\V1\Savings\CreateSavingsGoalRequest;
 use App\Http\Resources\Api\V1\Savings\SavingsGoalResource;
@@ -17,6 +18,9 @@ final readonly class CreateSavingsGoalController
 {
     public function __construct(private CreateSavingsGoalAction $createSavingsGoal) {}
 
+    /**
+     * @throws AccountAlreadyLinked
+     */
     public function __invoke(CreateSavingsGoalRequest $request, #[CurrentUser] User $user): JsonResponse
     {
         $goal = $this->createSavingsGoal->handle(
