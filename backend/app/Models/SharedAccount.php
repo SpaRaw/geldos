@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Domain\SharedAccounts\SettlementMode;
+use Carbon\CarbonImmutable;
+use Database\Factories\SharedAccountFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+/**
+ * @property int $id
+ * @property string $name
+ * @property SettlementMode $settlement_mode
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
+ */
+#[Fillable(['name', 'settlement_mode'])]
+final class SharedAccount extends Model
+{
+    /** @use HasFactory<SharedAccountFactory> */
+    use HasFactory;
+
+    /**
+     * Mirrors the column default so a freshly created model matches the stored row.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'settlement_mode' => 'manual',
+    ];
+
+    /**
+     * @return BelongsToMany<User, $this>
+     */
+    public function members(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'shared_account_members')
+            ->withPivot(['target_account_id', 'joined_at'])
+            ->orderBy('users.username')
+            ->orderBy('users.id');
+    }
+
+    public function hasMember(User $user): bool
+    {
+        return $this->members()->whereKey($user->id)->exists();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'settlement_mode' => SettlementMode::class,
+        ];
+    }
+}
