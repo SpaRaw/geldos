@@ -12,6 +12,7 @@ use App\Domain\Identity\Exceptions\NoPendingTwoFactorLogin;
 use App\Domain\Identity\Exceptions\TooManyTwoFactorAttempts;
 use App\Domain\Identity\Exceptions\TwoFactorAlreadyEnabled;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
+use App\Http\Middleware\EnsureEmailIsVerified;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -32,6 +33,7 @@ return Application::configure(basePath: \dirname(__DIR__))
     )
     ->withMiddleware(static function (Middleware $middleware): void {
         $middleware->statefulApi();
+        $middleware->alias(['verified' => EnsureEmailIsVerified::class]);
     })
     ->withExceptions(static function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

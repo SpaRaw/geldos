@@ -24,6 +24,8 @@ use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use App\Http\Controllers\Api\V1\Identity\StartTotpSetupController;
 use App\Http\Controllers\Api\V1\Identity\TwoFactorChallengeController;
+use App\Http\Controllers\Api\V1\Identity\ResendVerificationController;
+use App\Http\Controllers\Api\V1\Identity\VerifyEmailController;
 use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
 use App\Http\Controllers\Api\V1\Ledger\SearchCategoriesController;
 use App\Http\Controllers\Api\V1\Notifications\ListNotificationsController;
@@ -50,6 +52,10 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
     Route::post('/auth/two-factor-challenge', TwoFactorChallengeController::class)
         ->middleware('throttle:5,1,two-factor-challenge')
         ->name('auth.two-factor-challenge');
+    // Signed link from the mail; works without a session (opened on another device).
+    Route::get('/auth/verify-email/{id}/{hash}', VerifyEmailController::class)
+        ->middleware('signed')
+        ->name('auth.verify-email');
 
     Route::middleware('auth:sanctum')->group(static function (): void {
         Route::post('/auth/logout', LogoutController::class)->name('auth.logout');
@@ -62,74 +68,82 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
         });
         Route::get('/user', CurrentUserController::class)->name('user');
 
-        Route::get('/accounts', ListAccountsController::class)->name('accounts.index');
-        Route::post('/accounts', CreateAccountController::class)->name('accounts.store');
+        Route::post('/auth/verification-notification', ResendVerificationController::class)
+            ->middleware('throttle:3,1')
+            ->name('auth.verification-notification');
 
-        Route::patch('/accounts/{account}', RenameAccountController::class)
-            ->whereNumber('account')
-            ->can('update', 'account')
-            ->name('accounts.update');
-        Route::post('/accounts/{account}/archive', ArchiveAccountController::class)
-            ->whereNumber('account')
-            ->can('archive', 'account')
-            ->name('accounts.archive');
-        Route::post('/accounts/{account}/unarchive', UnarchiveAccountController::class)
-            ->whereNumber('account')
-            ->can('unarchive', 'account')
-            ->name('accounts.unarchive');
+        // Everything below needs a verified email (AUTH-02). Auth, user and settings routes stay above.
+        Route::middleware('verified')->group(static function (): void {
+            Route::get('/accounts', ListAccountsController::class)->name('accounts.index');
+            Route::post('/accounts', CreateAccountController::class)->name('accounts.store');
 
-        Route::get('/savings-goals', ListSavingsGoalsController::class)->name('savings-goals.index');
-        Route::post('/savings-goals', CreateSavingsGoalController::class)->name('savings-goals.store');
-        Route::get('/savings-goals/{savingsGoal}', ShowSavingsGoalController::class)
-            ->whereNumber('savingsGoal')
-            ->can('view', 'savingsGoal')
-            ->name('savings-goals.show');
-        Route::patch('/savings-goals/{savingsGoal}', UpdateSavingsGoalController::class)
-            ->whereNumber('savingsGoal')
-            ->can('update', 'savingsGoal')
-            ->name('savings-goals.update');
-        Route::delete('/savings-goals/{savingsGoal}', DeleteSavingsGoalController::class)
-            ->whereNumber('savingsGoal')
-            ->can('delete', 'savingsGoal')
-            ->name('savings-goals.destroy');
+            Route::patch('/accounts/{account}', RenameAccountController::class)
+                ->whereNumber('account')
+                ->can('update', 'account')
+                ->name('accounts.update');
+            Route::post('/accounts/{account}/archive', ArchiveAccountController::class)
+                ->whereNumber('account')
+                ->can('archive', 'account')
+                ->name('accounts.archive');
+            Route::post('/accounts/{account}/unarchive', UnarchiveAccountController::class)
+                ->whereNumber('account')
+                ->can('unarchive', 'account')
+                ->name('accounts.unarchive');
 
-        Route::prefix('friend-link')->name('friend-link.')->group(static function (): void {
-            Route::get('/', ShowFriendLinkController::class)->name('show');
-            Route::post('/regenerate', RegenerateFriendLinkController::class)
-                ->middleware('throttle:10,1,friend-link-regenerate')
-                ->name('regenerate');
-            Route::get('/{token}', PreviewFriendLinkController::class)
-                ->where('token', FriendToken::PATTERN)
-                ->middleware('throttle:30,1,friend-link-preview')
-                ->name('preview');
+            Route::prefix('friend-link')->name('friend-link.')->group(static function (): void {
+                Route::get('/', ShowFriendLinkController::class)->name('show');
+                Route::post('/regenerate', RegenerateFriendLinkController::class)
+                    ->middleware('throttle:10,1,friend-link-regenerate')
+                    ->name('regenerate');
+                Route::get('/{token}', PreviewFriendLinkController::class)
+                    ->where('token', FriendToken::PATTERN)
+                    ->middleware('throttle:30,1,friend-link-preview')
+                    ->name('preview');
+            });
+
+            Route::get('/savings-goals', ListSavingsGoalsController::class)->name('savings-goals.index');
+            Route::post('/savings-goals', CreateSavingsGoalController::class)->name('savings-goals.store');
+            Route::get('/savings-goals/{savingsGoal}', ShowSavingsGoalController::class)
+                ->whereNumber('savingsGoal')
+                ->can('view', 'savingsGoal')
+                ->name('savings-goals.show');
+            Route::patch('/savings-goals/{savingsGoal}', UpdateSavingsGoalController::class)
+                ->whereNumber('savingsGoal')
+                ->can('update', 'savingsGoal')
+                ->name('savings-goals.update');
+            Route::delete('/savings-goals/{savingsGoal}', DeleteSavingsGoalController::class)
+                ->whereNumber('savingsGoal')
+                ->can('delete', 'savingsGoal')
+                ->name('savings-goals.destroy');
+
+            Route::get('/categories', SearchCategoriesController::class)->name('categories.index');
+            Route::post('/categories', FindOrCreateCategoryController::class)
+                ->middleware('throttle:categories')
+                ->name('categories.store');
+
+            Route::prefix('notifications')->name('notifications.')->group(static function (): void {
+                Route::get('/', ListNotificationsController::class)->name('index');
+                Route::get('/unread-count', UnreadNotificationCountController::class)->name('unread-count');
+                Route::post('/read-all', MarkAllNotificationsReadController::class)->name('read-all');
+                Route::post('/{notification}/read', MarkNotificationReadController::class)
+                    ->whereUuid('notification')
+                    ->name('read');
+            });
+            Route::get('/friends', ListFriendsController::class)->name('friends.index');
+            Route::get('/friend-requests', ListFriendRequestsController::class)->name('friend-requests.index');
+            Route::post('/friend-requests', SendFriendRequestController::class)
+                ->middleware('throttle:10,1,friend-request-send')
+                ->name('friend-requests.store');
+            Route::post('/friend-requests/{friendship}/accept', AcceptFriendRequestController::class)
+                ->whereNumber('friendship')
+                ->can('accept', 'friendship')
+                ->middleware('throttle:10,1,friend-request-accept')
+                ->name('friend-requests.accept');
+            Route::post('/friend-requests/{friendship}/decline', DeclineFriendRequestController::class)
+                ->whereNumber('friendship')
+                ->can('decline', 'friendship')
+                ->middleware('throttle:10,1,friend-request-decline')
+                ->name('friend-requests.decline');
         });
-        Route::get('/categories', SearchCategoriesController::class)->name('categories.index');
-        Route::post('/categories', FindOrCreateCategoryController::class)
-            ->middleware('throttle:categories')
-            ->name('categories.store');
-
-        Route::prefix('notifications')->name('notifications.')->group(static function (): void {
-            Route::get('/', ListNotificationsController::class)->name('index');
-            Route::get('/unread-count', UnreadNotificationCountController::class)->name('unread-count');
-            Route::post('/read-all', MarkAllNotificationsReadController::class)->name('read-all');
-            Route::post('/{notification}/read', MarkNotificationReadController::class)
-                ->whereUuid('notification')
-                ->name('read');
-        });
-        Route::get('/friends', ListFriendsController::class)->name('friends.index');
-        Route::get('/friend-requests', ListFriendRequestsController::class)->name('friend-requests.index');
-        Route::post('/friend-requests', SendFriendRequestController::class)
-            ->middleware('throttle:10,1,friend-request-send')
-            ->name('friend-requests.store');
-        Route::post('/friend-requests/{friendship}/accept', AcceptFriendRequestController::class)
-            ->whereNumber('friendship')
-            ->can('accept', 'friendship')
-            ->middleware('throttle:10,1,friend-request-accept')
-            ->name('friend-requests.accept');
-        Route::post('/friend-requests/{friendship}/decline', DeclineFriendRequestController::class)
-            ->whereNumber('friendship')
-            ->can('decline', 'friendship')
-            ->middleware('throttle:10,1,friend-request-decline')
-            ->name('friend-requests.decline');
     });
 });

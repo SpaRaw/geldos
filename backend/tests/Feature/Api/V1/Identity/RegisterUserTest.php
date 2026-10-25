@@ -107,6 +107,10 @@ final class RegisterUserTest extends TestCase
         app()->setLocale('en');
         $this->postJson(self::URL, self::validPayload())->assertCreated();
         $main = Account::query()->sole();
+        // Account routes need a verified email.
+        $user = User::query()->sole();
+        $user->markEmailAsVerified();
+        $this->actingAs($user);
 
         $this->postJson("/api/v1/accounts/{$main->id}/archive")
             ->assertUnprocessable()
