@@ -211,6 +211,36 @@ final class RegisterUserTest extends TestCase
     }
 
     /**
+     * Without the `ascii` rule, the unique rule is the only guard against a lookalike of an existing email.
+     * MySQL's collation matches these to the existing row (taken); SQLite does not (a separate account).
+     */
+    #[DataProvider('lookalikesOfAnExistingEmail')]
+    public function test_a_lookalike_of_an_existing_email_is_taken_where_the_database_matches_it(string $lookalike): void
+    {
+        User::factory()->createOne(['email' => 'victim@example.com']);
+        $matchesExisting = User::query()->where('email', $lookalike)->exists();
+
+        $response = $this->postJson(self::URL, [...self::validPayload(), 'email' => $lookalike]);
+
+        $matchesExisting
+            ? $response->assertUnprocessable()->assertJsonValidationErrors(['email'])
+            : $response->assertCreated();
+        self::assertSame(1, User::query()->where('email', $lookalike)->count());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function lookalikesOfAnExistingEmail(): iterable
+    {
+        yield 'acute accent' => ['víctim@example.com'];
+
+        yield 'combining grapheme joiner' => ["vi\u{034F}ctim@example.com"];
+
+        yield 'letterlike script capital i' => ['vℐctim@example.com'];
+    }
+
+    /**
      * @return iterable<string, array{string}>
      */
     public static function nonAsciiEmails(): iterable
