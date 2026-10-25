@@ -17,10 +17,12 @@ use App\Http\Controllers\Api\V1\Friendship\RegenerateFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\SendFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
 use App\Http\Controllers\Api\V1\Identity\CurrentUserController;
+use App\Http\Controllers\Api\V1\Identity\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Identity\LoginController;
 use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use App\Http\Controllers\Api\V1\Identity\ResendVerificationController;
+use App\Http\Controllers\Api\V1\Identity\ResetPasswordController;
 use App\Http\Controllers\Api\V1\Identity\VerifyEmailController;
 use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
 use App\Http\Controllers\Api\V1\Ledger\SearchCategoriesController;
@@ -44,6 +46,14 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
     Route::post('/auth/login', LoginController::class)
         ->middleware('throttle:' . LoginRateLimit::NAME)
         ->name('auth.login');
+
+    Route::post('/auth/forgot-password', ForgotPasswordController::class)
+        ->middleware('throttle:5,1,forgot-password')
+        ->name('auth.forgot-password');
+
+    Route::post('/auth/reset-password', ResetPasswordController::class)
+        ->middleware('throttle:5,1,reset-password')
+        ->name('auth.reset-password');
 
     // Signed link from the mail; works without a session (opened on another device).
     Route::get('/auth/verify-email/{id}/{hash}', VerifyEmailController::class)
