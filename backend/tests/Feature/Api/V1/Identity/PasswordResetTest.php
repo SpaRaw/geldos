@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\Identity\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Identity\ResetPasswordController;
 use App\Http\Requests\Api\V1\Identity\ForgotPasswordRequest;
 use App\Http\Requests\Api\V1\Identity\ResetPasswordRequest;
+use App\Jobs\SendPasswordResetNotification;
 use App\Models\User;
 use App\Notifications\PasswordResetLink;
 use App\Providers\AppServiceProvider;
@@ -18,6 +19,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Queue;
 use InvalidArgumentException;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -31,6 +33,8 @@ use Tests\TestCase;
 #[CoversClass(ForgotPasswordRequest::class)]
 #[CoversClass(ResetPasswordRequest::class)]
 #[CoversClass(PasswordResetLink::class)]
+#[CoversClass(SendPasswordResetNotification::class)]
+#[CoversClass(User::class)]
 #[CoversClass(AppServiceProvider::class)]
 final class PasswordResetTest extends TestCase
 {
@@ -66,11 +70,41 @@ final class PasswordResetTest extends TestCase
         Notification::fake();
         $user = User::factory()->create(['email' => 'max@example.com']);
 
-        $this->postJson(self::FORGOT, ['email' => 'nobody@example.com'])->assertStatus(202);
+        $this->postJson(self::FORGOT, ['email' => 'nobody@example.com'])
+            ->assertStatus(202)
+            ->assertExactJson(['message' => __('auth.reset_link_sent')]);
         Notification::assertNothingSent();
 
-        $this->postJson(self::FORGOT, ['email' => 'MAX@example.com'])->assertStatus(202);
+        $this->postJson(self::FORGOT, ['email' => 'MAX@example.com'])
+            ->assertStatus(202)
+            ->assertExactJson(['message' => __('auth.reset_link_sent')]);
         Notification::assertSentTo($user, ResetPassword::class);
+    }
+
+    public function test_reset_mail_is_queued_so_mail_errors_cannot_change_the_response(): void
+    {
+        Queue::fake();
+        User::factory()->create(['email' => 'max@example.com']);
+
+        $this->postJson(self::FORGOT, ['email' => 'max@example.com'])->assertStatus(202);
+
+        Queue::assertPushed(SendPasswordResetNotification::class);
+    }
+
+    public function test_reset_token_lifetime_is_60_minutes(): void
+    {
+        self::assertSame(60, config()->integer('auth.passwords.users.expire'));
+    }
+
+    public function test_input_limits_give_422(): void
+    {
+        $long = str_repeat('a', 250) . '@example.com';
+
+        $this->postJson(self::FORGOT, ['email' => $long])->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->postJson(self::FORGOT, ['email' => 'jörg@example.com'])->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->postJson(self::RESET, self::payload('t', ['email' => $long]))->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->postJson(self::RESET, self::payload('t', ['email' => 'jörg@example.com']))->assertUnprocessable()->assertJsonValidationErrors('email');
+        $this->postJson(self::RESET, self::payload(str_repeat('t', 256)))->assertUnprocessable()->assertJsonValidationErrors('token');
     }
 
     public function test_throttled_broker_still_answers_202(): void
