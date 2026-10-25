@@ -118,7 +118,7 @@ return [
     'missing_with_all' => ':attribute darf nicht vorhanden sein, wenn :values vorhanden sind.',
     'multiple_of' => ':attribute muss ein Vielfaches von :value sein.',
     'not_in' => 'Der ausgewählte Wert für :attribute ist ungültig.',
-    'not_regex' => 'Das Format von :attribute ist ungültig.',
+    'not_regex' => 'Das Format des Feldes :attribute ist ungültig.',
     'numeric' => ':attribute muss eine Zahl sein.',
     'password'
      => [
@@ -180,6 +180,7 @@ return [
          'password' => 'Passwort',
          'paypal_me_name' => 'PayPal.me-Name',
          'per_page' => 'Seitengröße',
+         'q' => 'Suchbegriff',
          'username' => 'Benutzername',
          'remember' => 'Angemeldet bleiben',
      ],

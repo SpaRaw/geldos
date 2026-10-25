@@ -21,6 +21,8 @@ use App\Http\Controllers\Api\V1\Identity\LoginController;
 use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use App\Http\Controllers\Api\V1\Identity\SettingsController;
+use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
+use App\Http\Controllers\Api\V1\Ledger\SearchCategoriesController;
 use App\Http\Controllers\Api\V1\Notifications\ListNotificationsController;
 use App\Http\Controllers\Api\V1\Notifications\MarkAllNotificationsReadController;
 use App\Http\Controllers\Api\V1\Notifications\MarkNotificationReadController;
@@ -89,6 +91,10 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
         });
         Route::get('/settings', [SettingsController::class, 'show'])->name('settings.show');
         Route::patch('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::get('/categories', SearchCategoriesController::class)->name('categories.index');
+        Route::post('/categories', FindOrCreateCategoryController::class)
+            ->middleware('throttle:categories')
+            ->name('categories.store');
 
         Route::prefix('notifications')->name('notifications.')->group(static function (): void {
             Route::get('/', ListNotificationsController::class)->name('index');
