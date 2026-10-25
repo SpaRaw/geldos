@@ -9,6 +9,7 @@ return [
     ],
     'boolean' => 'Das Feld :attribute muss wahr oder falsch sein.',
     'confirmed' => 'Die Bestätigung des Feldes :attribute stimmt nicht überein.',
+    'current_password' => 'Das Passwort ist falsch.',
     'email' => 'Das Feld :attribute muss eine gültige E-Mail-Adresse enthalten.',
     'integer' => 'Das Feld :attribute muss eine ganze Zahl sein.',
     'max' => [
@@ -24,6 +25,7 @@ return [
 
     'attributes' => [
         'archived' => 'Archiviert',
+        'code' => 'Code',
         'email' => 'E-Mail-Adresse',
         'name' => 'Name',
         'opening_balance_cents' => 'Startsaldo',

@@ -9,6 +9,7 @@ return [
     ],
     'boolean' => 'The :attribute field must be true or false.',
     'confirmed' => 'The :attribute confirmation does not match.',
+    'current_password' => 'The password is incorrect.',
     'email' => 'The :attribute must be a valid email address.',
     'integer' => 'The :attribute must be an integer.',
     'max' => [
@@ -24,6 +25,7 @@ return [
 
     'attributes' => [
         'archived' => 'archived',
+        'code' => 'code',
         'email' => 'email',
         'name' => 'name',
         'opening_balance_cents' => 'opening balance',
