@@ -19,7 +19,7 @@ final class ListNotificationsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'cursor' => ['sometimes', 'string'],
+            'cursor' => ['sometimes', 'string', 'max:255'],
         ];
     }
 }

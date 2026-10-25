@@ -18,6 +18,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\Support\FriendRequestedNotification;
@@ -190,6 +191,30 @@ final class NotificationsTest extends TestCase
 
         self::assertNotNull($mine->refresh()->read_at);
         self::assertNull($other->refresh()->read_at);
+    }
+
+    public function test_listing_needs_the_same_queries_however_many_notifications_exist(): void
+    {
+        $user = User::factory()->createOne();
+
+        foreach (range(1, 3) as $i) {
+            $this->notify($user, 'n' . $i);
+        }
+
+        $this->actingAs($user);
+        DB::enableQueryLog();
+        $this->getJson('/api/v1/notifications')->assertOk()->assertJsonCount(3, 'data');
+        $fewQueries = count(DB::getQueryLog());
+
+        foreach (range(4, 25) as $i) {
+            $this->notify($user, 'n' . $i);
+        }
+
+        DB::flushQueryLog();
+        $this->getJson('/api/v1/notifications')->assertOk()->assertJsonCount(20, 'data');
+        $manyQueries = count(DB::getQueryLog());
+
+        self::assertSame($fewQueries, $manyQueries);
     }
 
     public function test_list_rejects_invalid_cursor_query(): void
