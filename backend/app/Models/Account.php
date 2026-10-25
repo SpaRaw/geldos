@@ -6,6 +6,8 @@ namespace App\Models;
 
 use App\Domain\Accounts\AccountBalance;
 use App\Domain\Accounts\AccountType;
+use App\Domain\Ledger\TransactionType;
+use App\Domain\Shared\Exceptions\MoneyOverflow;
 use App\Domain\Shared\Money;
 use Carbon\CarbonImmutable;
 use Database\Factories\AccountFactory;
@@ -13,6 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property int $id
@@ -22,6 +25,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $is_main
  * @property int $opening_balance_cents
  * @property CarbonImmutable|null $archived_at
+ * @property int|null $income_total_cents only present when the query loaded the balance totals
+ * @property int|null $expense_total_cents only present when the query loaded the balance totals
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
@@ -51,9 +56,28 @@ final class Account extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<Transaction, $this>
+     */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    /**
+     * @throws MoneyOverflow
+     */
     public function balance(): Money
     {
-        return new AccountBalance()->of(Money::ofCents($this->opening_balance_cents));
+        $totalsLoaded = array_key_exists('income_total_cents', $this->attributes);
+        $income = $totalsLoaded ? $this->income_total_cents ?? 0 : $this->sumOf(TransactionType::Income);
+        $expense = $totalsLoaded ? $this->expense_total_cents ?? 0 : $this->sumOf(TransactionType::Expense);
+
+        return new AccountBalance()->of(
+            Money::ofCents($this->opening_balance_cents),
+            Money::ofCents($income),
+            Money::ofCents($expense),
+        );
     }
 
     /**
@@ -66,6 +90,13 @@ final class Account extends Model
             'is_main' => 'boolean',
             'opening_balance_cents' => 'integer',
             'archived_at' => 'immutable_datetime',
+            'income_total_cents' => 'integer',
+            'expense_total_cents' => 'integer',
         ];
+    }
+
+    private function sumOf(TransactionType $type): int
+    {
+        return (int) $this->transactions()->where('type', $type)->sum('amount_cents');
     }
 }

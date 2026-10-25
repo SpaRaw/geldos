@@ -32,8 +32,11 @@ use App\Http\Controllers\Api\V1\Identity\StartTotpSetupController;
 use App\Http\Controllers\Api\V1\Identity\TwoFactorChallengeController;
 use App\Http\Controllers\Api\V1\Identity\UploadAvatarController;
 use App\Http\Controllers\Api\V1\Identity\VerifyEmailController;
+use App\Http\Controllers\Api\V1\Ledger\CreateTransactionController;
+use App\Http\Controllers\Api\V1\Ledger\DeleteTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
 use App\Http\Controllers\Api\V1\Ledger\SearchCategoriesController;
+use App\Http\Controllers\Api\V1\Ledger\UpdateTransactionController;
 use App\Http\Controllers\Api\V1\Notifications\ListNotificationsController;
 use App\Http\Controllers\Api\V1\Notifications\MarkAllNotificationsReadController;
 use App\Http\Controllers\Api\V1\Notifications\MarkNotificationReadController;
@@ -108,6 +111,19 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereNumber('account')
                 ->can('unarchive', 'account')
                 ->name('accounts.unarchive');
+
+            Route::post('/accounts/{account}/transactions', CreateTransactionController::class)
+                ->whereNumber('account')
+                ->can('bookTransaction', 'account')
+                ->name('accounts.transactions.store');
+            Route::patch('/transactions/{transaction}', UpdateTransactionController::class)
+                ->whereNumber('transaction')
+                ->can('update', 'transaction')
+                ->name('transactions.update');
+            Route::delete('/transactions/{transaction}', DeleteTransactionController::class)
+                ->whereNumber('transaction')
+                ->can('delete', 'transaction')
+                ->name('transactions.destroy');
 
             Route::prefix('friend-link')->name('friend-link.')->group(static function (): void {
                 Route::get('/', ShowFriendLinkController::class)->name('show');

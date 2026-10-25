@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Models;
 
+use App\Domain\Shared\Exceptions\MoneyOverflow;
 use App\Models\Account;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -57,6 +58,9 @@ final class AccountTest extends TestCase
         self::assertTrue($user->accounts()->sole()->is($account));
     }
 
+    /**
+     * @throws MoneyOverflow
+     */
     public function test_balance_is_derived_from_the_opening_balance(): void
     {
         $account = Account::factory()->createOne(['opening_balance_cents' => -12_345]);

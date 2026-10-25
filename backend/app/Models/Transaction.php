@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Domain\Ledger\TransactionType;
+use Carbon\CarbonImmutable;
+use Database\Factories\TransactionFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * @property int $id
+ * @property int $account_id
+ * @property int $user_id
+ * @property TransactionType $type
+ * @property int $amount_cents
+ * @property CarbonImmutable $booked_on
+ * @property string|null $description
+ * @property int|null $category_id
+ * @property int|null $counter_account_id
+ * @property-read Category|null $category
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
+ */
+#[Fillable(['user_id', 'type', 'amount_cents', 'booked_on', 'description', 'category_id'])]
+final class Transaction extends Model
+{
+    /** @use HasFactory<TransactionFactory> */
+    use HasFactory;
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<Account, $this>
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(Account::class);
+    }
+
+    /**
+     * @return BelongsTo<Category, $this>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'type' => TransactionType::class,
+            'amount_cents' => 'integer',
+            'booked_on' => 'immutable_date',
+        ];
+    }
+}

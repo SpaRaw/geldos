@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Accounts;
 
+use App\Domain\Shared\Exceptions\MoneyOverflow;
 use App\Domain\Shared\Money;
 
 /**
@@ -12,10 +13,10 @@ use App\Domain\Shared\Money;
 final readonly class AccountBalance
 {
     /**
-     * Transactions do not exist yet, so the balance is the opening balance.
+     * @throws MoneyOverflow
      */
-    public function of(Money $openingBalance): Money
+    public function of(Money $openingBalance, Money $incomeTotal, Money $expenseTotal): Money
     {
-        return $openingBalance;
+        return $openingBalance->plus($incomeTotal)->minus($expenseTotal);
     }
 }
