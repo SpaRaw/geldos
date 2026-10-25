@@ -165,6 +165,8 @@ final class EmailVerificationTest extends TestCase
         $this->actingAs($user)->getJson('/api/v1/accounts')->assertForbidden();
         $this->actingAs($user)->getJson('/api/v1/friend-link')->assertForbidden();
         $this->actingAs($user)->postJson('/api/v1/accounts', ['name' => 'X'])->assertForbidden();
+        $this->actingAs($user)->deleteJson('/api/v1/profile/avatar')->assertForbidden();
+        $this->actingAs($user)->getJson("/api/v1/users/{$user->id}/avatar")->assertForbidden();
     }
 
     public function test_unverified_user_gets_403_json_without_accept_header(): void

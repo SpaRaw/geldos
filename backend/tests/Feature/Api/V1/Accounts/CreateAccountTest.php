@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Api\V1\Accounts;
 
 use App\Actions\Accounts\CreateAccountAction;
+use App\Domain\Identity\Locale;
 use App\Http\Controllers\Api\V1\Accounts\CreateAccountController;
 use App\Http\Requests\Api\V1\Accounts\CreateAccountRequest;
 use App\Http\Resources\Api\V1\Accounts\AccountResource;
@@ -225,17 +226,21 @@ final class CreateAccountTest extends TestCase
         self::assertFalse($account->is_main);
     }
 
-    public function test_validation_messages_are_translated(): void
+    public function test_validation_messages_are_english_for_an_english_user(): void
     {
-        $user = User::factory()->createOne();
+        $user = User::factory()->createOne(['locale' => Locale::En]);
 
-        $this->app->setLocale('en');
-        $english = $this->actingAs($user)->postJson('/api/v1/accounts', [])->json('errors.name.0');
+        $this->actingAs($user)->postJson('/api/v1/accounts', [])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.name.0', 'The name field is required.');
+    }
 
-        $this->app->setLocale('de');
-        $german = $this->actingAs($user)->postJson('/api/v1/accounts', [])->json('errors.name.0');
+    public function test_validation_messages_are_german_for_a_german_user(): void
+    {
+        $user = User::factory()->createOne(['locale' => Locale::De]);
 
-        self::assertSame('The name field is required.', $english);
-        self::assertSame('Das Feld Name ist erforderlich.', $german);
+        $this->actingAs($user)->postJson('/api/v1/accounts', [])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.name.0', 'Das Feld Name ist erforderlich.');
     }
 }

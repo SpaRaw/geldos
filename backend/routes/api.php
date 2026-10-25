@@ -19,12 +19,18 @@ use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
 use App\Http\Controllers\Api\V1\Identity\ConfirmTotpController;
 use App\Http\Controllers\Api\V1\Identity\CurrentUserController;
 use App\Http\Controllers\Api\V1\Identity\DisableTwoFactorController;
+use App\Http\Controllers\Api\V1\Identity\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Identity\LoginController;
 use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
+use App\Http\Controllers\Api\V1\Identity\RemoveAvatarController;
+use App\Http\Controllers\Api\V1\Identity\ResendVerificationController;
+use App\Http\Controllers\Api\V1\Identity\ResetPasswordController;
+use App\Http\Controllers\Api\V1\Identity\SettingsController;
+use App\Http\Controllers\Api\V1\Identity\ShowAvatarController;
 use App\Http\Controllers\Api\V1\Identity\StartTotpSetupController;
 use App\Http\Controllers\Api\V1\Identity\TwoFactorChallengeController;
-use App\Http\Controllers\Api\V1\Identity\ResendVerificationController;
+use App\Http\Controllers\Api\V1\Identity\UploadAvatarController;
 use App\Http\Controllers\Api\V1\Identity\VerifyEmailController;
 use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
 use App\Http\Controllers\Api\V1\Ledger\SearchCategoriesController;
@@ -53,6 +59,14 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
         ->middleware('throttle:5,1,two-factor-challenge')
         ->name('auth.two-factor-challenge');
 
+    Route::post('/auth/forgot-password', ForgotPasswordController::class)
+        ->middleware('throttle:5,1,forgot-password')
+        ->name('auth.forgot-password');
+
+    Route::post('/auth/reset-password', ResetPasswordController::class)
+        ->middleware('throttle:5,1,reset-password')
+        ->name('auth.reset-password');
+
     // Signed link from the mail; works without a session (opened on another device).
     Route::get('/auth/verify-email/{id}/{hash}', VerifyEmailController::class)
         ->middleware('signed')
@@ -73,6 +87,9 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
         Route::post('/auth/verification-notification', ResendVerificationController::class)
             ->middleware('throttle:3,1')
             ->name('auth.verification-notification');
+
+        Route::get('/settings', [SettingsController::class, 'show'])->name('settings.show');
+        Route::patch('/settings', [SettingsController::class, 'update'])->name('settings.update');
 
         // Everything below needs a verified email (AUTH-02). Auth, user and settings routes stay above.
         Route::middleware('verified')->group(static function (): void {
@@ -146,6 +163,15 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->can('decline', 'friendship')
                 ->middleware('throttle:10,1,friend-request-decline')
                 ->name('friend-requests.decline');
+
+            // The uploaded image is decoded and re-encoded, which is CPU and memory heavy: throttle per user.
+            Route::post('/profile/avatar', UploadAvatarController::class)
+                ->middleware('throttle:10,1,avatar-upload')
+                ->name('profile.avatar.update');
+            Route::delete('/profile/avatar', RemoveAvatarController::class)->name('profile.avatar.destroy');
+            Route::get('/users/{user}/avatar', ShowAvatarController::class)
+                ->whereNumber('user')
+                ->name('users.avatar');
         });
     });
 });

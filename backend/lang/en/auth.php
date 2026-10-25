@@ -7,6 +7,16 @@ return [
     'two_factor_invalid' => 'The code is invalid or expired.',
     'two_factor_already_enabled' => 'Two-factor authentication is already enabled.',
     'two_factor_locked' => 'Too many wrong codes. Try again later.',
+    'reset_link_sent' => 'If an account with this email exists, a reset link is on its way.',
+    'reset_failed' => 'This password reset link is invalid or has expired.',
+    'reset_mail' => [
+        'subject' => 'Reset your Geldos password',
+        'greeting' => 'Hello!',
+        'intro' => 'You are receiving this email because we got a password reset request for your account.',
+        'action' => 'Reset password',
+        'expiry' => 'This link expires in :count minutes.',
+        'ignore' => 'If you did not request a password reset, no further action is needed.',
+    ],
     'verify_email' => [
         'subject' => 'Verify your email address',
         'greeting' => 'Hello :username,',

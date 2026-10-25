@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Api\V1\Accounts;
 
 use App\Actions\Accounts\UnarchiveAccountAction;
+use App\Domain\Identity\Locale;
 use App\Http\Controllers\Api\V1\Accounts\UnarchiveAccountController;
 use App\Http\Resources\Api\V1\Accounts\AccountResource;
 use App\Models\Account;
@@ -77,9 +78,8 @@ final class UnarchiveAccountTest extends TestCase
     public function test_unknown_accounts_are_not_found_without_leaking_model_details(): void
     {
         config(['app.debug' => false]);
-        $this->app->setLocale('en');
 
-        $this->actingAs(User::factory()->createOne())
+        $this->actingAs(User::factory()->createOne(['locale' => Locale::En]))
             ->postJson('/api/v1/accounts/999999/unarchive')
             ->assertNotFound()
             ->assertExactJson(['message' => 'Not found.']);

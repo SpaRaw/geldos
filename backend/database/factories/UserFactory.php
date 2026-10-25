@@ -29,6 +29,9 @@ final class UserFactory extends Factory
         return [
             'username' => fake()->unique()->lexify('user_????????'),
             'email' => fake()->unique()->safeEmail(),
+            // Listed so a factory user carries the attribute like a user loaded from the database. Strict models
+            // throw when code reads a nullable column that the model never received.
+            'avatar_path' => null,
             'email_verified_at' => now(),
             'password' => self::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),

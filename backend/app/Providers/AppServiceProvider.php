@@ -6,7 +6,9 @@ namespace App\Providers;
 
 use App\Http\Controllers\SpaController;
 use App\Http\RateLimiting\LoginRateLimit;
+use App\Notifications\PasswordResetLink;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
@@ -59,6 +61,10 @@ final class AppServiceProvider extends ServiceProvider
         // Keyed by IP only. The default throttle key switches to the user id once a session exists,
         // which would give every freshly registered account its own bucket.
         RateLimiter::for('register', static fn(Request $request): Limit => Limit::perMinute(5)->by($request->ip()));
+
+        // The reset link opens the SPA route, not a backend route.
+        ResetPassword::createUrlUsing(PasswordResetLink::url(...));
+        ResetPassword::toMailUsing(PasswordResetLink::mail(...));
 
         $app = $this->app;
         RateLimiter::for(

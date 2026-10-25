@@ -7,18 +7,22 @@ use App\Domain\Friendship\Exceptions\AlreadyFriends;
 use App\Domain\Friendship\Exceptions\FriendLinkNotFound;
 use App\Domain\Friendship\Exceptions\FriendRequestPending;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
+use App\Domain\Identity\Exceptions\AvatarNotFound;
 use App\Domain\Identity\Exceptions\InvalidTotpCode;
 use App\Domain\Identity\Exceptions\NoPendingTwoFactorLogin;
 use App\Domain\Identity\Exceptions\TooManyTwoFactorAttempts;
 use App\Domain\Identity\Exceptions\TwoFactorAlreadyEnabled;
+use App\Domain\Identity\Exceptions\UnreadableAvatarImage;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use App\Http\Middleware\EnsureEmailIsVerified;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,6 +38,8 @@ return Application::configure(basePath: \dirname(__DIR__))
     ->withMiddleware(static function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->alias(['verified' => EnsureEmailIsVerified::class]);
+        // Before SubstituteBindings, so a missing bound model is reported in the user's language.
+        $middleware->api(remove: [SubstituteBindings::class], append: [SetLocale::class, SubstituteBindings::class]);
     })
     ->withExceptions(static function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
@@ -66,6 +72,22 @@ return Application::configure(basePath: \dirname(__DIR__))
             static fn(): ValidationException => ValidationException::withMessages([
                 'account_id' => Lang::string('savings.account_already_linked'),
             ]),
+        );
+
+        $exceptions->dontReport([AvatarNotFound::class, UnreadableAvatarImage::class]);
+        $exceptions->render(static fn(AvatarNotFound $exception): JsonResponse => new JsonResponse(
+            ['message' => __('errors.not_found')],
+            Response::HTTP_NOT_FOUND,
+        ));
+        $exceptions->render(
+            static function (UnreadableAvatarImage $exception): JsonResponse {
+                $message = __('avatars.unreadable');
+
+                return new JsonResponse(
+                    ['message' => $message, 'errors' => ['avatar' => [$message]]],
+                    Response::HTTP_UNPROCESSABLE_ENTITY,
+                );
+            },
         );
 
         $exceptions->dontReport(FriendLinkNotFound::class);
