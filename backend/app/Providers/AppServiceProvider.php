@@ -9,9 +9,11 @@ use App\Http\RateLimiting\LoginRateLimit;
 use App\Notifications\PasswordResetLink;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Auth\StatefulGuard;
+use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -37,6 +39,15 @@ final class AppServiceProvider extends ServiceProvider
 
             return $guard instanceof StatefulGuard
                 ? $guard
+                : throw new LogicException('The "web" guard must be a session guard.');
+        });
+
+        // The login checks credentials itself, so it can hold the session back for a second factor.
+        $this->app->bind(UserProvider::class, static function (Application $app): UserProvider {
+            $guard = $app->make(AuthFactory::class)->guard('web');
+
+            return $guard instanceof SessionGuard
+                ? $guard->getProvider()
                 : throw new LogicException('The "web" guard must be a session guard.');
         });
     }

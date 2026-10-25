@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Identity\Locale;
+use App\Domain\Identity\TwoFactorMethod;
 use App\Jobs\SendPasswordResetNotification;
 use App\Notifications\VerifyEmailNotification;
 use Database\Factories\UserFactory;
@@ -19,7 +20,7 @@ use Illuminate\Notifications\Notifiable;
 use SensitiveParameter;
 
 #[Fillable(['username', 'email', 'password'])]
-#[Hidden(['password', 'remember_token', 'friend_token'])]
+#[Hidden(['password', 'remember_token', 'friend_token', 'two_factor_method', 'two_factor_secret', 'two_factor_confirmed_at', 'two_factor_last_step'])]
 final class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -56,6 +57,14 @@ final class User extends Authenticatable implements HasLocalePreference, MustVer
     }
 
     /**
+     * Two-factor login is active once the second factor was confirmed.
+     */
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_method !== null && $this->two_factor_confirmed_at !== null;
+    }
+
+    /**
      * Called by the password broker. Queued, see the job.
      *
      * @param string $token
@@ -76,7 +85,7 @@ final class User extends Authenticatable implements HasLocalePreference, MustVer
     /**
      * Get the attributes that should be cast.
      *
-     * @return array{email_verified_at: 'datetime', password: 'hashed', locale: Locale::class}
+     * @return array{email_verified_at: 'datetime', password: 'hashed', locale: Locale::class, two_factor_method: 'App\Domain\Identity\TwoFactorMethod', two_factor_secret: 'encrypted', two_factor_confirmed_at: 'datetime', two_factor_last_step: 'integer'}
      */
     protected function casts(): array
     {
@@ -84,6 +93,10 @@ final class User extends Authenticatable implements HasLocalePreference, MustVer
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'locale' => Locale::class,
+            'two_factor_method' => TwoFactorMethod::class,
+            'two_factor_secret' => 'encrypted',
+            'two_factor_confirmed_at' => 'datetime',
+            'two_factor_last_step' => 'integer',
         ];
     }
 }

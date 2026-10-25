@@ -106,6 +106,7 @@ return [
 
     'attributes' => [
         'archived' => 'archived',
+        'code' => 'code',
         'email' => 'email',
         'locale' => 'language',
         'name' => 'name',

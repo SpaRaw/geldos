@@ -8,6 +8,10 @@ use App\Domain\Friendship\Exceptions\FriendLinkNotFound;
 use App\Domain\Friendship\Exceptions\FriendRequestPending;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
 use App\Domain\Identity\Exceptions\AvatarNotFound;
+use App\Domain\Identity\Exceptions\InvalidTotpCode;
+use App\Domain\Identity\Exceptions\NoPendingTwoFactorLogin;
+use App\Domain\Identity\Exceptions\TooManyTwoFactorAttempts;
+use App\Domain\Identity\Exceptions\TwoFactorAlreadyEnabled;
 use App\Domain\Identity\Exceptions\UnreadableAvatarImage;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use App\Http\Middleware\EnsureEmailIsVerified;
@@ -15,6 +19,7 @@ use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
@@ -95,6 +100,28 @@ return Application::configure(basePath: \dirname(__DIR__))
             static fn(): ValidationException => ValidationException::withMessages([
                 'token' => __('friendship.own_link'),
             ]),
+        );
+
+        // A missing or expired pending login looks like a wrong code: it reveals nothing.
+        $exceptions->map(
+            InvalidTotpCode::class,
+            static fn(): ValidationException => ValidationException::withMessages(['code' => __('auth.two_factor_invalid')]),
+        );
+        $exceptions->map(
+            NoPendingTwoFactorLogin::class,
+            static fn(): ValidationException => ValidationException::withMessages(['code' => __('auth.two_factor_invalid')]),
+        );
+        $exceptions->map(
+            TooManyTwoFactorAttempts::class,
+            static fn(TooManyTwoFactorAttempts $exception): ThrottleRequestsException => new ThrottleRequestsException(
+                app('translator')->string('auth.two_factor_locked'),
+                null,
+                ['Retry-After' => (string) $exception->retryAfterSeconds],
+            ),
+        );
+        $exceptions->map(
+            TwoFactorAlreadyEnabled::class,
+            static fn(): ValidationException => ValidationException::withMessages(['password' => __('auth.two_factor_already_enabled')]),
         );
         $exceptions->map(
             AlreadyFriends::class,

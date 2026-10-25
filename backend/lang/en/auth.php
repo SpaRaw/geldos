@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 return [
     'failed' => 'These credentials do not match our records.',
+    'two_factor_invalid' => 'The code is invalid or expired.',
+    'two_factor_already_enabled' => 'Two-factor authentication is already enabled.',
+    'two_factor_locked' => 'Too many wrong codes. Try again later.',
     'reset_link_sent' => 'If an account with this email exists, a reset link is on its way.',
     'reset_failed' => 'This password reset link is invalid or has expired.',
     'reset_mail' => [

@@ -16,7 +16,9 @@ use App\Http\Controllers\Api\V1\Friendship\PreviewFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\RegenerateFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\SendFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
+use App\Http\Controllers\Api\V1\Identity\ConfirmTotpController;
 use App\Http\Controllers\Api\V1\Identity\CurrentUserController;
+use App\Http\Controllers\Api\V1\Identity\DisableTwoFactorController;
 use App\Http\Controllers\Api\V1\Identity\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Identity\LoginController;
 use App\Http\Controllers\Api\V1\Identity\LogoutController;
@@ -26,6 +28,8 @@ use App\Http\Controllers\Api\V1\Identity\ResendVerificationController;
 use App\Http\Controllers\Api\V1\Identity\ResetPasswordController;
 use App\Http\Controllers\Api\V1\Identity\SettingsController;
 use App\Http\Controllers\Api\V1\Identity\ShowAvatarController;
+use App\Http\Controllers\Api\V1\Identity\StartTotpSetupController;
+use App\Http\Controllers\Api\V1\Identity\TwoFactorChallengeController;
 use App\Http\Controllers\Api\V1\Identity\UploadAvatarController;
 use App\Http\Controllers\Api\V1\Identity\VerifyEmailController;
 use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
@@ -51,6 +55,10 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
         ->middleware('throttle:' . LoginRateLimit::NAME)
         ->name('auth.login');
 
+    Route::post('/auth/two-factor-challenge', TwoFactorChallengeController::class)
+        ->middleware('throttle:5,1,two-factor-challenge')
+        ->name('auth.two-factor-challenge');
+
     Route::post('/auth/forgot-password', ForgotPasswordController::class)
         ->middleware('throttle:5,1,forgot-password')
         ->name('auth.forgot-password');
@@ -66,6 +74,14 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
 
     Route::middleware('auth:sanctum')->group(static function (): void {
         Route::post('/auth/logout', LogoutController::class)->name('auth.logout');
+
+        // Password-protected, so a hijacked session cannot guess the password without limit.
+        Route::prefix('two-factor')->name('two-factor.')->middleware('throttle:5,1,two-factor-setup')->group(static function (): void {
+            Route::post('/totp', StartTotpSetupController::class)->name('totp.start');
+            Route::post('/totp/confirm', ConfirmTotpController::class)->name('totp.confirm');
+            Route::delete('/', DisableTwoFactorController::class)->name('disable');
+        });
+
         Route::get('/user', CurrentUserController::class)->name('user');
 
         Route::post('/auth/verification-notification', ResendVerificationController::class)
