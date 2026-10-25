@@ -171,9 +171,9 @@ final class UploadAvatarTest extends TestCase
 
         yield '6 MB jpg' => [static fn(): UploadedFile => UploadedFile::fake()->image('big.jpg', 100, 100)->size(6_144)];
 
-        yield 'wider than 8000 px' => [static fn(): UploadedFile => UploadedFile::fake()->image('wide.png', 8_001, 10)];
+        yield 'wider than 5000 px' => [static fn(): UploadedFile => UploadedFile::fake()->image('wide.png', 5_001, 10)];
 
-        yield 'taller than 8000 px' => [static fn(): UploadedFile => UploadedFile::fake()->image('tall.png', 10, 8_001)];
+        yield 'taller than 5000 px' => [static fn(): UploadedFile => UploadedFile::fake()->image('tall.png', 10, 5_001)];
     }
 
     /**
@@ -276,7 +276,7 @@ final class UploadAvatarTest extends TestCase
     public function test_the_boundary_sizes_are_accepted(): void
     {
         $this->actingAs(User::factory()->createOne())
-            ->postJson('/api/v1/profile/avatar', ['avatar' => UploadedFile::fake()->image('max.jpg', 8_000, 10)->size(5_120)])
+            ->postJson('/api/v1/profile/avatar', ['avatar' => UploadedFile::fake()->image('max.jpg', 5_000, 10)->size(5_120)])
             ->assertOk();
     }
 

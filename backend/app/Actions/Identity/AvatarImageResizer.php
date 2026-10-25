@@ -24,9 +24,10 @@ final readonly class AvatarImageResizer
 
     public function __construct()
     {
-        // The EXIF orientation is applied while decoding, so phone photos stay upright after the metadata is gone.
-        // Only the first frame of an animation is used.
-        $this->images = ImageManager::usingDriver(Driver::class, autoOrientation: true, decodeAnimation: false, strip: true);
+        // No auto orientation: rotating while decoding works on the full-size bitmap and holds up to three copies of
+        // it in memory. resize() orients after the crop instead, on the small square. Only the first frame of an
+        // animation is used.
+        $this->images = ImageManager::usingDriver(Driver::class, autoOrientation: false, decodeAnimation: false, strip: true);
     }
 
     /**
@@ -41,6 +42,9 @@ final readonly class AvatarImageResizer
         try {
             return $this->images->decodeBinary($image)
                 ->cover($edge, $edge)
+                // A centred square crop commutes with rotate and flip, so the result equals orient-then-crop.
+                // Phone photos stay upright after the metadata is gone.
+                ->orient()
                 ->encode(new WebpEncoder(quality: AvatarLimits::OUTPUT_QUALITY))
                 ->toString();
         } catch (ExceptionInterface $exception) {

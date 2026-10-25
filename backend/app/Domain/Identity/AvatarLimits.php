@@ -17,7 +17,7 @@ final readonly class AvatarLimits
     /**
      * Largest accepted source edge in pixels. Bounds the memory needed to decode the image.
      */
-    public const int MAX_SOURCE_EDGE_PIXELS = 8_000;
+    public const int MAX_SOURCE_EDGE_PIXELS = 5_000;
 
     /**
      * Edge of the stored square image in pixels.

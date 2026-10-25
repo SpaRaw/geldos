@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Domain\Accounts\Exceptions\MainAccountCannotBeArchived;
 use App\Domain\Friendship\Exceptions\FriendLinkNotFound;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
+use App\Domain\Identity\Exceptions\AvatarNotFound;
+use App\Domain\Identity\Exceptions\UnreadableAvatarImage;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -48,6 +50,22 @@ return Application::configure(basePath: \dirname(__DIR__))
             static fn(NotFoundHttpException $exception, Request $request): ?JsonResponse => $request->is('api/*')
                 ? new JsonResponse(['message' => __('errors.not_found')], Response::HTTP_NOT_FOUND)
                 : null,
+        );
+
+        $exceptions->dontReport([AvatarNotFound::class, UnreadableAvatarImage::class]);
+        $exceptions->render(static fn(AvatarNotFound $exception): JsonResponse => new JsonResponse(
+            ['message' => __('errors.not_found')],
+            Response::HTTP_NOT_FOUND,
+        ));
+        $exceptions->render(
+            static function (UnreadableAvatarImage $exception): JsonResponse {
+                $message = __('avatars.unreadable');
+
+                return new JsonResponse(
+                    ['message' => $message, 'errors' => ['avatar' => [$message]]],
+                    Response::HTTP_UNPROCESSABLE_ENTITY,
+                );
+            },
         );
 
         $exceptions->dontReport(FriendLinkNotFound::class);

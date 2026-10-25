@@ -17,14 +17,12 @@ final readonly class ShowAvatarController
     /**
      * Any signed-in user may fetch any avatar: friends and shared-account members need each other's pictures.
      * Guests are stopped by the auth middleware, so the image is never public.
+     *
+     * @throws AvatarNotFound mapped to a 404 in bootstrap/app.php
      */
     public function __invoke(Request $request, User $user): Response
     {
-        try {
-            $avatar = $this->readAvatar->handle($user);
-        } catch (AvatarNotFound) {
-            abort(Response::HTTP_NOT_FOUND);
-        }
+        $avatar = $this->readAvatar->handle($user);
 
         $response = new Response($avatar->contents, Response::HTTP_OK, [
             // Fixed on purpose: the server only ever stores WebP it encoded itself.

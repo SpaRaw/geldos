@@ -10,19 +10,17 @@ use App\Http\Requests\Api\V1\Identity\UploadAvatarRequest;
 use App\Http\Resources\Api\V1\Identity\AvatarResource;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
-use Illuminate\Validation\ValidationException;
 
 final readonly class UploadAvatarController
 {
     public function __construct(private ReplaceAvatarAction $replaceAvatar) {}
 
+    /**
+     * @throws UnreadableAvatarImage mapped to a 422 in bootstrap/app.php
+     */
     public function __invoke(UploadAvatarRequest $request, #[CurrentUser] User $user): AvatarResource
     {
-        try {
-            $this->replaceAvatar->handle($user, $request->avatarContents());
-        } catch (UnreadableAvatarImage) {
-            throw ValidationException::withMessages(['avatar' => [__('avatars.unreadable')]]);
-        }
+        $this->replaceAvatar->handle($user, $request->avatarContents());
 
         return new AvatarResource($user);
     }
