@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Domain\Identity\Locale;
-use Database\Factories\UserFactory;
-use Illuminate\Contracts\Translation\HasLocalePreference;
+use App\Jobs\SendPasswordResetNotification;
 use App\Notifications\VerifyEmailNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use SensitiveParameter;
 
 #[Fillable(['username', 'email', 'password'])]
 #[Hidden(['password', 'remember_token', 'friend_token'])]
-final class User extends Authenticatable implements HasLocalePreference
+final class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;
@@ -53,6 +53,16 @@ final class User extends Authenticatable implements HasLocalePreference
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerifyEmailNotification());
+    }
+
+    /**
+     * Called by the password broker. Queued, see the job.
+     *
+     * @param string $token
+     */
+    public function sendPasswordResetNotification(#[SensitiveParameter] $token): void
+    {
+        SendPasswordResetNotification::dispatch($this, $token);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Tests\Feature\Api\V1\Identity;
 
 use App\Actions\Accounts\CreateMainAccountAction;
 use App\Actions\Identity\RegisterUserAction;
+use App\Domain\Identity\Locale;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use App\Http\Requests\Api\V1\Identity\RegisterRequest;
 use App\Http\Resources\Api\V1\Identity\UserResource;
@@ -66,7 +67,7 @@ final class RegisterUserTest extends TestCase
 
     public function test_registration_creates_exactly_one_main_account(): void
     {
-        app()->setLocale('en');
+        $this->withHeader('Accept-Language', 'en');
 
         $this->postJson(self::URL, self::validPayload())->assertCreated();
 
@@ -79,9 +80,9 @@ final class RegisterUserTest extends TestCase
 
     public function test_main_account_name_follows_the_request_locale(): void
     {
-        $this->withHeader('Accept-Language', 'de')
-            ->postJson(self::URL, self::validPayload())
-            ->assertCreated();
+        $this->withHeader('Accept-Language', 'de');
+
+        $this->postJson(self::URL, self::validPayload())->assertCreated();
 
         self::assertSame('Hauptkonto', Account::query()->sole()->name);
     }
@@ -106,15 +107,15 @@ final class RegisterUserTest extends TestCase
     {
         $this->postJson(self::URL, self::validPayload())->assertCreated();
         $main = Account::query()->sole();
-        // Account routes need a verified email.
+        // Account routes need a verified email; the signed-in user's locale picks the language.
         $user = User::query()->sole();
+        $user->locale = Locale::En;
         $user->markEmailAsVerified();
         $this->actingAs($user);
 
-        // The new user is signed in and has the default locale, so the error follows it.
         $this->postJson("/api/v1/accounts/{$main->id}/archive")
             ->assertUnprocessable()
-            ->assertJsonPath('errors.account.0', 'Das Hauptkonto kann nicht archiviert werden.');
+            ->assertJsonPath('errors.account.0', 'The main account cannot be archived.');
 
         self::assertNull($main->refresh()->archived_at);
     }

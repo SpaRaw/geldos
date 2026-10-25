@@ -17,11 +17,13 @@ use App\Http\Controllers\Api\V1\Friendship\RegenerateFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\SendFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
 use App\Http\Controllers\Api\V1\Identity\CurrentUserController;
+use App\Http\Controllers\Api\V1\Identity\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Identity\LoginController;
 use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
-use App\Http\Controllers\Api\V1\Identity\SettingsController;
 use App\Http\Controllers\Api\V1\Identity\ResendVerificationController;
+use App\Http\Controllers\Api\V1\Identity\ResetPasswordController;
+use App\Http\Controllers\Api\V1\Identity\SettingsController;
 use App\Http\Controllers\Api\V1\Identity\VerifyEmailController;
 use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
 use App\Http\Controllers\Api\V1\Ledger\SearchCategoriesController;
@@ -46,6 +48,14 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
         ->middleware('throttle:' . LoginRateLimit::NAME)
         ->name('auth.login');
 
+    Route::post('/auth/forgot-password', ForgotPasswordController::class)
+        ->middleware('throttle:5,1,forgot-password')
+        ->name('auth.forgot-password');
+
+    Route::post('/auth/reset-password', ResetPasswordController::class)
+        ->middleware('throttle:5,1,reset-password')
+        ->name('auth.reset-password');
+
     // Signed link from the mail; works without a session (opened on another device).
     Route::get('/auth/verify-email/{id}/{hash}', VerifyEmailController::class)
         ->middleware('signed')
@@ -58,6 +68,9 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
         Route::post('/auth/verification-notification', ResendVerificationController::class)
             ->middleware('throttle:3,1')
             ->name('auth.verification-notification');
+
+        Route::get('/settings', [SettingsController::class, 'show'])->name('settings.show');
+        Route::patch('/settings', [SettingsController::class, 'update'])->name('settings.update');
 
         // Everything below needs a verified email (AUTH-02). Auth, user and settings routes stay above.
         Route::middleware('verified')->group(static function (): void {
@@ -77,22 +90,36 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->can('unarchive', 'account')
                 ->name('accounts.unarchive');
 
-        Route::prefix('friend-link')->name('friend-link.')->group(static function (): void {
-            Route::get('/', ShowFriendLinkController::class)->name('show');
-            Route::post('/regenerate', RegenerateFriendLinkController::class)
-                ->middleware('throttle:10,1,friend-link-regenerate')
-                ->name('regenerate');
-            Route::get('/{token}', PreviewFriendLinkController::class)
-                ->where('token', FriendToken::PATTERN)
-                ->middleware('throttle:30,1,friend-link-preview')
-                ->name('preview');
-        });
-        Route::get('/settings', [SettingsController::class, 'show'])->name('settings.show');
-        Route::patch('/settings', [SettingsController::class, 'update'])->name('settings.update');
-        Route::get('/categories', SearchCategoriesController::class)->name('categories.index');
-        Route::post('/categories', FindOrCreateCategoryController::class)
-            ->middleware('throttle:categories')
-            ->name('categories.store');
+            Route::prefix('friend-link')->name('friend-link.')->group(static function (): void {
+                Route::get('/', ShowFriendLinkController::class)->name('show');
+                Route::post('/regenerate', RegenerateFriendLinkController::class)
+                    ->middleware('throttle:10,1,friend-link-regenerate')
+                    ->name('regenerate');
+                Route::get('/{token}', PreviewFriendLinkController::class)
+                    ->where('token', FriendToken::PATTERN)
+                    ->middleware('throttle:30,1,friend-link-preview')
+                    ->name('preview');
+            });
+
+            Route::get('/savings-goals', ListSavingsGoalsController::class)->name('savings-goals.index');
+            Route::post('/savings-goals', CreateSavingsGoalController::class)->name('savings-goals.store');
+            Route::get('/savings-goals/{savingsGoal}', ShowSavingsGoalController::class)
+                ->whereNumber('savingsGoal')
+                ->can('view', 'savingsGoal')
+                ->name('savings-goals.show');
+            Route::patch('/savings-goals/{savingsGoal}', UpdateSavingsGoalController::class)
+                ->whereNumber('savingsGoal')
+                ->can('update', 'savingsGoal')
+                ->name('savings-goals.update');
+            Route::delete('/savings-goals/{savingsGoal}', DeleteSavingsGoalController::class)
+                ->whereNumber('savingsGoal')
+                ->can('delete', 'savingsGoal')
+                ->name('savings-goals.destroy');
+
+            Route::get('/categories', SearchCategoriesController::class)->name('categories.index');
+            Route::post('/categories', FindOrCreateCategoryController::class)
+                ->middleware('throttle:categories')
+                ->name('categories.store');
 
             Route::prefix('notifications')->name('notifications.')->group(static function (): void {
                 Route::get('/', ListNotificationsController::class)->name('index');
