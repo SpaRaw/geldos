@@ -8,6 +8,7 @@ use App\Actions\Identity\RegisterUserAction;
 use App\Actions\Identity\VerifyEmailAction;
 use App\Http\Controllers\Api\V1\Identity\ResendVerificationController;
 use App\Http\Controllers\Api\V1\Identity\VerifyEmailController;
+use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Requests\Api\V1\Identity\VerifyEmailRequest;
 use App\Models\User;
 use App\Notifications\VerifyEmailNotification;
@@ -24,6 +25,7 @@ use Tests\TestCase;
 #[CoversClass(ResendVerificationController::class)]
 #[CoversClass(VerifyEmailNotification::class)]
 #[CoversClass(RegisterUserAction::class)]
+#[CoversClass(EnsureEmailIsVerified::class)]
 #[CoversClass(User::class)]
 final class EmailVerificationTest extends TestCase
 {
@@ -163,6 +165,20 @@ final class EmailVerificationTest extends TestCase
         $this->actingAs($user)->getJson('/api/v1/accounts')->assertForbidden();
         $this->actingAs($user)->getJson('/api/v1/friend-link')->assertForbidden();
         $this->actingAs($user)->postJson('/api/v1/accounts', ['name' => 'X'])->assertForbidden();
+    }
+
+    public function test_unverified_user_gets_403_json_without_accept_header(): void
+    {
+        $user = User::factory()->unverified()->createOne();
+
+        $response = $this->actingAs($user)->get('/api/v1/accounts');
+
+        $response->assertForbidden()->assertJson(['message' => __('errors.email_unverified')]);
+    }
+
+    public function test_unauthenticated_request_to_verified_route_is_unauthorized(): void
+    {
+        $this->getJson('/api/v1/accounts')->assertUnauthorized();
     }
 
     public function test_unverified_user_keeps_access_to_user_and_logout(): void

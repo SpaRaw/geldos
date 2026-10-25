@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Models\User;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Lang;
@@ -13,8 +15,10 @@ use Illuminate\Support\Facades\URL;
 /**
  * Verification mail whose link is the signed, session-less API route (it may be opened on another device).
  */
-final class VerifyEmailNotification extends Notification
+final class VerifyEmailNotification extends Notification implements ShouldQueue
 {
+    use Queueable;
+
     public const int LINK_LIFETIME_MINUTES = 60;
 
     /**
