@@ -48,6 +48,14 @@ final class User extends Authenticatable implements HasLocalePreference
     }
 
     /**
+     * @return HasMany<SavingsGoal, $this>
+     */
+    public function savingsGoals(): HasMany
+    {
+        return $this->hasMany(SavingsGoal::class);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array{email_verified_at: 'datetime', password: 'hashed', locale: Locale::class}

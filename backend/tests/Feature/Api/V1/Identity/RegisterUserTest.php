@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\V1\Identity;
 
+use App\Actions\Accounts\CreateMainAccountAction;
 use App\Actions\Identity\RegisterUserAction;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use App\Http\Requests\Api\V1\Identity\RegisterRequest;
 use App\Http\Resources\Api\V1\Identity\UserResource;
 use App\Http\Rules\UniqueIgnoringCase;
+use App\Models\Account;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -16,10 +18,12 @@ use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Tests\TestCase;
 
 #[CoversClass(RegisterUserController::class)]
 #[CoversClass(RegisterUserAction::class)]
+#[CoversClass(CreateMainAccountAction::class)]
 #[CoversClass(RegisterRequest::class)]
 #[CoversClass(UniqueIgnoringCase::class)]
 #[CoversClass(UserResource::class)]
@@ -58,6 +62,57 @@ final class RegisterUserTest extends TestCase
         $this->postJson(self::URL, self::validPayload())->assertCreated();
 
         $this->assertAuthenticatedAs(User::query()->sole());
+    }
+
+    public function test_registration_creates_exactly_one_main_account(): void
+    {
+        app()->setLocale('en');
+
+        $this->postJson(self::URL, self::validPayload())->assertCreated();
+
+        $account = Account::query()->sole();
+        self::assertSame(User::query()->sole()->id, $account->user_id);
+        self::assertTrue($account->is_main);
+        self::assertSame('Main account', $account->name);
+        self::assertSame(0, $account->opening_balance_cents);
+    }
+
+    public function test_main_account_name_follows_the_request_locale(): void
+    {
+        $this->withHeader('Accept-Language', 'de')
+            ->postJson(self::URL, self::validPayload())
+            ->assertCreated();
+
+        self::assertSame('Hauptkonto', Account::query()->sole()->name);
+    }
+
+    public function test_failing_account_creation_rolls_back_the_user(): void
+    {
+        Account::creating(static function (): never {
+            throw new RuntimeException('account failure');
+        });
+        $this->withoutExceptionHandling();
+
+        try {
+            $this->postJson(self::URL, self::validPayload());
+            self::fail('Expected the account failure to surface.');
+        } catch (RuntimeException) {
+            $this->assertDatabaseCount('users', 0);
+            $this->assertDatabaseCount('accounts', 0);
+        }
+    }
+
+    public function test_the_registered_main_account_cannot_be_archived(): void
+    {
+        $this->postJson(self::URL, self::validPayload())->assertCreated();
+        $main = Account::query()->sole();
+
+        // The new user is signed in and has the default locale, so the error follows it.
+        $this->postJson("/api/v1/accounts/{$main->id}/archive")
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.account.0', 'Das Hauptkonto kann nicht archiviert werden.');
+
+        self::assertNull($main->refresh()->archived_at);
     }
 
     public function test_session_is_regenerated_on_registration(): void
