@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\Identity\TwoFactorChallengeController;
 use App\Http\Requests\Api\V1\Identity\ConfirmPasswordRequest;
 use App\Http\Requests\Api\V1\Identity\TotpCodeRequest;
 use App\Models\User;
+use Illuminate\Contracts\Session\Session;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -397,6 +398,62 @@ final class TwoFactorTotpTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_five_wrong_codes_lock_the_user_even_across_fresh_logins(): void
+    {
+        $user = $this->userWithTwoFactor();
+        $wrong = $this->code() === '000000' ? '000001' : '000000';
+        $this->login($user)->assertOk();
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/v1/auth/two-factor-challenge', ['code' => $wrong])->assertUnprocessable();
+        }
+
+        $this->travel(61)->seconds();
+        $this->login($user)->assertOk();
+
+        $this->postJson('/api/v1/auth/two-factor-challenge', ['code' => $wrong])
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After');
+        $this->postJson('/api/v1/auth/two-factor-challenge', ['code' => $this->code()])->assertTooManyRequests();
+        $this->assertGuest();
+
+        $this->travel(15)->minutes();
+        $this->login($user)->assertOk();
+        $this->postJson('/api/v1/auth/two-factor-challenge', ['code' => $this->code()])->assertNoContent();
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_a_correct_password_does_not_reset_the_login_limiter_for_two_factor_users(): void
+    {
+        $user = $this->userWithTwoFactor();
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->login($user)->assertOk();
+        }
+
+        $this->login($user)->assertTooManyRequests();
+    }
+
+    public function test_the_session_id_changes_when_the_challenge_succeeds(): void
+    {
+        $user = $this->userWithTwoFactor();
+        $this->login($user)->assertOk();
+        $before = $this->app->make(Session::class)->getId();
+
+        $this->postJson('/api/v1/auth/two-factor-challenge', ['code' => $this->code()])->assertNoContent();
+
+        self::assertNotSame($before, $this->app->make(Session::class)->getId());
+    }
+
+    public function test_the_setup_secret_is_not_cacheable(): void
+    {
+        $user = User::factory()->createOne(['password' => self::PASSWORD]);
+
+        $response = $this->actingAs($user)->postJson('/api/v1/two-factor/totp', ['password' => self::PASSWORD]);
+
+        self::assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
     public function test_a_long_lived_cookie_is_issued_only_when_remember_was_requested(): void
     {
         $user = $this->userWithTwoFactor();
@@ -453,7 +510,7 @@ final class TwoFactorTotpTest extends TestCase
     public function test_the_messages_exist_in_both_languages(): void
     {
         foreach (['de', 'en'] as $locale) {
-            foreach (['auth.two_factor_invalid', 'auth.two_factor_already_enabled', 'auth.two_factor_not_started', 'validation.current_password', 'validation.attributes.code'] as $key) {
+            foreach (['auth.two_factor_invalid', 'auth.two_factor_already_enabled', 'auth.two_factor_locked', 'validation.current_password', 'validation.attributes.code'] as $key) {
                 self::assertNotSame($key, trans($key, [], $locale), "{$locale} lacks {$key}");
             }
         }

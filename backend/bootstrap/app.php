@@ -7,10 +7,12 @@ use App\Domain\Friendship\Exceptions\FriendLinkNotFound;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
 use App\Domain\Identity\Exceptions\InvalidTotpCode;
 use App\Domain\Identity\Exceptions\NoPendingTwoFactorLogin;
+use App\Domain\Identity\Exceptions\TooManyTwoFactorAttempts;
 use App\Domain\Identity\Exceptions\TwoFactorAlreadyEnabled;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -73,6 +75,14 @@ return Application::configure(basePath: \dirname(__DIR__))
         $exceptions->map(
             NoPendingTwoFactorLogin::class,
             static fn(): ValidationException => ValidationException::withMessages(['code' => __('auth.two_factor_invalid')]),
+        );
+        $exceptions->map(
+            TooManyTwoFactorAttempts::class,
+            static fn(TooManyTwoFactorAttempts $exception): ThrottleRequestsException => new ThrottleRequestsException(
+                app('translator')->string('auth.two_factor_locked'),
+                null,
+                ['Retry-After' => (string) $exception->retryAfterSeconds],
+            ),
         );
         $exceptions->map(
             TwoFactorAlreadyEnabled::class,

@@ -24,6 +24,8 @@ final readonly class StartTotpSetupController
 
         $setup = $this->start->handle($user, config()->string('app.name'));
 
-        return response()->json(['secret' => $setup->secret, 'otpauth_url' => $setup->otpauthUrl]);
+        return response()
+            ->json(['secret' => $setup->secret, 'otpauth_url' => $setup->otpauthUrl])
+            ->header('Cache-Control', 'no-store, private');
     }
 }

@@ -6,6 +6,7 @@ namespace App\Actions\Identity;
 
 use App\Domain\Identity\Exceptions\InvalidTotpCode;
 use App\Domain\Identity\Exceptions\NoPendingTwoFactorLogin;
+use App\Domain\Identity\Exceptions\TooManyTwoFactorAttempts;
 use App\Domain\Identity\TotpAuthenticator;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -20,6 +21,7 @@ final readonly class ChallengeTwoFactorAction
         private PendingTwoFactorLogin $pending,
         private TotpAuthenticator $totp,
         private ConnectionInterface $database,
+        private TwoFactorAttemptLimit $attempts,
     ) {}
 
     /**
@@ -28,6 +30,7 @@ final readonly class ChallengeTwoFactorAction
      *
      * @throws NoPendingTwoFactorLogin
      * @throws InvalidTotpCode
+     * @throws TooManyTwoFactorAttempts
      */
     public function handle(#[SensitiveParameter] string $code): void
     {
@@ -43,6 +46,7 @@ final readonly class ChallengeTwoFactorAction
     /**
      * @throws NoPendingTwoFactorLogin
      * @throws InvalidTotpCode
+     * @throws TooManyTwoFactorAttempts
      */
     private function verify(int $userId, #[SensitiveParameter] string $code): User
     {
@@ -55,16 +59,20 @@ final readonly class ChallengeTwoFactorAction
             throw NoPendingTwoFactorLogin::create();
         }
 
+        $this->attempts->ensureNotLocked($user->id);
+
         try {
             $step = $this->totp->verify($secret, $code, CarbonImmutable::now()->getTimestamp(), $user->two_factor_last_step ?? 0);
         } catch (InvalidTotpCode $wrongCode) {
             $this->pending->recordFailure();
+            $this->attempts->recordWrongCode($user->id);
 
             throw $wrongCode;
         }
 
         $user->two_factor_last_step = $step;
         $user->save();
+        $this->attempts->clear($user->id);
 
         return $user;
     }

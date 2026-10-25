@@ -21,7 +21,7 @@ final readonly class LoginController
     {
         return match ($this->login->handle($request->email(), $request->password(), $request->remember())) {
             LoginResult::Authenticated => $this->authenticated($request),
-            LoginResult::TwoFactorRequired => $this->twoFactorRequired($request),
+            LoginResult::TwoFactorRequired => $this->twoFactorRequired(),
             LoginResult::InvalidCredentials => throw ValidationException::withMessages([
                 'email' => [trans('auth.failed')],
             ]),
@@ -29,12 +29,11 @@ final readonly class LoginController
     }
 
     /**
-     * The password was right, so the failed-login counter resets. The code step has its own limit.
+     * The login limiter is not reset: the user is not logged in yet, and a correct password must
+     * not give an attacker fresh attempts. The code step has its own per-user lock.
      */
-    private function twoFactorRequired(LoginRequest $request): JsonResponse
+    private function twoFactorRequired(): JsonResponse
     {
-        $this->rateLimit->clear($request);
-
         return response()->json(['two_factor' => TwoFactorMethod::Totp->value]);
     }
 
