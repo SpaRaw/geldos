@@ -180,6 +180,8 @@ final class SavingsGoalApiTest extends TestCase
 
         yield 'too large target' => ['target_cents', 100_000_000_001];
 
+        yield 'too large rate' => ['monthly_rate_cents', 100_000_000_001];
+
         yield 'negative rate' => ['monthly_rate_cents', -1];
 
         yield 'float rate' => ['monthly_rate_cents', 1.5];
@@ -303,6 +305,17 @@ final class SavingsGoalApiTest extends TestCase
         $this->actingAs(User::factory()->createOne())
             ->getJson("/api/v1/savings-goals/{$goal->id}")
             ->assertForbidden();
+    }
+
+    public function test_update_and_delete_of_unknown_goals_are_not_found(): void
+    {
+        $user = User::factory()->createOne();
+        SavingsGoal::factory()->for($user)->createOne();
+
+        $this->actingAs($user)->patchJson('/api/v1/savings-goals/999999', ['name' => 'Neu'])->assertNotFound();
+        $this->actingAs($user)->deleteJson('/api/v1/savings-goals/999999')->assertNotFound();
+
+        self::assertSame(1, SavingsGoal::query()->count());
     }
 
     public function test_unknown_and_non_numeric_ids_are_not_found(): void
@@ -459,6 +472,7 @@ final class SavingsGoalApiTest extends TestCase
         $user = User::factory()->createOne();
         $goal = SavingsGoal::factory()->for($user)->createOne();
         $target = Account::factory()->for($user)->createOne();
+        $originalAccountId = $goal->account_id;
         SavingsGoal::updating(fn() => $this->linkAccountForAnotherUser($target->id));
 
         $this->actingAs($user)
@@ -466,7 +480,7 @@ final class SavingsGoalApiTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['account_id']);
 
-        self::assertNotSame($target->id, $goal->refresh()->account_id);
+        self::assertSame($originalAccountId, $goal->refresh()->account_id);
     }
 
     public function test_list_query_count_does_not_grow_with_the_number_of_goals(): void
