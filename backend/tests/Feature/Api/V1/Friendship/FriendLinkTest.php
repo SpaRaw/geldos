@@ -10,6 +10,7 @@ use App\Actions\Friendship\RegenerateFriendLinkAction;
 use App\Domain\Friendship\Exceptions\FriendLinkNotFound;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
 use App\Domain\Friendship\FriendToken;
+use App\Domain\Identity\Locale;
 use App\Http\Controllers\Api\V1\Friendship\PreviewFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\RegenerateFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
@@ -226,6 +227,7 @@ final class FriendLinkTest extends TestCase
     public function test_error_messages_are_localized(): void
     {
         $user = $this->userWithToken($token = FriendToken::generate()->value);
+        $user->forceFill(['locale' => Locale::De])->save();
 
         $this->actingAs($user)->getJson("/api/v1/friend-link/{$token}")
             ->assertUnprocessable()

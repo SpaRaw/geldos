@@ -103,7 +103,7 @@ final class LoginTest extends TestCase
 
     public function test_wrong_password_and_unknown_email_give_identical_validation_errors(): void
     {
-        // Guests get the Accept-Language locale; the HTTP test client sends English by default.
+        // Symfony's Request::create (used by the test client) defaults Accept-Language to en-us, so ask for German explicitly.
         $this->withHeader('Accept-Language', 'de');
         $user = $this->userWithPassword();
         $message = trans('auth.failed');
@@ -143,7 +143,7 @@ final class LoginTest extends TestCase
 
     public function test_an_oversized_email_reports_the_max_length_error(): void
     {
-        // Guests get the Accept-Language locale; the HTTP test client sends English by default.
+        // Symfony's Request::create (used by the test client) defaults Accept-Language to en-us, so ask for German explicitly.
         $this->withHeader('Accept-Language', 'de');
         $translator = $this->app->make('translator');
         $message = $translator->string('validation.max.string', [
