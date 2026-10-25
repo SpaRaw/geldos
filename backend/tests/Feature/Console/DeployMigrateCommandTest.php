@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Console;
 
 use App\Console\Commands\DeployMigrate;
-use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Event as ScheduledEvent;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
@@ -40,7 +40,7 @@ final class DeployMigrateCommandTest extends TestCase
     {
         self::assertSame(0, Artisan::call('deploy:migrate'));
 
-        self::assertFalse(Schema::hasTable('users'));
+        self::assertSame('', mb_trim(Artisan::output()));
     }
 
     public function test_with_flag_it_migrates_and_deletes_the_flag(): void
@@ -50,6 +50,7 @@ final class DeployMigrateCommandTest extends TestCase
 
         self::assertSame(0, Artisan::call('deploy:migrate'));
 
+        self::assertNotSame('', mb_trim(Artisan::output()));
         self::assertTrue(Schema::hasTable('users'));
         self::assertFileDoesNotExist($this->flag);
     }
@@ -58,11 +59,11 @@ final class DeployMigrateCommandTest extends TestCase
     {
         $events = collect(app(Schedule::class)->events());
 
-        $migrate = $events->first(static fn(Event $e): bool => str_contains((string) $e->command, 'deploy:migrate'));
-        $queue = $events->first(static fn(Event $e): bool => str_contains((string) $e->command, 'queue:work'));
+        $migrate = $events->first(static fn(ScheduledEvent $e): bool => str_contains((string) $e->command, 'deploy:migrate'));
+        $queue = $events->first(static fn(ScheduledEvent $e): bool => str_contains((string) $e->command, 'queue:work'));
 
-        self::assertInstanceOf(Event::class, $migrate);
-        self::assertInstanceOf(Event::class, $queue);
+        self::assertInstanceOf(ScheduledEvent::class, $migrate);
+        self::assertInstanceOf(ScheduledEvent::class, $queue);
         self::assertSame('* * * * *', $migrate->expression);
         self::assertSame('* * * * *', $queue->expression);
         self::assertStringContainsString('--stop-when-empty', (string) $queue->command);
