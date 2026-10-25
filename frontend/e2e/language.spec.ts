@@ -1,0 +1,40 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+function switcher(page: Page): Locator {
+  return page
+    .getByRole("banner")
+    .getByRole("group", { name: /^(Sprache|Language)$/u });
+}
+
+test.describe("language switch", () => {
+  test("starts in German, switches to English and keeps it after reload", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await expect(page.locator("html")).toHaveAttribute("lang", "de");
+    await expect(switcher(page)).toHaveAccessibleName("Sprache");
+    await expect(
+      switcher(page).getByRole("button", { name: "Deutsch" }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    await switcher(page).getByRole("button", { name: "English" }).click();
+
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(switcher(page)).toHaveAccessibleName("Language");
+    await expect(
+      switcher(page).getByRole("button", { name: "English" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      switcher(page).getByRole("button", { name: "Deutsch" }),
+    ).toHaveAttribute("aria-pressed", "false");
+
+    await page.reload();
+
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(switcher(page)).toHaveAccessibleName("Language");
+    await expect(
+      switcher(page).getByRole("button", { name: "English" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+});
