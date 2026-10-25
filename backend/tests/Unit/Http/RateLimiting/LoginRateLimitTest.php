@@ -26,7 +26,7 @@ final class LoginRateLimitTest extends TestCase
         $users = $this->createMock(UserProvider::class);
         $users->expects(self::once())
             ->method('retrieveByCredentials')
-            ->with(['email' => 'victim@example.test'])
+            ->with(['email' => 'Victim@Example.test'])
             ->willReturn($user);
 
         $limit = $this->rateLimit($users)->limit($this->loginRequest('Victim@Example.test'));
@@ -34,6 +34,55 @@ final class LoginRateLimitTest extends TestCase
         self::assertSame('user:42|' . self::IP, $limit->key);
         self::assertSame(5, $limit->maxAttempts);
         self::assertSame(60, $limit->decaySeconds);
+    }
+
+    public function test_the_case_folded_email_is_looked_up_when_the_raw_email_finds_nobody(): void
+    {
+        $user = self::createStub(Authenticatable::class);
+        $user->method('getAuthIdentifier')->willReturn(42);
+        $users = $this->createMock(UserProvider::class);
+        $users->expects(self::exactly(2))->method('retrieveByCredentials')->willReturnMap([
+            [['email' => 'Victim@Example.test'], null],
+            [['email' => 'victim@example.test'], $user],
+        ]);
+
+        $limit = $this->rateLimit($users)->limit($this->loginRequest('Victim@Example.test'));
+
+        self::assertSame('user:42|' . self::IP, $limit->key);
+    }
+
+    public function test_an_already_folded_email_is_looked_up_once(): void
+    {
+        $users = $this->createMock(UserProvider::class);
+        $users->expects(self::once())->method('retrieveByCredentials')->willReturn(null);
+
+        $limit = $this->rateLimit($users)->limit($this->loginRequest('nobody@example.test'));
+
+        self::assertSame('email:nobody@example.test|' . self::IP, $limit->key);
+    }
+
+    public function test_an_email_too_long_to_log_in_is_not_looked_up(): void
+    {
+        $users = $this->createMock(UserProvider::class);
+        $users->expects(self::never())->method('retrieveByCredentials');
+        $email = str_repeat('A', 1021) . '@example.test';
+
+        $limit = $this->rateLimit($users)->limit($this->loginRequest($email));
+
+        self::assertSame('email:' . mb_strtolower($email) . '|' . self::IP, $limit->key);
+    }
+
+    public function test_the_key_is_looked_up_once_per_request(): void
+    {
+        $users = $this->createMock(UserProvider::class);
+        $users->expects(self::once())->method('retrieveByCredentials')->willReturn(null);
+        $rateLimit = $this->rateLimit($users);
+        $request = $this->loginRequest('nobody@example.test');
+
+        $first = $rateLimit->limit($request)->key;
+        $rateLimit->clear($request);
+
+        self::assertSame($first, $rateLimit->limit($request)->key);
     }
 
     public function test_an_unknown_email_is_keyed_by_the_case_folded_email(): void

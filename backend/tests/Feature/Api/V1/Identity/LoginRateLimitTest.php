@@ -134,6 +134,26 @@ final class LoginRateLimitTest extends TestCase
         $this->assertGuest();
     }
 
+    /**
+     * Georgian Asomtavruli capitals (U+10A0..U+10C5) are collation-equal to Mkhedruli letters on MySQL, but
+     * mb_strtolower maps them to Nuskhuri (U+2D00..), which the collation treats as different. The limiter must
+     * look up the raw email like the login does, not only the lowercased one.
+     */
+    public function test_a_georgian_capital_variant_never_gets_a_fresh_bucket(): void
+    {
+        $victim = "\u{10D0}\u{10D0}\u{10D0}@example.test";
+        $variant = "\u{10A0}\u{10D0}\u{10D0}@example.test";
+        User::factory()->createOne(['email' => $victim, 'password' => self::PASSWORD]);
+        $this->failedLoginsFor($victim, 5);
+
+        $response = $this->postJson(self::URL, ['email' => $variant, 'password' => self::PASSWORD]);
+
+        User::query()->where('email', $variant)->exists()
+            ? $response->assertTooManyRequests()
+            : $response->assertUnprocessable();
+        $this->assertGuest();
+    }
+
     public function test_a_user_with_a_non_ascii_email_can_log_in(): void
     {
         $user = User::factory()->createOne(['email' => 'jürgen@example.test', 'password' => self::PASSWORD]);
