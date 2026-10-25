@@ -23,6 +23,8 @@ use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use App\Http\Controllers\Api\V1\Identity\RemoveAvatarController;
 use App\Http\Controllers\Api\V1\Identity\ShowAvatarController;
 use App\Http\Controllers\Api\V1\Identity\UploadAvatarController;
+use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
+use App\Http\Controllers\Api\V1\Ledger\SearchCategoriesController;
 use App\Http\Controllers\Api\V1\Notifications\ListNotificationsController;
 use App\Http\Controllers\Api\V1\Notifications\MarkAllNotificationsReadController;
 use App\Http\Controllers\Api\V1\Notifications\MarkNotificationReadController;
@@ -89,6 +91,10 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->middleware('throttle:30,1,friend-link-preview')
                 ->name('preview');
         });
+        Route::get('/categories', SearchCategoriesController::class)->name('categories.index');
+        Route::post('/categories', FindOrCreateCategoryController::class)
+            ->middleware('throttle:categories')
+            ->name('categories.store');
 
         // The uploaded image is decoded and re-encoded, which is CPU and memory heavy: throttle per user.
         Route::post('/profile/avatar', UploadAvatarController::class)
