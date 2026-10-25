@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { toast } from "sonner";
 
 import { App } from "@/app/App";
@@ -29,6 +29,23 @@ describe(App, () => {
     expect(
       screen.getByRole("region", { name: /^Benachrichtigungen/u }),
     ).toBeInTheDocument();
+  });
+
+  it("places toasts at the top so they never cover the mobile bottom nav", async () => {
+    render(<App />);
+    await screen.findByRole("heading", { level: 1, name: "Übersicht" });
+
+    act(() => {
+      toast("Gespeichert");
+    });
+    await screen.findByText("Gespeichert");
+
+    const region = screen.getByRole("region", { name: /^Benachrichtigungen/u });
+
+    expect(within(region).getByRole("list")).toHaveAttribute(
+      "data-y-position",
+      "top",
+    );
   });
 
   it("labels the toast region in the active language", async () => {

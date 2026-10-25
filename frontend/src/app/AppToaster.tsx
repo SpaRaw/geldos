@@ -7,5 +7,11 @@ import { Toaster } from "@/components/ui/sonner";
 export function AppToaster(): JSX.Element {
   const { t } = useTranslation();
 
-  return <Toaster containerAriaLabel={t("notifications.label")} />;
+  // Top placement: bottom toasts would cover the sticky mobile BottomNav.
+  return (
+    <Toaster
+      position="top-center"
+      containerAriaLabel={t("notifications.label")}
+    />
+  );
 }
