@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Resources\Api\V1\SharedAccounts;
+
+use App\Models\SharedTransaction;
+use App\Models\SharedTransactionShare;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Override;
+
+/**
+ * @property SharedTransaction $resource
+ */
+final class SharedTransactionResource extends JsonResource
+{
+    /**
+     * `input_value` is cents in absolute mode and basis points (100 % = 10000) in percent mode.
+     *
+     * @return array{id: int, shared_account_id: int, type: string, amount_cents: int, booked_on: string, description: string|null, category: array{id: int, name: string}, paid_by: int, created_by: int, split: array{mode: string, shares: list<array{user_id: int, share_cents: int, input_value: int|null}>}, can_edit: bool, created_at: string}
+     */
+    #[Override]
+    public function toArray(Request $request): array
+    {
+        $category = $this->resource->category;
+
+        return [
+            'id' => $this->resource->id,
+            'shared_account_id' => $this->resource->shared_account_id,
+            'type' => $this->resource->type->value,
+            'amount_cents' => $this->resource->amount_cents,
+            'booked_on' => $this->resource->booked_on->toDateString(),
+            'description' => $this->resource->description,
+            'category' => ['id' => $category->id, 'name' => $category->name],
+            'paid_by' => $this->resource->paid_by,
+            'created_by' => $this->resource->created_by,
+            'split' => [
+                'mode' => $this->resource->split_mode->value,
+                'shares' => array_values($this->resource->shares
+                    ->map(static fn(SharedTransactionShare $share): array => [
+                        'user_id' => $share->user_id,
+                        'share_cents' => $share->share_cents,
+                        'input_value' => $share->input_value,
+                    ])
+                    ->all()),
+            ],
+            'can_edit' => $request->user()?->can('update', $this->resource) ?? false,
+            'created_at' => $this->resource->created_at->toJSON(),
+        ];
+    }
+}

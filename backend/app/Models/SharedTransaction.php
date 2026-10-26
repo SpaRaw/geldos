@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Domain\Ledger\TransactionType;
+use App\Domain\SharedAccounts\SplitMode;
+use Carbon\CarbonImmutable;
+use Database\Factories\SharedTransactionFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * @property int $id
+ * @property int $shared_account_id
+ * @property int $created_by
+ * @property int $paid_by
+ * @property TransactionType $type
+ * @property int $amount_cents
+ * @property CarbonImmutable $booked_on
+ * @property string|null $description
+ * @property int $category_id
+ * @property SplitMode $split_mode
+ * @property-read Category $category
+ * @property-read Collection<int, SharedTransactionShare> $shares
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
+ */
+#[Fillable(['type', 'amount_cents', 'booked_on', 'description', 'category_id', 'paid_by', 'split_mode'])]
+final class SharedTransaction extends Model
+{
+    /** @use HasFactory<SharedTransactionFactory> */
+    use HasFactory;
+
+    /**
+     * @return BelongsTo<SharedAccount, $this>
+     */
+    public function sharedAccount(): BelongsTo
+    {
+        return $this->belongsTo(SharedAccount::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function payer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'paid_by');
+    }
+
+    /**
+     * @return BelongsTo<Category, $this>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * @return HasMany<SharedTransactionShare, $this>
+     */
+    public function shares(): HasMany
+    {
+        return $this->hasMany(SharedTransactionShare::class)->orderBy('user_id');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'type' => TransactionType::class,
+            'amount_cents' => 'integer',
+            'booked_on' => 'immutable_date',
+            'split_mode' => SplitMode::class,
+        ];
+    }
+}

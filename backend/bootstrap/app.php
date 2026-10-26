@@ -16,6 +16,8 @@ use App\Domain\Identity\Exceptions\TwoFactorAlreadyEnabled;
 use App\Domain\Identity\Exceptions\UnreadableAvatarImage;
 use App\Domain\Ledger\Exceptions\AccountIsArchived;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
+use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
+use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
@@ -80,6 +82,19 @@ return Application::configure(basePath: \dirname(__DIR__))
             static fn(NotFoundHttpException $exception, Request $request): ?JsonResponse => $request->is('api/*')
                 ? new JsonResponse(['message' => __('errors.not_found')], Response::HTTP_NOT_FOUND)
                 : null,
+        );
+
+        $exceptions->map(
+            SplitSumMismatch::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'split' => Lang::string('shared_accounts.split_sum_mismatch'),
+            ]),
+        );
+        $exceptions->map(
+            InvalidSplit::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'split' => Lang::string('shared_accounts.split_invalid'),
+            ]),
         );
 
         $exceptions->map(

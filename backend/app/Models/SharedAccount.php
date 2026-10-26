@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property int $id
@@ -43,6 +44,14 @@ final class SharedAccount extends Model
             ->withPivot(['target_account_id', 'joined_at'])
             ->orderBy('users.username')
             ->orderBy('users.id');
+    }
+
+    /**
+     * @return HasMany<SharedTransaction, $this>
+     */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(SharedTransaction::class);
     }
 
     public function hasMember(User $user): bool

@@ -4,4 +4,6 @@ declare(strict_types=1);
 
 return [
     'member_not_friend' => 'Es können nur deine Freunde eingeladen werden.',
+    'split_sum_mismatch' => 'Die Aufteilung ergibt nicht den Gesamtbetrag bzw. 100 %.',
+    'split_invalid' => 'Die Aufteilung ist ungültig.',
 ];
