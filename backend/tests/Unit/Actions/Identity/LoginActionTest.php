@@ -12,6 +12,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\Auth\UserProvider;
+use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Session\ArraySessionHandler;
 use Illuminate\Session\Store;
 use Override;
@@ -58,7 +59,7 @@ final class LoginActionTest extends TestCase
         $guard = $this->createMock(StatefulGuard::class);
         $guard->expects(self::once())->method('login')->with($user, $remember);
 
-        $result = new LoginAction($guard, $this->provider($user, true), $this->pending())
+        $result = new LoginAction($guard, $this->provider($user, true), $this->pending(), $this->hasher())
             ->handle('ada@example.test', 'secret-pass', $remember);
 
         self::assertSame(LoginResult::Authenticated, $result);
@@ -69,7 +70,7 @@ final class LoginActionTest extends TestCase
         $guard = $this->createMock(StatefulGuard::class);
         $guard->expects(self::never())->method('login');
 
-        $result = new LoginAction($guard, $this->provider(new User(), false), $this->pending())
+        $result = new LoginAction($guard, $this->provider(new User(), false), $this->pending(), $this->hasher())
             ->handle('ada@example.test', 'wrong-pass', false);
 
         self::assertSame(LoginResult::InvalidCredentials, $result);
@@ -80,10 +81,28 @@ final class LoginActionTest extends TestCase
         $guard = $this->createMock(StatefulGuard::class);
         $guard->expects(self::never())->method('login');
 
-        $result = new LoginAction($guard, $this->providerWithoutUser(), $this->pending())
+        $result = new LoginAction($guard, $this->providerWithoutUser(), $this->pending(), $this->hasher())
             ->handle('nobody@example.test', 'secret-pass', false);
 
         self::assertSame(LoginResult::InvalidCredentials, $result);
+    }
+
+    public function test_an_unknown_email_still_runs_one_hash_check(): void
+    {
+        $hasher = $this->createMock(Hasher::class);
+        $hasher->expects(self::once())->method('check')->with('secret-pass', self::isString())->willReturn(false);
+
+        new LoginAction($this->createStub(StatefulGuard::class), $this->providerWithoutUser(), $this->pending(), $hasher)
+            ->handle('nobody@example.test', 'secret-pass', false);
+    }
+
+    public function test_a_known_email_does_not_run_the_dummy_hash_check(): void
+    {
+        $hasher = $this->createMock(Hasher::class);
+        $hasher->expects(self::never())->method('check');
+
+        new LoginAction($this->createStub(StatefulGuard::class), $this->provider(new User(), false), $this->pending(), $hasher)
+            ->handle('ada@example.test', 'wrong-pass', false);
     }
 
     public function test_an_unconfirmed_setup_does_not_require_a_code(): void
@@ -93,7 +112,7 @@ final class LoginActionTest extends TestCase
         $guard = $this->createMock(StatefulGuard::class);
         $guard->expects(self::once())->method('login');
 
-        $result = new LoginAction($guard, $this->provider($user, true), $this->pending())
+        $result = new LoginAction($guard, $this->provider($user, true), $this->pending(), $this->hasher())
             ->handle('ada@example.test', 'secret-pass', false);
 
         self::assertSame(LoginResult::Authenticated, $result);
@@ -161,6 +180,11 @@ final class LoginActionTest extends TestCase
         $this->expectException(NoPendingTwoFactorLogin::class);
 
         $pending->current();
+    }
+
+    private function hasher(): Hasher
+    {
+        return self::createStub(Hasher::class);
     }
 
     private function pending(): PendingTwoFactorLogin

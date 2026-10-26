@@ -7,14 +7,23 @@ namespace App\Actions\Identity;
 use App\Models\User;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\Auth\UserProvider;
+use Illuminate\Contracts\Hashing\Hasher;
 use SensitiveParameter;
 
 final readonly class LoginAction
 {
+    /**
+     * Bcrypt hash (cost 12, same as BCRYPT_ROUNDS in .env.example) of a random value nobody knows.
+     * Checked for unknown emails so a failed login costs the same time as one for a known email.
+     * Keep the cost in sync with BCRYPT_ROUNDS.
+     */
+    private const string DUMMY_HASH = '$2y$12$8YOb.UojzcMcNCcqEKs0ZesWO6sYcvuJBZB3VBN.kJ/hMDazNRuGO';
+
     public function __construct(
         private StatefulGuard $guard,
         private UserProvider $users,
         private PendingTwoFactorLogin $pending,
+        private Hasher $hasher,
     ) {}
 
     /**
@@ -27,7 +36,13 @@ final readonly class LoginAction
     {
         $user = $this->users->retrieveByCredentials(['email' => $email]);
 
-        if ($user === null || ! $this->users->validateCredentials($user, ['password' => $password])) {
+        if ($user === null) {
+            $this->hasher->check($password, self::DUMMY_HASH);
+
+            return LoginResult::InvalidCredentials;
+        }
+
+        if (! $this->users->validateCredentials($user, ['password' => $password])) {
             return LoginResult::InvalidCredentials;
         }
 
