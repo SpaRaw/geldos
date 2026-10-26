@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Api\V1\Accounts;
 
+use App\Domain\Shared\Exceptions\MoneyOverflow;
 use App\Models\Account;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -15,6 +16,8 @@ use Override;
 final class AccountResource extends JsonResource
 {
     /**
+     * @throws MoneyOverflow
+     *
      * @return array{id: int, name: string, type: string, is_main: bool, opening_balance_cents: int, balance_cents: int, archived_at: string|null}
      */
     #[Override]

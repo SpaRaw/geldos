@@ -13,6 +13,7 @@ use App\Domain\Identity\Exceptions\NoPendingTwoFactorLogin;
 use App\Domain\Identity\Exceptions\TooManyTwoFactorAttempts;
 use App\Domain\Identity\Exceptions\TwoFactorAlreadyEnabled;
 use App\Domain\Identity\Exceptions\UnreadableAvatarImage;
+use App\Domain\Ledger\Exceptions\AccountIsArchived;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\SetLocale;
@@ -46,7 +47,18 @@ return Application::configure(basePath: \dirname(__DIR__))
             static fn(Request $request): bool => $request->is('api/*') || $request->expectsJson(),
         );
 
-        $exceptions->dontReport(MainAccountCannotBeArchived::class);
+        $exceptions->dontReport([MainAccountCannotBeArchived::class, AccountIsArchived::class]);
+
+        $exceptions->render(
+            static function (AccountIsArchived $exception): JsonResponse {
+                $message = __('ledger.account_is_archived');
+
+                return new JsonResponse(
+                    ['message' => $message, 'errors' => ['account' => [$message]]],
+                    Response::HTTP_UNPROCESSABLE_ENTITY,
+                );
+            },
+        );
 
         $exceptions->render(
             static function (MainAccountCannotBeArchived $exception): JsonResponse {

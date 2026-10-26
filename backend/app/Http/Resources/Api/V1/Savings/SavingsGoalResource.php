@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources\Api\V1\Savings;
 
 use App\Domain\Savings\SavingsProgress;
+use App\Domain\Shared\Exceptions\MoneyOverflow;
 use App\Domain\Shared\Money;
 use App\Models\SavingsGoal;
 use Illuminate\Http\Request;
@@ -17,6 +18,8 @@ use Override;
 final class SavingsGoalResource extends JsonResource
 {
     /**
+     * @throws MoneyOverflow
+     *
      * @return array{id: int, account_id: int, name: string, target_cents: int, monthly_rate_cents: int, ends_on: string, current_cents: int, progress_bp: int}
      */
     #[Override]

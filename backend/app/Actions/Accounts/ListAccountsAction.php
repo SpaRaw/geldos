@@ -10,6 +10,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 final readonly class ListAccountsAction
 {
+    public function __construct(private BalanceTotals $balanceTotals) {}
+
     /**
      * The main account comes first, then accounts by name. The page size is capped by the caller (at most 100,
      * which holds the accounts of any normal user on a single page).
@@ -22,6 +24,8 @@ final readonly class ListAccountsAction
             ->orderByDesc('is_main')
             ->orderBy('name')
             ->orderBy('id');
+
+        $this->balanceTotals->addTo($query->getQuery());
 
         if (! $includeArchived) {
             $query->whereNull('archived_at');
