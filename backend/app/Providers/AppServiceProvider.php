@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Friendship\FriendTokenHasher;
 use App\Http\Controllers\SpaController;
 use App\Http\RateLimiting\LoginRateLimit;
 use App\Notifications\PasswordResetLink;
@@ -14,6 +15,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\Auth\UserProvider;
+use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -32,6 +34,13 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->when(SpaController::class)
             ->needs('$indexPath')
             ->giveConfig('geldos.spa_index');
+
+        $this->app->singleton(
+            FriendTokenHasher::class,
+            static fn(Application $app): FriendTokenHasher => FriendTokenHasher::fromAppKey(
+                $app->make(Config::class)->string('app.key'),
+            ),
+        );
 
         // The SPA authenticates with the session-based "web" guard.
         $this->app->bind(StatefulGuard::class, static function (Application $app): StatefulGuard {

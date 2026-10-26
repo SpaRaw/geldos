@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Domain\Friendship\FriendToken;
+use App\Domain\Friendship\FriendTokenHasher;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -48,5 +50,16 @@ final class UserFactory extends Factory
     public function unverified(): static
     {
         return $this->state(['email_verified_at' => null]);
+    }
+
+    /**
+     * Gives the user a friend link token, stored the way the app stores it (encrypted value plus lookup hash).
+     */
+    public function withFriendToken(string $token): static
+    {
+        return $this->state([
+            'friend_token' => $token,
+            'friend_token_hash' => app(FriendTokenHasher::class)->hash(new FriendToken($token)),
+        ]);
     }
 }

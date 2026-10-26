@@ -11,6 +11,7 @@ use App\Domain\Friendship\FriendToken;
 use App\Http\Resources\Api\V1\Friendship\FriendLinkPreviewResource;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
+use SensitiveParameter;
 
 final readonly class PreviewFriendLinkController
 {
@@ -20,7 +21,7 @@ final readonly class PreviewFriendLinkController
      * @throws FriendLinkNotFound
      * @throws OwnFriendLink
      */
-    public function __invoke(#[CurrentUser] User $viewer, string $token): FriendLinkPreviewResource
+    public function __invoke(#[CurrentUser] User $viewer, #[SensitiveParameter] string $token): FriendLinkPreviewResource
     {
         return new FriendLinkPreviewResource($this->previewFriendLink->handle($viewer, new FriendToken($token)));
     }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Providers;
 
+use App\Domain\Friendship\FriendToken;
+use App\Domain\Friendship\FriendTokenHasher;
 use App\Http\RateLimiting\LoginRateLimit;
 use App\Models\User;
 use App\Providers\AppServiceProvider;
@@ -95,6 +97,23 @@ final class AppServiceProviderTest extends TestCase
 
         self::assertInstanceOf(Limit::class, $limit);
         self::assertSame('email:|203.0.113.7', $limit->key);
+    }
+
+    public function test_the_friend_token_hasher_is_keyed_by_the_app_key(): void
+    {
+        $token = new FriendToken(str_repeat('a', 43));
+        $appKey = config('app.key');
+        self::assertIsString($appKey);
+
+        self::assertSame(FriendTokenHasher::fromAppKey($appKey)->hash($token), $this->app->make(FriendTokenHasher::class)->hash($token));
+
+        config()->set('app.key', 'base64:ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=');
+        $this->app->forgetInstance(FriendTokenHasher::class);
+
+        self::assertSame(
+            FriendTokenHasher::fromAppKey('base64:ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=')->hash($token),
+            $this->app->make(FriendTokenHasher::class)->hash($token),
+        );
     }
 
     public function test_the_stateful_guard_resolves_to_the_shared_web_guard(): void
