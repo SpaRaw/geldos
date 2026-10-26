@@ -17,6 +17,7 @@ final readonly class FriendQrCode
     public function __construct(
         public FriendToken $token,
         public int $expiresAt,
-        #[SensitiveParameter] public string $code,
+        #[SensitiveParameter]
+        public string $code,
     ) {}
 }

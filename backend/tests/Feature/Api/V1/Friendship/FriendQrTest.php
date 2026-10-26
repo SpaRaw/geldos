@@ -45,6 +45,7 @@ final class FriendQrTest extends TestCase
     public function test_the_qr_has_the_friend_link_with_expiry_and_code(): void
     {
         Date::setTestNow('2026-10-26 12:00:00');
+        config()->set('app.url', 'https://geldos.example');
         $owner = User::factory()->createOne();
 
         $response = $this->actingAs($owner)->getJson('/api/v1/friend-link/qr')->assertOk();
@@ -53,7 +54,7 @@ final class FriendQrTest extends TestCase
         $token = $this->tokenOf($owner);
         $code = $this->signer()->sign($owner->id, new FriendToken($token), $expiry);
         $response->assertExactJson([
-            'url' => 'http://localhost/f/' . $token . '?e=' . $expiry . '&c=' . $code,
+            'url' => 'https://geldos.example/f/' . $token . '?e=' . $expiry . '&c=' . $code,
             'expires_at' => Date::createFromTimestamp($expiry)->toIso8601String(),
         ]);
     }
@@ -197,9 +198,9 @@ final class FriendQrTest extends TestCase
 
     public function test_the_plain_link_still_needs_confirmation(): void
     {
-        $owner = User::factory()->createOne();
+        $token = FriendToken::generate()->value;
+        $owner = User::factory()->withFriendToken($token)->createOne();
         $scanner = User::factory()->createOne();
-        $token = $this->tokenOf($owner);
 
         $this->actingAs($scanner)->postJson('/api/v1/friend-requests', ['token' => $token])
             ->assertCreated()
@@ -226,15 +227,25 @@ final class FriendQrTest extends TestCase
     public static function malformedPayloads(): iterable
     {
         yield 'no token' => [['token' => null], 'token'];
+
         yield 'short token' => [['token' => 'abc'], 'token'];
+
         yield 'array token' => [['token' => ['x']], 'token'];
+
         yield 'no expiry' => [['e' => null], 'e'];
+
         yield 'text expiry' => [['e' => 'soon'], 'e'];
+
         yield 'negative expiry' => [['e' => -1], 'e'];
+
         yield 'float expiry' => [['e' => 1.5], 'e'];
+
         yield 'no code' => [['c' => null], 'c'];
+
         yield 'short code' => [['c' => 'abc'], 'c'];
+
         yield 'uppercase code' => [['c' => str_repeat('A', 64)], 'c'];
+
         yield 'array code' => [['c' => ['x']], 'c'];
     }
 

@@ -50,7 +50,7 @@ final class FriendQrSignerTest extends TestCase
         self::assertFalse($signer->verify(8, $token, 1_000, $code));
         self::assertFalse($signer->verify(7, FriendToken::generate(), 1_000, $code));
         self::assertFalse($signer->verify(7, $token, 1_001, $code));
-        self::assertFalse($signer->verify(7, $token, 1_000, strtoupper($code)));
+        self::assertFalse($signer->verify(7, $token, 1_000, mb_strtoupper($code)));
         self::assertFalse($signer->verify(7, $token, 1_000, ''));
         self::assertFalse(FriendQrSigner::fromAppKey('other')->verify(7, $token, 1_000, $code));
     }
