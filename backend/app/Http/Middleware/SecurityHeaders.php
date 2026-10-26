@@ -11,8 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Adds the browser hardening headers to every response (API, SPA index, friend landing).
  *
- * `same-origin` keeps the friend token in `/f/:token` out of cross-origin Referer headers, while Sanctum
- * still sees a same-origin Referer on SPA GET requests (it needs one to treat them as stateful).
+ * `strict-origin` sends only the origin (never the path) as Referer, so the friend token in `/f/:token` cannot
+ * leak, while Sanctum still gets an origin-only Referer on SPA GET requests (it needs one to treat them as stateful).
  */
 final readonly class SecurityHeaders
 {
@@ -29,7 +29,7 @@ final readonly class SecurityHeaders
     {
         $response = $next($request);
 
-        $response->headers->set('Referrer-Policy', 'same-origin');
+        $response->headers->set('Referrer-Policy', 'strict-origin');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');

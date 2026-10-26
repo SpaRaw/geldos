@@ -56,7 +56,7 @@ final class SecurityHeadersTest extends TestCase
     {
         $response = $this->get($path);
 
-        $response->assertHeader('Referrer-Policy', 'same-origin');
+        $response->assertHeader('Referrer-Policy', 'strict-origin');
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
         $response->assertHeader('X-Frame-Options', 'DENY');
         $response->assertHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
@@ -74,12 +74,21 @@ final class SecurityHeadersTest extends TestCase
         self::assertStringNotContainsString('*', $csp);
     }
 
-    public function test_referrer_policy_keeps_same_origin_referer_for_sanctum(): void
+    public function test_referrer_policy_keeps_an_origin_referer_for_sanctum(): void
     {
         $policy = (string) $this->get('/')->headers->get('Referrer-Policy');
 
         self::assertNotSame('no-referrer', $policy);
-        self::assertSame('same-origin', $policy);
+        self::assertSame('strict-origin', $policy);
+    }
+
+    #[DataProvider('paths')]
+    public function test_referrer_policy_never_exposes_the_path(string $path): void
+    {
+        $policy = (string) $this->get($path)->headers->get('Referrer-Policy');
+
+        self::assertNotContains($policy, ['', 'unsafe-url', 'same-origin', 'origin-when-cross-origin', 'no-referrer-when-downgrade']);
+        self::assertContains($policy, ['strict-origin', 'origin', 'no-referrer']);
     }
 
     public function test_no_hsts_over_plain_http(): void
