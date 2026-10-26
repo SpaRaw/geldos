@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Adds the browser hardening headers to every response (API, SPA index, friend landing).
+ *
+ * `no-referrer` keeps the friend token in `/f/:token` out of outgoing Referer headers.
+ */
+final readonly class SecurityHeaders
+{
+    private const string CONTENT_SECURITY_POLICY = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        . "img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; "
+        . "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
+    private const string HSTS = 'max-age=31536000; includeSubDomains';
+
+    /**
+     * @param Closure(Request): Response $next
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        $response = $next($request);
+
+        $response->headers->set('Referrer-Policy', 'no-referrer');
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set('X-Frame-Options', 'DENY');
+        $response->headers->set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
+        $response->headers->set('Content-Security-Policy', self::CONTENT_SECURITY_POLICY);
+
+        if ($request->isSecure()) {
+            $response->headers->set('Strict-Transport-Security', self::HSTS);
+        }
+
+        return $response;
+    }
+}

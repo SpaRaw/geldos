@@ -16,6 +16,7 @@ use App\Domain\Identity\Exceptions\UnreadableAvatarImage;
 use App\Domain\Ledger\Exceptions\AccountIsArchived;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use App\Http\Middleware\EnsureEmailIsVerified;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -37,6 +38,7 @@ return Application::configure(basePath: \dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(static function (Middleware $middleware): void {
+        $middleware->append(SecurityHeaders::class);
         $middleware->statefulApi();
         $middleware->alias(['verified' => EnsureEmailIsVerified::class]);
         // Before SubstituteBindings, so a missing bound model is reported in the user's language.
