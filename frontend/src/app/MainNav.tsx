@@ -17,7 +17,7 @@ const layoutClasses: Record<NavLayout, { base: string; active: string }> = {
     active:
       "bg-sidebar-accent text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-sidebar-foreground",
   },
-  // Exception to the text-sm minimum of the type scale: the five tab bar labels use text-xs.
+  // The type scale allows text-xs for these five tab bar labels only (.claude/agents/ui-designer.md).
   // Tabs are content-sized (flex-auto), so the five labels share the row. At 320 px text-sm needs
   // about 334 px for them but only about 300 px are free: the built app overflows (scrollWidth 323)
   // and fails the e2e "narrowest supported viewport" check, which also keeps labels on one line.

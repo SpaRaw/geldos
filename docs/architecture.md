@@ -30,6 +30,7 @@ Patterns:
 - Dates: `CarbonImmutable` (`Date::use(CarbonImmutable::class)`), stored UTC.
 - Authorization: Policies, never inline `if ($user->id ...)` in controllers.
 - Locale: the `SetLocale` middleware (api group, after the Sanctum stateful middleware and before `SubstituteBindings`) sets the locale per request: signed-in user's `locale`, else `Accept-Language` (`de|en`), else `de` (`Locale::DEFAULT`). `User` implements `HasLocalePreference`, so mails and notifications follow `locale`. Backend messages live in `backend/lang/{de,en}`; the German validation file must stay complete (parity test).
+- Secrets that must be shown again (friend link token): stored with the `encrypted` cast, plus a `*_hash` column (HMAC-SHA256, hex) for lookups. The HMAC key is derived from `APP_KEY` for that one purpose (`FriendTokenHasher`). Rotating `APP_KEY`: keep the old key in `APP_PREVIOUS_KEYS` so values still decrypt; lookup hashes change with the key, so shared friend links stop resolving until users regenerate them. DB backups taken before migration `2026_10_25_120000_encrypt_friend_tokens` still hold plaintext friend tokens: protect or purge them like live secrets.
 - Contexts (namespaces): `Shared` (value objects used by every context, e.g. `Money`), `Identity` (auth, profile, settings), `Friendship`, `Accounts`, `Ledger` (transactions, categories, recurring), `SharedAccounts` (members, splits, settlements), `Savings`, `Dashboard`, `Notifications`.
 
 ## Frontend (`frontend/src`)

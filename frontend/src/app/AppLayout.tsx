@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router";
 
 import { BottomNav, SideNav } from "@/app/MainNav";
+import { LogoutButton } from "@/features/identity/LogoutButton";
 import { LanguageSwitcher } from "@/features/settings/LanguageSwitcher";
 
 /** Responsive shell: header on top, side nav from `md`, bottom tab bar below `md`. */
@@ -21,7 +22,10 @@ export function AppLayout(): JSX.Element {
         <span className="min-w-0 truncate font-heading text-lg font-semibold">
           {t("app.name")}
         </span>
-        <LanguageSwitcher />
+        <div className="flex items-center gap-1">
+          <LanguageSwitcher />
+          <LogoutButton />
+        </div>
       </header>
       <div className="flex flex-1">
         <SideNav />

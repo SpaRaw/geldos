@@ -22,7 +22,7 @@ final class ResetPasswordRequest extends FormRequest
     {
         return [
             'token' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'ascii', 'email:rfc', 'max:255'],
+            'email' => ['required', 'string', 'email:rfc', 'max:255'],
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ];
     }

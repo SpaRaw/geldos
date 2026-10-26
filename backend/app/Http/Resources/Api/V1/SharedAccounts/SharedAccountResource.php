@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Resources\Api\V1\SharedAccounts;
+
+use App\Http\Resources\Api\V1\Friendship\FriendResource;
+use App\Models\SharedAccount;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Override;
+
+/**
+ * @property SharedAccount $resource
+ */
+final class SharedAccountResource extends JsonResource
+{
+    /**
+     * @return array{id: int, name: string, settlement_mode: string, members: AnonymousResourceCollection}
+     */
+    #[Override]
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->resource->id,
+            'name' => $this->resource->name,
+            'settlement_mode' => $this->resource->settlement_mode->value,
+            'members' => FriendResource::collection($this->resource->members),
+        ];
+    }
+}

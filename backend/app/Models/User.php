@@ -20,7 +20,7 @@ use Illuminate\Notifications\Notifiable;
 use SensitiveParameter;
 
 #[Fillable(['username', 'email', 'password'])]
-#[Hidden(['password', 'remember_token', 'friend_token', 'two_factor_method', 'two_factor_secret', 'two_factor_confirmed_at', 'two_factor_last_step'])]
+#[Hidden(['password', 'remember_token', 'friend_token', 'friend_token_hash', 'two_factor_method', 'two_factor_secret', 'two_factor_confirmed_at', 'two_factor_last_step'])]
 final class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -85,7 +85,9 @@ final class User extends Authenticatable implements HasLocalePreference, MustVer
     /**
      * Get the attributes that should be cast.
      *
-     * @return array{email_verified_at: 'datetime', password: 'hashed', locale: Locale::class, two_factor_method: 'App\Domain\Identity\TwoFactorMethod', two_factor_secret: 'encrypted', two_factor_confirmed_at: 'datetime', two_factor_last_step: 'integer'}
+     * The friend token is encrypted at rest; `friend_token_hash` is the only searchable form of it.
+     *
+     * @return array{email_verified_at: 'datetime', password: 'hashed', locale: Locale::class, two_factor_method: 'App\Domain\Identity\TwoFactorMethod', two_factor_secret: 'encrypted', two_factor_confirmed_at: 'datetime', two_factor_last_step: 'integer', friend_token: 'encrypted'}
      */
     protected function casts(): array
     {
@@ -97,6 +99,7 @@ final class User extends Authenticatable implements HasLocalePreference, MustVer
             'two_factor_secret' => 'encrypted',
             'two_factor_confirmed_at' => 'datetime',
             'two_factor_last_step' => 'integer',
+            'friend_token' => 'encrypted',
         ];
     }
 }

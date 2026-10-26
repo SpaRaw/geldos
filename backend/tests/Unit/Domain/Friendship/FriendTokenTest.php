@@ -10,6 +10,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use ReflectionParameter;
+use SensitiveParameter;
 
 #[CoversClass(FriendToken::class)]
 final class FriendTokenTest extends TestCase
@@ -20,6 +22,13 @@ final class FriendTokenTest extends TestCase
 
         self::assertTrue($reflection->isFinal());
         self::assertTrue($reflection->isReadOnly());
+    }
+
+    public function test_the_token_value_is_hidden_from_stack_traces(): void
+    {
+        $value = new ReflectionParameter([FriendToken::class, '__construct'], 'value');
+
+        self::assertCount(1, $value->getAttributes(SensitiveParameter::class));
     }
 
     public function test_generated_token_is_43_unpadded_base64url_characters(): void
