@@ -68,9 +68,12 @@ final class FriendQrTest extends TestCase
 
         $response = $this->actingAs($scanner)->postJson('/api/v1/friendships/qr', $payload)->assertCreated();
 
-        $response->assertJsonPath('data.status', 'accepted');
-        $response->assertJsonPath('data.user.id', $owner->id);
         $friendship = Friendship::query()->sole();
+        $response->assertExactJson(['data' => [
+            'id' => $friendship->id,
+            'status' => 'accepted',
+            'user' => ['id' => $owner->id, 'username' => $owner->username],
+        ]]);
         self::assertSame(FriendshipStatus::Accepted, $friendship->status);
         self::assertNotNull($friendship->accepted_at);
         self::assertSame($scanner->id, $friendship->requester_id);
@@ -260,6 +263,17 @@ final class FriendQrTest extends TestCase
         }
 
         $this->actingAs($scanner)->postJson('/api/v1/friendships/qr', $payload)->assertTooManyRequests();
+    }
+
+    public function test_showing_the_qr_is_rate_limited(): void
+    {
+        $owner = User::factory()->createOne();
+
+        for ($i = 0; $i < 30; ++$i) {
+            $this->actingAs($owner)->getJson('/api/v1/friend-link/qr')->assertOk();
+        }
+
+        $this->actingAs($owner)->getJson('/api/v1/friend-link/qr')->assertTooManyRequests();
     }
 
     /**
