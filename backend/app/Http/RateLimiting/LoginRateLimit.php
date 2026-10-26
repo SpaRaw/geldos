@@ -23,8 +23,8 @@ final readonly class LoginRateLimit
 
     private const int MAX_ATTEMPTS_PER_MINUTE = 5;
 
-    // 255 characters of up to 4 bytes each: anything longer cannot pass the `max:255` rule.
-    private const int MAX_LOOKUP_BYTES = 1020;
+    // Same limit as the `max:255` rule: a longer email cannot log in, so it costs no lookup.
+    private const int MAX_EMAIL_LENGTH = 255;
 
     private const string KEY_ATTRIBUTE = 'login_rate_limit_key';
 
@@ -72,13 +72,12 @@ final readonly class LoginRateLimit
      * The raw email first, exactly like `attempt()`: lowercasing can leave the collation's equivalence class
      * (Georgian capitals U+10A0.. fold to U+2D00.., which MySQL does not match). The folded email only when the
      * raw one finds nobody, because SQLite compares case-sensitively and registration stores emails lowercased.
-     * Emails longer than `max:255` allows cannot log in, so they cost no lookup.
      */
     private function accountKey(string $email): string
     {
         $folded = mb_strtolower($email);
 
-        if (mb_strlen($email) <= self::MAX_LOOKUP_BYTES) {
+        if (mb_strlen($email) <= self::MAX_EMAIL_LENGTH) {
             $user = $this->users->retrieveByCredentials(['email' => $email]);
 
             if ($user === null && $folded !== $email) {

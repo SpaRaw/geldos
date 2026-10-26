@@ -65,11 +65,20 @@ final class LoginRateLimitTest extends TestCase
     {
         $users = $this->createMock(UserProvider::class);
         $users->expects(self::never())->method('retrieveByCredentials');
-        $email = str_repeat('A', 1021) . '@example.test';
+        // 256 characters: one more than the `max:255` rule allows.
+        $email = str_repeat('ä', 243) . '@example.test';
 
         $limit = $this->rateLimit($users)->limit($this->loginRequest($email));
 
         self::assertSame('email:' . mb_strtolower($email) . '|' . self::IP, $limit->key);
+    }
+
+    public function test_an_email_of_the_maximum_length_is_looked_up(): void
+    {
+        $users = $this->createMock(UserProvider::class);
+        $users->expects(self::once())->method('retrieveByCredentials')->willReturn(null);
+
+        $this->rateLimit($users)->limit($this->loginRequest(str_repeat('ä', 242) . '@example.test'));
     }
 
     public function test_the_key_is_looked_up_once_per_request(): void
