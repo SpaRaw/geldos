@@ -56,7 +56,7 @@ final class SecurityHeadersTest extends TestCase
     {
         $response = $this->get($path);
 
-        $response->assertHeader('Referrer-Policy', 'no-referrer');
+        $response->assertHeader('Referrer-Policy', 'same-origin');
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
         $response->assertHeader('X-Frame-Options', 'DENY');
         $response->assertHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
@@ -72,6 +72,14 @@ final class SecurityHeadersTest extends TestCase
         self::assertStringContainsString("object-src 'none'", $csp);
         self::assertStringContainsString("base-uri 'self'", $csp);
         self::assertStringNotContainsString('*', $csp);
+    }
+
+    public function test_referrer_policy_keeps_same_origin_referer_for_sanctum(): void
+    {
+        $policy = (string) $this->get('/')->headers->get('Referrer-Policy');
+
+        self::assertNotSame('no-referrer', $policy);
+        self::assertSame('same-origin', $policy);
     }
 
     public function test_no_hsts_over_plain_http(): void
