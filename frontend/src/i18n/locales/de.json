@@ -110,6 +110,7 @@
     "searchLabel": "Kategoriesuche",
     "empty": "Keine Kategorien gefunden.",
     "loading": "Suche läuft ...",
+    "creating": "Kategorie wird angelegt ...",
     "create": "„{{name}}“ anlegen",
     "createError": "Kategorie konnte nicht angelegt werden. Bitte erneut versuchen.",
     "searchError": "Kategorien konnten nicht geladen werden. Bitte erneut versuchen."

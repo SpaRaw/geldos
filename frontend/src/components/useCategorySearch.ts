@@ -11,10 +11,21 @@ function normalize(name: string): string {
   return name.trim().replace(/\s+/gu, " ").toLocaleLowerCase();
 }
 
+export type SearchStatus = "idle" | "loading" | "creating";
+
+function statusOf(settled: boolean, creating: boolean): SearchStatus {
+  if (creating) {
+    return "creating";
+  }
+
+  return settled ? "idle" : "loading";
+}
+
 interface CategorySearch {
   readonly results: readonly Category[];
   /** Typing stopped, the debounced request finished, and nothing is being created. */
-  readonly settled: boolean;
+  /** `idle` once typing stopped, the debounced request finished and nothing is being created. */
+  readonly status: SearchStatus;
   readonly searchFailed: boolean;
   readonly createFailed: boolean;
   /** True when the typed name has no case-insensitive match and can be created. */
@@ -52,7 +63,7 @@ export function useCategorySearch(
 
   return {
     results,
-    settled,
+    status: statusOf(settled, create.isPending),
     searchFailed: search.isError,
     createFailed: create.isError,
     canCreate: settled && wanted !== "" && !exists,

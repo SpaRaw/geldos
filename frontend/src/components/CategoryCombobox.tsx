@@ -105,7 +105,7 @@ export function CategoryCombobox({
             id={listId}
             results={search.results}
             selectedId={value}
-            settled={search.settled}
+            status={search.status}
             searchFailed={search.searchFailed}
             createFailed={search.createFailed}
             createLabel={createLabel}

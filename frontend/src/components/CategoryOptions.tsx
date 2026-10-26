@@ -3,6 +3,7 @@ import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Category } from "@/components/categoryApi";
+import type { SearchStatus } from "@/components/useCategorySearch";
 import {
   CommandEmpty,
   CommandGroup,
@@ -14,7 +15,7 @@ interface CategoryOptionsProps {
   readonly id: string;
   readonly results: readonly Category[];
   readonly selectedId: number | null;
-  readonly settled: boolean;
+  readonly status: SearchStatus;
   readonly searchFailed: boolean;
   readonly createFailed: boolean;
   readonly createLabel: string | null;
@@ -35,7 +36,7 @@ export function CategoryOptions({
   id,
   results,
   selectedId,
-  settled,
+  status,
   searchFailed,
   createFailed,
   createLabel,
@@ -43,14 +44,25 @@ export function CategoryOptions({
   onCreate,
 }: CategoryOptionsProps): JSX.Element {
   const { t } = useTranslation();
+  const settled = status === "idle";
+  const statusText = {
+    idle: "",
+    loading: t("category.loading"),
+    creating: t("category.creating"),
+  }[status];
   const isEmpty = settled && results.length === 0 && createLabel === null;
 
   return (
     <CommandList id={id}>
       {searchFailed ? <ErrorLine message={t("category.searchError")} /> : null}
       {createFailed ? <ErrorLine message={t("category.createError")} /> : null}
-      <p role="status" className="sr-only">
-        {settled ? "" : t("category.loading")}
+      <p
+        role="status"
+        className={
+          settled ? "sr-only" : "px-2 py-3 text-sm text-muted-foreground"
+        }
+      >
+        {statusText}
       </p>
       {isEmpty ? <CommandEmpty>{t("category.empty")}</CommandEmpty> : null}
       <CommandGroup>
@@ -62,7 +74,7 @@ export function CategoryOptions({
               onSelect(category);
             }}
           >
-            <span className="truncate">{category.name}</span>
+            <span className="min-w-0 truncate">{category.name}</span>
             {category.id === selectedId ? (
               <CheckIcon aria-hidden="true" className="ml-auto" />
             ) : null}

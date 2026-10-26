@@ -1,7 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import type { JSX } from "react";
 import { Controller, useForm } from "react-hook-form";
 
@@ -207,7 +207,8 @@ describe(CategoryCombobox, () => {
   });
 
   it("does not offer a case-insensitive duplicate as new", async () => {
-    useSearch({ "": [food], lebensmittel: [food] }, []);
+    const seen: string[] = [];
+    useSearch({ "": [food], lebensmittel: [food] }, seen);
     renderHarness();
     await userEvent.click(screen.getByRole("combobox"));
     await userEvent.type(
@@ -215,13 +216,69 @@ describe(CategoryCombobox, () => {
       "lebensmittel",
     );
 
+    await waitFor(() => {
+      expect(seen).toContain("lebensmittel");
+    });
+    await waitFor(() => {
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    });
+
     expect(
-      await screen.findByRole("option", { name: "Lebensmittel" }),
+      screen.getByRole("option", { name: "Lebensmittel" }),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/anlegen/u)).not.toBeInTheDocument();
+  });
+
+  it("shows visible loading text while searching", async () => {
+    server.use(
+      http.get("/api/v1/categories", async () => {
+        await delay(200);
+
+        return HttpResponse.json({ data: [food] });
+      }),
+    );
+    renderHarness();
+    await userEvent.click(screen.getByRole("combobox"));
+
+    expect(await screen.findByText("Suche läuft ...")).toBeVisible();
+
+    await screen.findByRole("option", { name: "Lebensmittel" });
+  });
+
+  it("shows creating text while the category is created", async () => {
+    useSearch({ "": [], X: [] }, []);
+    server.use(
+      http.post("/api/v1/categories", async () => {
+        await delay(200);
+
+        return HttpResponse.json({ data: { id: 9, name: "X" } });
+      }),
+    );
+    renderHarness();
+    await userEvent.click(screen.getByRole("combobox"));
+    await userEvent.type(
+      screen.getByRole("combobox", { name: "Kategoriesuche" }),
+      "X",
+    );
+    await userEvent.click(await screen.findByText(/anlegen/u));
+
+    expect(
+      await screen.findByText("Kategorie wird angelegt ..."),
+    ).toBeVisible();
 
     await waitFor(() => {
-      expect(screen.queryByText(/anlegen/u)).not.toBeInTheDocument();
+      expect(screen.queryByText("Kategorie wird angelegt ...")).toBeNull();
     });
+  });
+
+  it("disables the trigger while disabled", () => {
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <CategoryCombobox value={null} onChange={vi.fn()} disabled />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByRole("combobox")).toBeDisabled();
   });
 
   it("shows an error when create fails", async () => {
