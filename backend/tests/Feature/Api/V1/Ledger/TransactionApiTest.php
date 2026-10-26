@@ -350,18 +350,60 @@ final class TransactionApiTest extends TestCase
         self::assertSame(15_000, $account->refresh()->balance()->cents());
     }
 
-    public function test_account_list_loads_balances_without_a_query_per_account(): void
+    public function test_account_list_query_count_does_not_grow_with_the_number_of_accounts(): void
     {
         $user = User::factory()->createOne();
-        Account::factory()->for($user)->count(3)->create()->each(
-            static fn(Account $account) => Transaction::factory()->for($account)->for($user)->createOne(),
-        );
+        $countQueries = function () use ($user): int {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->actingAs($user)->getJson('/api/v1/accounts')->assertOk();
 
-        DB::enableQueryLog();
-        $this->actingAs($user)->getJson('/api/v1/accounts')->assertOk();
-        $queries = DB::getQueryLog();
+            return count(DB::getQueryLog());
+        };
 
-        self::assertLessThanOrEqual(8, count($queries));
+        $this->bookedAccount($user);
+        $withOne = $countQueries();
+
+        foreach (range(1, 4) as $ignored) {
+            $this->bookedAccount($user);
+        }
+
+        self::assertSame($withOne, $countQueries());
+    }
+
+    public function test_user_id_in_the_payload_is_ignored(): void
+    {
+        $user = User::factory()->createOne();
+        $other = User::factory()->createOne();
+        $account = Account::factory()->for($user)->createOne();
+
+        $this->actingAs($user)
+            ->postJson("/api/v1/accounts/{$account->id}/transactions", $this->payload(Category::factory()->createOne(), ['user_id' => $other->id]))
+            ->assertCreated();
+
+        self::assertSame($user->id, Transaction::query()->sole()->user_id);
+    }
+
+    public function test_the_creator_is_not_mass_assignable(): void
+    {
+        self::assertNotContains('user_id', new Transaction()->getFillable());
+    }
+
+    public function test_unverified_users_are_forbidden(): void
+    {
+        $user = User::factory()->unverified()->createOne();
+        $account = Account::factory()->for($user)->createOne();
+        $transaction = Transaction::factory()->for($account)->for($user)->createOne();
+
+        $this->actingAs($user)->postJson("/api/v1/accounts/{$account->id}/transactions", $this->payload(Category::factory()->createOne()))->assertForbidden();
+        $this->actingAs($user)->patchJson("/api/v1/transactions/{$transaction->id}", ['amount_cents' => 1])->assertForbidden();
+        $this->actingAs($user)->deleteJson("/api/v1/transactions/{$transaction->id}")->assertForbidden();
+    }
+
+    private function bookedAccount(User $user): void
+    {
+        $account = Account::factory()->for($user)->createOne();
+        Transaction::factory()->for($account)->for($user)->createOne();
     }
 
     /**

@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
-#[Fillable(['user_id', 'type', 'amount_cents', 'booked_on', 'description', 'category_id'])]
+#[Fillable(['type', 'amount_cents', 'booked_on', 'description', 'category_id'])]
 final class Transaction extends Model
 {
     /** @use HasFactory<TransactionFactory> */

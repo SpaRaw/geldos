@@ -30,14 +30,16 @@ final readonly class BookTransactionAction
             throw AccountIsArchived::create();
         }
 
-        $transaction = $account->transactions()->create([
-            'user_id' => $creator->id,
+        $transaction = $account->transactions()->make([
             'type' => $type,
             'amount_cents' => $amount->cents(),
             'booked_on' => $bookedOn,
             'description' => $description === '' ? null : $description,
             'category_id' => $categoryId,
         ]);
+
+        $transaction->user()->associate($creator);
+        $transaction->save();
 
         return $transaction->load('category');
     }
