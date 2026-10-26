@@ -102,5 +102,17 @@
       "resent": "Confirmation link sent.",
       "success": "Email address confirmed."
     }
+  },
+  "category": {
+    "label": "Category",
+    "placeholder": "Select category",
+    "search": "Search or create category",
+    "searchLabel": "Category search",
+    "empty": "No categories found.",
+    "loading": "Searching...",
+    "creating": "Creating category...",
+    "create": "Create \"{{name}}\"",
+    "createError": "Could not create the category. Please try again.",
+    "searchError": "Could not load categories. Please try again."
   }
 }
