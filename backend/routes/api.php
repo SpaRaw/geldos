@@ -13,9 +13,11 @@ use App\Http\Controllers\Api\V1\Friendship\DeclineFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\ListFriendRequestsController;
 use App\Http\Controllers\Api\V1\Friendship\ListFriendsController;
 use App\Http\Controllers\Api\V1\Friendship\PreviewFriendLinkController;
+use App\Http\Controllers\Api\V1\Friendship\RedeemFriendQrController;
 use App\Http\Controllers\Api\V1\Friendship\RegenerateFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\SendFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
+use App\Http\Controllers\Api\V1\Friendship\ShowFriendQrController;
 use App\Http\Controllers\Api\V1\Identity\ConfirmTotpController;
 use App\Http\Controllers\Api\V1\Identity\CurrentUserController;
 use App\Http\Controllers\Api\V1\Identity\DisableTwoFactorController;
@@ -131,6 +133,9 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
 
             Route::prefix('friend-link')->name('friend-link.')->group(static function (): void {
                 Route::get('/', ShowFriendLinkController::class)->name('show');
+                Route::get('/qr', ShowFriendQrController::class)
+                    ->middleware('throttle:30,1,friend-link-qr')
+                    ->name('qr');
                 Route::post('/regenerate', RegenerateFriendLinkController::class)
                     ->middleware('throttle:10,1,friend-link-regenerate')
                     ->name('regenerate');
@@ -184,6 +189,9 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
             Route::post('/friend-requests', SendFriendRequestController::class)
                 ->middleware('throttle:10,1,friend-request-send')
                 ->name('friend-requests.store');
+            Route::post('/friendships/qr', RedeemFriendQrController::class)
+                ->middleware('throttle:10,1,friendship-qr-redeem')
+                ->name('friendships.qr');
             Route::post('/friend-requests/{friendship}/accept', AcceptFriendRequestController::class)
                 ->whereNumber('friendship')
                 ->can('accept', 'friendship')

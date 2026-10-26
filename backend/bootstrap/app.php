@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Accounts\Exceptions\MainAccountCannotBeArchived;
 use App\Domain\Friendship\Exceptions\AlreadyFriends;
 use App\Domain\Friendship\Exceptions\FriendLinkNotFound;
+use App\Domain\Friendship\Exceptions\InvalidFriendQrCode;
 use App\Domain\Friendship\Exceptions\FriendRequestPending;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
 use App\Domain\Identity\Exceptions\AvatarNotFound;
@@ -107,6 +108,13 @@ return Application::configure(basePath: \dirname(__DIR__))
             ['message' => __('friendship.link_not_found')],
             Response::HTTP_NOT_FOUND,
         ));
+        $exceptions->dontReport(InvalidFriendQrCode::class);
+        $exceptions->map(
+            InvalidFriendQrCode::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'c' => __('friendship.invalid_qr_code'),
+            ]),
+        );
         $exceptions->map(
             OwnFriendLink::class,
             static fn(): ValidationException => ValidationException::withMessages([
