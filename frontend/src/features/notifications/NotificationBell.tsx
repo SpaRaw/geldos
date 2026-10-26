@@ -32,7 +32,7 @@ export function NotificationBell(): JSX.Element {
       {count > 0 ? (
         <span
           aria-hidden="true"
-          className="absolute top-1 right-0.5 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-sm leading-none font-semibold text-white"
+          className="absolute top-1 right-0.5 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-sm leading-none font-semibold text-background"
         >
           {count > MAX_SHOWN ? `${String(MAX_SHOWN)}+` : count}
         </span>

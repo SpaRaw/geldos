@@ -106,7 +106,7 @@ export function NotificationsPage(): JSX.Element {
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-heading text-2xl font-semibold">
           {t("notifications.title")}
         </h1>

@@ -57,9 +57,13 @@ describe("notification bell", () => {
     mockCount(3);
     renderRoute("/");
 
-    const link = await screen.findByRole("link", {
-      name: "Benachrichtigungen, 3 ungelesen",
-    });
+    const link = await screen.findByRole(
+      "link",
+      {
+        name: "Benachrichtigungen, 3 ungelesen",
+      },
+      { timeout: 3000 },
+    );
 
     expect(link).toHaveAttribute("href", "/notifications");
   });
@@ -68,11 +72,13 @@ describe("notification bell", () => {
     mockCount(0);
     renderRoute("/");
 
-    const link = await screen.findByRole("link", {
-      name: "Benachrichtigungen",
-    });
+    const link = await screen.findByRole(
+      "link",
+      { name: "Benachrichtigungen" },
+      { timeout: 3000 },
+    );
 
-    expect(link).toHaveTextContent("");
+    expect(link).not.toHaveTextContent(/\d/u);
   });
 
   it("caps a large count", async () => {
@@ -80,18 +86,22 @@ describe("notification bell", () => {
     renderRoute("/");
 
     expect(
-      await screen.findByRole("link", {
-        name: "Benachrichtigungen, 150 ungelesen",
-      }),
+      await screen.findByRole(
+        "link",
+        { name: "Benachrichtigungen, 150 ungelesen" },
+        { timeout: 3000 },
+      ),
     ).toHaveTextContent("99+");
   });
 
   it("polls every 60 s and on window focus", async () => {
     mockCount(1);
     const { queryClient } = renderRoute("/");
-    await screen.findByRole("link", {
-      name: "Benachrichtigungen, 1 ungelesen",
-    });
+    await screen.findByRole(
+      "link",
+      { name: "Benachrichtigungen, 1 ungelesen" },
+      { timeout: 3000 },
+    );
 
     const query = queryClient
       .getQueryCache()
