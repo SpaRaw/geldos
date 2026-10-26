@@ -364,7 +364,7 @@ final class TransactionApiTest extends TestCase
         $this->bookedAccount($user);
         $withOne = $countQueries();
 
-        foreach (range(1, 4) as $ignored) {
+        for ($added = 1; $added <= 4; ++$added) {
             $this->bookedAccount($user);
         }
 
