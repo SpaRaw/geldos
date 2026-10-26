@@ -53,7 +53,8 @@ final readonly class SendFriendRequestAction
             throw FriendRequestPending::create();
         }
 
-        $addressee->notify(new FriendRequestReceived($requester->id, $requester->username));
+        // The preview loads a minimal column set; notifying needs the full user (locale).
+        $addressee->refresh()->notify(new FriendRequestReceived($requester->id, $requester->username));
 
         return $friendship->load(['userLow:id,username', 'userHigh:id,username']);
     }
