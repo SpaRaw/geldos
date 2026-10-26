@@ -1,7 +1,8 @@
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, Outlet, useSearchParams } from "react-router";
+import { Navigate, Outlet, useLocation, useSearchParams } from "react-router";
 
+import { cn } from "cn";
 import { AuthLayout } from "@/features/identity/AuthLayout";
 import { useCurrentUser } from "@/features/identity/queries";
 import { safeNextPath } from "@/features/identity/safeNextPath";
@@ -14,6 +15,7 @@ export function GuestOnly(): JSX.Element {
   const { t } = useTranslation();
   const { data, isError } = useCurrentUser();
   const [params] = useSearchParams();
+  const { pathname } = useLocation();
 
   if (data === undefined && !isError) {
     return (
@@ -21,7 +23,11 @@ export function GuestOnly(): JSX.Element {
         <div
           role="status"
           aria-label={t("common.loading")}
-          className="h-64 animate-pulse rounded-xl bg-muted/40"
+          className={cn(
+            "animate-pulse rounded-xl bg-muted/40 motion-reduce:animate-none",
+            // Same height as the card it stands in for at 320 px (measured: login ~481, register ~553).
+            pathname === "/register" ? "h-138" : "h-120",
+          )}
         />
       </AuthLayout>
     );

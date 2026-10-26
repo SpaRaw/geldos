@@ -4,12 +4,12 @@ import { Outlet } from "react-router";
 
 import { LanguageSwitcher } from "@/features/settings/LanguageSwitcher";
 
-/** Frame of the public pages (login, register): no app navigation. */
 interface AuthLayoutProps {
   /** Content instead of the matched child route (used while the session check runs). */
   readonly children?: ReactNode;
 }
 
+/** Frame of the public pages (login, register): no app navigation. */
 export function AuthLayout({ children }: AuthLayoutProps): JSX.Element {
   const { t } = useTranslation();
 
