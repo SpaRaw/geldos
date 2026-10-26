@@ -114,5 +114,35 @@
     "create": "Create \"{{name}}\"",
     "createError": "Could not create the category. Please try again.",
     "searchError": "Could not load categories. Please try again."
+  },
+  "sharedAccounts": {
+    "list": {
+      "error": "Could not load shared accounts.",
+      "empty": "No shared accounts yet."
+    },
+    "create": {
+      "open": "Create shared account",
+      "title": "New shared account",
+      "description": "Name it and pick friends to share with.",
+      "name": "Name",
+      "friends": "Friends",
+      "submit": "Create",
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "The name is too long (max. 50 characters).",
+      "membersRequired": "Select at least one friend.",
+      "noFriends": "You have no friends yet. Add friends first.",
+      "friendsError": "Could not load your friends."
+    },
+    "detail": {
+      "members": "Members",
+      "notFound": "Shared account not found.",
+      "error": "Could not load the shared account.",
+      "back": "Back to shared accounts"
+    },
+    "tabs": {
+      "transactions": "Transactions",
+      "balances": "Balances",
+      "settings": "Settings"
+    }
   }
 }

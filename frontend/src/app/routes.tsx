@@ -9,6 +9,8 @@ import { ResetPasswordPage } from "@/features/identity/ResetPasswordPage";
 import { GuestOnly } from "@/features/identity/GuestOnly";
 import { LoginPage } from "@/features/identity/LoginPage";
 import { RegisterPage } from "@/features/identity/RegisterPage";
+import { SharedAccountDetailPage } from "@/features/shared-accounts/SharedAccountDetailPage";
+import { SharedAccountsPage } from "@/features/shared-accounts/SharedAccountsPage";
 import { RequireAuth } from "@/features/identity/RequireAuth";
 
 // Destinations mirror `navItems` in `@/app/nav`. Feature tickets replace the placeholder elements.
@@ -46,8 +48,9 @@ export const routes: RouteObject[] = [
           },
           {
             path: "shared",
-            element: <PlaceholderPage titleKey="nav.shared" />,
+            element: <SharedAccountsPage />,
           },
+          { path: "shared/:id", element: <SharedAccountDetailPage /> },
           {
             path: "friends",
             element: <PlaceholderPage titleKey="nav.friends" />,
