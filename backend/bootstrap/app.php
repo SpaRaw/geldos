@@ -6,6 +6,7 @@ use App\Domain\Accounts\Exceptions\MainAccountCannotBeArchived;
 use App\Domain\Friendship\Exceptions\AlreadyFriends;
 use App\Domain\Friendship\Exceptions\FriendLinkNotFound;
 use App\Domain\Friendship\Exceptions\FriendRequestPending;
+use App\Domain\Friendship\Exceptions\InvalidFriendQrCode;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
 use App\Domain\Identity\Exceptions\AvatarNotFound;
 use App\Domain\Identity\Exceptions\InvalidTotpCode;
@@ -15,7 +16,10 @@ use App\Domain\Identity\Exceptions\TwoFactorAlreadyEnabled;
 use App\Domain\Identity\Exceptions\UnreadableAvatarImage;
 use App\Domain\Ledger\Exceptions\AccountIsArchived;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
+use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
+use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Http\Middleware\EnsureEmailIsVerified;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -37,6 +41,7 @@ return Application::configure(basePath: \dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(static function (Middleware $middleware): void {
+        $middleware->append(SecurityHeaders::class);
         $middleware->statefulApi();
         $middleware->alias(['verified' => EnsureEmailIsVerified::class]);
         // Before SubstituteBindings, so a missing bound model is reported in the user's language.
@@ -80,6 +85,19 @@ return Application::configure(basePath: \dirname(__DIR__))
         );
 
         $exceptions->map(
+            SplitSumMismatch::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'split' => Lang::string('shared_accounts.split_sum_mismatch'),
+            ]),
+        );
+        $exceptions->map(
+            InvalidSplit::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'split' => Lang::string('shared_accounts.split_invalid'),
+            ]),
+        );
+
+        $exceptions->map(
             AccountAlreadyLinked::class,
             static fn(): ValidationException => ValidationException::withMessages([
                 'account_id' => Lang::string('savings.account_already_linked'),
@@ -107,6 +125,13 @@ return Application::configure(basePath: \dirname(__DIR__))
             ['message' => __('friendship.link_not_found')],
             Response::HTTP_NOT_FOUND,
         ));
+        $exceptions->dontReport(InvalidFriendQrCode::class);
+        $exceptions->map(
+            InvalidFriendQrCode::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'c' => __('friendship.invalid_qr_code'),
+            ]),
+        );
         $exceptions->map(
             OwnFriendLink::class,
             static fn(): ValidationException => ValidationException::withMessages([

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Friendship\FriendQrSigner;
 use App\Domain\Friendship\FriendTokenHasher;
 use App\Http\Controllers\SpaController;
 use App\Http\RateLimiting\LoginRateLimit;
@@ -38,6 +39,13 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(
             FriendTokenHasher::class,
             static fn(Application $app): FriendTokenHasher => FriendTokenHasher::fromAppKey(
+                $app->make(Config::class)->string('app.key'),
+            ),
+        );
+
+        $this->app->singleton(
+            FriendQrSigner::class,
+            static fn(Application $app): FriendQrSigner => FriendQrSigner::fromAppKey(
                 $app->make(Config::class)->string('app.key'),
             ),
         );

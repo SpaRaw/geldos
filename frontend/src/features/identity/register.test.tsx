@@ -202,6 +202,24 @@ describe("register page", () => {
       await screen.findByRole("link", { name: "Schon ein Konto? Anmelden" }),
     ).toHaveAttribute("href", "/login");
   });
+
+  it("shows a spinner on the submit button while registering", async () => {
+    mockSession(null);
+    csrfOk();
+    server.use(
+      http.post("/api/v1/auth/register", async () => {
+        await delay("infinite");
+      }),
+    );
+    renderRoute("/register");
+
+    await fillAndSubmit();
+
+    const submit = screen.getByRole("button", { name: "Registrieren" });
+
+    expect(submit).toHaveAttribute("aria-busy", "true");
+    expect(within(submit).getByTestId("button-spinner")).toBeInTheDocument();
+  });
 });
 
 describe("logout", () => {
