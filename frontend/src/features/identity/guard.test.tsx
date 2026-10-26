@@ -106,3 +106,34 @@ describe("auth guard", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("loading placeholders", () => {
+  it("match the card height on /login and /register and honour reduced motion", async () => {
+    server.use(http.get("/api/v1/user", async () => delay("infinite")));
+
+    const { unmount } = renderRoute("/login");
+
+    expect(await screen.findByRole("status")).toHaveClass(
+      "h-120",
+      "motion-reduce:animate-none",
+    );
+
+    unmount();
+
+    renderRoute("/register");
+
+    expect(await screen.findByRole("status")).toHaveClass(
+      "h-138",
+      "motion-reduce:animate-none",
+    );
+  });
+
+  it("RequireAuth placeholder honours reduced motion", async () => {
+    server.use(http.get("/api/v1/user", async () => delay("infinite")));
+    renderRoute("/accounts");
+
+    expect(await screen.findByRole("status")).toHaveClass(
+      "motion-reduce:animate-none",
+    );
+  });
+});

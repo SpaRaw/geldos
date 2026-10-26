@@ -27,7 +27,7 @@ export function RequireAuth(): JSX.Element {
       <div
         role="status"
         aria-label={t("common.loading")}
-        className="min-h-svh animate-pulse bg-muted/40"
+        className="min-h-svh animate-pulse bg-muted/40 motion-reduce:animate-none"
       />
     );
   }

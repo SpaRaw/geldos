@@ -39,7 +39,7 @@ export function LogoutButton(): JSX.Element {
       {mutation.isPending ? (
         <LoaderCircle
           aria-hidden="true"
-          className="animate-spin"
+          className="animate-spin motion-reduce:animate-none"
           data-testid="button-spinner"
         />
       ) : (
