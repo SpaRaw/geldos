@@ -1,7 +1,10 @@
 import "@testing-library/jest-dom/vitest";
 
+import { toast } from "sonner";
+
 import { i18n } from "@/i18n";
 import { server } from "@/test/msw-server";
+import { mockSession } from "@/test/session";
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
@@ -9,6 +12,8 @@ beforeAll(() => {
 
 beforeEach(async () => {
   await i18n.changeLanguage("de");
+  // Signed-in by default so shell tests reach the guarded routes; identity tests override it.
+  mockSession();
   // jsdom has no matchMedia; sonner's "system" theme reads it.
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: false,
@@ -24,6 +29,8 @@ beforeEach(async () => {
 
 afterEach(() => {
   server.resetHandlers();
+  // The toast store is global: a toast must not leak into the next test.
+  toast.dismiss();
 });
 
 afterAll(() => {

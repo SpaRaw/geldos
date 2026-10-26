@@ -32,12 +32,54 @@
     }
   },
   "common": {
-    "close": "Schließen"
+    "close": "Schließen",
+    "retry": "Erneut versuchen",
+    "loading": "Lädt"
   },
   "errors": {
     "generic": "Etwas ist schiefgelaufen. Bitte später erneut versuchen."
   },
   "notifications": {
     "label": "Benachrichtigungen"
+  },
+  "identity": {
+    "login": {
+      "title": "Anmelden",
+      "submit": "Anmelden",
+      "toRegister": "Noch kein Konto? Registrieren",
+      "twoFactorUnavailable": "Die Zwei-Faktor-Anmeldung wird hier noch nicht unterstützt."
+    },
+    "register": {
+      "title": "Konto erstellen",
+      "submit": "Registrieren",
+      "toLogin": "Schon ein Konto? Anmelden",
+      "passwordHint": "Mindestens 10 Zeichen."
+    },
+    "fields": {
+      "username": "Benutzername",
+      "email": "E-Mail-Adresse",
+      "password": "Passwort",
+      "passwordConfirmation": "Passwort wiederholen",
+      "remember": "Angemeldet bleiben"
+    },
+    "validation": {
+      "usernameRequired": "Bitte einen Benutzernamen eingeben.",
+      "usernameTooShort": "Der Benutzername braucht mindestens 3 Zeichen.",
+      "usernameTooLong": "Der Benutzername darf höchstens 30 Zeichen haben.",
+      "usernameInvalid": "Erlaubt sind Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich.",
+      "emailRequired": "Bitte eine E-Mail-Adresse eingeben.",
+      "emailInvalid": "Bitte eine gültige E-Mail-Adresse eingeben.",
+      "emailTooLong": "Die E-Mail-Adresse darf höchstens 255 Zeichen haben.",
+      "passwordRequired": "Bitte ein Passwort eingeben.",
+      "passwordTooShort": "Das Passwort braucht mindestens 10 Zeichen.",
+      "passwordTooLong": "Das Passwort darf höchstens 255 Zeichen haben.",
+      "passwordMismatch": "Die Passwörter stimmen nicht überein."
+    },
+    "rateLimit": {
+      "wait": "Zu viele Versuche. Bitte kurz warten und erneut versuchen.",
+      "waitSeconds": "Zu viele Versuche. Bitte in {{seconds}} Sekunden erneut versuchen."
+    },
+    "sessionError": "Die Sitzung konnte nicht geprüft werden. Bitte Verbindung prüfen.",
+    "logout": "Abmelden"
   }
 }
