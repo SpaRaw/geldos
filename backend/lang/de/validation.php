@@ -106,10 +106,13 @@ return [
 
     'attributes' => [
         'archived' => 'Archiviert',
+        'category_id' => 'Kategorie',
         'code' => 'Code',
+        'from' => 'Startdatum',
         'email' => 'E-Mail-Adresse',
         'locale' => 'Sprache',
         'name' => 'Name',
+        'to' => 'Enddatum',
         'opening_balance_cents' => 'Startsaldo',
         'password' => 'Passwort',
         'paypal_me_name' => 'PayPal.me-Name',

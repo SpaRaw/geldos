@@ -39,6 +39,7 @@ use App\Http\Controllers\Api\V1\Ledger\CreateTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\DeleteRecurringTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\DeleteTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
+use App\Http\Controllers\Api\V1\Ledger\ListAccountTransactionsController;
 use App\Http\Controllers\Api\V1\Ledger\ListRecurringTransactionsController;
 use App\Http\Controllers\Api\V1\Ledger\SearchCategoriesController;
 use App\Http\Controllers\Api\V1\Ledger\ShowRecurringTransactionController;
@@ -127,6 +128,10 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->can('unarchive', 'account')
                 ->name('accounts.unarchive');
 
+            Route::get('/accounts/{account}/transactions', ListAccountTransactionsController::class)
+                ->whereNumber('account')
+                ->can('viewTransactions', 'account')
+                ->name('accounts.transactions.index');
             Route::post('/accounts/{account}/transactions', CreateTransactionController::class)
                 ->whereNumber('account')
                 ->can('bookTransaction', 'account')

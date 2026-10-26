@@ -29,6 +29,11 @@ final readonly class AccountPolicy
         return $this->owns($user, $account);
     }
 
+    public function viewTransactions(User $user, Account $account): bool
+    {
+        return $this->owns($user, $account);
+    }
+
     private function owns(User $user, Account $account): bool
     {
         return $account->user_id === $user->id;
