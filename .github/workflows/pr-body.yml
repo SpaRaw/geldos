@@ -1,0 +1,25 @@
+name: PR body
+
+# A PR must name its ticket so GitHub closes the issue on merge.
+# The bare template line `Closes #` (no number) fails this check.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  closes-issue:
+    name: Links an issue (Closes #n)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for Closes/Fixes/Resolves #<number>
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if printf '%s\n' "$BODY" | grep -qiE '^\s*(close[sd]?|fix(e[sd])?|resolve[sd]?) #[0-9]+\b'; then
+            echo "Linked issue found."
+          else
+            echo "::error::PR body has no 'Closes #<number>' line, so the issue will not auto-close on merge."
+            exit 1
+          fi
