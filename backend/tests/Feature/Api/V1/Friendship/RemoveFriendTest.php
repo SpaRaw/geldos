@@ -83,6 +83,9 @@ final class RemoveFriendTest extends TestCase
         $this->actingAs($me)->deleteJson("/api/v1/friends/{$removed->id}")->assertNoContent();
 
         self::assertSame(2, Friendship::query()->count());
+        $this->assertDatabaseMissing('friendships', $this->pair($me, $removed));
+        $this->assertDatabaseHas('friendships', $this->pair($me, $kept));
+        $this->assertDatabaseHas('friendships', $this->pair($removed, $kept));
     }
 
     public function test_shared_accounts_and_memberships_stay(): void
@@ -110,6 +113,17 @@ final class RemoveFriendTest extends TestCase
 
         Friendship::factory()->between($me, $friend)->createOne();
         self::assertSame(1, Friendship::query()->count());
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function pair(User $first, User $second): array
+    {
+        return [
+            'user_low_id' => min($first->id, $second->id),
+            'user_high_id' => max($first->id, $second->id),
+        ];
     }
 
     /**
