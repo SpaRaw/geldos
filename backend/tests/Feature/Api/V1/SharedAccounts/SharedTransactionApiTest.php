@@ -9,6 +9,7 @@ use App\Actions\SharedAccounts\DeleteSharedTransactionAction;
 use App\Actions\SharedAccounts\ListSharedTransactionsAction;
 use App\Actions\SharedAccounts\ReplaceSharesAction;
 use App\Actions\SharedAccounts\UpdateSharedTransactionAction;
+use App\Domain\Ledger\TransactionLimits;
 use App\Domain\SharedAccounts\BasisPoints;
 use App\Domain\SharedAccounts\Split;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedTransactionController;
@@ -59,6 +60,12 @@ final class SharedTransactionApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const array RESOURCE_SHAPE = [
+        'id', 'shared_account_id', 'type', 'amount_cents', 'booked_on', 'description', 'paid_by', 'created_by', 'can_edit', 'created_at',
+        'category' => ['id', 'name'],
+        'split' => ['mode', 'shares' => ['*' => ['user_id', 'share_cents', 'input_value']]],
+    ];
+
     public function test_guests_are_rejected(): void
     {
         $this->postJson('/api/v1/shared-accounts/1/transactions', [])->assertUnauthorized();
@@ -83,7 +90,8 @@ final class SharedTransactionApiTest extends TestCase
             ->assertJsonPath('data.created_by', $me->id)
             ->assertJsonPath('data.split.mode', 'equal')
             ->assertJsonPath('data.can_edit', true)
-            ->assertJsonCount(3, 'data.split.shares');
+            ->assertJsonCount(3, 'data.split.shares')
+            ->assertExactJsonStructure(['data' => self::RESOURCE_SHAPE]);
         self::assertSame(
             [$me->id => 334, $anna->id => 333, $ben->id => 333],
             $this->sharesOf(SharedTransaction::query()->firstOrFail()),
@@ -235,6 +243,20 @@ final class SharedTransactionApiTest extends TestCase
     {
         yield 'zero amount' => [['amount_cents' => 0], 'amount_cents'];
 
+        yield 'amount above limit' => [['amount_cents' => TransactionLimits::AMOUNT_MAX_CENTS + 1], 'amount_cents'];
+
+        yield 'missing type' => [['type' => null], 'type'];
+
+        yield 'missing booked_on' => [['booked_on' => null], 'booked_on'];
+
+        yield 'invalid date string' => [['booked_on' => 'not-a-date'], 'booked_on'];
+
+        yield 'missing category' => [['category_id' => null], 'category_id'];
+
+        yield 'description too long' => [['description' => str_repeat('a', TransactionLimits::DESCRIPTION_MAX_LENGTH + 1)], 'description'];
+
+        yield 'non-integer payer' => [['paid_by' => 'abc'], 'paid_by'];
+
         yield 'transfer type' => [['type' => 'transfer'], 'type'];
 
         yield 'unknown category' => [['category_id' => 999_999], 'category_id'];
@@ -292,7 +314,11 @@ final class SharedTransactionApiTest extends TestCase
             ->assertJsonPath('data.1.id', $newest->id)
             ->assertJsonPath('meta.total', 3)
             ->assertJsonPath('data.0.can_edit', true)
-            ->assertJsonPath('data.0.split.shares.0.user_id', $me->id);
+            ->assertJsonPath('data.0.split.shares.0.user_id', $me->id)
+            ->assertJsonStructure(['data' => ['*' => self::RESOURCE_SHAPE]]);
+        $item = $this->actingAs($anna)->getJson("/api/v1/shared-accounts/{$shared->id}/transactions")->json('data.0');
+        self::assertIsArray($item);
+        self::assertEqualsCanonicalizing(['id', 'shared_account_id', 'type', 'amount_cents', 'booked_on', 'description', 'paid_by', 'created_by', 'can_edit', 'created_at', 'category', 'split'], array_keys($item));
         $this->actingAs($me)->getJson("/api/v1/shared-accounts/{$shared->id}/transactions?per_page=2&page=2")
             ->assertJsonPath('data.0.id', $old->id)
             ->assertJsonPath('data.0.can_edit', true);
@@ -307,13 +333,12 @@ final class SharedTransactionApiTest extends TestCase
             $this->book($shared, $anna, ['booked_on' => "2026-03-0{$day}"]);
         }
 
-        $queries = 0;
-        DB::listen(static function () use (&$queries): void {
-            ++$queries;
-        });
-        $this->actingAs($me)->getJson("/api/v1/shared-accounts/{$shared->id}/transactions")->assertOk();
+        $queriesWithFiveRows = $this->countListQueries($me, $shared);
 
-        self::assertLessThanOrEqual(10, $queries);
+        $shared->transactions()->delete();
+        $this->book($shared, $anna);
+
+        self::assertSame($this->countListQueries($me, $shared), $queriesWithFiveRows);
     }
 
     public function test_creator_updates_fields_and_recalculates_the_split(): void
@@ -328,7 +353,7 @@ final class SharedTransactionApiTest extends TestCase
             'split' => ['mode' => 'absolute', 'participants' => [
                 ['user_id' => $me->id, 'value' => 300], ['user_id' => $anna->id, 'value' => 600],
             ]],
-        ])->assertOk()->assertJsonPath('data.description', 'Strom')->assertJsonPath('data.paid_by', $anna->id);
+        ])->assertOk()->assertExactJsonStructure(['data' => self::RESOURCE_SHAPE])->assertJsonPath('data.description', 'Strom')->assertJsonPath('data.paid_by', $anna->id);
 
         $transaction->refresh();
         self::assertSame(900, $transaction->amount_cents);
@@ -345,6 +370,35 @@ final class SharedTransactionApiTest extends TestCase
         $this->actingAs($me)->patchJson("/api/v1/shared-transactions/{$transaction->id}", ['description' => 'New'])->assertOk();
 
         self::assertSame($before, $this->sharesOf($transaction));
+    }
+
+    public function test_empty_split_object_is_rejected_on_update(): void
+    {
+        [$me, , , $shared] = $this->trio();
+        $transaction = $this->book($shared, $me);
+
+        $this->actingAs($me)->patchJson("/api/v1/shared-transactions/{$transaction->id}", ['split' => []])
+            ->assertUnprocessable()->assertJsonValidationErrors(['split']);
+    }
+
+    public function test_invalid_scalar_is_rejected_on_update(): void
+    {
+        [$me, , , $shared] = $this->trio();
+        $transaction = $this->book($shared, $me);
+
+        $this->actingAs($me)->patchJson("/api/v1/shared-transactions/{$transaction->id}", ['booked_on' => 'nope', 'description' => str_repeat('a', 256)])
+            ->assertUnprocessable()->assertJsonValidationErrors(['booked_on', 'description']);
+    }
+
+    public function test_client_cannot_set_creator_or_account(): void
+    {
+        [$me, $anna, , $shared] = $this->trio();
+        $other = $this->trio()[3];
+
+        $this->actingAs($me)->postJson("/api/v1/shared-accounts/{$shared->id}/transactions", $this->payload($me, [
+            'created_by' => $anna->id,
+            'shared_account_id' => $other->id,
+        ]))->assertCreated()->assertJsonPath('data.created_by', $me->id)->assertJsonPath('data.shared_account_id', $shared->id);
     }
 
     public function test_amount_change_requires_a_split(): void
@@ -410,6 +464,17 @@ final class SharedTransactionApiTest extends TestCase
 
         $this->actingAs($me)->patchJson('/api/v1/shared-transactions/999999', [])->assertNotFound();
         $this->actingAs($me)->deleteJson('/api/v1/shared-transactions/999999')->assertNotFound();
+    }
+
+    private function countListQueries(User $user, SharedAccount $shared): int
+    {
+        $queries = 0;
+        DB::listen(static function () use (&$queries): void {
+            ++$queries;
+        });
+        $this->actingAs($user)->getJson("/api/v1/shared-accounts/{$shared->id}/transactions")->assertOk();
+
+        return $queries;
     }
 
     /**

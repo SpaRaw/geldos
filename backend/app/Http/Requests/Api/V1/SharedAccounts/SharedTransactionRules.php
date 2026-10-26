@@ -33,7 +33,7 @@ final readonly class SharedTransactionRules
         return [
             ...TransactionRules::forUpdate(),
             ...self::payerAndSplit($sharedAccountId, $splitMode),
-            'split' => ['required_with:amount_cents', 'array'],
+            'split' => ['required_with:amount_cents', 'array', 'min:1'],
         ];
     }
 
