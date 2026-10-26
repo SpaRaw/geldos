@@ -27,15 +27,38 @@ final readonly class TransactionRules
     }
 
     /**
-     * Same constraints, but every field is optional.
+     * Same constraints, but every field is optional. A transfer keeps its type and has no category.
      *
      * @return array<string, list<mixed>>
      */
-    public static function forUpdate(): array
+    public static function forUpdate(bool $isTransfer = false): array
     {
-        return array_map(
+        $rules = array_map(
             static fn(array $rules): array => ['sometimes', ...$rules],
             self::forCreate(),
         );
+
+        if ($isTransfer) {
+            $rules['type'] = ['missing'];
+            $rules['category_id'] = ['missing'];
+        }
+
+        return $rules;
+    }
+
+    /**
+     * @return array<string, list<mixed>>
+     */
+    public static function forTransfer(): array
+    {
+        $max = TransactionLimits::AMOUNT_MAX_CENTS;
+
+        return [
+            'from_account_id' => ['bail', 'required', 'integer:strict'],
+            'to_account_id' => ['bail', 'required', 'integer:strict', 'different:from_account_id'],
+            'amount_cents' => ['bail', 'required', 'integer:strict', "between:1,{$max}"],
+            'booked_on' => ['bail', 'required', 'string', 'date_format:Y-m-d'],
+            'description' => ['nullable', 'string', 'max:' . TransactionLimits::DESCRIPTION_MAX_LENGTH],
+        ];
     }
 }
