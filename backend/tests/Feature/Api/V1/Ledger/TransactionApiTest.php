@@ -327,6 +327,31 @@ final class TransactionApiTest extends TestCase
         self::assertSame(0, Transaction::query()->count());
     }
 
+    public function test_transaction_in_an_archived_account_can_be_updated(): void
+    {
+        $user = User::factory()->createOne();
+        $account = Account::factory()->for($user)->archived()->createOne();
+        $transaction = Transaction::factory()->for($account)->for($user)->createOne(['amount_cents' => 100]);
+
+        $this->actingAs($user)
+            ->patchJson("/api/v1/transactions/{$transaction->id}", ['amount_cents' => 250])
+            ->assertOk()
+            ->assertJsonPath('data.amount_cents', 250);
+
+        self::assertSame(250, $transaction->refresh()->amount_cents);
+    }
+
+    public function test_transaction_in_an_archived_account_can_be_deleted(): void
+    {
+        $user = User::factory()->createOne();
+        $account = Account::factory()->for($user)->archived()->createOne();
+        $transaction = Transaction::factory()->for($account)->for($user)->createOne();
+
+        $this->actingAs($user)->deleteJson("/api/v1/transactions/{$transaction->id}")->assertNoContent();
+
+        self::assertSame(0, Transaction::query()->count());
+    }
+
     /**
      * @throws MoneyOverflow
      */

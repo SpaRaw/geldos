@@ -27,6 +27,8 @@ Patterns:
 - Interfaces live next to their consumer (`App\Domain\<Context>\Contracts`). Bindings go in `AppServiceProvider::register()`.
 - Errors: domain exceptions extend `DomainException` under `App\Domain\<Context>\Exceptions`. They are checked: declare `@throws`. Map them to HTTP in `bootstrap/app.php`.
 - Money: `int` cents everywhere. DB column `BIGINT` named `*_cents`. EUR only. Never float. Split remainders: deterministic, documented in the domain service.
+- Archived accounts: archiving only blocks new bookings (`AccountIsArchived`, 422). Existing transactions stay editable and deletable (PATCH/DELETE), so mistakes can still be corrected.
+- `transactions.amount_cents > 0` is also enforced by a DB `CHECK` (MySQL constraint; SQLite uses triggers with the same rule).
 - Dates: `CarbonImmutable` (`Date::use(CarbonImmutable::class)`), stored UTC.
 - Authorization: Policies, never inline `if ($user->id ...)` in controllers.
 - Locale: the `SetLocale` middleware (api group, after the Sanctum stateful middleware and before `SubstituteBindings`) sets the locale per request: signed-in user's `locale`, else `Accept-Language` (`de|en`), else `de` (`Locale::DEFAULT`). `User` implements `HasLocalePreference`, so mails and notifications follow `locale`. Backend messages live in `backend/lang/{de,en}`; the German validation file must stay complete (parity test).
