@@ -105,21 +105,20 @@ final class FriendLinkTest extends TestCase
     public function test_reading_the_link_after_an_app_key_rotation_heals_the_lookup_hash(): void
     {
         $user = $this->userWithToken($token = FriendToken::generate()->value);
-        $oldHash = FriendTokenHasher::fromAppKey('base64:' . base64_encode(str_repeat('o', 32)))->hash(new FriendToken($token));
-        DB::table('users')->where('id', $user->id)->update(['friend_token_hash' => $oldHash]);
+        $oldHash = DB::table('users')->where('id', $user->id)->value('friend_token_hash');
         $visitor = User::factory()->createOne();
 
+        $this->rotateAppKey();
+
+        $newHash = $this->app->make(FriendTokenHasher::class)->hash(new FriendToken($token));
+        self::assertNotSame($oldHash, $newHash);
         $this->actingAs($visitor)->getJson("/api/v1/friend-link/{$token}")->assertNotFound();
 
         $shown = $this->tokenFrom($this->actingAs($user)->getJson('/api/v1/friend-link')->assertOk());
 
         self::assertSame($token, $shown);
+        self::assertSame($newHash, DB::table('users')->where('id', $user->id)->value('friend_token_hash'));
         $this->actingAs($visitor)->getJson("/api/v1/friend-link/{$token}")->assertOk();
-        self::assertSame(
-            $this->app->make(FriendTokenHasher::class)->hash(new FriendToken($token)),
-            DB::table('users')->where('id', $user->id)->value('friend_token_hash'),
-        );
-        self::assertNotSame($oldHash, DB::table('users')->where('id', $user->id)->value('friend_token_hash'));
     }
 
     public function test_reading_a_current_hash_writes_nothing(): void
@@ -429,6 +428,19 @@ final class FriendLinkTest extends TestCase
 
         $this->withSession(['_token' => 'csrf-token'])->withHeader('X-CSRF-TOKEN', 'csrf-token')
             ->actingAs($user)->postJson('/api/v1/friend-link/regenerate')->assertOk();
+    }
+
+    /**
+     * Swaps in a new app key and keeps the old one in `app.previous_keys`, as an operator would.
+     */
+    private function rotateAppKey(): void
+    {
+        $old = config()->string('app.key');
+        config()->set('app.key', 'base64:' . base64_encode(random_bytes(32)));
+        config()->set('app.previous_keys', [$old]);
+        $this->app->forgetInstance('encrypter');
+        Crypt::clearResolvedInstance('encrypter');
+        $this->app->forgetInstance(FriendTokenHasher::class);
     }
 
     /**
