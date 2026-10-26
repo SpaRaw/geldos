@@ -240,7 +240,10 @@ describe(CategoryCombobox, () => {
     renderHarness();
     await userEvent.click(screen.getByRole("combobox"));
 
-    expect(await screen.findByText("Suche läuft ...")).toBeVisible();
+    const loading = await screen.findByText("Suche läuft ...");
+
+    expect(loading).toBeVisible();
+    expect(loading).not.toHaveClass("sr-only");
 
     await screen.findByRole("option", { name: "Lebensmittel" });
   });
@@ -269,6 +272,24 @@ describe(CategoryCombobox, () => {
     await waitFor(() => {
       expect(screen.queryByText("Kategorie wird angelegt ...")).toBeNull();
     });
+  });
+
+  it("shows the error without loading text when search fails", async () => {
+    server.use(
+      http.get("/api/v1/categories", () =>
+        HttpResponse.json({ message: "no" }, { status: 500 }),
+      ),
+    );
+    renderHarness();
+    await userEvent.click(screen.getByRole("combobox"));
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.queryByText("Suche läuft ...")).not.toBeInTheDocument();
+    });
+
+    expect(screen.queryByText("Keine Kategorien gefunden.")).toBeNull();
   });
 
   it("disables the trigger while disabled", () => {

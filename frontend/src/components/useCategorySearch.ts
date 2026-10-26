@@ -13,17 +13,16 @@ function normalize(name: string): string {
 
 export type SearchStatus = "idle" | "loading" | "creating";
 
-function statusOf(settled: boolean, creating: boolean): SearchStatus {
+function statusOf(pending: boolean, creating: boolean): SearchStatus {
   if (creating) {
     return "creating";
   }
 
-  return settled ? "idle" : "loading";
+  return pending ? "loading" : "idle";
 }
 
 interface CategorySearch {
   readonly results: readonly Category[];
-  /** Typing stopped, the debounced request finished, and nothing is being created. */
   /** `idle` once typing stopped, the debounced request finished and nothing is being created. */
   readonly status: SearchStatus;
   readonly searchFailed: boolean;
@@ -54,16 +53,13 @@ export function useCategorySearch(
 
   const results = search.data ?? [];
   const wanted = normalize(typed);
-  const settled =
-    typed === term &&
-    !search.isFetching &&
-    !search.isError &&
-    !create.isPending;
+  const pending = typed !== term || search.isFetching || create.isPending;
+  const settled = !pending && !search.isError;
   const exists = results.some((c) => normalize(c.name) === wanted);
 
   return {
     results,
-    status: statusOf(settled, create.isPending),
+    status: statusOf(pending, create.isPending),
     searchFailed: search.isError,
     createFailed: create.isError,
     canCreate: settled && wanted !== "" && !exists,

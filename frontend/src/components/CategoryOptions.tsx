@@ -50,7 +50,8 @@ export function CategoryOptions({
     loading: t("category.loading"),
     creating: t("category.creating"),
   }[status];
-  const isEmpty = settled && results.length === 0 && createLabel === null;
+  const isEmpty =
+    settled && !searchFailed && results.length === 0 && createLabel === null;
 
   return (
     <CommandList id={id}>
