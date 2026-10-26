@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 #[CoversClass(ShowFriendQrController::class)]
@@ -199,7 +200,7 @@ final class FriendQrTest extends TestCase
     public function test_the_plain_link_still_needs_confirmation(): void
     {
         $token = FriendToken::generate()->value;
-        $owner = User::factory()->withFriendToken($token)->createOne();
+        User::factory()->withFriendToken($token)->createOne();
         $scanner = User::factory()->createOne();
 
         $this->actingAs($scanner)->postJson('/api/v1/friend-requests', ['token' => $token])
@@ -277,6 +278,8 @@ final class FriendQrTest extends TestCase
     }
 
     /**
+     * @param TestResponse<Response> $response
+     *
      * @return array{e: string, c: string}
      */
     private function queryOf(TestResponse $response): array
