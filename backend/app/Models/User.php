@@ -20,7 +20,7 @@ use Illuminate\Notifications\Notifiable;
 use SensitiveParameter;
 
 #[Fillable(['username', 'email', 'password'])]
-#[Hidden(['password', 'remember_token', 'friend_token', 'friend_token_hash', 'two_factor_method', 'two_factor_secret', 'two_factor_confirmed_at', 'two_factor_last_step'])]
+#[Hidden(['password', 'remember_token', 'friend_token', 'friend_token_hash', 'two_factor_method', 'two_factor_secret', 'two_factor_confirmed_at', 'two_factor_last_step', 'two_factor_email_code_hash', 'two_factor_email_code_expires_at', 'two_factor_email_code_attempts'])]
 final class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -95,7 +95,7 @@ final class User extends Authenticatable implements HasLocalePreference, MustVer
      *
      * The friend token is encrypted at rest; `friend_token_hash` is the only searchable form of it.
      *
-     * @return array{email_verified_at: 'datetime', password: 'hashed', locale: Locale::class, two_factor_method: 'App\Domain\Identity\TwoFactorMethod', two_factor_secret: 'encrypted', two_factor_confirmed_at: 'datetime', two_factor_last_step: 'integer', friend_token: 'encrypted'}
+     * @return array{email_verified_at: 'datetime', password: 'hashed', locale: Locale::class, two_factor_method: 'App\Domain\Identity\TwoFactorMethod', two_factor_secret: 'encrypted', two_factor_confirmed_at: 'datetime', two_factor_last_step: 'integer', two_factor_email_code_expires_at: 'datetime', two_factor_email_code_attempts: 'integer', friend_token: 'encrypted'}
      */
     protected function casts(): array
     {
@@ -107,6 +107,8 @@ final class User extends Authenticatable implements HasLocalePreference, MustVer
             'two_factor_secret' => 'encrypted',
             'two_factor_confirmed_at' => 'datetime',
             'two_factor_last_step' => 'integer',
+            'two_factor_email_code_expires_at' => 'datetime',
+            'two_factor_email_code_attempts' => 'integer',
             'friend_token' => 'encrypted',
         ];
     }

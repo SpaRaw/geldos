@@ -9,6 +9,7 @@ use App\Domain\Friendship\Exceptions\FriendRequestPending;
 use App\Domain\Friendship\Exceptions\InvalidFriendQrCode;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
 use App\Domain\Identity\Exceptions\AvatarNotFound;
+use App\Domain\Identity\Exceptions\EmailNotVerified;
 use App\Domain\Identity\Exceptions\InvalidTotpCode;
 use App\Domain\Identity\Exceptions\NoPendingTwoFactorLogin;
 use App\Domain\Identity\Exceptions\TooManyTwoFactorAttempts;
@@ -159,6 +160,10 @@ return Application::configure(basePath: \dirname(__DIR__))
         $exceptions->map(
             TwoFactorAlreadyEnabled::class,
             static fn(): ValidationException => ValidationException::withMessages(['password' => __('auth.two_factor_already_enabled')]),
+        );
+        $exceptions->map(
+            EmailNotVerified::class,
+            static fn(): ValidationException => ValidationException::withMessages(['email' => __('auth.two_factor_email_unverified')]),
         );
         $exceptions->map(
             AlreadyFriends::class,
