@@ -43,6 +43,10 @@ use App\Http\Controllers\Api\V1\Savings\DeleteSavingsGoalController;
 use App\Http\Controllers\Api\V1\Savings\ListSavingsGoalsController;
 use App\Http\Controllers\Api\V1\Savings\ShowSavingsGoalController;
 use App\Http\Controllers\Api\V1\Savings\UpdateSavingsGoalController;
+use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedAccountController;
+use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedAccountsController;
+use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountController;
+use App\Http\Controllers\Api\V1\SharedAccounts\UpdateSharedAccountController;
 use App\Http\RateLimiting\LoginRateLimit;
 use Illuminate\Support\Facades\Route;
 
@@ -134,6 +138,17 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereNumber('savingsGoal')
                 ->can('delete', 'savingsGoal')
                 ->name('savings-goals.destroy');
+
+            Route::get('/shared-accounts', ListSharedAccountsController::class)->name('shared-accounts.index');
+            Route::post('/shared-accounts', CreateSharedAccountController::class)->name('shared-accounts.store');
+            Route::get('/shared-accounts/{sharedAccount}', ShowSharedAccountController::class)
+                ->whereNumber('sharedAccount')
+                ->can('view', 'sharedAccount')
+                ->name('shared-accounts.show');
+            Route::patch('/shared-accounts/{sharedAccount}', UpdateSharedAccountController::class)
+                ->whereNumber('sharedAccount')
+                ->can('update', 'sharedAccount')
+                ->name('shared-accounts.update');
 
             Route::get('/categories', SearchCategoriesController::class)->name('categories.index');
             Route::post('/categories', FindOrCreateCategoryController::class)

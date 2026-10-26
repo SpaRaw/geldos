@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Policies;
+
+use App\Models\SharedAccount;
+use App\Models\User;
+
+final readonly class SharedAccountPolicy
+{
+    public function view(User $user, SharedAccount $sharedAccount): bool
+    {
+        return $sharedAccount->hasMember($user);
+    }
+
+    /**
+     * Any member may change the settings (Requirements §8, assumption 4).
+     */
+    public function update(User $user, SharedAccount $sharedAccount): bool
+    {
+        return $sharedAccount->hasMember($user);
+    }
+}

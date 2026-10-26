@@ -16,11 +16,16 @@ final readonly class Friendships
 {
     public function areFriends(User $first, User $second): bool
     {
-        if ($first->is($second)) {
+        return $this->isFriendId($first, $second->id);
+    }
+
+    public function isFriendId(User $user, int $otherId): bool
+    {
+        if ($user->id === $otherId) {
             return false;
         }
 
-        $pair = FriendPair::of($first->id, $second->id);
+        $pair = FriendPair::of($user->id, $otherId);
 
         return Friendship::query()
             ->where('user_low_id', $pair->lowId)
