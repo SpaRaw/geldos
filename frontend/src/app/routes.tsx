@@ -4,6 +4,8 @@ import { AppLayout } from "@/app/AppLayout";
 import { NotFoundPage } from "@/app/NotFoundPage";
 import { PlaceholderPage } from "@/app/PlaceholderPage";
 import { AuthLayout } from "@/features/identity/AuthLayout";
+import { ForgotPasswordPage } from "@/features/identity/ForgotPasswordPage";
+import { ResetPasswordPage } from "@/features/identity/ResetPasswordPage";
 import { GuestOnly } from "@/features/identity/GuestOnly";
 import { LoginPage } from "@/features/identity/LoginPage";
 import { RegisterPage } from "@/features/identity/RegisterPage";
@@ -20,6 +22,8 @@ export const routes: RouteObject[] = [
         children: [
           { path: "login", element: <LoginPage /> },
           { path: "register", element: <RegisterPage /> },
+          { path: "forgot-password", element: <ForgotPasswordPage /> },
+          { path: "reset-password", element: <ResetPasswordPage /> },
         ],
       },
     ],

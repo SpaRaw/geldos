@@ -47,7 +47,8 @@
       "title": "Anmelden",
       "submit": "Anmelden",
       "toRegister": "Noch kein Konto? Registrieren",
-      "twoFactorUnavailable": "Die Zwei-Faktor-Anmeldung wird hier noch nicht unterstützt."
+      "twoFactorUnavailable": "Die Zwei-Faktor-Anmeldung wird hier noch nicht unterstützt.",
+      "toForgot": "Passwort vergessen?"
     },
     "register": {
       "title": "Konto erstellen",
@@ -80,6 +81,26 @@
       "waitSeconds": "Zu viele Versuche. Bitte in {{seconds}} Sekunden erneut versuchen."
     },
     "sessionError": "Die Sitzung konnte nicht geprüft werden. Bitte Verbindung prüfen.",
-    "logout": "Abmelden"
+    "logout": "Abmelden",
+    "forgot": {
+      "title": "Passwort vergessen",
+      "intro": "Wir senden dir einen Link zum Zurücksetzen, falls ein Konto mit dieser E-Mail-Adresse existiert.",
+      "submit": "Link senden",
+      "toLogin": "Zurück zur Anmeldung",
+      "sent": "Falls ein Konto mit dieser E-Mail-Adresse existiert, haben wir einen Link zum Zurücksetzen gesendet."
+    },
+    "reset": {
+      "title": "Neues Passwort festlegen",
+      "submit": "Passwort speichern",
+      "success": "Passwort geändert. Bitte melde dich an.",
+      "invalidLink": "Dieser Link ist ungültig oder unvollständig.",
+      "requestNew": "Neuen Link anfordern"
+    },
+    "verify": {
+      "banner": "Bitte bestätige deine E-Mail-Adresse. Wir haben dir einen Link geschickt.",
+      "resend": "Link erneut senden",
+      "resent": "Bestätigungslink gesendet.",
+      "success": "E-Mail-Adresse bestätigt."
+    }
   }
 }

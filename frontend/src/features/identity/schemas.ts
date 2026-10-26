@@ -61,5 +61,24 @@ export const registerSchema = z
     ...message("identity.validation.passwordMismatch"),
   });
 
+/** Mirrors `ForgotPasswordRequest`. */
+export const forgotPasswordSchema = z.object({ email: emailSchema() });
+
+/** Mirrors `ResetPasswordRequest`; token and email come from the link, not from the form. */
+export const resetPasswordSchema = z
+  .object({
+    password: passwordSchema().min(
+      MIN_PASSWORD,
+      message("identity.validation.passwordTooShort"),
+    ),
+    password_confirmation: z.string(),
+  })
+  .refine((values) => values.password === values.password_confirmation, {
+    path: ["password_confirmation"],
+    ...message("identity.validation.passwordMismatch"),
+  });
+
+export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;
