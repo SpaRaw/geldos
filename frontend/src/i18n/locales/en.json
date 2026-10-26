@@ -114,5 +114,18 @@
     "create": "Create \"{{name}}\"",
     "createError": "Could not create the category. Please try again.",
     "searchError": "Could not load categories. Please try again."
+  },
+  "settings": {
+    "language": "Language",
+    "save": "Save",
+    "saved": "Settings saved.",
+    "saveFailed": "Could not save the settings. Please try again.",
+    "loadFailed": "Could not load the settings.",
+    "paypal": {
+      "label": "PayPal.me name",
+      "hint": "Optional. Letters and digits only, up to 20. Leave empty to remove it.",
+      "preview": "Link: {{link}}",
+      "invalid": "Use 1 to 20 letters or digits."
+    }
   }
 }

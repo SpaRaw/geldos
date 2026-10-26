@@ -10,6 +10,7 @@ import { GuestOnly } from "@/features/identity/GuestOnly";
 import { LoginPage } from "@/features/identity/LoginPage";
 import { RegisterPage } from "@/features/identity/RegisterPage";
 import { RequireAuth } from "@/features/identity/RequireAuth";
+import { SettingsPage } from "@/features/settings/SettingsPage";
 
 // Destinations mirror `navItems` in `@/app/nav`. Feature tickets replace the placeholder elements.
 export const routes: RouteObject[] = [
@@ -54,7 +55,7 @@ export const routes: RouteObject[] = [
           },
           {
             path: "settings",
-            element: <PlaceholderPage titleKey="nav.settings" />,
+            element: <SettingsPage />,
           },
           { path: "*", element: <NotFoundPage /> },
         ],
