@@ -92,7 +92,7 @@ final class LoginActionTest extends TestCase
         $hasher = $this->createMock(Hasher::class);
         $hasher->expects(self::once())->method('check')->with('secret-pass', self::isString())->willReturn(false);
 
-        new LoginAction($this->createStub(StatefulGuard::class), $this->providerWithoutUser(), $this->pending(), $hasher)
+        new LoginAction(self::createStub(StatefulGuard::class), $this->providerWithoutUser(), $this->pending(), $hasher)
             ->handle('nobody@example.test', 'secret-pass', false);
     }
 
@@ -101,7 +101,7 @@ final class LoginActionTest extends TestCase
         $hasher = $this->createMock(Hasher::class);
         $hasher->expects(self::never())->method('check');
 
-        new LoginAction($this->createStub(StatefulGuard::class), $this->provider(new User(), false), $this->pending(), $hasher)
+        new LoginAction(self::createStub(StatefulGuard::class), $this->provider(new User(), false), $this->pending(), $hasher)
             ->handle('ada@example.test', 'wrong-pass', false);
     }
 
