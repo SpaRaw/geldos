@@ -24,9 +24,11 @@ use App\Http\Resources\Api\V1\Friendship\FriendRequestResource;
 use App\Http\Resources\Api\V1\Friendship\FriendResource;
 use App\Models\Friendship;
 use App\Models\User;
+use App\Notifications\FriendRequestReceived;
 use App\Policies\FriendshipPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
 
@@ -46,6 +48,7 @@ use Tests\TestCase;
 #[CoversClass(FriendRequestResource::class)]
 #[CoversClass(FriendResource::class)]
 #[CoversClass(FriendshipPolicy::class)]
+#[CoversClass(FriendRequestReceived::class)]
 #[CoversClass(AlreadyFriends::class)]
 #[CoversClass(FriendRequestPending::class)]
 #[CoversClass(Friendship::class)]
@@ -80,6 +83,34 @@ final class FriendRequestTest extends TestCase
         self::assertSame(max($owner->id, $visitor->id), $row->user_high_id);
         self::assertSame('pending', $row->status->value);
         self::assertNull($row->accepted_at);
+    }
+
+    public function test_sending_a_request_notifies_only_the_addressee(): void
+    {
+        Notification::fake();
+        $owner = $this->userWithToken($token = FriendToken::generate()->value);
+        $visitor = User::factory()->createOne();
+
+        $this->actingAs($visitor)->postJson('/api/v1/friend-requests', ['token' => $token])->assertCreated();
+
+        Notification::assertSentTo(
+            $owner,
+            FriendRequestReceived::class,
+            static fn(FriendRequestReceived $n): bool => $n->type() === 'friend_request'
+                && $n->toArray($owner) === ['user_id' => $visitor->id, 'username' => $visitor->username],
+        );
+        Notification::assertNotSentTo($visitor, FriendRequestReceived::class);
+        Notification::assertCount(1);
+    }
+
+    public function test_a_rejected_request_sends_no_notification(): void
+    {
+        Notification::fake();
+        $visitor = User::factory()->createOne();
+
+        $this->actingAs($visitor)->postJson('/api/v1/friend-requests', ['token' => 'nope'])->assertStatus(422);
+
+        Notification::assertNothingSent();
     }
 
     public function test_token_is_required_and_must_look_like_a_token(): void

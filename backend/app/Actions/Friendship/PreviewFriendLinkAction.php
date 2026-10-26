@@ -24,7 +24,7 @@ final readonly class PreviewFriendLinkAction
     {
         // A token that differs only in case has a different hash, so the collation cannot widen the match.
         $owner = User::query()
-            ->select(['id', 'username'])
+            ->select(['id', 'username', 'locale'])
             ->where('friend_token_hash', $this->hasher->hash($token))
             ->first();
 

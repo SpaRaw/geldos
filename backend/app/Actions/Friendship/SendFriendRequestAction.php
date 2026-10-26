@@ -13,6 +13,7 @@ use App\Domain\Friendship\FriendshipStatus;
 use App\Domain\Friendship\FriendToken;
 use App\Models\Friendship;
 use App\Models\User;
+use App\Notifications\FriendRequestReceived;
 use Illuminate\Database\UniqueConstraintViolationException;
 
 final readonly class SendFriendRequestAction
@@ -51,6 +52,8 @@ final readonly class SendFriendRequestAction
         } catch (UniqueConstraintViolationException) {
             throw FriendRequestPending::create();
         }
+
+        $addressee->notify(new FriendRequestReceived($requester->id, $requester->username));
 
         return $friendship->load(['userLow:id,username', 'userHigh:id,username']);
     }

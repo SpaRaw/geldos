@@ -341,7 +341,7 @@ final class FriendLinkTest extends TestCase
         ));
         self::assertCount(1, $lookups);
         self::assertMatchesRegularExpression(
-            '/\Aselect [`"]id[`"], [`"]username[`"] from /',
+            '/\Aselect [`"]id[`"], [`"]username[`"], [`"]locale[`"] from /',
             $lookups[0],
         );
     }
