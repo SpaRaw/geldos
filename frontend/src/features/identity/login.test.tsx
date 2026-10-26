@@ -1,6 +1,6 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 
 import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
@@ -111,6 +111,24 @@ describe("login page", () => {
       expect(locationOf(router)).toBe("/");
     },
   );
+
+  it("shows a spinner on the submit button while logging in", async () => {
+    mockSession(null);
+    csrfOk();
+    server.use(
+      http.post("/api/v1/auth/login", async () => {
+        await delay("infinite");
+      }),
+    );
+    renderRoute("/login");
+
+    await fillAndSubmit();
+
+    const submit = screen.getByRole("button", { name: "Anmelden" });
+
+    expect(submit).toHaveAttribute("aria-busy", "true");
+    expect(within(submit).getByTestId("button-spinner")).toBeInTheDocument();
+  });
 
   it("shows client validation messages without calling the server", async () => {
     mockSession(null);

@@ -1,3 +1,4 @@
+import { LoaderCircle } from "lucide-react";
 import type { JSX } from "react";
 import { Link } from "react-router";
 
@@ -20,7 +21,19 @@ export function AuthFormFooter({
 }: AuthFormFooterProps): JSX.Element {
   return (
     <CardFooter className="mt-4 flex flex-col items-stretch gap-3">
-      <Button type="submit" className="min-h-11" disabled={submitting}>
+      <Button
+        type="submit"
+        className="min-h-11"
+        disabled={submitting}
+        aria-busy={submitting}
+      >
+        {submitting ? (
+          <LoaderCircle
+            aria-hidden="true"
+            className="animate-spin"
+            data-testid="button-spinner"
+          />
+        ) : null}
         {submitLabel}
       </Button>
       <Button asChild variant="link" className="min-h-11">

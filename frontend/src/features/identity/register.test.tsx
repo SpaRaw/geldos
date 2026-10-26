@@ -1,6 +1,6 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 
 import { currentUserKey } from "@/features/identity/queries";
 import { server } from "@/test/msw-server";
@@ -234,6 +234,22 @@ describe("logout", () => {
     await waitFor(() => {
       expect(queryClient.getQueryData(currentUserKey)).toBeNull();
     });
+  });
+
+  it("shows a spinner on the logout button while logging out", async () => {
+    server.use(
+      http.post("/api/v1/auth/logout", async () => {
+        await delay("infinite");
+      }),
+    );
+    renderRoute("/settings");
+    await screen.findByRole("heading", { level: 1, name: "Einstellungen" });
+    const logout = screen.getByRole("button", { name: "Abmelden" });
+
+    await userEvent.click(logout);
+
+    expect(logout).toHaveAttribute("aria-busy", "true");
+    expect(within(logout).getByTestId("button-spinner")).toBeInTheDocument();
   });
 
   it("keeps the session and shows a toast when logout fails", async () => {

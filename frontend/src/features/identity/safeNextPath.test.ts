@@ -22,6 +22,9 @@ describe(safeNextPath, () => {
     "/\t/evil.com",
     "/\n/evil.com",
     "accounts",
+    "/.//evil.com",
+    "/a/..//evil.com",
+    "/%2e%2e//evil.com",
   ])("falls back to / for %j", (raw) => {
     expect(safeNextPath(raw)).toBe("/");
   });

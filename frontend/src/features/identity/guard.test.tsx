@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 
 import { fetchCurrentUser } from "@/features/identity/api";
 import { currentUserKey } from "@/features/identity/queries";
@@ -71,6 +71,20 @@ describe("auth guard", () => {
       expect(locationOf(router)).toBe("/");
     },
   );
+
+  it("shows the auth frame with a loading status on /login while the session check runs", async () => {
+    server.use(
+      http.get("/api/v1/user", async () => {
+        await delay("infinite");
+      }),
+    );
+    renderRoute("/login");
+
+    expect(
+      await screen.findByRole("status", { name: "Lädt" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("main")).toBeInTheDocument();
+  });
 
   it("offers a retry when the session check fails", async () => {
     server.use(
