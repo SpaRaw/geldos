@@ -47,7 +47,8 @@
       "title": "Log in",
       "submit": "Log in",
       "toRegister": "No account yet? Register",
-      "twoFactorUnavailable": "Two-factor login is not supported here yet."
+      "twoFactorUnavailable": "Two-factor login is not supported here yet.",
+      "toForgot": "Forgot password?"
     },
     "register": {
       "title": "Create account",
@@ -80,6 +81,26 @@
       "waitSeconds": "Too many attempts. Please try again in {{seconds}} seconds."
     },
     "sessionError": "Could not check your session. Please check your connection.",
-    "logout": "Log out"
+    "logout": "Log out",
+    "forgot": {
+      "title": "Forgot password",
+      "intro": "We will send you a reset link if an account with this email address exists.",
+      "submit": "Send link",
+      "toLogin": "Back to sign in",
+      "sent": "If an account with this email address exists, we sent a reset link."
+    },
+    "reset": {
+      "title": "Set a new password",
+      "submit": "Save password",
+      "success": "Password changed. Please sign in.",
+      "invalidLink": "This link is invalid or incomplete.",
+      "requestNew": "Request a new link"
+    },
+    "verify": {
+      "banner": "Please confirm your email address. We sent you a link.",
+      "resend": "Resend link",
+      "resent": "Confirmation link sent.",
+      "success": "Email address confirmed."
+    }
   }
 }

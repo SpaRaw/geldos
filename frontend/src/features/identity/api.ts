@@ -66,3 +66,24 @@ export async function register(input: RegisterInput): Promise<CurrentUser> {
 export async function logout(): Promise<void> {
   await http.post("/auth/logout");
 }
+
+export async function forgotPassword(email: string): Promise<void> {
+  await ensureCsrfCookie();
+  await http.post("/auth/forgot-password", { email });
+}
+
+export interface ResetPasswordInput {
+  readonly token: string;
+  readonly email: string;
+  readonly password: string;
+  readonly password_confirmation: string;
+}
+
+export async function resetPassword(input: ResetPasswordInput): Promise<void> {
+  await ensureCsrfCookie();
+  await http.post("/auth/reset-password", input);
+}
+
+export async function resendVerification(): Promise<void> {
+  await http.post("/auth/verification-notification");
+}

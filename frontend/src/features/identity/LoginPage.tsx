@@ -3,9 +3,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { JSX } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Form } from "@/components/ui/form";
 import { fetchCurrentUser, login } from "@/features/identity/api";
@@ -76,6 +77,9 @@ export function LoginPage(): JSX.Element {
               control={form.control}
               label={t("identity.fields.remember")}
             />
+            <Button asChild variant="link" className="min-h-11 self-start px-0">
+              <Link to="/forgot-password">{t("identity.login.toForgot")}</Link>
+            </Button>
             {wait === null ? null : <RateLimitNotice wait={wait} />}
           </CardContent>
           <AuthFormFooter
