@@ -13,9 +13,11 @@ use App\Http\Controllers\Api\V1\Friendship\DeclineFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\ListFriendRequestsController;
 use App\Http\Controllers\Api\V1\Friendship\ListFriendsController;
 use App\Http\Controllers\Api\V1\Friendship\PreviewFriendLinkController;
+use App\Http\Controllers\Api\V1\Friendship\RedeemFriendQrController;
 use App\Http\Controllers\Api\V1\Friendship\RegenerateFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\SendFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
+use App\Http\Controllers\Api\V1\Friendship\ShowFriendQrController;
 use App\Http\Controllers\Api\V1\Identity\ConfirmTotpController;
 use App\Http\Controllers\Api\V1\Identity\CurrentUserController;
 use App\Http\Controllers\Api\V1\Identity\DisableTwoFactorController;
@@ -32,11 +34,16 @@ use App\Http\Controllers\Api\V1\Identity\StartTotpSetupController;
 use App\Http\Controllers\Api\V1\Identity\TwoFactorChallengeController;
 use App\Http\Controllers\Api\V1\Identity\UploadAvatarController;
 use App\Http\Controllers\Api\V1\Identity\VerifyEmailController;
+use App\Http\Controllers\Api\V1\Ledger\CreateRecurringTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\CreateTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\CreateTransferController;
+use App\Http\Controllers\Api\V1\Ledger\DeleteRecurringTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\DeleteTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
+use App\Http\Controllers\Api\V1\Ledger\ListRecurringTransactionsController;
 use App\Http\Controllers\Api\V1\Ledger\SearchCategoriesController;
+use App\Http\Controllers\Api\V1\Ledger\ShowRecurringTransactionController;
+use App\Http\Controllers\Api\V1\Ledger\UpdateRecurringTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\UpdateTransactionController;
 use App\Http\Controllers\Api\V1\Notifications\ListNotificationsController;
 use App\Http\Controllers\Api\V1\Notifications\MarkAllNotificationsReadController;
@@ -48,9 +55,13 @@ use App\Http\Controllers\Api\V1\Savings\ListSavingsGoalsController;
 use App\Http\Controllers\Api\V1\Savings\ShowSavingsGoalController;
 use App\Http\Controllers\Api\V1\Savings\UpdateSavingsGoalController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedAccountController;
+use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedTransactionController;
+use App\Http\Controllers\Api\V1\SharedAccounts\DeleteSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedAccountsController;
+use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedTransactionsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\UpdateSharedAccountController;
+use App\Http\Controllers\Api\V1\SharedAccounts\UpdateSharedTransactionController;
 use App\Http\RateLimiting\LoginRateLimit;
 use Illuminate\Support\Facades\Route;
 
@@ -131,8 +142,26 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->can('delete', 'transaction')
                 ->name('transactions.destroy');
 
+            Route::get('/recurring-transactions', ListRecurringTransactionsController::class)->name('recurring-transactions.index');
+            Route::post('/recurring-transactions', CreateRecurringTransactionController::class)->name('recurring-transactions.store');
+            Route::get('/recurring-transactions/{recurringTransaction}', ShowRecurringTransactionController::class)
+                ->whereNumber('recurringTransaction')
+                ->can('view', 'recurringTransaction')
+                ->name('recurring-transactions.show');
+            Route::patch('/recurring-transactions/{recurringTransaction}', UpdateRecurringTransactionController::class)
+                ->whereNumber('recurringTransaction')
+                ->can('update', 'recurringTransaction')
+                ->name('recurring-transactions.update');
+            Route::delete('/recurring-transactions/{recurringTransaction}', DeleteRecurringTransactionController::class)
+                ->whereNumber('recurringTransaction')
+                ->can('delete', 'recurringTransaction')
+                ->name('recurring-transactions.destroy');
+
             Route::prefix('friend-link')->name('friend-link.')->group(static function (): void {
                 Route::get('/', ShowFriendLinkController::class)->name('show');
+                Route::get('/qr', ShowFriendQrController::class)
+                    ->middleware('throttle:30,1,friend-link-qr')
+                    ->name('qr');
                 Route::post('/regenerate', RegenerateFriendLinkController::class)
                     ->middleware('throttle:10,1,friend-link-regenerate')
                     ->name('regenerate');
@@ -168,6 +197,23 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->can('update', 'sharedAccount')
                 ->name('shared-accounts.update');
 
+            Route::get('/shared-accounts/{sharedAccount}/transactions', ListSharedTransactionsController::class)
+                ->whereNumber('sharedAccount')
+                ->can('view', 'sharedAccount')
+                ->name('shared-accounts.transactions.index');
+            Route::post('/shared-accounts/{sharedAccount}/transactions', CreateSharedTransactionController::class)
+                ->whereNumber('sharedAccount')
+                ->can('bookTransaction', 'sharedAccount')
+                ->name('shared-accounts.transactions.store');
+            Route::patch('/shared-transactions/{sharedTransaction}', UpdateSharedTransactionController::class)
+                ->whereNumber('sharedTransaction')
+                ->can('update', 'sharedTransaction')
+                ->name('shared-transactions.update');
+            Route::delete('/shared-transactions/{sharedTransaction}', DeleteSharedTransactionController::class)
+                ->whereNumber('sharedTransaction')
+                ->can('delete', 'sharedTransaction')
+                ->name('shared-transactions.destroy');
+
             Route::get('/categories', SearchCategoriesController::class)->name('categories.index');
             Route::post('/categories', FindOrCreateCategoryController::class)
                 ->middleware('throttle:categories')
@@ -186,6 +232,9 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
             Route::post('/friend-requests', SendFriendRequestController::class)
                 ->middleware('throttle:10,1,friend-request-send')
                 ->name('friend-requests.store');
+            Route::post('/friendships/qr', RedeemFriendQrController::class)
+                ->middleware('throttle:10,1,friendship-qr-redeem')
+                ->name('friendships.qr');
             Route::post('/friend-requests/{friendship}/accept', AcceptFriendRequestController::class)
                 ->whereNumber('friendship')
                 ->can('accept', 'friendship')

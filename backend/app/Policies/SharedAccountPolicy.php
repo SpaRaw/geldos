@@ -15,6 +15,14 @@ final readonly class SharedAccountPolicy
     }
 
     /**
+     * GEM-02: every member records transactions.
+     */
+    public function bookTransaction(User $user, SharedAccount $sharedAccount): bool
+    {
+        return $sharedAccount->hasMember($user);
+    }
+
+    /**
      * Any member may change the settings (Requirements §8, assumption 4).
      */
     public function update(User $user, SharedAccount $sharedAccount): bool
