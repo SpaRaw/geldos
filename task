@@ -59,11 +59,12 @@ e2e() {
     if ((native == 0)); then
         docker rm -f "geldos-e2e-${port}" >/dev/null 2>&1 || true
     fi
+    docker rm -f "geldos-mailpit-${port}" >/dev/null 2>&1 || true
 
     E2E_PORT="$port" setsid "$root/bin/serve-e2e" >"$log" 2>&1 &
     local server=$!
     # shellcheck disable=SC2064
-    trap "kill -TERM -- -${server} 2>/dev/null || true; ((${native} == 1)) || docker stop geldos-e2e-${port} >/dev/null 2>&1 || true" EXIT
+    trap "kill -TERM -- -${server} 2>/dev/null || true; ((${native} == 1)) || docker stop geldos-e2e-${port} >/dev/null 2>&1 || true; docker stop geldos-mailpit-${port} >/dev/null 2>&1 || true" EXIT
 
     local ready=0
     for _ in $(seq 1 120); do
