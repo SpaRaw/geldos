@@ -28,7 +28,7 @@ export function RememberField({
           <FormControl>
             <input
               type="checkbox"
-              className="size-5 accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring"
+              className="size-5 accent-primary focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-2 focus-visible:outline-transparent"
               checked={field.value}
               name={field.name}
               ref={field.ref}
