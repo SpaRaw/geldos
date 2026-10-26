@@ -134,6 +134,29 @@ describe("settings page", () => {
     expect(screen.getByLabelText("PayPal.me-Name")).toHaveValue("taken");
   });
 
+  it("shows a toast and keeps the input when saving the name fails", async () => {
+    server.use(
+      http.patch(
+        "/api/v1/settings",
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    );
+    renderRoute("/settings");
+
+    await userEvent.type(
+      await screen.findByLabelText("PayPal.me-Name"),
+      "anna",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
+
+    expect(
+      await screen.findByText(
+        "Etwas ist schiefgelaufen. Bitte später erneut versuchen.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("PayPal.me-Name")).toHaveValue("anna");
+  });
+
   it("offers a retry when the settings fail to load", async () => {
     server.use(
       http.get(

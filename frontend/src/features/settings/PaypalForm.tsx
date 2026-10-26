@@ -54,7 +54,7 @@ export function PaypalForm({ initial }: PaypalFormProps): JSX.Element {
           autoComplete="off"
           spellCheck={false}
         />
-        <p aria-live="polite" className="text-sm text-muted-foreground">
+        <p aria-live="polite" className="min-h-5 text-sm text-muted-foreground">
           {name !== "" && previewable
             ? t("settings.paypal.preview", { link: `paypal.me/${name}` })
             : null}
@@ -63,6 +63,7 @@ export function PaypalForm({ initial }: PaypalFormProps): JSX.Element {
           type="submit"
           className="min-h-11 self-start"
           disabled={form.formState.isSubmitting}
+          aria-busy={form.formState.isSubmitting}
         >
           {t("settings.save")}
         </Button>
