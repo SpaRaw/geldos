@@ -1,12 +1,5 @@
-import type { z } from "zod";
-
-import { i18n, supportedLanguages } from "@/i18n";
-import {
-  amountCentsSchema,
-  createAmountCentsSchema,
-  formatCents,
-  parseAmountToCents,
-} from "@/lib/money";
+import { type SupportedLanguage, supportedLanguages } from "@/i18n";
+import { formatCents, parseAmountToCents } from "@/lib/money";
 
 const NBSP = "\u00a0";
 
@@ -66,7 +59,7 @@ describe(formatCents, () => {
   );
 });
 
-describe(parseAmountToCents, () => {
+describe.each(supportedLanguages)("parseAmountToCents in %s", (lang) => {
   it.each([
     ["12", 1200],
     ["12,5", 1250],
@@ -89,7 +82,7 @@ describe(parseAmountToCents, () => {
     ["0", 0],
     ["0,00", 0],
   ])("parses %j as %i cents", (input, expected) => {
-    expect(parseAmountToCents(input)).toBe(expected);
+    expect(parseAmountToCents(input, lang)).toBe(expected);
   });
 
   it.each([
@@ -97,7 +90,7 @@ describe(parseAmountToCents, () => {
     ["\t1.234,56\n", 123_456],
     [`${NBSP}12${NBSP}`, 1200],
   ])("ignores surrounding whitespace in %j", (input, expected) => {
-    expect(parseAmountToCents(input)).toBe(expected);
+    expect(parseAmountToCents(input, lang)).toBe(expected);
   });
 
   // parseFloat(x) * 100 gives 28.999999999999996, 56.99999999999999, 114.99999999999999, 434.99999999999994 here.
@@ -110,7 +103,7 @@ describe(parseAmountToCents, () => {
     ["19,99", 1999],
     ["1.234,07", 123_407],
   ])("does no float math for %j", (input, expected) => {
-    expect(parseAmountToCents(input)).toBe(expected);
+    expect(parseAmountToCents(input, lang)).toBe(expected);
   });
 
   it.each([
@@ -126,22 +119,17 @@ describe(parseAmountToCents, () => {
     ["€12"],
     ["+12"],
   ])("rejects empty or non-numeric input %j", (input) => {
-    expect(parseAmountToCents(input)).toBeNull();
+    expect(parseAmountToCents(input, lang)).toBeNull();
   });
 
-  it.each([
-    ["1,005"],
-    ["1.005"],
-    ["1,2345"],
-    ["0,005"],
-    ["1.234,567"],
-    ["1,234.567"],
-  ])("rejects more than two decimals in %j", (input) => {
-    expect(parseAmountToCents(input)).toBeNull();
-  });
+  it.each([["1,2345"], ["0,005"], ["1.234,567"], ["1,234.567"]])(
+    "rejects more than two decimals in %j",
+    (input) => {
+      expect(parseAmountToCents(input, lang)).toBeNull();
+    },
+  );
 
   it.each([
-    ["1.234", "single separator before three digits is ambiguous"],
     ["12,", "separator without digits"],
     [".5", "no integer part"],
     [",5", "no integer part"],
@@ -156,16 +144,21 @@ describe(parseAmountToCents, () => {
     ["12 34", "inner space"],
     ["1 234,56", "inner space"],
     ["1,,5", "doubled separator"],
+    ["0,234", "zero before a group"],
+    ["0.234.567", "zero before a group"],
+    ["01.234.567", "first group with a leading zero"],
   ])("rejects badly grouped %j (%s)", (input) => {
-    expect(parseAmountToCents(input)).toBeNull();
+    expect(parseAmountToCents(input, lang)).toBeNull();
   });
 
   describe("sign", () => {
     it.each([["-12,50"], ["-0"], ["\u221212,50"], ["-1.234,56"]])(
       "rejects %j without allowNegative",
       (input) => {
-        expect(parseAmountToCents(input)).toBeNull();
-        expect(parseAmountToCents(input, { allowNegative: false })).toBeNull();
+        expect(parseAmountToCents(input, lang)).toBeNull();
+        expect(
+          parseAmountToCents(input, lang, { allowNegative: false }),
+        ).toBeNull();
       },
     );
 
@@ -177,28 +170,36 @@ describe(parseAmountToCents, () => {
       ["-0,29", -29],
       ["  -12  ", -1200],
     ])("parses %j as %i cents with allowNegative", (input, expected) => {
-      expect(parseAmountToCents(input, { allowNegative: true })).toBe(expected);
+      expect(parseAmountToCents(input, lang, { allowNegative: true })).toBe(
+        expected,
+      );
     });
 
     it("returns +0, never -0, for a negative zero", () => {
-      expect(parseAmountToCents("-0,00", { allowNegative: true })).toBe(0);
+      expect(parseAmountToCents("-0,00", lang, { allowNegative: true })).toBe(
+        0,
+      );
     });
 
     it.each([["-"], ["--5"], ["- 12"], ["-.5"], ["-abc"], ["+-5"]])(
       "rejects malformed negative %j even with allowNegative",
       (input) => {
-        expect(parseAmountToCents(input, { allowNegative: true })).toBeNull();
+        expect(
+          parseAmountToCents(input, lang, { allowNegative: true }),
+        ).toBeNull();
       },
     );
   });
 
   describe("safe integer range", () => {
     it("accepts the largest safe amount", () => {
-      expect(parseAmountToCents("90071992547409,91")).toBe(
+      expect(parseAmountToCents("90071992547409,91", lang)).toBe(
         Number.MAX_SAFE_INTEGER,
       );
       expect(
-        parseAmountToCents("-90.071.992.547.409,91", { allowNegative: true }),
+        parseAmountToCents("-90.071.992.547.409,91", lang, {
+          allowNegative: true,
+        }),
       ).toBe(-Number.MAX_SAFE_INTEGER);
     });
 
@@ -207,76 +208,98 @@ describe(parseAmountToCents, () => {
       ["9007199254740992"],
       ["1".padEnd(400, "0")],
     ])("rejects %j because cents are not a safe integer", (input) => {
-      expect(parseAmountToCents(input)).toBeNull();
+      expect(parseAmountToCents(input, lang)).toBeNull();
       expect(
-        parseAmountToCents(`-${input}`, { allowNegative: true }),
+        parseAmountToCents(`-${input}`, lang, { allowNegative: true }),
       ).toBeNull();
     });
   });
 
-  it("round-trips the number part of a formatted amount", () => {
-    const formatted = formatCents(123_456, "de").replace(`${NBSP}€`, "");
+  it.each([123_456, 123_400, 123_456_789, 5])(
+    "round-trips the number part of formatted %i cents",
+    (cents) => {
+      const formatted = formatCents(cents, lang).replaceAll(/[^\d.,]/gu, "");
 
-    expect(parseAmountToCents(formatted)).toBe(123_456);
+      expect(parseAmountToCents(formatted, lang)).toBe(cents);
+    },
+  );
+});
+
+describe("parseAmountToCents with one separator before exactly three digits", () => {
+  // The UI language decides: its group separator groups, its decimal separator would mean three decimals.
+  const grouped: [SupportedLanguage, string, number][] = [
+    ["de", "1.234", 123_400],
+    ["de", "1.005", 100_500],
+    ["de", "12.345", 1_234_500],
+    ["de", "  999.999 ", 99_999_900],
+    ["en", "1,234", 123_400],
+    ["en", "1,005", 100_500],
+    ["en", "12,345", 1_234_500],
+    ["en", "  999,999 ", 99_999_900],
+  ];
+
+  it.each(grouped)("%s reads %j as %i cents", (lang, input, expected) => {
+    expect(parseAmountToCents(input, lang)).toBe(expected);
+  });
+
+  const threeDecimals: [SupportedLanguage, string][] = [
+    ["de", "1,005"],
+    ["de", "1,234"],
+    ["de", "0,005"],
+    ["en", "1.005"],
+    ["en", "1.234"],
+    ["en", "0.005"],
+  ];
+
+  it.each(threeDecimals)("%s rejects %j as three decimals", (lang, input) => {
+    expect(parseAmountToCents(input, lang)).toBeNull();
+  });
+
+  it("keeps the sign rules", () => {
+    expect(parseAmountToCents("-1.234", "de")).toBeNull();
+    expect(parseAmountToCents("-1.234", "de", { allowNegative: true })).toBe(
+      -123_400,
+    );
+    expect(parseAmountToCents("-1,234", "en", { allowNegative: true })).toBe(
+      -123_400,
+    );
   });
 });
 
-describe("amount cents schema", () => {
-  it.each([
-    ["12", 1200],
-    ["12,5", 1250],
-    ["1.234,56", 123_456],
-    ["1,234.56", 123_456],
-    ["  0,29 ", 29],
-  ])("turns %j into %i cents", (input, expected) => {
-    expect(amountCentsSchema.parse(input)).toBe(expected);
-  });
-
-  function messageFor(schema: z.ZodType, input: unknown): string[] {
-    const result = schema.safeParse(input);
-
-    return result.success ? [] : result.error.issues.map((i) => i.message);
+describe("parseAmountToCents with arbitrary input", () => {
+  // Deterministic pseudo-random strings (Park-Miller LCG; the product stays below 2^53), so a failure
+  // is reproducible.
+  function* randomInputs(count: number): Generator<string> {
+    const alphabet = "0123456789.,.,- \u2212\u00a0a€+e";
+    let seed = 20_261_025;
+    for (let index = 0; index < count; index += 1) {
+      let text = "";
+      seed = (seed * 48_271) % 2_147_483_647;
+      const length = seed % 14;
+      for (let char = 0; char < length; char += 1) {
+        seed = (seed * 48_271) % 2_147_483_647;
+        text += alphabet.charAt(seed % alphabet.length);
+      }
+      yield text;
+    }
   }
 
-  it.each([
-    ["", "validation.amount.required"],
-    ["   ", "validation.amount.required"],
-    [undefined, "validation.amount.required"],
-    [null, "validation.amount.required"],
-    ["abc", "validation.amount.invalid"],
-    ["1,005", "validation.amount.invalid"],
-    ["1.234", "validation.amount.invalid"],
-    ["-5", "validation.amount.negative"],
-    ["-abc", "validation.amount.invalid"],
-    ["99999999999999999", "validation.amount.tooLarge"],
-  ])("reports %j with i18n key %s", (input, key) => {
-    expect(messageFor(amountCentsSchema, input)).toStrictEqual([key]);
-  });
-
-  it("allows negative amounts when asked", () => {
-    const schema = createAmountCentsSchema({ allowNegative: true });
-
-    expect(schema.parse("-12,50")).toBe(-1250);
-    expect(messageFor(schema, "-abc")).toStrictEqual([
-      "validation.amount.invalid",
-    ]);
-  });
-
   it.each(supportedLanguages)(
-    "has a %s translation for every error key",
-    (language) => {
-      const keys = [
-        ...messageFor(amountCentsSchema, ""),
-        ...messageFor(amountCentsSchema, "abc"),
-        ...messageFor(amountCentsSchema, "-5"),
-        ...messageFor(amountCentsSchema, "99999999999999999"),
-      ];
+    "never throws in %s and returns null or a safe integer",
+    (lang) => {
+      let grouped = 0;
+      for (const input of randomInputs(5000)) {
+        for (const allowNegative of [false, true]) {
+          const cents = parseAmountToCents(input, lang, { allowNegative });
 
-      expect(keys).toHaveLength(4);
+          expect(cents === null || Number.isSafeInteger(cents)).toBe(true);
 
-      for (const key of keys) {
-        expect(i18n.getResource(language, "common", key)).toBeTypeOf("string");
+          grouped += Number(cents !== null && /\d[.,]\d{3}/u.test(input));
+        }
       }
+
+      // Guards the generator itself: the corpus must reach the grouping code.
+      expect(grouped).toBeGreaterThan(0);
     },
   );
 });

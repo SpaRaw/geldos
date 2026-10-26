@@ -6,12 +6,15 @@ namespace Tests\Feature\Providers;
 
 use App\Domain\Friendship\FriendToken;
 use App\Domain\Friendship\FriendTokenHasher;
+use App\Http\RateLimiting\LoginRateLimit;
+use App\Models\User;
 use App\Providers\AppServiceProvider;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
@@ -24,6 +27,8 @@ use Tests\TestCase;
 #[CoversClass(AppServiceProvider::class)]
 final class AppServiceProviderTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_dates_are_immutable(): void
     {
         $now = Date::now();
@@ -48,7 +53,7 @@ final class AppServiceProviderTest extends TestCase
         self::assertTrue(Model::preventsAccessingMissingAttributes());
     }
 
-    public function test_the_login_limiter_allows_five_attempts_per_minute_per_lowercase_email_and_ip(): void
+    public function test_the_login_limiter_allows_five_attempts_per_minute_per_lowercase_unknown_email_and_ip(): void
     {
         $limiter = $this->app->make(RateLimiter::class)->limiter('login');
         self::assertNotNull($limiter);
@@ -58,7 +63,29 @@ final class AppServiceProviderTest extends TestCase
         self::assertInstanceOf(Limit::class, $limit);
         self::assertSame(5, $limit->maxAttempts);
         self::assertSame(60, $limit->decaySeconds);
-        self::assertSame('ada@example.test|203.0.113.7', $limit->key);
+        self::assertSame('email:ada@example.test|203.0.113.7', $limit->key);
+    }
+
+    public function test_the_login_limiter_keys_a_known_email_by_the_user_id(): void
+    {
+        $user = User::factory()->createOne(['email' => 'ada@example.test']);
+        $limiter = $this->app->make(RateLimiter::class)->limiter('login');
+        self::assertNotNull($limiter);
+
+        $limit = $limiter($this->loginRequest(['email' => 'Ada@Example.TEST']));
+
+        self::assertInstanceOf(Limit::class, $limit);
+        self::assertSame("user:{$user->id}|203.0.113.7", $limit->key);
+    }
+
+    public function test_the_login_limiter_refuses_a_web_guard_without_sessions(): void
+    {
+        config()->set('auth.guards.web', ['driver' => 'token', 'provider' => 'users']);
+        $this->app->make(AuthManager::class)->forgetGuards();
+
+        $this->expectException(LogicException::class);
+
+        $this->app->make(LoginRateLimit::class);
     }
 
     public function test_the_login_limiter_tolerates_non_string_emails(): void
@@ -69,7 +96,7 @@ final class AppServiceProviderTest extends TestCase
         $limit = $limiter($this->loginRequest(['email' => ['ada@example.test']]));
 
         self::assertInstanceOf(Limit::class, $limit);
-        self::assertSame('|203.0.113.7', $limit->key);
+        self::assertSame('email:|203.0.113.7', $limit->key);
     }
 
     public function test_the_friend_token_hasher_is_keyed_by_the_app_key(): void

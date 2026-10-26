@@ -36,8 +36,6 @@ final class RegisterRequest extends FormRequest
                 'bail',
                 'required',
                 'string',
-                // Same rule as login: a non-ASCII email could never log in (see LoginRequest::rules()).
-                'ascii',
                 'email:rfc',
                 'max:255',
                 new UniqueIgnoringCase(User::class, 'email'),

@@ -53,8 +53,6 @@ final class LoginTest extends TestCase
 
         yield 'array email' => [['email' => ['ada@example.test'], 'password' => self::PASSWORD], 'email'];
 
-        yield 'non ascii email' => [['email' => 'víctim@example.test', 'password' => self::PASSWORD], 'email'];
-
         yield 'oversized email' => [['email' => str_repeat('a', 256) . '@example.test', 'password' => self::PASSWORD], 'email'];
 
         yield 'missing password' => [['email' => 'ada@example.test'], 'password'];
@@ -175,7 +173,7 @@ final class LoginTest extends TestCase
         $messages = require lang_path("{$locale}/validation.php");
         self::assertIsArray($messages);
 
-        foreach (['required', 'string', 'ascii', 'email', 'max.string', 'boolean', 'attributes.email', 'attributes.password', 'attributes.remember'] as $key) {
+        foreach (['required', 'string', 'email', 'max.string', 'boolean', 'attributes.email', 'attributes.password', 'attributes.remember'] as $key) {
             self::assertTrue(Arr::has($messages, $key), "{$locale}/validation.php lacks {$key}");
         }
     }
