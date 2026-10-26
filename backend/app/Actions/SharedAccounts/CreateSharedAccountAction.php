@@ -6,6 +6,7 @@ namespace App\Actions\SharedAccounts;
 
 use App\Models\SharedAccount;
 use App\Models\User;
+use App\Notifications\SharedAccountInvite;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Facades\Date;
 
@@ -18,7 +19,7 @@ final readonly class CreateSharedAccountAction
      */
     public function handle(User $creator, string $name, array $memberIds): SharedAccount
     {
-        return $this->database->transaction(static function () use ($creator, $name, $memberIds): SharedAccount {
+        $sharedAccount = $this->database->transaction(static function () use ($creator, $name, $memberIds): SharedAccount {
             $sharedAccount = SharedAccount::query()->create(['name' => $name]);
             $joinedAt = Date::now();
 
@@ -32,5 +33,13 @@ final readonly class CreateSharedAccountAction
 
             return $sharedAccount->load('members');
         });
+
+        foreach ($sharedAccount->members as $member) {
+            if ($member->id !== $creator->id) {
+                $member->notify(new SharedAccountInvite($sharedAccount->id, $sharedAccount->name, $creator->username));
+            }
+        }
+
+        return $sharedAccount;
     }
 }
