@@ -117,9 +117,7 @@ final class PasswordResetTest extends TestCase
         $long = str_repeat('a', 250) . '@example.com';
 
         $this->postJson(self::FORGOT, ['email' => $long])->assertUnprocessable()->assertJsonValidationErrors('email');
-        $this->postJson(self::FORGOT, ['email' => 'jörg@example.com'])->assertUnprocessable()->assertJsonValidationErrors('email');
         $this->postJson(self::RESET, self::payload('t', ['email' => $long]))->assertUnprocessable()->assertJsonValidationErrors('email');
-        $this->postJson(self::RESET, self::payload('t', ['email' => 'jörg@example.com']))->assertUnprocessable()->assertJsonValidationErrors('email');
         $this->postJson(self::RESET, self::payload(str_repeat('t', 256)))->assertUnprocessable()->assertJsonValidationErrors('token');
     }
 
@@ -177,6 +175,22 @@ final class PasswordResetTest extends TestCase
         $this->postJson(self::FORGOT, [])->assertUnprocessable()->assertJsonValidationErrors('email');
         $this->postJson(self::FORGOT, ['email' => 'nope'])->assertUnprocessable()->assertJsonValidationErrors('email');
         $this->postJson(self::FORGOT, ['email' => ['a@b.de']])->assertUnprocessable();
+    }
+
+    /**
+     * Registration and login accept non-ASCII emails (#99), so recovery must accept them too.
+     */
+    public function test_a_user_with_a_non_ascii_email_can_request_a_reset_link_and_reset(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['email' => 'jürgen@example.com']);
+
+        $this->postJson(self::FORGOT, ['email' => 'jürgen@example.com'])->assertStatus(202);
+        Notification::assertSentTo($user, ResetPassword::class);
+
+        $this->postJson(self::RESET, self::payload(Password::createToken($user), ['email' => 'jürgen@example.com']))
+            ->assertNoContent();
+        self::assertTrue(Hash::check('new-password-123', $user->refresh()->password));
     }
 
     public function test_reset_changes_password_rotates_remember_token_and_returns_204(): void
