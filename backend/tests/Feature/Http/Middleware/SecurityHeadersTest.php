@@ -43,8 +43,11 @@ final class SecurityHeadersTest extends TestCase
     public static function paths(): iterable
     {
         yield 'api (unauthenticated 401)' => ['/api/v1/user'];
+
         yield 'spa index' => ['/'];
+
         yield 'friend landing' => ['/f/' . str_repeat('a', 43)];
+
         yield 'unknown api route (404)' => ['/api/v1/does-not-exist'];
     }
 
@@ -64,11 +67,11 @@ final class SecurityHeadersTest extends TestCase
     {
         $csp = (string) $this->get($path)->headers->get('Content-Security-Policy');
 
-        $this->assertStringContainsString("default-src 'self'", $csp);
-        $this->assertStringContainsString("frame-ancestors 'none'", $csp);
-        $this->assertStringContainsString("object-src 'none'", $csp);
-        $this->assertStringContainsString("base-uri 'self'", $csp);
-        $this->assertStringNotContainsString('*', $csp);
+        self::assertStringContainsString("default-src 'self'", $csp);
+        self::assertStringContainsString("frame-ancestors 'none'", $csp);
+        self::assertStringContainsString("object-src 'none'", $csp);
+        self::assertStringContainsString("base-uri 'self'", $csp);
+        self::assertStringNotContainsString('*', $csp);
     }
 
     public function test_no_hsts_over_plain_http(): void
