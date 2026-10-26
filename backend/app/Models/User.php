@@ -83,6 +83,14 @@ final class User extends Authenticatable implements HasLocalePreference, MustVer
     }
 
     /**
+     * @return HasMany<RecurringTransaction, $this>
+     */
+    public function recurringTransactions(): HasMany
+    {
+        return $this->hasMany(RecurringTransaction::class);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * The friend token is encrypted at rest; `friend_token_hash` is the only searchable form of it.

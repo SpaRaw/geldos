@@ -34,10 +34,15 @@ use App\Http\Controllers\Api\V1\Identity\StartTotpSetupController;
 use App\Http\Controllers\Api\V1\Identity\TwoFactorChallengeController;
 use App\Http\Controllers\Api\V1\Identity\UploadAvatarController;
 use App\Http\Controllers\Api\V1\Identity\VerifyEmailController;
+use App\Http\Controllers\Api\V1\Ledger\CreateRecurringTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\CreateTransactionController;
+use App\Http\Controllers\Api\V1\Ledger\DeleteRecurringTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\DeleteTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
+use App\Http\Controllers\Api\V1\Ledger\ListRecurringTransactionsController;
 use App\Http\Controllers\Api\V1\Ledger\SearchCategoriesController;
+use App\Http\Controllers\Api\V1\Ledger\ShowRecurringTransactionController;
+use App\Http\Controllers\Api\V1\Ledger\UpdateRecurringTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\UpdateTransactionController;
 use App\Http\Controllers\Api\V1\Notifications\ListNotificationsController;
 use App\Http\Controllers\Api\V1\Notifications\MarkAllNotificationsReadController;
@@ -130,6 +135,21 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereNumber('transaction')
                 ->can('delete', 'transaction')
                 ->name('transactions.destroy');
+
+            Route::get('/recurring-transactions', ListRecurringTransactionsController::class)->name('recurring-transactions.index');
+            Route::post('/recurring-transactions', CreateRecurringTransactionController::class)->name('recurring-transactions.store');
+            Route::get('/recurring-transactions/{recurringTransaction}', ShowRecurringTransactionController::class)
+                ->whereNumber('recurringTransaction')
+                ->can('view', 'recurringTransaction')
+                ->name('recurring-transactions.show');
+            Route::patch('/recurring-transactions/{recurringTransaction}', UpdateRecurringTransactionController::class)
+                ->whereNumber('recurringTransaction')
+                ->can('update', 'recurringTransaction')
+                ->name('recurring-transactions.update');
+            Route::delete('/recurring-transactions/{recurringTransaction}', DeleteRecurringTransactionController::class)
+                ->whereNumber('recurringTransaction')
+                ->can('delete', 'recurringTransaction')
+                ->name('recurring-transactions.destroy');
 
             Route::prefix('friend-link')->name('friend-link.')->group(static function (): void {
                 Route::get('/', ShowFriendLinkController::class)->name('show');
