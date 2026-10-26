@@ -55,12 +55,13 @@ final class CategoriesTableTest extends TestCase
 
     public function test_migration_is_reversible(): void
     {
-        $path = 'database/migrations/2026_10_22_100000_create_categories_table.php';
-
-        self::assertSame(0, Artisan::call('migrate:rollback', ['--path' => $path]));
+        // Later migrations hold foreign keys to this table, and MySQL refuses to drop a referenced table.
+        // Roll the whole schema back in reverse order instead, which runs this migration's down() too,
+        // and migrate it again (one batch, so later --path rollbacks still find their migration).
+        self::assertSame(0, Artisan::call('migrate:reset'));
         self::assertFalse(Schema::hasTable('categories'));
 
-        self::assertSame(0, Artisan::call('migrate', ['--path' => $path]));
+        self::assertSame(0, Artisan::call('migrate'));
         self::assertTrue(Schema::hasTable('categories'));
     }
 }

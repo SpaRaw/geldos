@@ -21,6 +21,7 @@ use App\Models\SharedAccount;
 use App\Models\User;
 use App\Policies\SharedAccountPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
 
@@ -216,6 +217,41 @@ final class SharedAccountApiTest extends TestCase
 
         $this->actingAs($me)->patchJson("/api/v1/shared-accounts/{$shared->id}", ['settlement_mode' => 'automatic'])
             ->assertOk()->assertJsonPath('data.name', 'Shared');
+    }
+
+    public function test_an_unknown_account_cannot_be_updated(): void
+    {
+        $this->actingAs(User::factory()->createOne())
+            ->patchJson('/api/v1/shared-accounts/999999', ['name' => 'x'])
+            ->assertNotFound();
+    }
+
+    public function test_non_integer_member_ids_are_rejected(): void
+    {
+        $this->actingAs(User::factory()->createOne())
+            ->postJson('/api/v1/shared-accounts', ['name' => 'x', 'member_ids' => ['abc', 1.5]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['member_ids.0', 'member_ids.1']);
+    }
+
+    public function test_the_list_query_count_does_not_grow_with_the_number_of_accounts(): void
+    {
+        $me = User::factory()->createOne();
+        $this->sharedAccountWith($me, User::factory()->createOne());
+        $this->actingAs($me);
+
+        DB::enableQueryLog();
+        $this->getJson('/api/v1/shared-accounts')->assertOk();
+        $single = count(DB::getQueryLog());
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->sharedAccountWith($me, User::factory()->createOne());
+        }
+
+        DB::flushQueryLog();
+        $this->getJson('/api/v1/shared-accounts')->assertOk()->assertJsonCount(5, 'data');
+
+        self::assertCount($single, DB::getQueryLog());
     }
 
     public function test_the_default_mode_is_manual(): void
