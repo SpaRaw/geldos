@@ -33,6 +33,7 @@ use App\Http\Controllers\Api\V1\Identity\TwoFactorChallengeController;
 use App\Http\Controllers\Api\V1\Identity\UploadAvatarController;
 use App\Http\Controllers\Api\V1\Identity\VerifyEmailController;
 use App\Http\Controllers\Api\V1\Ledger\CreateTransactionController;
+use App\Http\Controllers\Api\V1\Ledger\CreateTransferController;
 use App\Http\Controllers\Api\V1\Ledger\DeleteTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\FindOrCreateCategoryController;
 use App\Http\Controllers\Api\V1\Ledger\SearchCategoriesController;
@@ -120,6 +121,7 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereNumber('account')
                 ->can('bookTransaction', 'account')
                 ->name('accounts.transactions.store');
+            Route::post('/transfers', CreateTransferController::class)->name('transfers.store');
             Route::patch('/transactions/{transaction}', UpdateTransactionController::class)
                 ->whereNumber('transaction')
                 ->can('update', 'transaction')

@@ -11,7 +11,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Loads the income and expense totals next to the accounts, so lists need no query per account.
+ * Loads the income, expense and transfer totals next to the accounts, so lists need no query per account.
  */
 final readonly class BalanceTotals
 {
@@ -22,7 +22,9 @@ final readonly class BalanceTotals
     {
         $accounts
             ->withSum(['transactions as income_total_cents' => $this->ofType(TransactionType::Income)], 'amount_cents')
-            ->withSum(['transactions as expense_total_cents' => $this->ofType(TransactionType::Expense)], 'amount_cents');
+            ->withSum(['transactions as expense_total_cents' => $this->ofType(TransactionType::Expense)], 'amount_cents')
+            ->withSum(['incomingTransfers as transfers_in_total_cents' => $this->ofType(TransactionType::Transfer)], 'amount_cents')
+            ->withSum(['transactions as transfers_out_total_cents' => $this->ofType(TransactionType::Transfer)], 'amount_cents');
     }
 
     /**

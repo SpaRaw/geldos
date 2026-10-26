@@ -27,6 +27,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $archived_at
  * @property int|null $income_total_cents only present when the query loaded the balance totals
  * @property int|null $expense_total_cents only present when the query loaded the balance totals
+ * @property int|null $transfers_in_total_cents only present when the query loaded the balance totals
+ * @property int|null $transfers_out_total_cents only present when the query loaded the balance totals
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
@@ -65,6 +67,14 @@ final class Account extends Model
     }
 
     /**
+     * @return HasMany<Transaction, $this>
+     */
+    public function incomingTransfers(): HasMany
+    {
+        return $this->hasMany(Transaction::class, 'counter_account_id');
+    }
+
+    /**
      * @throws MoneyOverflow
      */
     public function balance(): Money
@@ -72,11 +82,15 @@ final class Account extends Model
         $totalsLoaded = array_key_exists('income_total_cents', $this->attributes);
         $income = $totalsLoaded ? $this->income_total_cents ?? 0 : $this->sumOf(TransactionType::Income);
         $expense = $totalsLoaded ? $this->expense_total_cents ?? 0 : $this->sumOf(TransactionType::Expense);
+        $transfersIn = $totalsLoaded ? $this->transfers_in_total_cents ?? 0 : $this->sumTransfers($this->incomingTransfers());
+        $transfersOut = $totalsLoaded ? $this->transfers_out_total_cents ?? 0 : $this->sumTransfers($this->transactions());
 
         return new AccountBalance()->of(
             Money::ofCents($this->opening_balance_cents),
             Money::ofCents($income),
             Money::ofCents($expense),
+            Money::ofCents($transfersIn),
+            Money::ofCents($transfersOut),
         );
     }
 
@@ -92,7 +106,17 @@ final class Account extends Model
             'archived_at' => 'immutable_datetime',
             'income_total_cents' => 'integer',
             'expense_total_cents' => 'integer',
+            'transfers_in_total_cents' => 'integer',
+            'transfers_out_total_cents' => 'integer',
         ];
+    }
+
+    /**
+     * @param HasMany<Transaction, $this> $relation
+     */
+    private function sumTransfers(HasMany $relation): int
+    {
+        return (int) $relation->where('type', TransactionType::Transfer)->sum('amount_cents');
     }
 
     private function sumOf(TransactionType $type): int
