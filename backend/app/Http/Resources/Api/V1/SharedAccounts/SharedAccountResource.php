@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Api\V1\SharedAccounts;
 
-use App\Http\Resources\Api\V1\Friendship\FriendResource;
 use App\Models\SharedAccount;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -26,7 +25,7 @@ final class SharedAccountResource extends JsonResource
             'id' => $this->resource->id,
             'name' => $this->resource->name,
             'settlement_mode' => $this->resource->settlement_mode->value,
-            'members' => FriendResource::collection($this->resource->members),
+            'members' => MemberResource::collection($this->resource->members),
         ];
     }
 }
