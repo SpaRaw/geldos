@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { AccountList } from "@/features/accounts/AccountList";
 import type { Account } from "@/features/accounts/api";
 import { ArchiveAccountDialog } from "@/features/accounts/ArchiveAccountDialog";
@@ -20,8 +21,39 @@ function activeTotal(accounts: readonly Account[]): number {
     .reduce((sum, account) => sum + account.balance_cents, 0);
 }
 
-export function AccountsPage(): JSX.Element {
+/** Total of the active accounts. The row keeps its height while loading so the list below does not shift. */
+function AccountsTotal({
+  accounts,
+}: {
+  readonly accounts: readonly Account[] | undefined;
+}): JSX.Element {
   const { t, i18n } = useTranslation();
+
+  return (
+    <p className="flex min-h-14 flex-col text-sm text-muted-foreground">
+      {t("accounts.total")}
+      {accounts === undefined ? (
+        <Skeleton
+          data-testid="accounts-total-skeleton"
+          className="h-8 w-32 motion-reduce:animate-none"
+        />
+      ) : (
+        <strong
+          data-testid="accounts-total"
+          className="text-2xl font-semibold text-foreground tabular-nums"
+        >
+          {formatCents(
+            activeTotal(accounts),
+            toSupportedLanguage(i18n.resolvedLanguage),
+          )}
+        </strong>
+      )}
+    </p>
+  );
+}
+
+export function AccountsPage(): JSX.Element {
+  const { t } = useTranslation();
   const [showArchived, setShowArchived] = useState(false);
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<Account | null>(null);
@@ -52,20 +84,7 @@ export function AccountsPage(): JSX.Element {
         </Button>
       </div>
 
-      {accounts.data === undefined ? null : (
-        <p className="flex flex-col text-sm text-muted-foreground">
-          {t("accounts.total")}
-          <strong
-            data-testid="accounts-total"
-            className="text-2xl font-semibold text-foreground tabular-nums"
-          >
-            {formatCents(
-              activeTotal(accounts.data),
-              toSupportedLanguage(i18n.resolvedLanguage),
-            )}
-          </strong>
-        </p>
-      )}
+      <AccountsTotal accounts={accounts.data} />
 
       <label className="flex min-h-11 items-center gap-2 text-sm">
         <input

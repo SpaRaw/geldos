@@ -18,7 +18,7 @@ import {
   renameAccountSchema,
   type RenameAccountValues,
 } from "@/features/accounts/schemas";
-import { TextField } from "@/features/identity/TextField";
+import { TextField } from "@/components/form/TextField";
 import { handleSubmitError } from "@/lib/forms/handleSubmitError";
 
 interface RenameAccountDialogProps {

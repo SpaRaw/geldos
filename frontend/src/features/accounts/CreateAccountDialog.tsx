@@ -17,7 +17,7 @@ import {
   createAccountSchema,
   type CreateAccountInputValues,
 } from "@/features/accounts/schemas";
-import { TextField } from "@/features/identity/TextField";
+import { TextField } from "@/components/form/TextField";
 import { toSupportedLanguage } from "@/i18n";
 import { handleSubmitError } from "@/lib/forms/handleSubmitError";
 import { zodInputResolver } from "@/lib/forms/zodInputResolver";

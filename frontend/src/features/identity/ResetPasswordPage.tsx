@@ -15,7 +15,7 @@ import {
   resetPasswordSchema,
   type ResetPasswordValues,
 } from "@/features/identity/schemas";
-import { TextField } from "@/features/identity/TextField";
+import { TextField } from "@/components/form/TextField";
 import { useAuthSubmit } from "@/features/identity/useAuthSubmit";
 
 const fields = ["password", "password_confirmation"] as const;

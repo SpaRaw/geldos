@@ -15,7 +15,7 @@ import { currentUserKey } from "@/features/identity/queries";
 import { RateLimitNotice } from "@/features/identity/RateLimitNotice";
 import { RememberField } from "@/features/identity/RememberField";
 import { loginSchema, type LoginValues } from "@/features/identity/schemas";
-import { TextField } from "@/features/identity/TextField";
+import { TextField } from "@/components/form/TextField";
 import { useAuthSubmit } from "@/features/identity/useAuthSubmit";
 
 const fields = ["email", "password"] as const;

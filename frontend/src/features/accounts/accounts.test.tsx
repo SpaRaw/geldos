@@ -59,6 +59,32 @@ describe("accounts page", () => {
     ).toBeInTheDocument();
   });
 
+  it("reserves the total row with a skeleton while loading", async () => {
+    server.use(
+      http.get("/api/v1/accounts", async () => {
+        await delay("infinite");
+
+        return HttpResponse.json({ data: [] });
+      }),
+    );
+    renderRoute("/accounts");
+
+    expect(
+      await screen.findByTestId("accounts-total-skeleton"),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("accounts-total")).toBeNull();
+  });
+
+  it("replaces the total skeleton with the sum once loaded", async () => {
+    mockList([main]);
+    renderRoute("/accounts");
+
+    expect(await screen.findByTestId("accounts-total")).toHaveTextContent(
+      "1.234,56",
+    );
+    expect(screen.queryByTestId("accounts-total-skeleton")).toBeNull();
+  });
+
   it("shows an empty state", async () => {
     mockList([]);
     renderRoute("/accounts");
