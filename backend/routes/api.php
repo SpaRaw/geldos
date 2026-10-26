@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\Friendship\ListFriendsController;
 use App\Http\Controllers\Api\V1\Friendship\PreviewFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\RedeemFriendQrController;
 use App\Http\Controllers\Api\V1\Friendship\RegenerateFriendLinkController;
+use App\Http\Controllers\Api\V1\Friendship\RemoveFriendController;
 use App\Http\Controllers\Api\V1\Friendship\SendFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\ShowFriendQrController;
@@ -233,6 +234,9 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                     ->name('read');
             });
             Route::get('/friends', ListFriendsController::class)->name('friends.index');
+            Route::delete('/friends/{friend}', RemoveFriendController::class)
+                ->whereNumber('friend')
+                ->name('friends.destroy');
             Route::get('/friend-requests', ListFriendRequestsController::class)->name('friend-requests.index');
             Route::post('/friend-requests', SendFriendRequestController::class)
                 ->middleware('throttle:10,1,friend-request-send')
