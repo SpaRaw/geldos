@@ -4,4 +4,6 @@ declare(strict_types=1);
 
 return [
     'member_not_friend' => 'Only your friends can be invited.',
+    'split_sum_mismatch' => 'The split does not add up to the total amount or to 100 %.',
+    'split_invalid' => 'The split is not valid.',
 ];
