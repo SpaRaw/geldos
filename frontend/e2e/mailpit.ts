@@ -27,18 +27,23 @@ export async function waitForMailText(
   let id = "";
 
   await expect
-    .poll(async () => {
-      const response = await request.get(`${mailpitUrl()}/search`, {
-        params: { query: `to:"${email}"` },
-      });
-      const body = (await response.json()) as MailpitSearch;
-      id = body.messages[0]?.ID ?? "";
+    .poll(
+      async () => {
+        const response = await request.get(`${mailpitUrl()}/search`, {
+          params: { query: `to:"${email}"` },
+        });
+        expect(response.ok()).toBe(true);
+        const body = (await response.json()) as MailpitSearch;
+        id = body.messages[0]?.ID ?? "";
 
-      return id;
-    })
+        return id;
+      },
+      { timeout: 15_000 },
+    )
     .not.toBe("");
 
   const message = await request.get(`${mailpitUrl()}/message/${id}`);
+  expect(message.ok()).toBe(true);
 
   return ((await message.json()) as MailpitMessage).Text;
 }
