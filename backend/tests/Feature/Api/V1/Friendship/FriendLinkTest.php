@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
 use App\Http\Resources\Api\V1\Friendship\FriendLinkPreviewResource;
 use App\Http\Resources\Api\V1\Friendship\FriendLinkResource;
 use App\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
@@ -99,6 +100,42 @@ final class FriendLinkTest extends TestCase
         $this->actingAs($user)->getJson('/api/v1/friend-link')->assertOk();
 
         self::assertSame(0, $transactions);
+    }
+
+    public function test_reading_the_link_after_an_app_key_rotation_heals_the_lookup_hash(): void
+    {
+        $user = $this->userWithToken($token = FriendToken::generate()->value);
+        $oldHash = FriendTokenHasher::fromAppKey('base64:' . base64_encode(str_repeat('o', 32)))->hash(new FriendToken($token));
+        DB::table('users')->where('id', $user->id)->update(['friend_token_hash' => $oldHash]);
+        $visitor = User::factory()->createOne();
+
+        $this->actingAs($visitor)->getJson("/api/v1/friend-link/{$token}")->assertNotFound();
+
+        $shown = $this->tokenFrom($this->actingAs($user)->getJson('/api/v1/friend-link')->assertOk());
+
+        self::assertSame($token, $shown);
+        $this->actingAs($visitor)->getJson("/api/v1/friend-link/{$token}")->assertOk();
+        self::assertSame(
+            $this->app->make(FriendTokenHasher::class)->hash(new FriendToken($token)),
+            DB::table('users')->where('id', $user->id)->value('friend_token_hash'),
+        );
+        self::assertNotSame($oldHash, DB::table('users')->where('id', $user->id)->value('friend_token_hash'));
+    }
+
+    public function test_reading_a_current_hash_writes_nothing(): void
+    {
+        $user = $this->userWithToken(FriendToken::generate()->value);
+        $updates = 0;
+        DB::listen(static function (QueryExecuted $query) use (&$updates): void {
+            if (str_starts_with(mb_strtolower($query->sql), 'update')) {
+                ++$updates;
+            }
+        });
+
+        $this->actingAs($user)->getJson('/api/v1/friend-link')->assertOk();
+        $this->actingAs($user)->getJson('/api/v1/friend-link')->assertOk();
+
+        self::assertSame(0, $updates);
     }
 
     public function test_the_first_read_creates_the_token_inside_a_transaction(): void
