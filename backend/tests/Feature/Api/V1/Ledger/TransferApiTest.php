@@ -227,6 +227,24 @@ final class TransferApiTest extends TestCase
         self::assertNull($transfer->category_id);
     }
 
+    public function test_transfer_type_and_category_cannot_be_nulled(): void
+    {
+        $user = User::factory()->createOne();
+        [$from, $to] = $this->accounts($user);
+        $transfer = $this->book($user, $from, $to);
+
+        $this->actingAs($user)
+            ->patchJson("/api/v1/transactions/{$transfer->id}", ['type' => null])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('type');
+        $this->actingAs($user)
+            ->patchJson("/api/v1/transactions/{$transfer->id}", ['category_id' => null])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('category_id');
+
+        self::assertSame('transfer', $transfer->refresh()->type->value);
+    }
+
     /**
      * @throws MoneyOverflow
      */

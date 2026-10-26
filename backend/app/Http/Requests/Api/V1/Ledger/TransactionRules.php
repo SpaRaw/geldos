@@ -39,8 +39,8 @@ final readonly class TransactionRules
         );
 
         if ($isTransfer) {
-            $rules['type'] = ['prohibited'];
-            $rules['category_id'] = ['prohibited'];
+            $rules['type'] = ['missing'];
+            $rules['category_id'] = ['missing'];
         }
 
         return $rules;
