@@ -34,6 +34,7 @@ final readonly class ListAccountTransactionsAction
     ): CursorPaginator {
         return Transaction::query()
             ->with('category')
+            ->where('user_id', $account->user_id)
             ->where(static function (Builder $query) use ($account): void {
                 $query->where('account_id', $account->id)->orWhere('counter_account_id', $account->id);
             })

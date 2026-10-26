@@ -216,4 +216,46 @@ final class ListAccountTransactionsTest extends TestCase
         );
         self::assertCount(1, $categoryQueries);
     }
+
+    public function test_foreign_transaction_pointing_at_my_account_is_not_listed(): void
+    {
+        $user = User::factory()->createOne();
+        $account = Account::factory()->for($user)->createOne();
+        Transaction::factory()->for(User::factory()->createOne())->createOne([
+            'type' => TransactionType::Transfer,
+            'counter_account_id' => $account->id,
+        ]);
+
+        $this->actingAs($user)->getJson("/api/v1/accounts/{$account->id}/transactions")
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+    }
+
+    public function test_response_has_exact_shape(): void
+    {
+        $user = User::factory()->createOne();
+        $account = Account::factory()->for($user)->createOne();
+        $category = Category::factory()->createOne(['name' => 'Miete']);
+        $transaction = Transaction::factory()->for($user)->for($account)->createOne([
+            'category_id' => $category->id,
+            'booked_on' => '2026-03-05',
+            'description' => 'Rent',
+        ]);
+
+        $response = $this->actingAs($user)->getJson("/api/v1/accounts/{$account->id}/transactions")->assertOk();
+
+        $response->assertJsonPath('data.0', [
+            'id' => $transaction->id,
+            'account_id' => $account->id,
+            'type' => 'expense',
+            'amount_cents' => 1_250,
+            'booked_on' => '2026-03-05',
+            'description' => 'Rent',
+            'category' => ['id' => $category->id, 'name' => 'Miete'],
+            'can_edit' => true,
+            'created_at' => $transaction->created_at->toJSON(),
+            'direction' => 'out',
+        ]);
+        $response->assertJsonStructure(['data', 'links' => ['first', 'last', 'prev', 'next'], 'meta' => ['path', 'per_page', 'next_cursor', 'prev_cursor']]);
+    }
 }
