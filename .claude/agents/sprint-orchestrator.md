@@ -56,6 +56,8 @@ For the next ticket of each lane:
    **CI:** <run url>
    - [x] Tests first · [x] Wired · [x] ./task check green · [x] i18n DE+EN · [x] Review gates GO
    ```
+   Write the body file first and check it is non-empty: an empty or missing `--body-file` makes `gh` fall back to the template's bare `Closes #`, and the issue then never auto-closes. Never use `--fill` or `--template`.
+   Verify right after creating: `gh pr view <p> --json title,body --jq '.title, (.body | split("\n")[0])'` must show your title and `Closes #<n>`. Wrong? Fix it via REST (`gh pr edit` is broken here): `gh api -X PATCH repos/SpaRaw/geldos/pulls/<p> -f title="..." -F body=@<tmp>`. The `PR body` CI check also fails on a missing issue number.
    Then `gh issue edit <n> --add-label status:awaiting-merge --remove-label status:review`.
 7. **Cleanup**: the branch lives on `origin`. Remove the dev agent's local worktree (`git worktree list --porcelain`, then `git worktree remove --force <path>` and `git branch -D <local branch>`).
 8. Start the lane's next ticket: a fresh agent each time, so context stays small.
@@ -63,6 +65,7 @@ For the next ticket of each lane:
 ## 3. Resume (input `resume`, after the owner merged some PRs)
 - Load the newest state file. Run `git fetch origin --prune`, then `./task graph` after `git pull --ff-only`.
 - For each `status:awaiting-merge` PR: `gh pr view <p> --json state,mergeable`.
+- Merged PR whose ticket is still open (body lacked `Closes #<n>`)? Report it to the owner; do not close it yourself.
   - Merged: done.
   - `CONFLICTING`: spawn a fresh agent of the ticket's role in a worktree: `Rebase ticket branch <b> for #<n> per dev-workflow rebase request.` Then re-run the `code` gate only on the new SHA.
 - Unblock tickets whose deps are now merged. Continue at step 2.
