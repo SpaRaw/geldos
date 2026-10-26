@@ -17,11 +17,13 @@ import {
 } from "@/features/identity/schemas";
 import { TextField } from "@/features/identity/TextField";
 import { useAuthSubmit } from "@/features/identity/useAuthSubmit";
+import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 
 const fields = ["password", "password_confirmation"] as const;
 
 export function ResetPasswordPage(): JSX.Element {
   const { t } = useTranslation();
+  useDocumentTitle(t("identity.reset.title"), t("app.name"));
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const token = params.get("token") ?? "";

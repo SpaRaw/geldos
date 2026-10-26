@@ -1,8 +1,9 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 
 import { navItems } from "@/app/nav";
 import { i18n } from "@/i18n";
 import { renderRoute } from "@/test/render";
+import { mockSession } from "@/test/session";
 
 describe("app routes", () => {
   it.each([
@@ -51,5 +52,55 @@ describe("app routes", () => {
     expect(
       screen.getAllByRole("navigation", { name: "Hauptnavigation" }),
     ).toHaveLength(2);
+  });
+});
+
+describe("document title", () => {
+  afterEach(async () => {
+    await act(async () => i18n.changeLanguage("de"));
+  });
+
+  it.each([
+    { path: "/", title: "Übersicht · Geldos" },
+    { path: "/accounts", title: "Konten · Geldos" },
+    { path: "/settings", title: "Einstellungen · Geldos" },
+    { path: "/does-not-exist", title: "Seite nicht gefunden · Geldos" },
+  ])("sets '$title' on $path", async ({ path, title }) => {
+    document.title = "";
+    renderRoute(path);
+
+    await waitFor(() => {
+      expect(document.title).toBe(title);
+    });
+  });
+
+  it.each([
+    { path: "/login", title: "Anmelden · Geldos" },
+    { path: "/register", title: "Konto erstellen · Geldos" },
+    { path: "/forgot-password", title: "Passwort vergessen · Geldos" },
+    { path: "/reset-password", title: "Neues Passwort festlegen · Geldos" },
+  ])("sets '$title' on public $path", async ({ path, title }) => {
+    mockSession(null);
+    document.title = "";
+    renderRoute(path);
+
+    await waitFor(() => {
+      expect(document.title).toBe(title);
+    });
+  });
+
+  it("updates the title and html lang when the language switches", async () => {
+    renderRoute("/accounts");
+    await waitFor(() => {
+      expect(document.title).toBe("Konten · Geldos");
+    });
+
+    await act(async () => i18n.changeLanguage("en"));
+
+    await waitFor(() => {
+      expect(document.title).toBe("Accounts · Geldos");
+    });
+
+    expect(document.documentElement.lang).toBe("en");
   });
 });

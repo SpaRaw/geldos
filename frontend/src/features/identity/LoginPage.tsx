@@ -17,11 +17,13 @@ import { RememberField } from "@/features/identity/RememberField";
 import { loginSchema, type LoginValues } from "@/features/identity/schemas";
 import { TextField } from "@/features/identity/TextField";
 import { useAuthSubmit } from "@/features/identity/useAuthSubmit";
+import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 
 const fields = ["email", "password"] as const;
 
 export function LoginPage(): JSX.Element {
   const { t } = useTranslation();
+  useDocumentTitle(t("identity.login.title"), t("app.name"));
   const queryClient = useQueryClient();
   const [params] = useSearchParams();
   const form = useForm<LoginValues>({
