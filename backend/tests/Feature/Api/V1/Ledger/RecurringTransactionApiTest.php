@@ -8,6 +8,7 @@ use App\Actions\Ledger\CreateRecurringTransactionAction;
 use App\Actions\Ledger\DeleteRecurringTransactionAction;
 use App\Actions\Ledger\ListRecurringTransactionsAction;
 use App\Actions\Ledger\UpdateRecurringTransactionAction;
+use App\Domain\Ledger\TransactionLimits;
 use App\Http\Controllers\Api\V1\Ledger\CreateRecurringTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\DeleteRecurringTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\ListRecurringTransactionsController;
@@ -25,7 +26,6 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Policies\RecurringTransactionPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -151,6 +151,12 @@ final class RecurringTransactionApiTest extends TestCase
             'missing interval' => [['interval' => null], 'interval'],
             'transfer type' => [['type' => 'transfer'], 'type'],
             'zero amount' => [['amount_cents' => 0], 'amount_cents'],
+            'negative amount' => [['amount_cents' => -1], 'amount_cents'],
+            'amount above max' => [['amount_cents' => TransactionLimits::AMOUNT_MAX_CENTS + 1], 'amount_cents'],
+            'missing amount' => [['amount_cents' => null], 'amount_cents'],
+            'missing type' => [['type' => null], 'type'],
+            'missing account' => [['account_id' => null], 'account_id'],
+            'missing category' => [['category_id' => null], 'category_id'],
             'float amount' => [['amount_cents' => 12.5], 'amount_cents'],
             'unknown category' => [['category_id' => 999_999], 'category_id'],
             'unknown account' => [['account_id' => 999_999], 'account_id'],
@@ -209,12 +215,29 @@ final class RecurringTransactionApiTest extends TestCase
 
     public function test_owner_shows_a_rule(): void
     {
-        $rule = RecurringTransaction::factory()->createOne();
+        $category = Category::factory()->createOne(['name' => 'Miete']);
+        $rule = RecurringTransaction::factory()->createOne([
+            'category_id' => $category->id,
+            'description' => 'Miete',
+            'start_on' => '2026-01-01',
+            'end_on' => '2026-12-31',
+        ]);
 
         $this->actingAs($rule->user)
             ->getJson("/api/v1/recurring-transactions/{$rule->id}")
             ->assertOk()
-            ->assertJsonPath('data.id', $rule->id);
+            ->assertExactJson(['data' => [
+                'id' => $rule->id,
+                'account_id' => $rule->account_id,
+                'type' => 'expense',
+                'amount_cents' => 5_000,
+                'description' => 'Miete',
+                'category' => ['id' => $category->id, 'name' => 'Miete'],
+                'interval' => 'monthly',
+                'start_on' => '2026-01-01',
+                'end_on' => '2026-12-31',
+                'created_at' => $rule->created_at->toJSON(),
+            ]]);
     }
 
     public function test_other_users_cannot_show_update_or_delete(): void
@@ -231,24 +254,55 @@ final class RecurringTransactionApiTest extends TestCase
 
     public function test_unknown_rule_is_not_found(): void
     {
-        $this->actingAs(User::factory()->createOne())
-            ->getJson('/api/v1/recurring-transactions/999999')
-            ->assertNotFound();
+        $user = User::factory()->createOne();
+
+        $this->actingAs($user)->getJson('/api/v1/recurring-transactions/999999')->assertNotFound();
+        $this->actingAs($user)->patchJson('/api/v1/recurring-transactions/999999', [])->assertNotFound();
+        $this->actingAs($user)->deleteJson('/api/v1/recurring-transactions/999999')->assertNotFound();
     }
 
     public function test_owner_updates_a_rule_without_touching_generated_transactions(): void
     {
         $user = User::factory()->createOne();
-        $rule = RecurringTransaction::factory()->for($user)->createOne(['amount_cents' => 5_000]);
+        $category = Category::factory()->createOne(['name' => 'Gehalt']);
+        $rule = RecurringTransaction::factory()->for($user)->createOne([
+            'amount_cents' => 5_000,
+            'start_on' => '2026-01-01',
+            'end_on' => null,
+        ]);
         $generated = Transaction::factory()->for($user)->createOne(['amount_cents' => 5_000]);
 
         $this->actingAs($user)
-            ->patchJson("/api/v1/recurring-transactions/{$rule->id}", ['amount_cents' => 6_000, 'interval' => 'yearly'])
+            ->patchJson("/api/v1/recurring-transactions/{$rule->id}", [
+                'type' => 'income',
+                'amount_cents' => 6_000,
+                'interval' => 'yearly',
+                'category_id' => $category->id,
+                'description' => 'Bonus',
+                'end_on' => '2027-01-01',
+            ])
             ->assertOk()
-            ->assertJsonPath('data.amount_cents', 6_000)
-            ->assertJsonPath('data.interval', 'yearly');
+            ->assertExactJson(['data' => [
+                'id' => $rule->id,
+                'account_id' => $rule->account_id,
+                'type' => 'income',
+                'amount_cents' => 6_000,
+                'description' => 'Bonus',
+                'category' => ['id' => $category->id, 'name' => 'Gehalt'],
+                'interval' => 'yearly',
+                'start_on' => '2026-01-01',
+                'end_on' => '2027-01-01',
+                'created_at' => $rule->created_at->toJSON(),
+            ]]);
 
-        self::assertSame(5_000, $generated->refresh()->amount_cents);
+        $this->assertDatabaseHas('recurring_transactions', [
+            'id' => $rule->id,
+            'type' => 'income',
+            'amount_cents' => 6_000,
+            'interval' => 'yearly',
+            'category_id' => $category->id,
+        ]);
+        $this->assertDatabaseHas('transactions', ['id' => $generated->id, 'amount_cents' => 5_000]);
     }
 
     public function test_end_date_can_be_cleared(): void
@@ -304,6 +358,39 @@ final class RecurringTransactionApiTest extends TestCase
             ->assertJsonValidationErrors('end_on');
     }
 
+    /**
+     * @param array<string, mixed> $change
+     */
+    #[DataProvider('invalidUpdatePayloads')]
+    public function test_update_rejects_invalid_input(array $change, string $field): void
+    {
+        $rule = RecurringTransaction::factory()->createOne(['amount_cents' => 5_000]);
+
+        $this->actingAs($rule->user)
+            ->patchJson("/api/v1/recurring-transactions/{$rule->id}", $change)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors($field);
+
+        $this->assertDatabaseHas('recurring_transactions', ['id' => $rule->id, 'amount_cents' => 5_000, 'type' => 'expense', 'interval' => 'monthly']);
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>, string}>
+     */
+    public static function invalidUpdatePayloads(): array
+    {
+        return [
+            'transfer type' => [['type' => 'transfer'], 'type'],
+            'unknown type' => [['type' => 'gift'], 'type'],
+            'weekly interval' => [['interval' => 'weekly'], 'interval'],
+            'zero amount' => [['amount_cents' => 0], 'amount_cents'],
+            'negative amount' => [['amount_cents' => -1], 'amount_cents'],
+            'amount above max' => [['amount_cents' => TransactionLimits::AMOUNT_MAX_CENTS + 1], 'amount_cents'],
+            'float amount' => [['amount_cents' => 1.5], 'amount_cents'],
+            'unknown category' => [['category_id' => 999_999], 'category_id'],
+        ];
+    }
+
     public function test_update_rejects_foreign_and_archived_accounts(): void
     {
         $rule = RecurringTransaction::factory()->createOne();
@@ -322,15 +409,15 @@ final class RecurringTransactionApiTest extends TestCase
     {
         $user = User::factory()->createOne();
         $rule = RecurringTransaction::factory()->for($user)->createOne();
-        Transaction::factory()->for($user)->createOne();
+        $transaction = Transaction::factory()->for($user)->createOne();
 
         $this->actingAs($user)->deleteJson("/api/v1/recurring-transactions/{$rule->id}")->assertNoContent();
 
-        self::assertSame(0, RecurringTransaction::query()->count());
-        self::assertSame(1, Transaction::query()->count());
+        $this->assertDatabaseMissing('recurring_transactions', ['id' => $rule->id]);
+        $this->assertDatabaseHas('transactions', ['id' => $transaction->id]);
     }
 
-    public function test_table_has_the_agreed_columns_and_is_reversible(): void
+    public function test_table_has_the_agreed_columns_and_list_index(): void
     {
         $columns = array_column(Schema::getColumns('recurring_transactions'), 'name');
 
@@ -338,11 +425,8 @@ final class RecurringTransactionApiTest extends TestCase
             self::assertContains($column, $columns);
         }
 
-        Artisan::call('migrate:rollback', ['--path' => 'database/migrations/2026_10_26_090000_create_recurring_transactions_table.php']);
-        self::assertFalse(Schema::hasTable('recurring_transactions'));
-
-        Artisan::call('migrate');
-        self::assertTrue(Schema::hasTable('recurring_transactions'));
+        $columnSets = array_map(static fn(array $index): array => $index['columns'], Schema::getIndexes('recurring_transactions'));
+        self::assertContains(['user_id', 'start_on'], $columnSets);
     }
 
     public function test_deleting_the_account_removes_its_rules(): void

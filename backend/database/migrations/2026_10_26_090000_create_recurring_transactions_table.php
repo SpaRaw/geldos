@@ -22,6 +22,7 @@ return new class extends Migration {
             $table->date('end_on')->nullable();
             $table->timestamps();
 
+            $table->index(['user_id', 'start_on']);
             $table->index(['start_on', 'end_on']);
         });
     }
