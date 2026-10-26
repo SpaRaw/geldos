@@ -114,5 +114,45 @@
     "create": "„{{name}}“ anlegen",
     "createError": "Kategorie konnte nicht angelegt werden. Bitte erneut versuchen.",
     "searchError": "Kategorien konnten nicht geladen werden. Bitte erneut versuchen."
+  },
+  "accounts": {
+    "title": "Konten",
+    "total": "Gesamt (aktive Konten)",
+    "list": "Konten",
+    "loading": "Konten werden geladen",
+    "empty": "Noch keine Konten.",
+    "loadError": "Konten konnten nicht geladen werden.",
+    "main": "Hauptkonto",
+    "archivedBadge": "Archiviert",
+    "showArchived": "Archivierte anzeigen",
+    "create": {
+      "open": "Konto anlegen",
+      "title": "Konto anlegen",
+      "submit": "Anlegen"
+    },
+    "rename": {
+      "action": "{{name}} umbenennen",
+      "title": "Konto umbenennen",
+      "submit": "Speichern"
+    },
+    "archive": {
+      "action": "{{name}} archivieren",
+      "title": "Konto archivieren?",
+      "description": "„{{name}}“ verschwindet aus der Liste. Du kannst es später wiederherstellen.",
+      "submit": "Archivieren",
+      "cancel": "Abbrechen"
+    },
+    "unarchive": {
+      "action": "{{name}} wiederherstellen"
+    },
+    "fields": {
+      "name": "Name",
+      "opening": "Startsaldo",
+      "openingHint": "Optional. Negative Beträge sind erlaubt."
+    },
+    "validation": {
+      "nameRequired": "Bitte einen Namen eingeben.",
+      "nameTooLong": "Der Name darf höchstens 50 Zeichen haben."
+    }
   }
 }
