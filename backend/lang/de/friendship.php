@@ -7,4 +7,5 @@ return [
     'own_link' => 'Das ist dein eigener Freundschafts-Link.',
     'already_friends' => 'Ihr seid bereits befreundet.',
     'request_pending' => 'Eine Freundschaftsanfrage ist bereits offen.',
+    'invalid_qr_code' => 'Dieser QR-Code ist ungültig oder abgelaufen. Sende stattdessen eine Freundschaftsanfrage.',
 ];
