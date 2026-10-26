@@ -24,20 +24,6 @@ final readonly class SharedTransactionRules
     }
 
     /**
-     * Same constraints, every field optional. A new amount needs a new split, because the shares no longer add up.
-     *
-     * @return array<string, list<mixed>>
-     */
-    public static function forUpdate(int $sharedAccountId, mixed $splitMode): array
-    {
-        return [
-            ...TransactionRules::forUpdate(),
-            ...self::payerAndSplit($sharedAccountId, $splitMode),
-            'split' => ['required_with:amount_cents', 'array', 'min:1'],
-        ];
-    }
-
-    /**
      * @return array<string, list<mixed>>
      */
     private static function payerAndSplit(int $sharedAccountId, mixed $splitMode): array
