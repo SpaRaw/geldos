@@ -19,6 +19,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use SensitiveParameter;
 
+/**
+ * @property SharedAccountMember|null $pivot set when loaded through SharedAccount::members()
+ */
 #[Fillable(['username', 'email', 'password'])]
 #[Hidden(['password', 'remember_token', 'friend_token', 'friend_token_hash', 'two_factor_method', 'two_factor_secret', 'two_factor_confirmed_at', 'two_factor_last_step'])]
 final class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
