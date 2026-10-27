@@ -142,11 +142,8 @@ describe("accounts page management", () => {
       screen.getByRole("button", { name: "Altes Konto wiederherstellen" }),
     );
 
-    await waitFor(() => {
-      expect(unarchived).toBe(1);
-    });
-
     expect(await screen.findByText("Konto wiederhergestellt.")).toBeVisible();
+    expect(unarchived).toBe(1);
   });
 
   it("toasts when archiving fails and keeps the account", async () => {
