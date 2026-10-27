@@ -13,6 +13,7 @@ import { RegisterPage } from "@/features/identity/RegisterPage";
 import { SharedAccountDetailPage } from "@/features/shared-accounts/SharedAccountDetailPage";
 import { SharedAccountsPage } from "@/features/shared-accounts/SharedAccountsPage";
 import { RequireAuth } from "@/features/identity/RequireAuth";
+import { SettingsPage } from "@/features/settings/SettingsPage";
 
 // Destinations mirror `navItems` in `@/app/nav`. Feature tickets replace the placeholder elements.
 export const routes: RouteObject[] = [
@@ -59,7 +60,7 @@ export const routes: RouteObject[] = [
           { path: "notifications", element: <NotificationsPage /> },
           {
             path: "settings",
-            element: <PlaceholderPage titleKey="nav.settings" />,
+            element: <SettingsPage />,
           },
           { path: "*", element: <NotFoundPage /> },
         ],

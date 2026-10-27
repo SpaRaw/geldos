@@ -8,11 +8,13 @@ import { useVerifiedToast } from "@/features/identity/useVerifiedToast";
 import { VerifyEmailBanner } from "@/features/identity/VerifyEmailBanner";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { LanguageSwitcher } from "@/features/settings/LanguageSwitcher";
+import { useServerLocale } from "@/features/settings/useServerLocale";
 
 /** Responsive shell: header on top, side nav from `md`, bottom tab bar below `md`. */
 export function AppLayout(): JSX.Element {
   const { t } = useTranslation();
   useVerifiedToast();
+  useServerLocale();
 
   return (
     <div className="flex min-h-svh flex-col">

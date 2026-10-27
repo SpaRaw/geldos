@@ -131,6 +131,17 @@
     "createError": "Kategorie konnte nicht angelegt werden. Bitte erneut versuchen.",
     "searchError": "Kategorien konnten nicht geladen werden. Bitte erneut versuchen."
   },
+  "settings": {
+    "language": "Sprache",
+    "save": "Speichern",
+    "saved": "Einstellungen gespeichert.",
+    "saveFailed": "Einstellungen konnten nicht gespeichert werden. Bitte erneut versuchen.",
+    "loadFailed": "Einstellungen konnten nicht geladen werden.",
+    "paypal": {
+      "label": "PayPal.me-Name",
+      "hint": "Optional. Nur Buchstaben und Ziffern, bis zu 20. Leer lassen entfernt den Namen.",
+      "preview": "Link: {{link}}",
+      "invalid": "1 bis 20 Buchstaben oder Ziffern verwenden."
   "sharedAccounts": {
     "list": {
       "error": "Gemeinschaftskonten konnten nicht geladen werden.",

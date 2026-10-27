@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { i18n } from "@/i18n";
 import { server } from "@/test/msw-server";
-import { mockSession } from "@/test/session";
+import { mockSession, mockSettings } from "@/test/session";
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
@@ -15,6 +15,7 @@ beforeEach(async () => {
   await i18n.changeLanguage("de");
   // Signed-in by default so shell tests reach the guarded routes; identity tests override it.
   mockSession();
+  mockSettings();
   // The shell header bell polls this on every authenticated page.
   server.use(
     http.get("/api/v1/notifications/unread-count", () =>
