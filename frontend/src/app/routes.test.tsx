@@ -1,5 +1,4 @@
 import { http, HttpResponse } from "msw";
-import { screen, within } from "@testing-library/react";
 import { act, screen, waitFor, within } from "@testing-library/react";
 
 import { navItems } from "@/app/nav";

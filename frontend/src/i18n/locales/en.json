@@ -142,6 +142,8 @@
       "hint": "Optional. Letters and digits only, up to 20. Leave empty to remove it.",
       "preview": "Link: {{link}}",
       "invalid": "Use 1 to 20 letters or digits."
+    }
+  },
   "sharedAccounts": {
     "list": {
       "error": "Could not load shared accounts.",
@@ -170,6 +172,50 @@
       "transactions": "Transactions",
       "balances": "Balances",
       "settings": "Settings"
+    }
+  },
+  "accounts": {
+    "title": "Accounts",
+    "total": "Total (active accounts)",
+    "list": "Accounts",
+    "loading": "Loading accounts",
+    "empty": "No accounts yet.",
+    "loadError": "Accounts could not be loaded.",
+    "main": "Main account",
+    "archivedBadge": "Archived",
+    "showArchived": "Show archived",
+    "create": {
+      "open": "Add account",
+      "title": "Add account",
+      "submit": "Create",
+      "success": "Account created."
+    },
+    "rename": {
+      "action": "Rename {{name}}",
+      "title": "Rename account",
+      "submit": "Save",
+      "success": "Account renamed."
+    },
+    "archive": {
+      "action": "Archive {{name}}",
+      "title": "Archive account?",
+      "description": "\"{{name}}\" disappears from the list. You can restore it later.",
+      "submit": "Archive",
+      "cancel": "Cancel",
+      "success": "Account archived."
+    },
+    "unarchive": {
+      "action": "Restore {{name}}",
+      "success": "Account restored."
+    },
+    "fields": {
+      "name": "Name",
+      "opening": "Opening balance",
+      "openingHint": "Optional. Negative amounts are allowed."
+    },
+    "validation": {
+      "nameRequired": "Please enter a name.",
+      "nameTooLong": "The name may have at most 50 characters."
     }
   }
 }

@@ -8,6 +8,13 @@ import en from "@/i18n/locales/en.json";
 export const supportedLanguages = ["de", "en"] as const;
 export type SupportedLanguage = (typeof supportedLanguages)[number];
 
+/** Narrows a language code (e.g. `i18n.resolvedLanguage`) to a supported language, falling back to `de`. */
+export function toSupportedLanguage(
+  value: string | undefined,
+): SupportedLanguage {
+  return supportedLanguages.find((language) => language === value) ?? "de";
+}
+
 export const defaultNS = "common";
 export const resources = { de, en } as const;
 

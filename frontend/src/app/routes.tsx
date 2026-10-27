@@ -3,6 +3,7 @@ import type { RouteObject } from "react-router";
 import { AppLayout } from "@/app/AppLayout";
 import { NotFoundPage } from "@/app/NotFoundPage";
 import { PlaceholderPage } from "@/app/PlaceholderPage";
+import { AccountsPage } from "@/features/accounts/AccountsPage";
 import { AuthLayout } from "@/features/identity/AuthLayout";
 import { ForgotPasswordPage } from "@/features/identity/ForgotPasswordPage";
 import { ResetPasswordPage } from "@/features/identity/ResetPasswordPage";
@@ -46,7 +47,7 @@ export const routes: RouteObject[] = [
           },
           {
             path: "accounts",
-            element: <PlaceholderPage titleKey="nav.accounts" />,
+            element: <AccountsPage />,
           },
           {
             path: "shared",

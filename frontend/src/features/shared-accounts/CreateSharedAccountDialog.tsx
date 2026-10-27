@@ -15,7 +15,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
-import { TextField } from "@/features/identity/TextField";
+import { TextField } from "@/components/form/TextField";
 import { FriendsField } from "@/features/shared-accounts/FriendPicker";
 import { useCreateSharedAccount } from "@/features/shared-accounts/queries";
 import {

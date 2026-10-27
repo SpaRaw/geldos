@@ -142,6 +142,8 @@
       "hint": "Optional. Nur Buchstaben und Ziffern, bis zu 20. Leer lassen entfernt den Namen.",
       "preview": "Link: {{link}}",
       "invalid": "1 bis 20 Buchstaben oder Ziffern verwenden."
+    }
+  },
   "sharedAccounts": {
     "list": {
       "error": "Gemeinschaftskonten konnten nicht geladen werden.",
@@ -170,6 +172,50 @@
       "transactions": "Buchungen",
       "balances": "Salden",
       "settings": "Einstellungen"
+    }
+  },
+  "accounts": {
+    "title": "Konten",
+    "total": "Gesamt (aktive Konten)",
+    "list": "Konten",
+    "loading": "Konten werden geladen",
+    "empty": "Noch keine Konten.",
+    "loadError": "Konten konnten nicht geladen werden.",
+    "main": "Hauptkonto",
+    "archivedBadge": "Archiviert",
+    "showArchived": "Archivierte anzeigen",
+    "create": {
+      "open": "Konto anlegen",
+      "title": "Konto anlegen",
+      "submit": "Anlegen",
+      "success": "Konto angelegt."
+    },
+    "rename": {
+      "action": "{{name}} umbenennen",
+      "title": "Konto umbenennen",
+      "submit": "Speichern",
+      "success": "Konto umbenannt."
+    },
+    "archive": {
+      "action": "{{name}} archivieren",
+      "title": "Konto archivieren?",
+      "description": "„{{name}}“ verschwindet aus der Liste. Du kannst es später wiederherstellen.",
+      "submit": "Archivieren",
+      "cancel": "Abbrechen",
+      "success": "Konto archiviert."
+    },
+    "unarchive": {
+      "action": "{{name}} wiederherstellen",
+      "success": "Konto wiederhergestellt."
+    },
+    "fields": {
+      "name": "Name",
+      "opening": "Startsaldo",
+      "openingHint": "Optional. Negative Beträge sind erlaubt."
+    },
+    "validation": {
+      "nameRequired": "Bitte einen Namen eingeben.",
+      "nameTooLong": "Der Name darf höchstens 50 Zeichen haben."
     }
   }
 }

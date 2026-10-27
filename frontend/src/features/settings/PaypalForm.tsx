@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
-import { TextField } from "@/features/identity/TextField";
+import { TextField } from "@/components/form/TextField";
 import { useUpdateSettings } from "@/features/settings/queries";
 import { paypalSchema, type PaypalValues } from "@/features/settings/schemas";
 import { handleSubmitError } from "@/lib/forms/handleSubmitError";
