@@ -38,10 +38,6 @@ test.describe("settings loading placeholder", () => {
 
       expect(before).not.toBeNull();
       expect(form).not.toBeNull();
-      test.info().annotations.push({
-        type: "heights",
-        description: `skeleton ${before?.height}, form ${form?.height}`,
-      });
       expect(
         Math.abs((before?.height ?? 0) - (form?.height ?? 0)),
       ).toBeLessThan(8);
