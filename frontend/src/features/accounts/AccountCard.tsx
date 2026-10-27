@@ -39,7 +39,7 @@ export function AccountCard({
                 <Badge variant="outline">{t("accounts.archivedBadge")}</Badge>
               ) : null}
             </div>
-            <span className="text-lg font-semibold tabular-nums">
+            <span className="text-right text-lg font-semibold tabular-nums">
               {formatCents(
                 account.balance_cents,
                 toSupportedLanguage(i18n.resolvedLanguage),

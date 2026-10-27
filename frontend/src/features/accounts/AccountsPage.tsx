@@ -21,23 +21,25 @@ function activeTotal(accounts: readonly Account[]): number {
     .reduce((sum, account) => sum + account.balance_cents, 0);
 }
 
-/** Total of the active accounts. The row keeps its height while loading so the list below does not shift. */
+/** Total of the active accounts. The row keeps its height while loading so the list below does not shift. Nothing shows on error. */
 function AccountsTotal({
   accounts,
+  pending,
 }: {
   readonly accounts: readonly Account[] | undefined;
+  readonly pending: boolean;
 }): JSX.Element {
   const { t, i18n } = useTranslation();
 
   return (
-    <p className="flex min-h-14 flex-col text-sm text-muted-foreground">
-      {t("accounts.total")}
-      {accounts === undefined ? (
+    <div className="flex min-h-14 flex-col text-sm text-muted-foreground">
+      <p>{t("accounts.total")}</p>
+      {pending ? (
         <Skeleton
           data-testid="accounts-total-skeleton"
           className="h-8 w-32 motion-reduce:animate-none"
         />
-      ) : (
+      ) : accounts === undefined ? null : (
         <strong
           data-testid="accounts-total"
           className="text-2xl font-semibold text-foreground tabular-nums"
@@ -48,7 +50,7 @@ function AccountsTotal({
           )}
         </strong>
       )}
-    </p>
+    </div>
   );
 }
 
@@ -84,7 +86,7 @@ export function AccountsPage(): JSX.Element {
         </Button>
       </div>
 
-      <AccountsTotal accounts={accounts.data} />
+      <AccountsTotal accounts={accounts.data} pending={accounts.isPending} />
 
       <label className="flex min-h-11 items-center gap-2 text-sm">
         <input

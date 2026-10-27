@@ -115,6 +115,20 @@ describe("accounts page", () => {
     expect(await screen.findByText("Girokonto")).toBeInTheDocument();
   });
 
+  it("shows no total and no total skeleton when the list fails", async () => {
+    server.use(
+      http.get("/api/v1/accounts", () =>
+        HttpResponse.json({ message: "boom" }, { status: 500 }),
+      ),
+    );
+    renderRoute("/accounts");
+
+    await screen.findByRole("alert");
+
+    expect(screen.queryByTestId("accounts-total-skeleton")).toBeNull();
+    expect(screen.queryByTestId("accounts-total")).toBeNull();
+  });
+
   it("creates an account with a negative opening balance", async () => {
     csrfOk();
     const accounts = [main];
