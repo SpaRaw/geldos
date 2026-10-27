@@ -9,6 +9,7 @@ use App\Actions\Identity\EmailTwoFactorCode;
 use App\Actions\Identity\EnableEmailTwoFactorAction;
 use App\Actions\Identity\LoginAction;
 use App\Actions\Identity\ResendTwoFactorCodeAction;
+use App\Actions\Identity\TwoFactorAttemptLimit;
 use App\Domain\Identity\Locale;
 use App\Domain\Identity\TwoFactorMethod;
 use App\Http\Controllers\Api\V1\Identity\EnableEmailTwoFactorController;
@@ -19,12 +20,16 @@ use App\Notifications\EmailTwoFactorCodeNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Response;
 use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mime\Email;
 use Tests\Support\SendsSpaRequests;
 use Tests\TestCase;
 
@@ -124,19 +129,25 @@ final class TwoFactorEmailTest extends TestCase
         self::assertArrayNotHasKey('two_factor_email_code_hash', $user->fresh()?->toArray() ?? []);
     }
 
-    public function test_the_mail_carries_the_code_and_is_localized(): void
+    public function test_the_mail_is_sent_under_the_locale_of_the_user(): void
     {
+        // Real notification channel with the array mailer, no faked locale.
+        $this->app->forgetInstance(ChannelManager::class);
         $user = $this->userWithEmailTwoFactor();
         $user->locale = Locale::De;
         $user->save();
-        $this->login($user);
 
-        Notification::assertSentTo($user, EmailTwoFactorCodeNotification::class, static function (EmailTwoFactorCodeNotification $n) use ($user): bool {
-            app()->setLocale('de');
-            $mail = $n->toMail($user);
+        $this->login($user)->assertOk();
 
-            return in_array($n->code, $mail->introLines, true) && $mail->subject === 'Dein Geldos-Anmeldecode';
-        });
+        $transport = $this->app->make('mailer')->getSymfonyTransport();
+        self::assertInstanceOf(ArrayTransport::class, $transport);
+        $sent = $transport->messages()->last();
+        self::assertInstanceOf(SentMessage::class, $sent);
+        $message = $sent->getOriginalMessage();
+        self::assertInstanceOf(Email::class, $message);
+        self::assertSame('Dein Geldos-Anmeldecode', $message->getSubject());
+        self::assertMatchesRegularExpression('/Dein Anmeldecode lautet/', $message->toString());
+        self::assertMatchesRegularExpression('/\b\d{6}\b/', $message->toString());
     }
 
     public function test_the_correct_code_logs_in_once(): void
@@ -213,6 +224,21 @@ final class TwoFactorEmailTest extends TestCase
 
         $this->challenge($code)->assertUnprocessable()->assertJsonValidationErrors('code');
         $this->assertGuest();
+    }
+
+    public function test_consume_refuses_the_correct_code_once_five_tries_are_used_up(): void
+    {
+        $user = $this->userWithEmailTwoFactor();
+        $this->login($user);
+        $code = $this->sentCode($user);
+        $user->two_factor_email_code_attempts = EmailTwoFactorCode::MAX_TRIES;
+        $user->save();
+        // Rule out the per-user lock as the reason for the refusal.
+        $this->app->make(TwoFactorAttemptLimit::class)->clear($user->id);
+
+        self::assertFalse($this->app->make(EmailTwoFactorCode::class)->consume($user, $code));
+        self::assertNotNull($user->refresh()->two_factor_email_code_hash);
+        self::assertSame(EmailTwoFactorCode::MAX_TRIES, $user->two_factor_email_code_attempts);
     }
 
     public function test_resend_sends_a_new_code_and_the_old_one_stops_working(): void
