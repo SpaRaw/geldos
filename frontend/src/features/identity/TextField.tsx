@@ -19,6 +19,7 @@ interface TextFieldProps<T extends FieldValues> extends Pick<
   readonly name: FieldPath<T>;
   readonly label: string;
   readonly description?: string;
+  readonly descriptionClassName?: string;
 }
 
 /** Labelled, touch-sized text input bound to a react-hook-form field, with its error message. */
@@ -27,6 +28,7 @@ export function TextField<T extends FieldValues>({
   name,
   label,
   description,
+  descriptionClassName,
   ...inputProps
 }: TextFieldProps<T>): JSX.Element {
   return (
@@ -45,7 +47,9 @@ export function TextField<T extends FieldValues>({
             />
           </FormControl>
           {description === undefined ? null : (
-            <FormDescription>{description}</FormDescription>
+            <FormDescription className={descriptionClassName}>
+              {description}
+            </FormDescription>
           )}
           <FormMessage />
         </FormItem>

@@ -7,4 +7,5 @@ return [
     'already_member' => 'Dieser Nutzer ist bereits Mitglied.',
     'split_sum_mismatch' => 'Die Aufteilung ergibt nicht den Gesamtbetrag bzw. 100 %.',
     'split_invalid' => 'Die Aufteilung ist ungültig.',
+    'target_account_unavailable' => 'Das Zielkonto muss eines deiner aktiven Konten sein.',
 ];

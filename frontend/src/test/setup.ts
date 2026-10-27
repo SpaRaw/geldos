@@ -1,10 +1,11 @@
 import "@testing-library/jest-dom/vitest";
 
+import { http, HttpResponse } from "msw";
 import { toast } from "sonner";
 
 import { i18n } from "@/i18n";
 import { server } from "@/test/msw-server";
-import { mockSession } from "@/test/session";
+import { mockSession, mockSettings } from "@/test/session";
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
@@ -14,6 +15,13 @@ beforeEach(async () => {
   await i18n.changeLanguage("de");
   // Signed-in by default so shell tests reach the guarded routes; identity tests override it.
   mockSession();
+  mockSettings();
+  // The shell header bell polls this on every authenticated page.
+  server.use(
+    http.get("/api/v1/notifications/unread-count", () =>
+      HttpResponse.json({ count: 0 }),
+    ),
+  );
   // jsdom has no matchMedia; sonner's "system" theme reads it.
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: false,

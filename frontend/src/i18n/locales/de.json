@@ -11,6 +11,25 @@
     "friends": "Freunde",
     "settings": "Einstellungen"
   },
+  "notifications": {
+    "label": "Benachrichtigungen",
+    "title": "Benachrichtigungen",
+    "bellUnread_one": "Benachrichtigungen, {{count}} ungelesen",
+    "bellUnread_other": "Benachrichtigungen, {{count}} ungelesen",
+    "markAllRead": "Alle gelesen",
+    "unread": "Ungelesen",
+    "empty": "Keine Benachrichtigungen.",
+    "loadMore": "Mehr laden",
+    "types": {
+      "friend_request": "Du hast eine Freundschaftsanfrage erhalten.",
+      "shared_account_invite": "Du wurdest zu einem Gemeinschaftskonto eingeladen.",
+      "shared_transaction_created": "Es gibt eine neue Transaktion, die dich betrifft.",
+      "settlement_calculated": "Ein Ausgleich wurde berechnet.",
+      "payment_marked_paid": "Eine Zahlung wurde als bezahlt markiert.",
+      "payment_confirmed": "Eine Zahlung wurde bestätigt.",
+      "unknown": "Neue Benachrichtigung"
+    }
+  },
   "placeholder": {
     "comingSoon": "Dieser Bereich folgt bald."
   },
@@ -38,9 +57,6 @@
   },
   "errors": {
     "generic": "Etwas ist schiefgelaufen. Bitte später erneut versuchen."
-  },
-  "notifications": {
-    "label": "Benachrichtigungen"
   },
   "identity": {
     "login": {
@@ -114,5 +130,46 @@
     "create": "„{{name}}“ anlegen",
     "createError": "Kategorie konnte nicht angelegt werden. Bitte erneut versuchen.",
     "searchError": "Kategorien konnten nicht geladen werden. Bitte erneut versuchen."
+  },
+  "settings": {
+    "language": "Sprache",
+    "save": "Speichern",
+    "saved": "Einstellungen gespeichert.",
+    "saveFailed": "Einstellungen konnten nicht gespeichert werden. Bitte erneut versuchen.",
+    "loadFailed": "Einstellungen konnten nicht geladen werden.",
+    "paypal": {
+      "label": "PayPal.me-Name",
+      "hint": "Optional. Nur Buchstaben und Ziffern, bis zu 20. Leer lassen entfernt den Namen.",
+      "preview": "Link: {{link}}",
+      "invalid": "1 bis 20 Buchstaben oder Ziffern verwenden."
+  "sharedAccounts": {
+    "list": {
+      "error": "Gemeinschaftskonten konnten nicht geladen werden.",
+      "empty": "Noch keine Gemeinschaftskonten."
+    },
+    "create": {
+      "open": "Gemeinschaftskonto erstellen",
+      "title": "Neues Gemeinschaftskonto",
+      "description": "Vergib einen Namen und wähle Freunde aus.",
+      "name": "Name",
+      "friends": "Freunde",
+      "submit": "Erstellen",
+      "nameRequired": "Gib einen Namen ein.",
+      "nameTooLong": "Der Name ist zu lang (max. 50 Zeichen).",
+      "membersRequired": "Wähle mindestens einen Freund aus.",
+      "noFriends": "Du hast noch keine Freunde. Füge zuerst Freunde hinzu.",
+      "friendsError": "Freunde konnten nicht geladen werden."
+    },
+    "detail": {
+      "members": "Mitglieder",
+      "notFound": "Gemeinschaftskonto nicht gefunden.",
+      "error": "Gemeinschaftskonto konnte nicht geladen werden.",
+      "back": "Zurück zu Gemeinschaftskonten"
+    },
+    "tabs": {
+      "transactions": "Buchungen",
+      "balances": "Salden",
+      "settings": "Einstellungen"
+    }
   }
 }

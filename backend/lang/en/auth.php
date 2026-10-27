@@ -7,6 +7,14 @@ return [
     'two_factor_invalid' => 'The code is invalid or expired.',
     'two_factor_already_enabled' => 'Two-factor authentication is already enabled.',
     'two_factor_locked' => 'Too many wrong codes. Try again later.',
+    'two_factor_email_unverified' => 'Verify your email address before you use it for two-factor codes.',
+    'two_factor_mail' => [
+        'subject' => 'Your Geldos login code',
+        'greeting' => 'Hello :username,',
+        'intro' => 'Your login code is:',
+        'expiry' => 'The code is valid for :minutes minutes and works once.',
+        'outro' => 'If you did not try to log in, change your password now.',
+    ],
     'reset_link_sent' => 'If an account with this email exists, a reset link is on its way.',
     'reset_failed' => 'This password reset link is invalid or has expired.',
     'reset_mail' => [

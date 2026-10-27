@@ -6,6 +6,9 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 port="${E2E_PORT:-8100}"
 db="storage/e2e-${port}.sqlite"
+# Throwaway Mailpit per port: SMTP on port+2000, web/API on port+1000 (the specs read mails from its API).
+mail_ui_port=$((port + 1000))
+mail_smtp_port=$((port + 2000))
 
 rm -f "$root/backend/$db"
 touch "$root/backend/$db"
@@ -17,20 +20,38 @@ envs=(
     DB_CONNECTION=sqlite
     SESSION_DRIVER=file
     CACHE_STORE=array
-    QUEUE_CONNECTION=sync
-    MAIL_MAILER=array
+    QUEUE_CONNECTION=database
+    MAIL_MAILER=smtp
+    "MAIL_PORT=${mail_smtp_port}"
     PHP_CLI_SERVER_WORKERS=4
     "SANCTUM_STATEFUL_DOMAINS=localhost:${port},127.0.0.1:${port}"
 )
 
+docker rm -f "geldos-mailpit-${port}" >/dev/null 2>&1 || true
+docker run -d --rm --name "geldos-mailpit-${port}" \
+    -p "127.0.0.1:${mail_ui_port}:8025" -p "127.0.0.1:${mail_smtp_port}:1025" \
+    -e MP_SMTP_DISABLE_RDNS=true axllent/mailpit:v1.31.6 >/dev/null
+
+# Do not serve before Mailpit answers, so the first mail never races its startup.
+for _ in $(seq 1 60); do
+    curl -sf -m 1 -o /dev/null "http://127.0.0.1:${mail_ui_port}/api/v1/info" && break
+    sleep 0.5
+done
+curl -sf -m 1 -o /dev/null "http://127.0.0.1:${mail_ui_port}/api/v1/info" || { echo "Mailpit did not start" >&2; exit 1; }
+
 if [[ "${GELDOS_PHP:-docker}" == "native" ]]; then
+    envs+=(MAIL_HOST=127.0.0.1)
     cd "$root/backend"
     export "${envs[@]}" "DB_DATABASE=$root/backend/$db"
     php artisan migrate --force --no-interaction >/dev/null
-    exec php artisan serve --host=127.0.0.1 --port="$port" --no-reload
+    # Mail is queued (VerifyEmailNotification), so a registration never waits on SMTP.
+    php artisan queue:work --sleep=1 --tries=1 >/dev/null 2>&1 &
+    trap 'kill $! 2>/dev/null || true' EXIT
+    php artisan serve --host=127.0.0.1 --port="$port" --no-reload
 fi
 
-docker_env=(-e "DB_DATABASE=/app/backend/$db")
+envs+=(MAIL_HOST=host.docker.internal)
+docker_env=(--add-host host.docker.internal:host-gateway -e "DB_DATABASE=/app/backend/$db")
 for pair in "${envs[@]}"; do
     docker_env+=(-e "$pair")
 done
@@ -40,4 +61,4 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$root:/app" -w /app/backend "${do
 
 exec docker run --rm --init --name "geldos-e2e-${port}" -p "${port}:8000" \
     --user "$(id -u):$(id -g)" -v "$root:/app" -w /app/backend "${docker_env[@]}" \
-    geldos-php:8.5 php artisan serve --host=0.0.0.0 --port=8000 --no-reload
+    geldos-php:8.5 sh -c 'php artisan queue:work --sleep=1 --tries=1 >/dev/null 2>&1 & exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload'

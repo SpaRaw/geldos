@@ -7,4 +7,5 @@ return [
     'already_member' => 'This user is already a member.',
     'split_sum_mismatch' => 'The split does not add up to the total amount or to 100 %.',
     'split_invalid' => 'The split is not valid.',
+    'target_account_unavailable' => 'The target account must be one of your active accounts.',
 ];
