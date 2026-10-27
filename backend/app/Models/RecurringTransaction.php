@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable $start_on
  * @property CarbonImmutable|null $end_on
  * @property-read User $user
+ * @property-read Account $account
  * @property-read Category $category
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at

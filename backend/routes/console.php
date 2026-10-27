@@ -12,3 +12,6 @@ Schedule::command('deploy:migrate')
 
 // Shared hosting has no permanent worker: drain the database queue every minute.
 Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping(2);
+
+// Shortly after Berlin midnight, so a new day's occurrences are booked on that day (TRA-05).
+Schedule::command('ledger:generate-recurring')->dailyAt('00:05')->timezone('Europe/Berlin')->withoutOverlapping(60);
