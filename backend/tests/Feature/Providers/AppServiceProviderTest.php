@@ -55,26 +55,21 @@ final class AppServiceProviderTest extends TestCase
 
     public function test_the_login_limiter_allows_five_attempts_per_minute_per_lowercase_unknown_email_and_ip(): void
     {
-        $limiter = $this->app->make(RateLimiter::class)->limiter('login');
-        self::assertNotNull($limiter);
+        [$account, $ip] = $this->loginLimits(['email' => 'Ada@Example.TEST']);
 
-        $limit = $limiter($this->loginRequest(['email' => 'Ada@Example.TEST']));
-
-        self::assertInstanceOf(Limit::class, $limit);
-        self::assertSame(5, $limit->maxAttempts);
-        self::assertSame(60, $limit->decaySeconds);
-        self::assertSame('email:ada@example.test|203.0.113.7', $limit->key);
+        self::assertSame(5, $account->maxAttempts);
+        self::assertSame(60, $account->decaySeconds);
+        self::assertSame('email:ada@example.test|203.0.113.7', $account->key);
+        self::assertSame(20, $ip->maxAttempts);
+        self::assertSame(60, $ip->decaySeconds);
+        self::assertSame('ip:203.0.113.7', $ip->key);
     }
 
     public function test_the_login_limiter_keys_a_known_email_by_the_user_id(): void
     {
         $user = User::factory()->createOne(['email' => 'ada@example.test']);
-        $limiter = $this->app->make(RateLimiter::class)->limiter('login');
-        self::assertNotNull($limiter);
+        $limit = $this->loginLimits(['email' => 'Ada@Example.TEST'])[0];
 
-        $limit = $limiter($this->loginRequest(['email' => 'Ada@Example.TEST']));
-
-        self::assertInstanceOf(Limit::class, $limit);
         self::assertSame("user:{$user->id}|203.0.113.7", $limit->key);
     }
 
@@ -90,12 +85,8 @@ final class AppServiceProviderTest extends TestCase
 
     public function test_the_login_limiter_tolerates_non_string_emails(): void
     {
-        $limiter = $this->app->make(RateLimiter::class)->limiter('login');
-        self::assertNotNull($limiter);
+        $limit = $this->loginLimits(['email' => ['ada@example.test']])[0];
 
-        $limit = $limiter($this->loginRequest(['email' => ['ada@example.test']]));
-
-        self::assertInstanceOf(Limit::class, $limit);
         self::assertSame('email:|203.0.113.7', $limit->key);
     }
 
@@ -137,5 +128,25 @@ final class AppServiceProviderTest extends TestCase
     private function loginRequest(array $payload): Request
     {
         return Request::create('/api/v1/auth/login', 'POST', $payload, server: ['REMOTE_ADDR' => '203.0.113.7']);
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     *
+     * @return array{Limit, Limit}
+     */
+    private function loginLimits(array $input): array
+    {
+        $limiter = $this->app->make(RateLimiter::class)->limiter('login');
+        self::assertNotNull($limiter);
+
+        $limits = $limiter($this->loginRequest($input));
+        self::assertIsArray($limits);
+        self::assertArrayHasKey(0, $limits);
+        self::assertArrayHasKey(1, $limits);
+        self::assertInstanceOf(Limit::class, $limits[0]);
+        self::assertInstanceOf(Limit::class, $limits[1]);
+
+        return [$limits[0], $limits[1]];
     }
 }

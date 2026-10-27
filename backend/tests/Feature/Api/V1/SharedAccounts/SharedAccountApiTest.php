@@ -19,9 +19,11 @@ use App\Http\Resources\Api\V1\SharedAccounts\SharedAccountResource;
 use App\Models\Friendship;
 use App\Models\SharedAccount;
 use App\Models\User;
+use App\Notifications\SharedAccountInvite;
 use App\Policies\SharedAccountPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
 
@@ -37,6 +39,7 @@ use Tests\TestCase;
 #[CoversClass(UpdateSharedAccountRequest::class)]
 #[CoversClass(SharedAccountResource::class)]
 #[CoversClass(SharedAccountPolicy::class)]
+#[CoversClass(SharedAccountInvite::class)]
 #[CoversClass(SharedAccount::class)]
 final class SharedAccountApiTest extends TestCase
 {
@@ -73,6 +76,50 @@ final class SharedAccountApiTest extends TestCase
             SharedAccount::query()->firstOrFail()->members()->pluck('users.id')->all(),
         );
         $this->assertDatabaseHas('shared_account_members', ['user_id' => $creator->id, 'target_account_id' => null]);
+    }
+
+    public function test_create_notifies_each_added_member_but_not_the_actor(): void
+    {
+        Notification::fake();
+        $creator = User::factory()->createOne();
+        $first = $this->friendOf($creator);
+        $second = $this->friendOf($creator);
+
+        $this->actingAs($creator)->postJson('/api/v1/shared-accounts', [
+            'name' => 'Flat',
+            'member_ids' => [$first->id, $second->id],
+        ])->assertCreated();
+
+        $shared = SharedAccount::query()->firstOrFail();
+
+        foreach ([$first, $second] as $member) {
+            Notification::assertSentTo(
+                $member,
+                SharedAccountInvite::class,
+                static fn(SharedAccountInvite $n): bool => $n->type() === 'shared_account_invite'
+                    && $n->toArray($member) === [
+                        'shared_account_id' => $shared->id,
+                        'name' => 'Flat',
+                        'by' => $creator->username,
+                    ],
+            );
+        }
+        Notification::assertNotSentTo($creator, SharedAccountInvite::class);
+        Notification::assertCount(2);
+    }
+
+    public function test_invalid_create_sends_no_invites(): void
+    {
+        Notification::fake();
+        $creator = User::factory()->createOne();
+        $stranger = User::factory()->createOne();
+
+        $this->actingAs($creator)->postJson('/api/v1/shared-accounts', [
+            'name' => 'Flat',
+            'member_ids' => [$stranger->id],
+        ])->assertUnprocessable();
+
+        Notification::assertNothingSent();
     }
 
     public function test_a_non_friend_cannot_be_invited(): void

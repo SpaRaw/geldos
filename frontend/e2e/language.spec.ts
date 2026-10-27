@@ -43,4 +43,17 @@ test.describe("language switch", () => {
       switcher(page).getByRole("button", { name: "English" }),
     ).toHaveAttribute("aria-pressed", "true");
   });
+
+  test("sets the page title per route and follows the language", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page).toHaveTitle("Übersicht · Geldos");
+
+    await page.goto("/settings");
+    await expect(page).toHaveTitle("Einstellungen · Geldos");
+
+    await switcher(page).getByRole("button", { name: "English" }).click();
+    await expect(page).toHaveTitle("Settings · Geldos");
+  });
 });
