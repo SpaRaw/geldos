@@ -25,10 +25,26 @@ export const routes: RouteObject[] = [
       {
         element: <AuthLayout />,
         children: [
-          { path: "login", element: <LoginPage /> },
-          { path: "register", element: <RegisterPage /> },
-          { path: "forgot-password", element: <ForgotPasswordPage /> },
-          { path: "reset-password", element: <ResetPasswordPage /> },
+          {
+            path: "login",
+            handle: { placeholderHeight: "h-120" },
+            element: <LoginPage />,
+          },
+          {
+            path: "register",
+            handle: { placeholderHeight: "h-138" },
+            element: <RegisterPage />,
+          },
+          {
+            path: "forgot-password",
+            handle: { placeholderHeight: "h-89" },
+            element: <ForgotPasswordPage />,
+          },
+          {
+            path: "reset-password",
+            handle: { placeholderHeight: "h-105" },
+            element: <ResetPasswordPage />,
+          },
         ],
       },
     ],

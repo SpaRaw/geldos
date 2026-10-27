@@ -18,7 +18,12 @@ async function holdSessionCheck(page: Page): Promise<() => void> {
 test.describe("auth page loading placeholder", () => {
   test.use({ viewport: { width: 320, height: 800 } });
 
-  for (const path of ["/login", "/register"]) {
+  for (const path of [
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password?token=abc&email=a%40b.de",
+  ]) {
     test(`${path} placeholder is as high as the card (no layout shift)`, async ({
       page,
     }) => {
@@ -33,7 +38,6 @@ test.describe("auth page loading placeholder", () => {
       const cardLocator = page.locator('[data-slot="card"]');
       await expect(cardLocator).toBeVisible();
       const card = await cardLocator.boundingBox();
-
       expect(before).not.toBeNull();
       expect(card).not.toBeNull();
       expect(

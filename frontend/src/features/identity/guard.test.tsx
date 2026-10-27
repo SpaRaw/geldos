@@ -128,6 +128,16 @@ describe("loading placeholders", () => {
     );
   });
 
+  it.each([
+    ["/forgot-password", "h-89"],
+    ["/reset-password?token=abc&email=a%40b.de", "h-105"],
+  ])("match the card height on %s", async (path, height) => {
+    server.use(http.get("/api/v1/user", async () => delay("infinite")));
+    renderRoute(path);
+
+    expect(await screen.findByRole("status")).toHaveClass(height);
+  });
+
   it("RequireAuth placeholder honours reduced motion", async () => {
     server.use(http.get("/api/v1/user", async () => delay("infinite")));
     renderRoute("/accounts");
