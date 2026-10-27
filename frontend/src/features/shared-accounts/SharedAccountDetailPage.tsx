@@ -11,6 +11,26 @@ import { useSharedAccount } from "@/features/shared-accounts/queries";
 const NOT_FOUND = 404;
 const tabs = ["transactions", "balances", "settings"] as const;
 
+/** Same box heights as the loaded shell (title, members, tab list, panel line), so nothing shifts. */
+function DetailSkeleton(): JSX.Element {
+  return (
+    <section
+      data-testid="shared-account-skeleton"
+      className="flex flex-col gap-4"
+    >
+      <div className="flex flex-col">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="mt-2 h-5 w-24" />
+        <Skeleton className="h-[30px] w-40" />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-5 w-56" />
+      </div>
+    </section>
+  );
+}
+
 /** Detail shell: members plus tab slots that later tickets fill. */
 export function SharedAccountDetailPage(): JSX.Element {
   const { t } = useTranslation();
@@ -19,7 +39,7 @@ export function SharedAccountDetailPage(): JSX.Element {
   const account = useSharedAccount(id);
 
   if (account.isPending) {
-    return <Skeleton className="h-24 w-full" />;
+    return <DetailSkeleton />;
   }
 
   if (account.isError) {

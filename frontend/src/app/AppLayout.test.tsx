@@ -1,8 +1,10 @@
+import { http, HttpResponse } from "msw";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { navItems } from "@/app/nav";
 import { i18n } from "@/i18n";
+import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
 
 const destinations = [
@@ -19,6 +21,15 @@ const linkSummaries = destinations.map(({ label, to }) => ({
 }));
 
 describe("app shell navigation", () => {
+  beforeEach(() => {
+    // `/shared` loads its list from the API.
+    server.use(
+      http.get("/api/v1/shared-accounts", () =>
+        HttpResponse.json({ data: [] }),
+      ),
+    );
+  });
+
   it("is configured from one list of five destinations", () => {
     expect(navItems.map((item) => item.to)).toStrictEqual(
       destinations.map((destination) => destination.to),

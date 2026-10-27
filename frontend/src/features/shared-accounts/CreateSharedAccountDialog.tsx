@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus } from "lucide-react";
+import { LoaderCircle, Plus } from "lucide-react";
 import { useState, type JSX } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -81,7 +81,15 @@ export function CreateSharedAccountDialog(): JSX.Element {
                 type="submit"
                 className="h-11"
                 disabled={create.isPending}
+                aria-busy={create.isPending}
               >
+                {create.isPending ? (
+                  <LoaderCircle
+                    aria-hidden="true"
+                    className="animate-spin motion-reduce:animate-none"
+                    data-testid="button-spinner"
+                  />
+                ) : null}
                 {t("sharedAccounts.create.submit")}
               </Button>
             </DialogFooter>

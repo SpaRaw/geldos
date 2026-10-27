@@ -14,7 +14,7 @@ function ListSkeleton(): JSX.Element {
   return (
     <div data-testid="shared-accounts-skeleton" className="flex flex-col gap-2">
       {SKELETON_ROWS.map((row) => (
-        <Skeleton key={row} className="h-16 w-full" />
+        <Skeleton key={row} className="h-16 w-full rounded-lg" />
       ))}
     </div>
   );
@@ -60,7 +60,7 @@ export function SharedAccountsPage(): JSX.Element {
             <li key={account.id}>
               <Link
                 to={`/shared/${String(account.id)}`}
-                className="flex min-h-14 items-center justify-between gap-2 rounded-lg border bg-card px-4 py-2"
+                className="flex min-h-16 items-center justify-between gap-2 rounded-lg border bg-card px-4 py-2"
               >
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate font-medium">{account.name}</span>

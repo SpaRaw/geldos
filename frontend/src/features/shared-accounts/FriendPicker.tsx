@@ -17,7 +17,7 @@ interface FriendPickerProps {
 /** Multi-select of the user's friends (only friends can be invited). */
 function FriendPicker({ value, onChange }: FriendPickerProps): JSX.Element {
   const { t } = useTranslation();
-  const friends = useInvitableFriends(true);
+  const friends = useInvitableFriends();
 
   if (friends.isPending) {
     return <Skeleton className="h-11 w-full" />;

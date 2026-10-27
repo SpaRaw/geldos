@@ -140,6 +140,37 @@ describe("create shared account", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("shows a busy submit button while saving", async () => {
+    mockList([]);
+    server.use(
+      http.post("/api/v1/shared-accounts", async () => {
+        await delay("infinite");
+
+        return HttpResponse.json({ data: trip }, { status: 201 });
+      }),
+    );
+    renderRoute("/shared");
+
+    await openDialog();
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Urlaub");
+    await userEvent.click(await within(dialog).findByLabelText("ben"));
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Erstellen" }),
+    );
+
+    const submit = await within(dialog).findByRole("button", {
+      name: "Erstellen",
+    });
+
+    await waitFor(() => {
+      expect(submit).toHaveAttribute("aria-busy", "true");
+    });
+
+    expect(submit).toBeDisabled();
+    expect(within(submit).getByTestId("button-spinner")).toBeInTheDocument();
+  });
+
   it("blocks submit without a friend", async () => {
     mockList([]);
     let posted = false;

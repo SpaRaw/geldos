@@ -36,13 +36,10 @@ export function useSharedAccount(id: number): UseQueryResult<SharedAccount> {
   });
 }
 
-export function useInvitableFriends(
-  enabled: boolean,
-): UseQueryResult<readonly Member[]> {
+export function useInvitableFriends(): UseQueryResult<readonly Member[]> {
   return useQuery({
     queryKey: friendsKey,
     queryFn: listInvitableFriends,
-    enabled,
   });
 }
 
