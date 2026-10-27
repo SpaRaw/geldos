@@ -53,7 +53,9 @@ final class InviteSharedAccountMemberApiTest extends TestCase
             ->assertJsonPath('data.id', $shared->id)
             ->assertJsonPath('data.name', 'Shared')
             ->assertJsonCount(3, 'data.members')
+            ->assertJsonPath('data.settlement_mode', 'manual')
             ->assertJsonFragment(['id' => $friend->id, 'username' => $friend->username])
+            ->assertJsonFragment(['id' => $inviter->id, 'username' => $inviter->username])
             ->assertJsonMissingPath('data.members.0.email');
 
         $this->assertDatabaseHas('shared_account_members', [
