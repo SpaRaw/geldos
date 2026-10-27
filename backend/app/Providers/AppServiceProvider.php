@@ -26,6 +26,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use LogicException;
 use Override;
+use RuntimeException;
 
 final class AppServiceProvider extends ServiceProvider
 {
@@ -71,6 +72,8 @@ final class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->guardProductionSession();
+
         Date::use(CarbonImmutable::class);
         Model::shouldBeStrict(! $this->app->isProduction());
         Password::defaults(static fn(): Password => Password::min(10));
@@ -89,6 +92,26 @@ final class AppServiceProvider extends ServiceProvider
             static fn(Request $request): Limit => $app->make(LoginRateLimit::class)->limit($request),
         );
         RateLimiter::for('categories', self::categoryLimits(...));
+    }
+
+    /**
+     * Production must not start with an insecure session cookie. docs/deploy.md lists the values.
+     */
+    private function guardProductionSession(): void
+    {
+        if (! $this->app->isProduction()) {
+            return;
+        }
+
+        $config = $this->app->make(Config::class);
+
+        foreach (['session.secure', 'session.encrypt'] as $key) {
+            if ($config->get($key) !== true) {
+                throw new RuntimeException(
+                    "Insecure production config: {$key} must be true. Set SESSION_SECURE_COOKIE=true and SESSION_ENCRYPT=true (see docs/deploy.md).",
+                );
+            }
+        }
     }
 
     /**
