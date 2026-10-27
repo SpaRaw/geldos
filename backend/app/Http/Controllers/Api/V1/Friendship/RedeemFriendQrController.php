@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Friendship;
 
 use App\Actions\Friendship\RedeemFriendQrAction;
 use App\Domain\Friendship\Exceptions\AlreadyFriends;
+use App\Domain\Friendship\Exceptions\FriendRequestPending;
 use App\Domain\Friendship\Exceptions\InvalidFriendQrCode;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
 use App\Domain\Friendship\FriendQrCode;
@@ -24,6 +25,7 @@ final readonly class RedeemFriendQrController
      * @throws InvalidFriendQrCode
      * @throws OwnFriendLink
      * @throws AlreadyFriends
+     * @throws FriendRequestPending
      */
     public function __invoke(RedeemFriendQrRequest $request, #[CurrentUser] User $user): JsonResponse
     {
