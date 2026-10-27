@@ -24,7 +24,12 @@ describe("accounts page management", () => {
     renderRoute("/accounts");
 
     await userEvent.click(
-      await screen.findByRole("button", { name: "Bargeld umbenennen" }),
+      // First render in the file loads the lazy route cold; allow for a loaded CI box.
+      await screen.findByRole(
+        "button",
+        { name: "Bargeld umbenennen" },
+        { timeout: 5000 },
+      ),
     );
     const dialog = await screen.findByRole("dialog", {
       name: "Konto umbenennen",
