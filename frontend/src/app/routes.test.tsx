@@ -5,7 +5,7 @@ import { navItems } from "@/app/nav";
 import { i18n } from "@/i18n";
 import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
-import { mockSession } from "@/test/session";
+import { mockSession, mockSettings } from "@/test/session";
 
 describe("app routes", () => {
   beforeEach(() => {
@@ -101,7 +101,18 @@ describe("document title", () => {
   });
 
   it("updates the title and html lang when the language switches", async () => {
+    mockSettings();
+    // The layout applies the server locale once settings load; switch only after that.
+    const settingsLoaded = new Promise<void>((resolve) => {
+      server.events.on("response:mocked", ({ request }) => {
+        if (new URL(request.url).pathname === "/api/v1/settings") {
+          resolve();
+        }
+      });
+    });
     renderRoute("/accounts");
+    await act(async () => settingsLoaded);
+    server.events.removeAllListeners("response:mocked");
     await waitFor(() => {
       expect(document.title).toBe("Konten · Geldos");
     });
