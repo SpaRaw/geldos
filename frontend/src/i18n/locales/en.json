@@ -128,22 +128,26 @@
     "create": {
       "open": "Add account",
       "title": "Add account",
-      "submit": "Create"
+      "submit": "Create",
+      "success": "Account created."
     },
     "rename": {
       "action": "Rename {{name}}",
       "title": "Rename account",
-      "submit": "Save"
+      "submit": "Save",
+      "success": "Account renamed."
     },
     "archive": {
       "action": "Archive {{name}}",
       "title": "Archive account?",
       "description": "\"{{name}}\" disappears from the list. You can restore it later.",
       "submit": "Archive",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "success": "Account archived."
     },
     "unarchive": {
-      "action": "Restore {{name}}"
+      "action": "Restore {{name}}",
+      "success": "Account restored."
     },
     "fields": {
       "name": "Name",

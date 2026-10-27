@@ -1,6 +1,7 @@
 import { useEffect, useMemo, type JSX } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -80,6 +81,7 @@ function CreateAccountForm({
       await create.mutateAsync(
         cents === 0 ? { name } : { name, opening_balance_cents: cents },
       );
+      toast.success(t("accounts.create.success"));
       onDone();
     } catch (error) {
       handleSubmitError(error, form.setError, fields);

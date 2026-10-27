@@ -30,6 +30,7 @@ export function ArchiveAccountDialog({
   const confirm = async (target: Account): Promise<void> => {
     try {
       await archive.mutateAsync(target.id);
+      toast.success(t("accounts.archive.success"));
       onClose();
     } catch {
       toast.error(t("errors.generic"));

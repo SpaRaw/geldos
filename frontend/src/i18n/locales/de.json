@@ -128,22 +128,26 @@
     "create": {
       "open": "Konto anlegen",
       "title": "Konto anlegen",
-      "submit": "Anlegen"
+      "submit": "Anlegen",
+      "success": "Konto angelegt."
     },
     "rename": {
       "action": "{{name}} umbenennen",
       "title": "Konto umbenennen",
-      "submit": "Speichern"
+      "submit": "Speichern",
+      "success": "Konto umbenannt."
     },
     "archive": {
       "action": "{{name}} archivieren",
       "title": "Konto archivieren?",
       "description": "„{{name}}“ verschwindet aus der Liste. Du kannst es später wiederherstellen.",
       "submit": "Archivieren",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "success": "Konto archiviert."
     },
     "unarchive": {
-      "action": "{{name}} wiederherstellen"
+      "action": "{{name}} wiederherstellen",
+      "success": "Konto wiederhergestellt."
     },
     "fields": {
       "name": "Name",

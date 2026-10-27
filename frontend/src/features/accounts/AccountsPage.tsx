@@ -72,6 +72,7 @@ export function AccountsPage(): JSX.Element {
 
   const restore = (account: Account): void => {
     unarchive.mutate(account.id, {
+      onSuccess: () => toast.success(t("accounts.unarchive.success")),
       onError: () => toast.error(t("errors.generic")),
     });
   };

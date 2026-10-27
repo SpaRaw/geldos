@@ -46,6 +46,7 @@ describe("accounts page management", () => {
 
     expect(await screen.findByText("Portemonnaie")).toBeInTheDocument();
     expect(body).toStrictEqual({ name: "Portemonnaie" });
+    expect(await screen.findByText("Konto umbenannt.")).toBeVisible();
   });
 
   it("archives after confirmation and keeps the list when cancelled", async () => {
@@ -91,6 +92,7 @@ describe("accounts page management", () => {
     });
 
     expect(archived).toBe(1);
+    expect(await screen.findByText("Konto archiviert.")).toBeVisible();
   });
 
   it("offers no archive action on the main account", async () => {
@@ -143,6 +145,8 @@ describe("accounts page management", () => {
     await waitFor(() => {
       expect(unarchived).toBe(1);
     });
+
+    expect(await screen.findByText("Konto wiederhergestellt.")).toBeVisible();
   });
 
   it("toasts when archiving fails and keeps the account", async () => {

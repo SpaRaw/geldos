@@ -166,6 +166,7 @@ describe("accounts page", () => {
       opening_balance_cents: -12050,
     });
     expect(screen.queryByRole("dialog")).toBeNull();
+    expect(await screen.findByText("Konto angelegt.")).toBeVisible();
   });
 
   it("omits an empty opening balance", async () => {

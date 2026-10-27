@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { JSX } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -59,6 +60,7 @@ function RenameAccountForm({
   const onSubmit = async (values: RenameAccountValues): Promise<void> => {
     try {
       await rename.mutateAsync({ id: account.id, name: values.name });
+      toast.success(t("accounts.rename.success"));
       onDone();
     } catch (error) {
       handleSubmitError(error, form.setError, ["name"]);
