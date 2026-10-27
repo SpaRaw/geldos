@@ -64,6 +64,7 @@ use App\Http\Controllers\Api\V1\SharedAccounts\InviteSharedAccountMemberControll
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedAccountsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedTransactionsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\SetTargetAccountController;
+use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountBalancesController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\UpdateSharedAccountController;
 use App\Http\RateLimiting\LoginRateLimit;
@@ -219,6 +220,10 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->can('update', 'sharedAccount')
                 ->name('shared-accounts.membership.update');
 
+            Route::get('/shared-accounts/{sharedAccount}/balances', ShowSharedAccountBalancesController::class)
+                ->whereNumber('sharedAccount')
+                ->can('view', 'sharedAccount')
+                ->name('shared-accounts.balances.show');
             Route::get('/shared-accounts/{sharedAccount}/transactions', ListSharedTransactionsController::class)
                 ->whereNumber('sharedAccount')
                 ->can('view', 'sharedAccount')
