@@ -181,6 +181,74 @@ final class LoginRateLimitTest extends TestCase
         $this->failedLogin($user->email)->assertUnprocessable();
     }
 
+    public function test_the_twenty_first_login_from_one_ip_is_throttled_whatever_the_email(): void
+    {
+        for ($attempt = 0; $attempt < 20; ++$attempt) {
+            $this->failedLogin("spray{$attempt}@example.test")->assertUnprocessable();
+        }
+
+        $throttled = $this->failedLogin('spray20@example.test');
+
+        $throttled->assertTooManyRequests()->assertHeader('Retry-After');
+        self::assertGreaterThan(0, (int) $throttled->headers->get('Retry-After'));
+    }
+
+    public function test_the_ip_limit_does_not_throttle_another_ip(): void
+    {
+        for ($attempt = 0; $attempt < 20; ++$attempt) {
+            $this->failedLogin("spray{$attempt}@example.test")->assertUnprocessable();
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.7']);
+
+        $this->failedLogin('spray0@example.test')->assertUnprocessable();
+    }
+
+    public function test_a_successful_login_does_not_reset_the_ip_counter(): void
+    {
+        $user = $this->userWithPassword();
+
+        for ($attempt = 0; $attempt < 19; ++$attempt) {
+            $this->failedLogin("spray{$attempt}@example.test")->assertUnprocessable();
+        }
+
+        $this->successfulLogin($user)->assertNoContent();
+
+        $this->failedLogin('spray-after@example.test')->assertTooManyRequests();
+    }
+
+    /**
+     * The account bucket already answers 429 for an existing account (#99). Those answers must still count
+     * against the IP, so probing many accounts with six requests each is capped.
+     */
+    public function test_throttled_requests_count_against_the_ip_limit(): void
+    {
+        $users = User::factory()->count(4)->create();
+
+        foreach ($users as $user) {
+            $this->failedLoginsFor($user->email, 5);
+        }
+
+        // 20 requests so far; the 21st is refused by the ip limit even for a fresh account.
+        $fresh = $this->userWithPassword();
+
+        $this->successfulLogin($fresh)->assertTooManyRequests();
+        $this->assertGuest();
+    }
+
+    public function test_throttled_requests_alone_exhaust_the_ip_limit(): void
+    {
+        $user = $this->userWithPassword();
+        $this->failedLoginsFor($user->email, 5);
+
+        // 15 more requests are answered by the account bucket; they still use up the ip bucket.
+        for ($attempt = 0; $attempt < 15; ++$attempt) {
+            $this->failedLogin($user->email)->assertTooManyRequests();
+        }
+
+        $this->failedLogin('other@example.test')->assertTooManyRequests();
+    }
+
     public function test_malformed_input_counts_against_a_shared_bucket_instead_of_erroring(): void
     {
         for ($attempt = 0; $attempt < 5; ++$attempt) {

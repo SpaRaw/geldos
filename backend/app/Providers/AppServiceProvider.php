@@ -89,7 +89,7 @@ final class AppServiceProvider extends ServiceProvider
         $app = $this->app;
         RateLimiter::for(
             LoginRateLimit::NAME,
-            static fn(Request $request): Limit => $app->make(LoginRateLimit::class)->limit($request),
+            static fn(Request $request): array => $app->make(LoginRateLimit::class)->limit($request),
         );
         RateLimiter::for('categories', self::categoryLimits(...));
     }
