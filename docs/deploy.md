@@ -33,3 +33,9 @@ No HTTP route runs migrations. Instead:
 3. Within a minute the scheduler runs `deploy:migrate`: it deletes the flag, then runs `php artisan migrate --force`.
 
 Without the flag the command does nothing. The flag is deleted before the migration starts, so a failing migration does not retry every minute; read `backend/storage/logs/deploy-migrate.log` (output of every `deploy:migrate` run) and upload a new flag after fixing it.
+
+## Rotating APP_KEY
+
+1. Move the old key to `APP_PREVIOUS_KEYS` (comma separated) and set the new `APP_KEY`. Encrypted values (friend tokens, 2FA secrets) keep decrypting.
+2. Friend link lookup hashes are derived from `APP_KEY`, so they are stale after the swap. Each hash heals itself the next time its owner opens the friend page (`GET /api/v1/friend-link`). Until then that user's shared link and QR code return 404. There is no dual lookup: old-key hashes never resolve.
+3. Signed QR codes made under the old key are invalid. Users show a fresh QR code.
