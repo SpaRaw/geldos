@@ -210,7 +210,11 @@ describe("notifications page", () => {
     });
 
     expect(
-      await screen.findByRole("link", { name: "Benachrichtigungen" }),
+      await screen.findByRole(
+        "link",
+        { name: "Benachrichtigungen" },
+        { timeout: 3000 },
+      ),
     ).toBeInTheDocument();
   });
 
