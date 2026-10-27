@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 
 import { cash, main, mockList, old } from "@/test/accounts";
 import { server } from "@/test/msw-server";
@@ -166,5 +166,65 @@ describe("accounts page management", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("Bargeld")).toBeInTheDocument();
+  });
+
+  it("marks the rename button busy while saving", async () => {
+    csrfOk();
+    mockList([main, cash]);
+    server.use(
+      http.patch("/api/v1/accounts/2", async () => {
+        await delay("infinite");
+
+        return HttpResponse.json({});
+      }),
+    );
+    renderRoute("/accounts");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Bargeld umbenennen" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Konto umbenennen",
+    });
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Speichern" }),
+    );
+
+    const submit = within(dialog).getByRole("button", { name: "Speichern" });
+    await waitFor(() => {
+      expect(submit).toHaveAttribute("aria-busy", "true");
+    });
+
+    expect(submit).toBeDisabled();
+    expect(within(submit).getByTestId("button-spinner")).toBeInTheDocument();
+  });
+
+  it("marks the archive button busy while archiving", async () => {
+    csrfOk();
+    mockList([main, cash]);
+    server.use(
+      http.post("/api/v1/accounts/2/archive", async () => {
+        await delay("infinite");
+
+        return HttpResponse.json({});
+      }),
+    );
+    renderRoute("/accounts");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Bargeld archivieren" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Archivieren" }),
+    );
+
+    const confirm = within(dialog).getByRole("button", { name: "Archivieren" });
+    await waitFor(() => {
+      expect(confirm).toHaveAttribute("aria-busy", "true");
+    });
+
+    expect(confirm).toBeDisabled();
+    expect(within(confirm).getByTestId("button-spinner")).toBeInTheDocument();
   });
 });

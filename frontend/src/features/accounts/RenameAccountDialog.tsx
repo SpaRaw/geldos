@@ -4,7 +4,6 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -19,6 +18,7 @@ import {
   renameAccountSchema,
   type RenameAccountValues,
 } from "@/features/accounts/schemas";
+import { PendingButton } from "@/components/form/PendingButton";
 import { TextField } from "@/components/form/TextField";
 import { handleSubmitError } from "@/lib/forms/handleSubmitError";
 
@@ -85,13 +85,13 @@ function RenameAccountForm({
             autoComplete="off"
           />
           <DialogFooter>
-            <Button
+            <PendingButton
               type="submit"
               className="min-h-11"
-              disabled={form.formState.isSubmitting}
+              pending={form.formState.isSubmitting}
             >
               {t("accounts.rename.submit")}
-            </Button>
+            </PendingButton>
           </DialogFooter>
         </form>
       </Form>

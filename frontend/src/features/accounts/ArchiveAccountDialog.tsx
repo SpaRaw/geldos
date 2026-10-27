@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { PendingButton } from "@/components/form/PendingButton";
 import type { Account } from "@/features/accounts/api";
 import { useArchiveAccount } from "@/features/accounts/queries";
 
@@ -50,9 +51,10 @@ export function ArchiveAccountDialog({
           <Button variant="outline" className="min-h-11" onClick={onClose}>
             {t("accounts.archive.cancel")}
           </Button>
-          <Button
+          <PendingButton
             className="min-h-11"
-            disabled={account === null || archive.isPending}
+            disabled={account === null}
+            pending={archive.isPending}
             onClick={() => {
               if (account !== null) {
                 void confirm(account);
@@ -60,7 +62,7 @@ export function ArchiveAccountDialog({
             }}
           >
             {t("accounts.archive.submit")}
-          </Button>
+          </PendingButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

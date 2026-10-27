@@ -3,7 +3,6 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -18,6 +17,7 @@ import {
   createAccountSchema,
   type CreateAccountInputValues,
 } from "@/features/accounts/schemas";
+import { PendingButton } from "@/components/form/PendingButton";
 import { TextField } from "@/components/form/TextField";
 import { toSupportedLanguage } from "@/i18n";
 import { handleSubmitError } from "@/lib/forms/handleSubmitError";
@@ -112,13 +112,13 @@ function CreateAccountForm({
             description={t("accounts.fields.openingHint")}
           />
           <DialogFooter>
-            <Button
+            <PendingButton
               type="submit"
               className="min-h-11"
-              disabled={form.formState.isSubmitting}
+              pending={form.formState.isSubmitting}
             >
               {t("accounts.create.submit")}
-            </Button>
+            </PendingButton>
           </DialogFooter>
         </form>
       </Form>

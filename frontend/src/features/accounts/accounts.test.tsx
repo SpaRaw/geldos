@@ -169,6 +169,35 @@ describe("accounts page", () => {
     expect(await screen.findByText("Konto angelegt.")).toBeVisible();
   });
 
+  it("marks the create button busy while saving", async () => {
+    csrfOk();
+    mockList([main]);
+    server.use(
+      http.post("/api/v1/accounts", async () => {
+        await delay("infinite");
+
+        return HttpResponse.json({});
+      }),
+    );
+    renderRoute("/accounts");
+
+    const dialog = await openCreateDialog();
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Kredit");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Anlegen" }),
+    );
+
+    const submit = await within(dialog).findByRole("button", {
+      name: "Anlegen",
+    });
+    await waitFor(() => {
+      expect(submit).toHaveAttribute("aria-busy", "true");
+    });
+
+    expect(submit).toBeDisabled();
+    expect(within(submit).getByTestId("button-spinner")).toBeInTheDocument();
+  });
+
   it("omits an empty opening balance", async () => {
     csrfOk();
     mockList([main]);
