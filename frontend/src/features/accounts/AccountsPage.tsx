@@ -31,25 +31,32 @@ function AccountsTotal({
 }): JSX.Element {
   const { t, i18n } = useTranslation();
 
+  let value: JSX.Element | null = null;
+  if (pending) {
+    value = (
+      <Skeleton
+        data-testid="accounts-total-skeleton"
+        className="h-8 w-32 motion-reduce:animate-none"
+      />
+    );
+  } else if (accounts !== undefined) {
+    value = (
+      <strong
+        data-testid="accounts-total"
+        className="text-2xl font-semibold text-foreground tabular-nums"
+      >
+        {formatCents(
+          activeTotal(accounts),
+          toSupportedLanguage(i18n.resolvedLanguage),
+        )}
+      </strong>
+    );
+  }
+
   return (
     <div className="flex min-h-14 flex-col text-sm text-muted-foreground">
       <p>{t("accounts.total")}</p>
-      {pending ? (
-        <Skeleton
-          data-testid="accounts-total-skeleton"
-          className="h-8 w-32 motion-reduce:animate-none"
-        />
-      ) : accounts === undefined ? null : (
-        <strong
-          data-testid="accounts-total"
-          className="text-2xl font-semibold text-foreground tabular-nums"
-        >
-          {formatCents(
-            activeTotal(accounts),
-            toSupportedLanguage(i18n.resolvedLanguage),
-          )}
-        </strong>
-      )}
+      {value}
     </div>
   );
 }
