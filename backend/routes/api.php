@@ -67,7 +67,6 @@ use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedTransactionsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\SetTargetAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\UpdateSharedAccountController;
-use App\Http\Controllers\Api\V1\SharedAccounts\UpdateSharedTransactionController;
 use App\Http\RateLimiting\LoginRateLimit;
 use Illuminate\Support\Facades\Route;
 
@@ -229,14 +228,6 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereNumber('sharedAccount')
                 ->can('bookTransaction', 'sharedAccount')
                 ->name('shared-accounts.transactions.store');
-            Route::patch('/shared-transactions/{sharedTransaction}', UpdateSharedTransactionController::class)
-                ->whereNumber('sharedTransaction')
-                ->can('update', 'sharedTransaction')
-                ->name('shared-transactions.update');
-            Route::delete('/shared-transactions/{sharedTransaction}', DeleteSharedTransactionController::class)
-                ->whereNumber('sharedTransaction')
-                ->can('delete', 'sharedTransaction')
-                ->name('shared-transactions.destroy');
 
             Route::get('/categories', SearchCategoriesController::class)->name('categories.index');
             Route::post('/categories', FindOrCreateCategoryController::class)
