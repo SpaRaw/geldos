@@ -61,6 +61,7 @@ use App\Http\Controllers\Api\V1\Savings\UpdateSavingsGoalController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\DeleteSharedTransactionController;
+use App\Http\Controllers\Api\V1\SharedAccounts\InviteSharedAccountMemberController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedAccountsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedTransactionsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\SetTargetAccountController;
@@ -211,6 +212,10 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->can('update', 'sharedAccount')
                 ->name('shared-accounts.update');
 
+            Route::post('/shared-accounts/{sharedAccount}/members', InviteSharedAccountMemberController::class)
+                ->whereNumber('sharedAccount')
+                ->can('invite', 'sharedAccount')
+                ->name('shared-accounts.members.store');
             Route::patch('/shared-accounts/{sharedAccount}/membership', SetTargetAccountController::class)
                 ->whereNumber('sharedAccount')
                 ->can('update', 'sharedAccount')
