@@ -11,6 +11,25 @@
     "friends": "Friends",
     "settings": "Settings"
   },
+  "notifications": {
+    "label": "Notifications",
+    "title": "Notifications",
+    "bellUnread_one": "Notifications, {{count}} unread",
+    "bellUnread_other": "Notifications, {{count}} unread",
+    "markAllRead": "Mark all read",
+    "unread": "Unread",
+    "empty": "No notifications.",
+    "loadMore": "Load more",
+    "types": {
+      "friend_request": "You received a friend request.",
+      "shared_account_invite": "You were invited to a shared account.",
+      "shared_transaction_created": "A new transaction affects you.",
+      "settlement_calculated": "A settlement was calculated.",
+      "payment_marked_paid": "A payment was marked as paid.",
+      "payment_confirmed": "A payment was confirmed.",
+      "unknown": "New notification"
+    }
+  },
   "placeholder": {
     "comingSoon": "This area is coming soon."
   },
@@ -38,9 +57,6 @@
   },
   "errors": {
     "generic": "Something went wrong. Please try again."
-  },
-  "notifications": {
-    "label": "Notifications"
   },
   "identity": {
     "login": {
