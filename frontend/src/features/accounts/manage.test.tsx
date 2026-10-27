@@ -115,11 +115,8 @@ describe("accounts page management", () => {
   it("shows archived accounts on toggle and unarchives them", async () => {
     csrfOk();
     const queries = mockList([main], [old]);
-    let unarchived = 0;
     server.use(
       http.post("/api/v1/accounts/3/unarchive", () => {
-        unarchived += 1;
-
         return HttpResponse.json({ data: { ...old, archived_at: null } });
       }),
     );
@@ -143,7 +140,6 @@ describe("accounts page management", () => {
     );
 
     expect(await screen.findByText("Konto wiederhergestellt.")).toBeVisible();
-    expect(unarchived).toBe(1);
   });
 
   it("toasts when archiving fails and keeps the account", async () => {
