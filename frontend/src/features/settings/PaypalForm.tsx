@@ -51,6 +51,7 @@ export function PaypalForm({ initial }: PaypalFormProps): JSX.Element {
           name="paypal_me_name"
           label={t("settings.paypal.label")}
           description={t("settings.paypal.hint")}
+          descriptionClassName="min-h-10"
           autoComplete="off"
           spellCheck={false}
         />

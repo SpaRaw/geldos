@@ -26,8 +26,16 @@ export function PaypalSection(): JSX.Element {
       <div
         role="status"
         aria-label={t("common.loading")}
-        className="h-50 animate-pulse rounded-lg bg-muted/40 motion-reduce:animate-none"
-      />
+        className="flex animate-pulse flex-col gap-3 motion-reduce:animate-none"
+      >
+        <div className="flex flex-col gap-2">
+          <div className="h-3.5 w-1/3 rounded bg-muted/40" />
+          <div className="h-11 rounded-lg bg-muted/40" />
+          <div className="min-h-10" />
+        </div>
+        <div className="min-h-5" />
+        <div className="min-h-11 w-24 rounded-lg bg-muted/40" />
+      </div>
     );
   }
 
