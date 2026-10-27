@@ -42,7 +42,18 @@ final class InviteSharedAccountMemberApiTest extends TestCase
         $this->actingAs($inviter)
             ->postJson("/api/v1/shared-accounts/{$shared->id}/members", ['user_id' => $friend->id])
             ->assertCreated()
+            ->assertJsonStructure([
+                'data' => [
+                    'id',
+                    'name',
+                    'settlement_mode',
+                    'members' => ['*' => ['id', 'username']],
+                ],
+            ])
+            ->assertJsonPath('data.id', $shared->id)
+            ->assertJsonPath('data.name', 'Shared')
             ->assertJsonCount(3, 'data.members')
+            ->assertJsonFragment(['id' => $friend->id, 'username' => $friend->username])
             ->assertJsonMissingPath('data.members.0.email');
 
         $this->assertDatabaseHas('shared_account_members', [
@@ -76,7 +87,8 @@ final class InviteSharedAccountMemberApiTest extends TestCase
 
         $this->actingAs($inviter)
             ->postJson("/api/v1/shared-accounts/{$shared->id}/members", ['user_id' => $pending->id])
-            ->assertUnprocessable();
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['user_id']);
     }
 
     public function test_existing_member_is_rejected(): void
@@ -122,6 +134,8 @@ final class InviteSharedAccountMemberApiTest extends TestCase
         $url = "/api/v1/shared-accounts/{$shared->id}/members";
 
         $this->postJson($url, [])->assertJsonValidationErrors(['user_id']);
+        $this->postJson($url, ['user_id' => '5'])->assertJsonValidationErrors(['user_id']);
+        $this->postJson($url, ['user_id' => 1.5])->assertJsonValidationErrors(['user_id']);
         $this->postJson($url, ['user_id' => 'abc'])->assertJsonValidationErrors(['user_id']);
         $this->postJson($url, ['user_id' => 999_999])->assertJsonValidationErrors(['user_id']);
         $this->postJson($url, ['user_id' => $inviter->id])->assertJsonValidationErrors(['user_id']);
