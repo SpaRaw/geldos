@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { NavLabelKey } from "@/app/nav";
+import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 
 interface PlaceholderPageProps {
   readonly titleKey: NavLabelKey;
@@ -12,6 +13,7 @@ export function PlaceholderPage({
   titleKey,
 }: PlaceholderPageProps): JSX.Element {
   const { t } = useTranslation();
+  useDocumentTitle(t(titleKey), t("app.name"));
 
   return (
     <section className="flex flex-col gap-2">

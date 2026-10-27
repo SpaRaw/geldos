@@ -15,4 +15,7 @@ enum LoginResult
 
     /** Password is right, the user is not logged in yet: a second-factor code is required. */
     case TwoFactorRequired;
+
+    /** Like TwoFactorRequired, and a code was sent to the user's email. */
+    case TwoFactorEmailRequired;
 }

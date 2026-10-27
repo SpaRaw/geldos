@@ -237,8 +237,8 @@ describe("logout", () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    const { router, queryClient } = renderRoute("/settings");
-    await screen.findByRole("heading", { level: 1, name: "Einstellungen" });
+    const { router, queryClient } = renderRoute("/");
+    await screen.findByRole("heading", { level: 1, name: "Übersicht" });
     queryClient.setQueryData(["accounts"], [{ id: 1 }]);
 
     await userEvent.click(screen.getByRole("button", { name: "Abmelden" }));
@@ -260,8 +260,8 @@ describe("logout", () => {
         await delay("infinite");
       }),
     );
-    renderRoute("/settings");
-    await screen.findByRole("heading", { level: 1, name: "Einstellungen" });
+    renderRoute("/");
+    await screen.findByRole("heading", { level: 1, name: "Übersicht" });
     const logout = screen.getByRole("button", { name: "Abmelden" });
 
     await userEvent.click(logout);
@@ -277,8 +277,8 @@ describe("logout", () => {
         () => new HttpResponse(null, { status: 500 }),
       ),
     );
-    const { router } = renderRoute("/settings");
-    await screen.findByRole("heading", { level: 1, name: "Einstellungen" });
+    const { router } = renderRoute("/");
+    await screen.findByRole("heading", { level: 1, name: "Übersicht" });
 
     await userEvent.click(screen.getByRole("button", { name: "Abmelden" }));
 
@@ -287,6 +287,6 @@ describe("logout", () => {
         "Etwas ist schiefgelaufen. Bitte später erneut versuchen.",
       ),
     ).toBeInTheDocument();
-    expect(locationOf(router)).toBe("/settings");
+    expect(locationOf(router)).toBe("/");
   });
 });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Actions\Identity;
 
+use App\Actions\Identity\EmailTwoFactorCode;
 use App\Actions\Identity\LoginAction;
 use App\Actions\Identity\LoginResult;
 use App\Actions\Identity\PendingTwoFactorLogin;
@@ -13,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Contracts\Hashing\Hasher;
+use Illuminate\Contracts\Notifications\Dispatcher;
 use Illuminate\Session\ArraySessionHandler;
 use Illuminate\Session\Store;
 use Override;
@@ -59,7 +61,7 @@ final class LoginActionTest extends TestCase
         $guard = $this->createMock(StatefulGuard::class);
         $guard->expects(self::once())->method('login')->with($user, $remember);
 
-        $result = new LoginAction($guard, $this->provider($user, true), $this->pending(), $this->hasher())
+        $result = new LoginAction($guard, $this->provider($user, true), $this->pending(), $this->hasher(), $this->emailCode())
             ->handle('ada@example.test', 'secret-pass', $remember);
 
         self::assertSame(LoginResult::Authenticated, $result);
@@ -70,7 +72,7 @@ final class LoginActionTest extends TestCase
         $guard = $this->createMock(StatefulGuard::class);
         $guard->expects(self::never())->method('login');
 
-        $result = new LoginAction($guard, $this->provider(new User(), false), $this->pending(), $this->hasher())
+        $result = new LoginAction($guard, $this->provider(new User(), false), $this->pending(), $this->hasher(), $this->emailCode())
             ->handle('ada@example.test', 'wrong-pass', false);
 
         self::assertSame(LoginResult::InvalidCredentials, $result);
@@ -81,7 +83,7 @@ final class LoginActionTest extends TestCase
         $guard = $this->createMock(StatefulGuard::class);
         $guard->expects(self::never())->method('login');
 
-        $result = new LoginAction($guard, $this->providerWithoutUser(), $this->pending(), $this->hasher())
+        $result = new LoginAction($guard, $this->providerWithoutUser(), $this->pending(), $this->hasher(), $this->emailCode())
             ->handle('nobody@example.test', 'secret-pass', false);
 
         self::assertSame(LoginResult::InvalidCredentials, $result);
@@ -92,7 +94,7 @@ final class LoginActionTest extends TestCase
         $hasher = $this->createMock(Hasher::class);
         $hasher->expects(self::once())->method('check')->with('secret-pass', self::isString())->willReturn(false);
 
-        new LoginAction(self::createStub(StatefulGuard::class), $this->providerWithoutUser(), $this->pending(), $hasher)
+        new LoginAction(self::createStub(StatefulGuard::class), $this->providerWithoutUser(), $this->pending(), $hasher, $this->emailCode())
             ->handle('nobody@example.test', 'secret-pass', false);
     }
 
@@ -101,7 +103,7 @@ final class LoginActionTest extends TestCase
         $hasher = $this->createMock(Hasher::class);
         $hasher->expects(self::never())->method('check');
 
-        new LoginAction(self::createStub(StatefulGuard::class), $this->provider(new User(), false), $this->pending(), $hasher)
+        new LoginAction(self::createStub(StatefulGuard::class), $this->provider(new User(), false), $this->pending(), $hasher, $this->emailCode())
             ->handle('ada@example.test', 'wrong-pass', false);
     }
 
@@ -112,7 +114,7 @@ final class LoginActionTest extends TestCase
         $guard = $this->createMock(StatefulGuard::class);
         $guard->expects(self::once())->method('login');
 
-        $result = new LoginAction($guard, $this->provider($user, true), $this->pending(), $this->hasher())
+        $result = new LoginAction($guard, $this->provider($user, true), $this->pending(), $this->hasher(), $this->emailCode())
             ->handle('ada@example.test', 'secret-pass', false);
 
         self::assertSame(LoginResult::Authenticated, $result);
@@ -180,6 +182,11 @@ final class LoginActionTest extends TestCase
         $this->expectException(NoPendingTwoFactorLogin::class);
 
         $pending->current();
+    }
+
+    private function emailCode(): EmailTwoFactorCode
+    {
+        return new EmailTwoFactorCode(self::createStub(Hasher::class), self::createStub(Dispatcher::class));
     }
 
     private function hasher(): Hasher

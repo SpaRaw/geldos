@@ -41,6 +41,7 @@ final class SharedAccount extends Model
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'shared_account_members')
+            ->using(SharedAccountMember::class)
             ->withPivot(['target_account_id', 'joined_at'])
             ->orderBy('users.username')
             ->orderBy('users.id');

@@ -17,6 +17,7 @@ import {
 } from "@/features/identity/schemas";
 import { TextField } from "@/components/form/TextField";
 import { useAuthSubmit } from "@/features/identity/useAuthSubmit";
+import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 
 const fields = [
   "username",
@@ -27,6 +28,7 @@ const fields = [
 
 export function RegisterPage(): JSX.Element {
   const { t } = useTranslation();
+  useDocumentTitle(t("identity.register.title"), t("app.name"));
   const queryClient = useQueryClient();
   const [params] = useSearchParams();
   const form = useForm<RegisterValues>({

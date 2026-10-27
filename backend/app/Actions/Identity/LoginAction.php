@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Identity;
 
+use App\Domain\Identity\TwoFactorMethod;
 use App\Models\User;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\Auth\UserProvider;
@@ -24,6 +25,7 @@ final readonly class LoginAction
         private UserProvider $users,
         private PendingTwoFactorLogin $pending,
         private Hasher $hasher,
+        private EmailTwoFactorCode $emailCode,
     ) {}
 
     /**
@@ -50,6 +52,12 @@ final readonly class LoginAction
 
         if ($user instanceof User && $user->hasTwoFactorEnabled()) {
             $this->pending->begin($user->id, $remember);
+
+            if ($user->two_factor_method === TwoFactorMethod::Email) {
+                $this->emailCode->issue($user);
+
+                return LoginResult::TwoFactorEmailRequired;
+            }
 
             return LoginResult::TwoFactorRequired;
         }

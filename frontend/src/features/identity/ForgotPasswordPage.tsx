@@ -17,11 +17,13 @@ import {
 } from "@/features/identity/schemas";
 import { TextField } from "@/components/form/TextField";
 import { useAuthSubmit } from "@/features/identity/useAuthSubmit";
+import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 
 const fields = ["email"] as const;
 
 export function ForgotPasswordPage(): JSX.Element {
   const { t } = useTranslation();
+  useDocumentTitle(t("identity.forgot.title"), t("app.name"));
   const [sent, setSent] = useState(false);
   const form = useForm<ForgotPasswordValues>({
     resolver: zodResolver(forgotPasswordSchema),
