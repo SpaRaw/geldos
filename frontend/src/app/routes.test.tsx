@@ -1,11 +1,23 @@
+import { http, HttpResponse } from "msw";
+import { screen, within } from "@testing-library/react";
 import { act, screen, waitFor, within } from "@testing-library/react";
 
 import { navItems } from "@/app/nav";
 import { i18n } from "@/i18n";
+import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
 import { mockSession } from "@/test/session";
 
 describe("app routes", () => {
+  beforeEach(() => {
+    // `/shared` loads its list from the API.
+    server.use(
+      http.get("/api/v1/shared-accounts", () =>
+        HttpResponse.json({ data: [] }),
+      ),
+    );
+  });
+
   it.each([
     { path: "/", heading: "Übersicht" },
     { path: "/accounts", heading: "Konten" },

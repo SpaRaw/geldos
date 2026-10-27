@@ -130,5 +130,35 @@
     "create": "„{{name}}“ anlegen",
     "createError": "Kategorie konnte nicht angelegt werden. Bitte erneut versuchen.",
     "searchError": "Kategorien konnten nicht geladen werden. Bitte erneut versuchen."
+  },
+  "sharedAccounts": {
+    "list": {
+      "error": "Gemeinschaftskonten konnten nicht geladen werden.",
+      "empty": "Noch keine Gemeinschaftskonten."
+    },
+    "create": {
+      "open": "Gemeinschaftskonto erstellen",
+      "title": "Neues Gemeinschaftskonto",
+      "description": "Vergib einen Namen und wähle Freunde aus.",
+      "name": "Name",
+      "friends": "Freunde",
+      "submit": "Erstellen",
+      "nameRequired": "Gib einen Namen ein.",
+      "nameTooLong": "Der Name ist zu lang (max. 50 Zeichen).",
+      "membersRequired": "Wähle mindestens einen Freund aus.",
+      "noFriends": "Du hast noch keine Freunde. Füge zuerst Freunde hinzu.",
+      "friendsError": "Freunde konnten nicht geladen werden."
+    },
+    "detail": {
+      "members": "Mitglieder",
+      "notFound": "Gemeinschaftskonto nicht gefunden.",
+      "error": "Gemeinschaftskonto konnte nicht geladen werden.",
+      "back": "Zurück zu Gemeinschaftskonten"
+    },
+    "tabs": {
+      "transactions": "Buchungen",
+      "balances": "Salden",
+      "settings": "Einstellungen"
+    }
   }
 }
