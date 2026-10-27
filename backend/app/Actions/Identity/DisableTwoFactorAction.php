@@ -17,6 +17,9 @@ final readonly class DisableTwoFactorAction
         $user->two_factor_secret = null;
         $user->two_factor_confirmed_at = null;
         $user->two_factor_last_step = null;
+        $user->two_factor_email_code_hash = null;
+        $user->two_factor_email_code_expires_at = null;
+        $user->two_factor_email_code_attempts = 0;
         $user->save();
     }
 }

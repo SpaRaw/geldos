@@ -22,11 +22,13 @@ use App\Http\Controllers\Api\V1\Friendship\ShowFriendQrController;
 use App\Http\Controllers\Api\V1\Identity\ConfirmTotpController;
 use App\Http\Controllers\Api\V1\Identity\CurrentUserController;
 use App\Http\Controllers\Api\V1\Identity\DisableTwoFactorController;
+use App\Http\Controllers\Api\V1\Identity\EnableEmailTwoFactorController;
 use App\Http\Controllers\Api\V1\Identity\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Identity\LoginController;
 use App\Http\Controllers\Api\V1\Identity\LogoutController;
 use App\Http\Controllers\Api\V1\Identity\RegisterUserController;
 use App\Http\Controllers\Api\V1\Identity\RemoveAvatarController;
+use App\Http\Controllers\Api\V1\Identity\ResendTwoFactorCodeController;
 use App\Http\Controllers\Api\V1\Identity\ResendVerificationController;
 use App\Http\Controllers\Api\V1\Identity\ResetPasswordController;
 use App\Http\Controllers\Api\V1\Identity\SettingsController;
@@ -81,6 +83,10 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
         ->middleware('throttle:5,1,two-factor-challenge')
         ->name('auth.two-factor-challenge');
 
+    Route::post('/auth/two-factor-challenge/resend', ResendTwoFactorCodeController::class)
+        ->middleware('throttle:1,1,two-factor-resend')
+        ->name('auth.two-factor-challenge.resend');
+
     Route::post('/auth/forgot-password', ForgotPasswordController::class)
         ->middleware('throttle:5,1,forgot-password')
         ->name('auth.forgot-password');
@@ -100,6 +106,7 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
         // Password-protected, so a hijacked session cannot guess the password without limit.
         Route::prefix('two-factor')->name('two-factor.')->middleware('throttle:5,1,two-factor-setup')->group(static function (): void {
             Route::post('/totp', StartTotpSetupController::class)->name('totp.start');
+            Route::post('/email', EnableEmailTwoFactorController::class)->name('email.enable');
             Route::post('/totp/confirm', ConfirmTotpController::class)->name('totp.confirm');
             Route::delete('/', DisableTwoFactorController::class)->name('disable');
         });
