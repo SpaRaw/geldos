@@ -5,6 +5,7 @@ import { http, HttpResponse } from "msw";
 import { i18n } from "@/i18n";
 import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
+import { mockSettings } from "@/test/session";
 
 interface Item {
   readonly id: string;
@@ -134,6 +135,7 @@ describe("notifications page", () => {
 
   it("follows the language", async () => {
     mockList([friendRequest]);
+    mockSettings({ locale: "en", paypal_me_name: null });
     await i18n.changeLanguage("en");
     renderRoute("/notifications");
 

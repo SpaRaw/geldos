@@ -17,8 +17,10 @@ use App\Http\Requests\Api\V1\Friendship\RedeemFriendQrRequest;
 use App\Http\Resources\Api\V1\Friendship\FriendQrResource;
 use App\Models\Friendship;
 use App\Models\User;
+use App\Notifications\FriendRequestReceived;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -60,8 +62,9 @@ final class FriendQrTest extends TestCase
         ]);
     }
 
-    public function test_scanning_makes_both_friends_at_once(): void
+    public function test_scanning_opens_a_pending_request_and_notifies_the_owner(): void
     {
+        Notification::fake();
         $owner = User::factory()->createOne();
         $scanner = User::factory()->createOne();
         $payload = $this->payloadFor($owner);
@@ -71,27 +74,99 @@ final class FriendQrTest extends TestCase
         $friendship = Friendship::query()->sole();
         $response->assertExactJson(['data' => [
             'id' => $friendship->id,
-            'status' => 'accepted',
+            'status' => 'pending',
             'user' => ['id' => $owner->id, 'username' => $owner->username],
         ]]);
-        self::assertSame(FriendshipStatus::Accepted, $friendship->status);
-        self::assertNotNull($friendship->accepted_at);
+        self::assertSame(FriendshipStatus::Pending, $friendship->status);
+        self::assertNull($friendship->accepted_at);
         self::assertSame($scanner->id, $friendship->requester_id);
+        Notification::assertSentTo($owner, FriendRequestReceived::class);
+        $this->actingAs($owner)->getJson('/api/v1/friends')->assertOk()->assertJsonMissing(['id' => $scanner->id]);
+    }
+
+    public function test_the_owner_confirms_a_scan(): void
+    {
+        $owner = User::factory()->createOne();
+        $scanner = User::factory()->createOne();
+        $friendship = $this->scan($scanner, $owner);
+
+        $this->actingAs($owner)->postJson('/api/v1/friend-requests/' . $friendship->id . '/accept')->assertOk();
+
+        self::assertSame(FriendshipStatus::Accepted, $friendship->refresh()->status);
         $this->actingAs($owner)->getJson('/api/v1/friends')->assertOk()->assertJsonFragment(['id' => $scanner->id]);
     }
 
-    public function test_scanning_accepts_an_open_request_between_the_two(): void
+    public function test_the_owner_declines_a_scan(): void
+    {
+        $owner = User::factory()->createOne();
+        $scanner = User::factory()->createOne();
+        $friendship = $this->scan($scanner, $owner);
+
+        $this->actingAs($owner)->postJson('/api/v1/friend-requests/' . $friendship->id . '/decline')->assertNoContent();
+
+        self::assertSame(0, Friendship::query()->count());
+    }
+
+    public function test_the_scanner_cannot_confirm_their_own_scan(): void
+    {
+        $owner = User::factory()->createOne();
+        $scanner = User::factory()->createOne();
+        $friendship = $this->scan($scanner, $owner);
+
+        $this->actingAs($scanner)->postJson('/api/v1/friend-requests/' . $friendship->id . '/accept')->assertForbidden();
+
+        self::assertSame(FriendshipStatus::Pending, $friendship->refresh()->status);
+    }
+
+    public function test_a_foreign_user_cannot_confirm_or_decline_a_scan(): void
+    {
+        $owner = User::factory()->createOne();
+        $scanner = User::factory()->createOne();
+        $stranger = User::factory()->createOne();
+        $friendship = $this->scan($scanner, $owner);
+
+        $this->actingAs($stranger)->postJson('/api/v1/friend-requests/' . $friendship->id . '/accept')->assertForbidden();
+        $this->actingAs($stranger)->postJson('/api/v1/friend-requests/' . $friendship->id . '/decline')->assertForbidden();
+
+        self::assertSame(FriendshipStatus::Pending, $friendship->refresh()->status);
+    }
+
+    public function test_an_unanswered_scan_stays_pending_and_is_no_friendship(): void
+    {
+        $owner = User::factory()->createOne();
+        $scanner = User::factory()->createOne();
+        $friendship = $this->scan($scanner, $owner);
+
+        $this->travel(2)->days();
+
+        self::assertSame(FriendshipStatus::Pending, $friendship->refresh()->status);
+        $this->actingAs($scanner)->getJson('/api/v1/friends')->assertOk()->assertJsonMissing(['id' => $owner->id]);
+    }
+
+    public function test_an_open_request_between_the_two_is_not_accepted_by_scanning(): void
     {
         $owner = User::factory()->createOne();
         $scanner = User::factory()->createOne();
         $payload = $this->payloadFor($owner);
         Friendship::factory()->between($owner, $scanner)->requestedBy($owner)->create();
 
-        $this->actingAs($scanner)->postJson('/api/v1/friendships/qr', $payload)->assertCreated();
+        $this->actingAs($scanner)->postJson('/api/v1/friendships/qr', $payload)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['token']);
 
-        $friendship = Friendship::query()->sole();
-        self::assertSame(FriendshipStatus::Accepted, $friendship->status);
-        self::assertNotNull($friendship->accepted_at);
+        self::assertSame(FriendshipStatus::Pending, Friendship::query()->sole()->status);
+    }
+
+    public function test_scanning_twice_is_422(): void
+    {
+        $owner = User::factory()->createOne();
+        $scanner = User::factory()->createOne();
+        $payload = $this->payloadFor($owner);
+
+        $this->actingAs($scanner)->postJson('/api/v1/friendships/qr', $payload)->assertCreated();
+        $this->actingAs($scanner)->postJson('/api/v1/friendships/qr', $payload)->assertUnprocessable();
+
+        self::assertSame(1, Friendship::query()->count());
     }
 
     public function test_an_expired_code_is_422(): void
@@ -274,6 +349,14 @@ final class FriendQrTest extends TestCase
         }
 
         $this->actingAs($owner)->getJson('/api/v1/friend-link/qr')->assertTooManyRequests();
+    }
+
+    private function scan(User $scanner, User $owner): Friendship
+    {
+        $payload = $this->payloadFor($owner);
+        $this->actingAs($scanner)->postJson('/api/v1/friendships/qr', $payload)->assertCreated();
+
+        return Friendship::query()->sole();
     }
 
     /**

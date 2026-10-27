@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Friendship;
 
 use App\Domain\Friendship\Exceptions\AlreadyFriends;
+use App\Domain\Friendship\Exceptions\FriendRequestPending;
 use App\Domain\Friendship\Exceptions\InvalidFriendQrCode;
 use App\Domain\Friendship\Exceptions\OwnFriendLink;
 use App\Domain\Friendship\FriendPair;
@@ -14,6 +15,7 @@ use App\Domain\Friendship\FriendshipStatus;
 use App\Domain\Friendship\FriendTokenHasher;
 use App\Models\Friendship;
 use App\Models\User;
+use App\Notifications\FriendRequestReceived;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Date;
 
@@ -25,13 +27,15 @@ final readonly class RedeemFriendQrAction
     ) {}
 
     /**
-     * Makes the scanner and the QR owner friends at once. An open request between them is accepted.
+     * Opens a pending friend request from the scanner to the QR owner. The owner confirms or declines it
+     * through the friend request endpoints; until then there is no friendship.
      *
      * An unknown token, a bad code and an expired code all fail alike, so the response reveals nothing.
      *
      * @throws InvalidFriendQrCode
      * @throws OwnFriendLink
      * @throws AlreadyFriends
+     * @throws FriendRequestPending
      */
     public function handle(User $scanner, FriendQrCode $qr): Friendship
     {
@@ -58,20 +62,25 @@ final readonly class RedeemFriendQrAction
             ->where('user_high_id', $pair->highId)
             ->first();
 
-        if ($existing?->status === FriendshipStatus::Accepted) {
-            throw AlreadyFriends::create();
+        if ($existing !== null) {
+            throw $existing->status === FriendshipStatus::Accepted
+                ? AlreadyFriends::create()
+                : FriendRequestPending::create();
         }
 
         try {
-            $friendship = $existing ?? new Friendship([
+            $friendship = Friendship::query()->create([
                 'user_low_id' => $pair->lowId,
                 'user_high_id' => $pair->highId,
                 'requester_id' => $scanner->id,
+                'status' => FriendshipStatus::Pending,
             ]);
-            $friendship->fill(['status' => FriendshipStatus::Accepted, 'accepted_at' => Date::now()])->save();
         } catch (UniqueConstraintViolationException) {
-            throw AlreadyFriends::create();
+            throw FriendRequestPending::create();
         }
+
+        // The owner must confirm: a shared screenshot of the QR must not be an instant friend link.
+        $owner->refresh()->notify(new FriendRequestReceived($scanner->id, $scanner->username));
 
         return $friendship->load(['userLow:id,username', 'userHigh:id,username']);
     }

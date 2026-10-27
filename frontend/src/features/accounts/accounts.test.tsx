@@ -6,7 +6,7 @@ import { i18n } from "@/i18n";
 import { account, cash, main, mockList } from "@/test/accounts";
 import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
-import { csrfOk } from "@/test/session";
+import { csrfOk, mockSettings } from "@/test/session";
 
 async function openCreateDialog(): Promise<HTMLElement> {
   await userEvent.click(
@@ -36,6 +36,7 @@ describe("accounts page", () => {
 
   it("formats in English when the language is English", async () => {
     mockList([main]);
+    mockSettings({ locale: "en", paypal_me_name: null });
     await i18n.changeLanguage("en");
     renderRoute("/accounts");
 

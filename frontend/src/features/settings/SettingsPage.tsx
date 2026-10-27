@@ -12,6 +12,7 @@ import { LogoutButton } from "@/features/identity/LogoutButton";
 import { PaypalSection } from "@/features/settings/PaypalSection";
 import { useChangeLanguage } from "@/features/settings/useChangeLanguage";
 import { supportedLanguages, type SupportedLanguage } from "@/i18n";
+import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 
 function isSupported(value: string): value is SupportedLanguage {
   return supportedLanguages.some((language) => language === value);
@@ -19,6 +20,7 @@ function isSupported(value: string): value is SupportedLanguage {
 
 export function SettingsPage(): JSX.Element {
   const { t, i18n } = useTranslation();
+  useDocumentTitle(t("nav.settings"), t("app.name"));
   const changeLanguage = useChangeLanguage();
   const current = isSupported(i18n.language) ? i18n.language : "de";
 

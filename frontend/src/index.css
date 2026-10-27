@@ -129,24 +129,24 @@
 /* Nocturne signature: freestanding rules fade out over 48px at both ends. Use on list rows instead of border-b. */
 @utility rule-fade {
   background: linear-gradient(
-    to right,
-    transparent,
-    var(--border) 48px,
-    var(--border) calc(100% - 48px),
-    transparent
-  )
-  no-repeat bottom / 100% 1px;
+      to right,
+      transparent,
+      var(--border) 48px,
+      var(--border) calc(100% - 48px),
+      transparent
+    )
+    no-repeat bottom / 100% 1px;
 }
 
 @utility rule-fade-top {
   background: linear-gradient(
-    to right,
-    transparent,
-    var(--border) 48px,
-    var(--border) calc(100% - 48px),
-    transparent
-  )
-  no-repeat top / 100% 1px;
+      to right,
+      transparent,
+      var(--border) 48px,
+      var(--border) calc(100% - 48px),
+      transparent
+    )
+    no-repeat top / 100% 1px;
 }
 
 /* Accent glow for the one hero mark per screen (FAB, progress fill, ring). */

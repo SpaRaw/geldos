@@ -12,6 +12,7 @@ import { CreateAccountDialog } from "@/features/accounts/CreateAccountDialog";
 import { useAccounts, useUnarchiveAccount } from "@/features/accounts/queries";
 import { RenameAccountDialog } from "@/features/accounts/RenameAccountDialog";
 import { toSupportedLanguage } from "@/i18n";
+import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 import { formatCents } from "@/lib/money";
 
 /** Sum of the balances of the active accounts. */
@@ -63,6 +64,7 @@ function AccountsTotal({
 
 export function AccountsPage(): JSX.Element {
   const { t } = useTranslation();
+  useDocumentTitle(t("nav.accounts"), t("app.name"));
   const [showArchived, setShowArchived] = useState(false);
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<Account | null>(null);
