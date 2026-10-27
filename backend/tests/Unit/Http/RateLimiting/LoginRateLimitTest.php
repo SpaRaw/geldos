@@ -29,7 +29,7 @@ final class LoginRateLimitTest extends TestCase
             ->with(['email' => 'Victim@Example.test'])
             ->willReturn($user);
 
-        $limit = $this->rateLimit($users)->limit($this->loginRequest('Victim@Example.test'));
+        $limit = $this->rateLimit($users)->limit($this->loginRequest('Victim@Example.test'))[0];
 
         self::assertSame('user:42|' . self::IP, $limit->key);
         self::assertSame(5, $limit->maxAttempts);
@@ -46,7 +46,7 @@ final class LoginRateLimitTest extends TestCase
             [['email' => 'victim@example.test'], $user],
         ]);
 
-        $limit = $this->rateLimit($users)->limit($this->loginRequest('Victim@Example.test'));
+        $limit = $this->rateLimit($users)->limit($this->loginRequest('Victim@Example.test'))[0];
 
         self::assertSame('user:42|' . self::IP, $limit->key);
     }
@@ -56,7 +56,7 @@ final class LoginRateLimitTest extends TestCase
         $users = $this->createMock(UserProvider::class);
         $users->expects(self::once())->method('retrieveByCredentials')->willReturn(null);
 
-        $limit = $this->rateLimit($users)->limit($this->loginRequest('nobody@example.test'));
+        $limit = $this->rateLimit($users)->limit($this->loginRequest('nobody@example.test'))[0];
 
         self::assertSame('email:nobody@example.test|' . self::IP, $limit->key);
     }
@@ -68,7 +68,7 @@ final class LoginRateLimitTest extends TestCase
         // 256 characters: one more than the `max:255` rule allows.
         $email = str_repeat('ä', 243) . '@example.test';
 
-        $limit = $this->rateLimit($users)->limit($this->loginRequest($email));
+        $limit = $this->rateLimit($users)->limit($this->loginRequest($email))[0];
 
         self::assertSame('email:' . mb_strtolower($email) . '|' . self::IP, $limit->key);
     }
@@ -78,7 +78,7 @@ final class LoginRateLimitTest extends TestCase
         $users = $this->createMock(UserProvider::class);
         $users->expects(self::once())->method('retrieveByCredentials')->willReturn(null);
 
-        $this->rateLimit($users)->limit($this->loginRequest(str_repeat('ä', 242) . '@example.test'));
+        $this->rateLimit($users)->limit($this->loginRequest(str_repeat('ä', 242) . '@example.test'))[0];
     }
 
     public function test_the_key_is_looked_up_once_per_request(): void
@@ -88,10 +88,10 @@ final class LoginRateLimitTest extends TestCase
         $rateLimit = $this->rateLimit($users);
         $request = $this->loginRequest('nobody@example.test');
 
-        $first = $rateLimit->limit($request)->key;
+        $first = $rateLimit->limit($request)[0]->key;
         $rateLimit->clear($request);
 
-        self::assertSame($first, $rateLimit->limit($request)->key);
+        self::assertSame($first, $rateLimit->limit($request)[0]->key);
     }
 
     public function test_an_unknown_email_is_keyed_by_the_case_folded_email(): void
@@ -99,7 +99,7 @@ final class LoginRateLimitTest extends TestCase
         $users = self::createStub(UserProvider::class);
         $users->method('retrieveByCredentials')->willReturn(null);
 
-        $limit = $this->rateLimit($users)->limit($this->loginRequest('Nobody@Example.test'));
+        $limit = $this->rateLimit($users)->limit($this->loginRequest('Nobody@Example.test'))[0];
 
         self::assertSame('email:nobody@example.test|' . self::IP, $limit->key);
     }
@@ -111,7 +111,7 @@ final class LoginRateLimitTest extends TestCase
         $users = self::createStub(UserProvider::class);
         $users->method('retrieveByCredentials')->willReturn($user);
 
-        $limit = $this->rateLimit($users)->limit($this->loginRequest('ghost@example.test'));
+        $limit = $this->rateLimit($users)->limit($this->loginRequest('ghost@example.test'))[0];
 
         self::assertSame('email:ghost@example.test|' . self::IP, $limit->key);
     }
@@ -123,7 +123,7 @@ final class LoginRateLimitTest extends TestCase
 
         $request = Request::create('/api/v1/auth/login', 'POST', ['email' => ['a@example.test']], server: ['REMOTE_ADDR' => self::IP]);
 
-        self::assertSame('email:|' . self::IP, $this->rateLimit($users)->limit($request)->key);
+        self::assertSame('email:|' . self::IP, $this->rateLimit($users)->limit($request)[0]->key);
     }
 
     public function test_clear_resets_the_hits_of_the_same_key(): void
@@ -136,7 +136,7 @@ final class LoginRateLimitTest extends TestCase
         $rateLimit = new LoginRateLimit($limiter, $users);
         $request = $this->loginRequest('victim@example.test');
 
-        $key = $rateLimit->limit($request)->key;
+        $key = $rateLimit->limit($request)[0]->key;
         self::assertIsString($key);
         // The throttle middleware stores the hits of a named limiter under md5(name . key).
         $hashedKey = md5(LoginRateLimit::NAME . $key);
@@ -144,6 +144,44 @@ final class LoginRateLimitTest extends TestCase
         $rateLimit->clear($request);
 
         self::assertSame(0, $limiter->attempts($hashedKey));
+    }
+
+    public function test_the_ip_limit_is_twenty_per_minute_and_ignores_the_email(): void
+    {
+        $ip = $this->rateLimit(self::createStub(UserProvider::class))->limit($this->loginRequest('a@example.test'))[1];
+
+        self::assertSame(20, $ip->maxAttempts);
+        self::assertSame(60, $ip->decaySeconds);
+        self::assertSame('ip:' . self::IP, $ip->key);
+    }
+
+    public function test_a_request_to_an_exhausted_account_bucket_still_hits_the_ip_bucket(): void
+    {
+        $users = self::createStub(UserProvider::class);
+        $limiter = new RateLimiter(new Repository(new ArrayStore()));
+        $rateLimit = new LoginRateLimit($limiter, $users);
+        $request = $this->loginRequest('a@example.test');
+
+        for ($hit = 0; $hit < 5; ++$hit) {
+            $limiter->hit(md5(LoginRateLimit::NAME . 'email:a@example.test|' . self::IP));
+        }
+
+        $rateLimit->limit($request);
+
+        self::assertSame(1, $limiter->attempts(md5(LoginRateLimit::NAME . 'ip:' . self::IP)));
+    }
+
+    public function test_clear_leaves_the_ip_bucket_alone(): void
+    {
+        $limiter = new RateLimiter(new Repository(new ArrayStore()));
+        $rateLimit = new LoginRateLimit($limiter, self::createStub(UserProvider::class));
+        $request = $this->loginRequest('a@example.test');
+        $ipKey = md5(LoginRateLimit::NAME . 'ip:' . self::IP);
+        $limiter->hit($ipKey);
+
+        $rateLimit->clear($request);
+
+        self::assertSame(1, $limiter->attempts($ipKey));
     }
 
     private function rateLimit(UserProvider $users): LoginRateLimit

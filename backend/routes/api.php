@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\Friendship\ListFriendsController;
 use App\Http\Controllers\Api\V1\Friendship\PreviewFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\RedeemFriendQrController;
 use App\Http\Controllers\Api\V1\Friendship\RegenerateFriendLinkController;
+use App\Http\Controllers\Api\V1\Friendship\RemoveFriendController;
 use App\Http\Controllers\Api\V1\Friendship\SendFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\ShowFriendLinkController;
 use App\Http\Controllers\Api\V1\Friendship\ShowFriendQrController;
@@ -60,6 +61,7 @@ use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedTransactionController
 use App\Http\Controllers\Api\V1\SharedAccounts\DeleteSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedAccountsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedTransactionsController;
+use App\Http\Controllers\Api\V1\SharedAccounts\SetTargetAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\UpdateSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\UpdateSharedTransactionController;
@@ -202,6 +204,11 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->can('update', 'sharedAccount')
                 ->name('shared-accounts.update');
 
+            Route::patch('/shared-accounts/{sharedAccount}/membership', SetTargetAccountController::class)
+                ->whereNumber('sharedAccount')
+                ->can('update', 'sharedAccount')
+                ->name('shared-accounts.membership.update');
+
             Route::get('/shared-accounts/{sharedAccount}/transactions', ListSharedTransactionsController::class)
                 ->whereNumber('sharedAccount')
                 ->can('view', 'sharedAccount')
@@ -233,6 +240,9 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                     ->name('read');
             });
             Route::get('/friends', ListFriendsController::class)->name('friends.index');
+            Route::delete('/friends/{friend}', RemoveFriendController::class)
+                ->whereNumber('friend')
+                ->name('friends.destroy');
             Route::get('/friend-requests', ListFriendRequestsController::class)->name('friend-requests.index');
             Route::post('/friend-requests', SendFriendRequestController::class)
                 ->middleware('throttle:10,1,friend-request-send')

@@ -11,6 +11,25 @@
     "friends": "Friends",
     "settings": "Settings"
   },
+  "notifications": {
+    "label": "Notifications",
+    "title": "Notifications",
+    "bellUnread_one": "Notifications, {{count}} unread",
+    "bellUnread_other": "Notifications, {{count}} unread",
+    "markAllRead": "Mark all read",
+    "unread": "Unread",
+    "empty": "No notifications.",
+    "loadMore": "Load more",
+    "types": {
+      "friend_request": "You received a friend request.",
+      "shared_account_invite": "You were invited to a shared account.",
+      "shared_transaction_created": "A new transaction affects you.",
+      "settlement_calculated": "A settlement was calculated.",
+      "payment_marked_paid": "A payment was marked as paid.",
+      "payment_confirmed": "A payment was confirmed.",
+      "unknown": "New notification"
+    }
+  },
   "placeholder": {
     "comingSoon": "This area is coming soon."
   },
@@ -38,9 +57,6 @@
   },
   "errors": {
     "generic": "Something went wrong. Please try again."
-  },
-  "notifications": {
-    "label": "Notifications"
   },
   "identity": {
     "login": {
@@ -126,6 +142,34 @@
       "hint": "Optional. Letters and digits only, up to 20. Leave empty to remove it.",
       "preview": "Link: {{link}}",
       "invalid": "Use 1 to 20 letters or digits."
+  "sharedAccounts": {
+    "list": {
+      "error": "Could not load shared accounts.",
+      "empty": "No shared accounts yet."
+    },
+    "create": {
+      "open": "Create shared account",
+      "title": "New shared account",
+      "description": "Name it and pick friends to share with.",
+      "name": "Name",
+      "friends": "Friends",
+      "submit": "Create",
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "The name is too long (max. 50 characters).",
+      "membersRequired": "Select at least one friend.",
+      "noFriends": "You have no friends yet. Add friends first.",
+      "friendsError": "Could not load your friends."
+    },
+    "detail": {
+      "members": "Members",
+      "notFound": "Shared account not found.",
+      "error": "Could not load the shared account.",
+      "back": "Back to shared accounts"
+    },
+    "tabs": {
+      "transactions": "Transactions",
+      "balances": "Balances",
+      "settings": "Settings"
     }
   }
 }

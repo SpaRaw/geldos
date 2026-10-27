@@ -8,7 +8,10 @@ import { ForgotPasswordPage } from "@/features/identity/ForgotPasswordPage";
 import { ResetPasswordPage } from "@/features/identity/ResetPasswordPage";
 import { GuestOnly } from "@/features/identity/GuestOnly";
 import { LoginPage } from "@/features/identity/LoginPage";
+import { NotificationsPage } from "@/features/notifications/NotificationsPage";
 import { RegisterPage } from "@/features/identity/RegisterPage";
+import { SharedAccountDetailPage } from "@/features/shared-accounts/SharedAccountDetailPage";
+import { SharedAccountsPage } from "@/features/shared-accounts/SharedAccountsPage";
 import { RequireAuth } from "@/features/identity/RequireAuth";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 
@@ -47,12 +50,14 @@ export const routes: RouteObject[] = [
           },
           {
             path: "shared",
-            element: <PlaceholderPage titleKey="nav.shared" />,
+            element: <SharedAccountsPage />,
           },
+          { path: "shared/:id", element: <SharedAccountDetailPage /> },
           {
             path: "friends",
             element: <PlaceholderPage titleKey="nav.friends" />,
           },
+          { path: "notifications", element: <NotificationsPage /> },
           {
             path: "settings",
             element: <SettingsPage />,

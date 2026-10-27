@@ -6,6 +6,7 @@ import { BottomNav, SideNav } from "@/app/MainNav";
 import { LogoutButton } from "@/features/identity/LogoutButton";
 import { useVerifiedToast } from "@/features/identity/useVerifiedToast";
 import { VerifyEmailBanner } from "@/features/identity/VerifyEmailBanner";
+import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { LanguageSwitcher } from "@/features/settings/LanguageSwitcher";
 import { useServerLocale } from "@/features/settings/useServerLocale";
 
@@ -28,6 +29,7 @@ export function AppLayout(): JSX.Element {
           {t("app.name")}
         </span>
         <div className="flex items-center gap-1">
+          <NotificationBell />
           <LanguageSwitcher />
           <LogoutButton />
         </div>
