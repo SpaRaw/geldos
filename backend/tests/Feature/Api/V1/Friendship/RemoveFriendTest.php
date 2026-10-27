@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Api\V1\Friendship;
 
 use App\Actions\Friendship\RemoveFriendAction;
+use App\Domain\Friendship\FriendshipStatus;
+use App\Domain\Friendship\FriendToken;
 use App\Http\Controllers\Api\V1\Friendship\RemoveFriendController;
 use App\Models\Friendship;
 use App\Models\SharedAccount;
@@ -106,13 +108,29 @@ final class RemoveFriendTest extends TestCase
     public function test_the_friendship_can_be_requested_again_afterwards(): void
     {
         $me = User::factory()->createOne();
-        $friend = User::factory()->createOne();
+        $friend = User::factory()->withFriendToken($token = FriendToken::generate()->value)->createOne();
         Friendship::factory()->between($me, $friend)->accepted()->createOne();
 
         $this->actingAs($me)->deleteJson("/api/v1/friends/{$friend->id}")->assertNoContent();
+        $this->actingAs($me)->postJson('/api/v1/friend-requests', ['token' => $token])->assertCreated();
 
-        Friendship::factory()->between($me, $friend)->createOne();
-        self::assertSame(1, Friendship::query()->count());
+        $row = Friendship::query()->sole();
+        self::assertSame($me->id, $row->requester_id);
+        self::assertSame(FriendshipStatus::Pending, $row->status);
+        $this->assertDatabaseHas('friendships', $this->pair($me, $friend));
+    }
+
+    public function test_a_third_user_cannot_remove_someone_elses_friendship(): void
+    {
+        $first = User::factory()->createOne();
+        $second = User::factory()->createOne();
+        $third = User::factory()->createOne();
+        Friendship::factory()->between($first, $second)->accepted()->createOne();
+
+        $this->actingAs($third)->deleteJson("/api/v1/friends/{$second->id}")->assertNotFound();
+        $this->actingAs($third)->deleteJson("/api/v1/friends/{$first->id}")->assertNotFound();
+
+        $this->assertDatabaseHas('friendships', $this->pair($first, $second));
     }
 
     /**
