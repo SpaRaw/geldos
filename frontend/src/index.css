@@ -1,13 +1,14 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/inter";
 
+/* Geldos runs on the Nocturne theme only (dark). `.dark` mirrors :root so existing dark: variants keep working. */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: "Geist Variable", sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -40,85 +41,79 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Nocturne tonal ramps (OKLCH, shared lightness scale). brand = accent, ink = neutral. */
+  --color-brand-100: #f5f4ff;
+  --color-brand-200: #e7e5fe;
+  --color-brand-300: #d2cefd;
+  --color-brand-400: #b5abfc;
+  --color-brand-500: #968ae0;
+  --color-brand-600: #796cbf;
+  --color-brand-700: #5d5294;
+  --color-brand-800: #423a6a;
+  --color-brand-900: #2b2741;
+  --color-ink-100: #f3f5fe;
+  --color-ink-200: #e4e7f5;
+  --color-ink-300: #cfd3e5;
+  --color-ink-400: #b2b6ca;
+  --color-ink-500: #9397ab;
+  --color-ink-600: #75798c;
+  --color-ink-700: #595d6c;
+  --color-ink-800: #3f424d;
+  --color-ink-900: #292b31;
+
+  /* Elevation on a dark ground = hairline edge + ambient darkness. */
+  --shadow-sm: 0 0 0 1px #3f424d;
+  --shadow-md: 0 0 0 1px #595d6c, 0 6px 18px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 0 0 1px #9397ab, 0 16px 40px rgba(0, 0, 0, 0.65);
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.75);
+  --radius-xl: calc(var(--radius) * 1.75);
+  --radius-2xl: calc(var(--radius) * 2.25);
+  --radius-3xl: calc(var(--radius) * 2.75);
+  --radius-4xl: calc(var(--radius) * 3.25);
 }
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  /* Darker than the shadcn default: focus rings need 3:1 on the page background (WCAG 1.4.11). */
-  --ring: oklch(0.556 0 0);
-  --overlay: oklch(0.145 0 0 / 40%);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
+:root,
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  color-scheme: dark;
+  --background: #161826;
+  --foreground: #e9e9ed;
+  --card: #232532;
+  --card-foreground: #e9e9ed;
+  --popover: #232532;
+  --popover-foreground: #e9e9ed;
+  /* Primary = the Nocturne accent. Used as a line and glow (outlined buttons, active marks), never as a flood. */
+  --primary: #9184d9;
+  --primary-foreground: #161826;
+  --secondary: #292b31;
+  --secondary-foreground: #e9e9ed;
+  --muted: #292b31;
+  --muted-foreground: #9397ab;
+  --accent: #2b2741;
+  --accent-foreground: #e7e5fe;
+  /* Nocturne has no red; kept from shadcn dark for destructive actions only. */
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --overlay: oklch(0 0 0 / 60%);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --border: color-mix(in srgb, #e9e9ed 16%, transparent);
+  --input: color-mix(in srgb, #e9e9ed 16%, transparent);
+  --ring: #9184d9;
+  --overlay: color-mix(in srgb, #161826 70%, transparent);
+  --chart-1: #968ae0;
+  --chart-2: #b5abfc;
+  --chart-3: #d2cefd;
+  --chart-4: #5d5294;
+  --chart-5: #423a6a;
+  --radius: 0.5rem;
+  --sidebar: #232532;
+  --sidebar-foreground: #e9e9ed;
+  --sidebar-primary: #9184d9;
+  --sidebar-primary-foreground: #161826;
+  --sidebar-accent: #2b2741;
+  --sidebar-accent-foreground: #9184d9;
+  --sidebar-border: color-mix(in srgb, #e9e9ed 16%, transparent);
+  --sidebar-ring: #9184d9;
 }
 
 /* Clears the status bar when installed as a PWA (index.html sets viewport-fit=cover). */
@@ -131,12 +126,58 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* Nocturne signature: freestanding rules fade out over 48px at both ends. Use on list rows instead of border-b. */
+@utility rule-fade {
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--border) 48px,
+    var(--border) calc(100% - 48px),
+    transparent
+  )
+  no-repeat bottom / 100% 1px;
+}
+
+@utility rule-fade-top {
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--border) 48px,
+    var(--border) calc(100% - 48px),
+    transparent
+  )
+  no-repeat top / 100% 1px;
+}
+
+/* Accent glow for the one hero mark per screen (FAB, progress fill, ring). */
+@utility glow-primary {
+  box-shadow: 0 0 22px color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+/* Soft depth for hero cards: accent-900 fading into the card surface. */
+@utility surface-lit {
+  background: linear-gradient(160deg, var(--color-brand-900), var(--card) 70%);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
+    background-image: radial-gradient(
+      110% 55% at 0% 0%,
+      var(--color-brand-900),
+      transparent 62%
+    );
+    background-attachment: fixed;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 500;
+    letter-spacing: -0.015em;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -144,5 +185,12 @@
   }
   html {
     @apply font-sans;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 30%, transparent);
   }
 }

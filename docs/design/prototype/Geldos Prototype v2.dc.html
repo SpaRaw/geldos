@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/nocturne-b92c4800-08fe-41c4-91b9-f9fddb04b10a/styles.css">
+<script src="_ds/nocturne-b92c4800-08fe-41c4-91b9-f9fddb04b10a/_ds_bundle.js"></script>
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<style>body{margin:0;background:var(--color-bg)}a{color:var(--color-accent)}a:hover{color:var(--color-accent-300)}input[type=range]{accent-color:var(--color-accent)}input[type=date]{color-scheme:dark}</style>
+</helmet>
+<div style="width:412px;height:866px;padding:11px;border-radius:58px;background:var(--color-neutral-900);box-shadow:var(--shadow-md);box-sizing:border-box;font-family:var(--font-body);color:var(--color-text)">
+<div style="position:relative;width:390px;height:844px;border-radius:47px;overflow:hidden;background:radial-gradient(110% 55% at 0% 0%, var(--color-accent-900), transparent 62%), var(--color-bg)">
+
+<div style="position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font-size:15px;font-weight:600;z-index:3">
+<span>9:41</span>
+<div style="position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:var(--color-neutral-900)"></div>
+<div style="display:flex;gap:5px;font-size:16px"><i class="ph-fill ph-cell-signal-full"></i><i class="ph-bold ph-wifi-high"></i><i class="ph-fill ph-battery-full"></i></div>
+</div>
+
+<header style="position:absolute;top:50px;left:0;right:0;height:52px;display:flex;align-items:center;gap:8px;padding:0 16px;z-index:2">
+<sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}">
+<button class="btn btn-icon" onClick="{{ backAct }}" style="margin-left:-8px;color:var(--color-text);font-size:20px" aria-label="Back"><i class="ph ph-caret-left"></i></button>
+</sc-if>
+<div style="flex:1;min-width:0;font-size:22px;font-weight:500;letter-spacing:-0.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ title }}</div>
+<sc-if value="{{ hdrPencil }}" hint-placeholder-val="{{ false }}"><button class="btn btn-icon" onClick="{{ hdrPencilAct }}" style="color:var(--color-neutral-300);font-size:20px" aria-label="Edit"><i class="ph ph-pencil-simple"></i></button></sc-if>
+<sc-if value="{{ hdrGear }}" hint-placeholder-val="{{ false }}"><button class="btn btn-icon" onClick="{{ hdrGearAct }}" style="color:var(--color-neutral-300);font-size:20px" aria-label="Settings"><i class="ph ph-gear-six"></i></button></sc-if>
+<sc-if value="{{ hdrBell }}" hint-placeholder-val="{{ true }}"><button class="btn btn-icon" onClick="{{ openNotif }}" style="color:var(--color-neutral-300);font-size:20px;position:relative" aria-label="Notifications"><i class="ph ph-bell"></i><span style="position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--color-accent);box-shadow:0 0 8px var(--color-accent)"></span></button></sc-if>
+<button onClick="{{ openProfile }}" aria-label="Profile" style="width:34px;height:34px;border-radius:50%;border:1px solid var(--color-accent-700);background:var(--color-accent-900);color:var(--color-accent-200);font:500 14px var(--font-body);cursor:pointer;display:grid;place-items:center">C</button>
+</header>
+
+<div ref="{{ contentRef }}" style="position:absolute;top:102px;left:0;right:0;bottom:84px;overflow-y:auto;scrollbar-width:none;padding:6px 16px 28px">
+
+<sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div class="card elev-sm" style="flex-direction:row;align-items:center;gap:18px;padding:18px 16px;background:linear-gradient(160deg, var(--color-accent-900), var(--color-surface) 70%)">
+<div style="position:relative;width:124px;height:124px;flex:none">
+<svg width="124" height="124" viewBox="0 0 124 124" style="transform:rotate(-90deg)"><circle cx="62" cy="62" r="52" fill="none" stroke="var(--color-neutral-800)" stroke-width="8"></circle><circle cx="62" cy="62" r="52" fill="none" stroke="var(--color-accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{ ringDash }}" style="filter:drop-shadow(0 0 6px var(--color-accent))"></circle></svg>
+<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><div style="font-size:26px;font-weight:500;letter-spacing:-0.02em">{{ freePctStr }}</div><div style="font-size:11px;color:var(--color-neutral-400)">{{ t.free }}</div></div></div>
+</div>
+<div style="min-width:0">
+<div class="card-kicker">{{ t.freeKicker }}</div>
+<div style="font-size:30px;font-weight:500;letter-spacing:-0.025em;margin:4px 0 2px;font-variant-numeric:tabular-nums">{{ freeStr }}</div>
+<div style="font-size:12px;color:var(--color-neutral-400)">{{ t.ofIncome }} {{ incomeStr }}</div>
+<div style="font-size:12px;color:var(--color-neutral-400);margin-top:6px">{{ daysLine }}</div>
+</div>
+</div>
+<button onClick="{{ goShared }}" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--radius-md);border:1px solid var(--color-accent-700)" style-hover="background:color-mix(in srgb, var(--color-accent) 10%, transparent)">
+<i class="ph ph-hand-coins" style="font-size:22px;color:var(--color-accent)"></i>
+<span style="flex:1;min-width:0"><span style="display:block;font-size:14px">{{ totalNetLabel }}</span><span style="display:block;font-size:12px;color:var(--color-neutral-500)">{{ totalNetSub }}</span></span>
+<span style="font-size:15px;font-weight:500;color:var(--color-accent-300);font-variant-numeric:tabular-nums">{{ totalNetStr }}</span>
+<i class="ph ph-caret-right" style="color:var(--color-neutral-500)"></i>
+</button>
+<div>
+<h6 style="margin:0 0 10px;color:var(--color-neutral-400)">{{ t.goals }}</h6>
+<div style="display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px">
+<sc-for list="{{ goals }}" as="g" hint-placeholder-count="2">
+<div class="card elev-sm" style="flex:none;width:200px;padding:14px;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center"><i class="{{ g.icon }}" style="font-size:20px;color:var(--color-accent)"></i><span class="tag tag-accent">{{ g.pctStr }}</span></div>
+<div class="card-title">{{ g.name }}</div>
+<div style="font-size:13px;font-variant-numeric:tabular-nums">{{ g.curStr }} <span style="color:var(--color-neutral-500)">/ {{ g.targetStr }}</span></div>
+<div style="height:3px;border-radius:2px;background:var(--color-neutral-800)"><div style="height:3px;border-radius:2px;width:{{ g.w }};background:var(--color-accent)"></div></div>
+<div class="card-meta">{{ g.sub }}</div>
+</div>
+</sc-for>
+</div>
+</div>
+<div>
+<div style="display:flex;align-items:baseline;justify-content:space-between"><h6 style="margin:0;color:var(--color-neutral-400)">{{ t.upcoming }}</h6><button class="btn btn-ghost" onClick="{{ goAccounts }}" style="font-size:13px">{{ t.all }}</button></div>
+<sc-for list="{{ upcoming }}" as="r" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:12px;padding:8px 0">
+<div style="width:32px;flex:none;text-align:center;line-height:1.1"><div style="font-size:15px;font-weight:500">{{ r.day }}</div><div style="font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:var(--color-accent-300)">{{ r.mon }}</div></div>
+<div style="flex:1;min-width:0"><div style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.title }}</div><div style="font-size:12px;color:var(--color-neutral-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.where }}</div></div>
+<div style="font-size:14px;font-variant-numeric:tabular-nums;color:{{ r.color }}">{{ r.amount }}</div>
+</div>
+</sc-for>
+</div>
+<div>
+<div style="display:flex;align-items:baseline;justify-content:space-between"><h6 style="margin:0;color:var(--color-neutral-400)">{{ t.recent }}</h6><button class="btn btn-ghost" onClick="{{ goGiro }}" style="font-size:13px">{{ t.all }}</button></div>
+<sc-for list="{{ recent }}" as="r" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:12px;padding:9px 0">
+<div style="width:32px;height:32px;flex:none;border-radius:50%;border:1px solid var(--color-neutral-800);display:grid;place-items:center;color:var(--color-neutral-300);font-size:16px"><i class="{{ r.icon }}"></i></div>
+<div style="flex:1;min-width:0"><div style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.title }}</div><div style="font-size:12px;color:var(--color-neutral-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.meta }}</div></div>
+<div style="font-size:14px;font-variant-numeric:tabular-nums;color:{{ r.color }}">{{ r.amount }}</div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isAccounts }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:22px">
+<div style="padding-top:6px"><div class="card-kicker">{{ t.netWorth }}</div><div style="font-size:38px;font-weight:500;letter-spacing:-0.03em;margin-top:6px;font-variant-numeric:tabular-nums">{{ totalStr }}</div></div>
+<div>
+<h6 style="margin:0 0 6px;color:var(--color-neutral-400)">{{ t.privateAccounts }}</h6>
+<sc-for list="{{ acctRows }}" as="a" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:4px">
+<button onClick="{{ a.onClick }}" style="all:unset;box-sizing:border-box;flex:1;min-width:0;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 6px;margin-left:-6px;border-radius:var(--radius-md)" style-hover="background:color-mix(in srgb, var(--color-text) 5%, transparent)">
+<div style="width:40px;height:40px;flex:none;border-radius:var(--radius-md);background:var(--color-surface);display:grid;place-items:center;font-size:20px;color:var(--color-accent-300)"><i class="{{ a.icon }}"></i></div>
+<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.name }}</div><div style="font-size:12px;color:var(--color-neutral-500)">{{ a.sub }}</div></div>
+<div style="font-size:15px;font-weight:500;font-variant-numeric:tabular-nums">{{ a.bal }}</div>
+</button>
+<button class="btn btn-icon" onClick="{{ a.onEdit }}" aria-label="{{ t.edit }}" style="color:var(--color-neutral-400);font-size:18px;margin-right:-8px"><i class="ph ph-pencil-simple"></i></button>
+</div>
+</sc-for>
+</div>
+<div>
+<h6 style="margin:0 0 6px;color:var(--color-neutral-400)">{{ t.sharedAccounts }}</h6>
+<sc-for list="{{ groupRows }}" as="g" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;gap:4px">
+<button onClick="{{ g.onClick }}" style="all:unset;box-sizing:border-box;flex:1;min-width:0;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 6px;margin-left:-6px;border-radius:var(--radius-md)" style-hover="background:color-mix(in srgb, var(--color-text) 5%, transparent)">
+<div style="width:40px;height:40px;flex:none;border-radius:var(--radius-md);background:var(--color-surface);display:grid;place-items:center;font-size:20px;color:var(--color-accent-300)"><i class="{{ g.icon }}"></i></div>
+<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500">{{ g.name }}</div><div style="font-size:12px;color:var(--color-neutral-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.membersStr }}</div></div>
+<div style="font-size:13px;color:{{ g.netColor }};font-variant-numeric:tabular-nums">{{ g.netStr }}</div>
+</button>
+<button class="btn btn-icon" onClick="{{ g.onEdit }}" aria-label="{{ t.edit }}" style="color:var(--color-neutral-400);font-size:18px;margin-right:-8px"><i class="ph ph-pencil-simple"></i></button>
+</div>
+</sc-for>
+</div>
+<div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px"><h6 style="margin:0;color:var(--color-neutral-400)">{{ t.recurringTitle }}</h6><button class="btn btn-ghost" onClick="{{ openAddRepeat }}" style="font-size:13px"><i class="ph ph-plus"></i>{{ t.newRecurring }}</button></div>
+<sc-for list="{{ recRows }}" as="r" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 0;background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px">
+<div style="width:36px;height:36px;flex:none;border-radius:var(--radius-md);border:1px solid var(--color-neutral-800);display:grid;place-items:center;color:var(--color-neutral-300);font-size:17px;position:relative"><i class="{{ r.icon }}"></i><i class="ph-bold ph-repeat" style="position:absolute;right:-5px;bottom:-5px;font-size:11px;padding:2px;border-radius:50%;background:var(--color-bg);color:var(--color-accent)"></i></div>
+<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.title }}</div><div style="font-size:12px;color:var(--color-neutral-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.meta }}</div></div>
+<div style="font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;color:{{ r.color }}">{{ r.amount }}</div>
+<button class="btn btn-icon" onClick="{{ r.onEdit }}" aria-label="{{ t.edit }}" style="color:var(--color-neutral-400);font-size:18px;margin-right:-8px"><i class="ph ph-pencil-simple"></i></button>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;gap:8px">
+<button class="btn btn-secondary" onClick="{{ newAcctToast }}" style="flex:1;min-height:44px"><i class="ph ph-plus"></i>{{ t.newAccount }}</button>
+<button class="btn btn-secondary" onClick="{{ openTransfer }}" style="flex:1;min-height:44px"><i class="ph ph-arrows-left-right"></i>{{ t.transfer }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isAccount }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="padding-top:4px"><div class="card-kicker">{{ acctSub }}</div><div style="font-size:38px;font-weight:500;letter-spacing:-0.03em;margin-top:6px;font-variant-numeric:tabular-nums">{{ acctBal }}</div></div>
+<div style="display:flex;gap:8px;align-items:center"><span class="tag tag-outline" style="gap:6px"><i class="ph ph-calendar-blank"></i>{{ t.thisMonth }}</span></div>
+<div style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px">
+<sc-for list="{{ catFilters }}" as="c" hint-placeholder-count="4">
+<button onClick="{{ c.onClick }}" style="flex:none;font:inherit;font-size:13px;padding:6px 12px;border-radius:var(--radius-md);cursor:pointer;border:1px solid {{ c.bd }};color:{{ c.fg }};background:transparent">{{ c.label }}</button>
+</sc-for>
+</div>
+<div>
+<sc-for list="{{ acctGroups }}" as="grp" hint-placeholder-count="3">
+<div style="margin-bottom:8px">
+<div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-500);margin:8px 0 2px">{{ grp.label }}</div>
+<sc-for list="{{ grp.rows }}" as="r" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 0;background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px">
+<div style="width:36px;height:36px;flex:none;border-radius:var(--radius-md);background:var(--color-surface);display:grid;place-items:center;color:var(--color-neutral-300);font-size:18px"><i class="{{ r.icon }}"></i></div>
+<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.title }}</div><div style="font-size:12px;color:var(--color-neutral-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.meta }}</div></div>
+<div style="font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;color:{{ r.color }}">{{ r.amount }}</div>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isShared }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="padding-top:6px"><div class="card-kicker">{{ totalNetLabel }} · {{ t.acrossGroups }}</div><div style="font-size:38px;font-weight:500;letter-spacing:-0.03em;margin-top:6px;color:var(--color-accent-200);font-variant-numeric:tabular-nums">{{ totalNetStr }}</div></div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ groupRows }}" as="g" hint-placeholder-count="2">
+<div class="card elev-sm" style="padding:0;flex-direction:row;align-items:stretch;gap:0">
+<button onClick="{{ g.onClick }}" style="all:unset;box-sizing:border-box;flex:1;min-width:0;cursor:pointer;padding:14px;display:flex;flex-direction:column;gap:10px;border-radius:var(--radius-md)" style-hover="background:color-mix(in srgb, var(--color-text) 4%, transparent)">
+<div style="display:flex;align-items:center;gap:10px"><i class="{{ g.icon }}" style="font-size:20px;color:var(--color-accent)"></i><span class="card-title" style="flex:1">{{ g.name }}</span><span class="tag tag-neutral">{{ g.modeStr }}</span></div>
+<div style="display:flex;align-items:center;gap:10px">
+<div style="display:flex">
+<sc-for list="{{ g.avatars }}" as="m" hint-placeholder-count="2"><span style="width:28px;height:28px;border-radius:50%;background:{{ m.bg }};color:{{ m.fg }};border:2px solid var(--color-surface);margin-right:-8px;display:grid;place-items:center;font-size:12px;font-weight:500">{{ m.initial }}</span></sc-for>
+</div>
+<span style="flex:1;font-size:12px;color:var(--color-neutral-500);padding-left:12px">{{ g.countStr }}</span>
+<span style="text-align:right"><span style="display:block;font-size:11px;color:var(--color-neutral-500)">{{ g.netLabel }}</span><span style="display:block;font-size:16px;font-weight:500;color:{{ g.netColor }};font-variant-numeric:tabular-nums">{{ g.netAbs }}</span></span>
+</div>
+</button>
+<button onClick="{{ g.onEdit }}" aria-label="{{ t.edit }}" style="all:unset;cursor:pointer;width:44px;display:grid;place-items:center;color:var(--color-neutral-400);font-size:18px;border-left:1px solid var(--color-neutral-800)" style-hover="color:var(--color-accent)"><i class="ph ph-pencil-simple"></i></button>
+</div>
+</sc-for>
+</div>
+<button class="btn btn-secondary" onClick="{{ openGroupNew }}" style="min-height:44px"><i class="ph ph-plus"></i>{{ t.newGroup }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isGroup }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;align-items:center;gap:8px;padding-top:4px"><span class="tag tag-neutral" style="gap:6px"><i class="ph ph-arrows-clockwise"></i>{{ grp.modeLong }}</span><span style="font-size:12px;color:var(--color-neutral-500)">{{ grp.countStr }}</span></div>
+<div style="display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px">
+<sc-for list="{{ grp.memberNets }}" as="m" hint-placeholder-count="4">
+<div style="flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:72px">
+<span style="width:40px;height:40px;border-radius:50%;background:{{ m.bg }};color:{{ m.fg }};border:1px solid {{ m.bd }};display:grid;place-items:center;font-weight:500">{{ m.initial }}</span>
+<span style="font-size:13px;font-weight:500">{{ m.name }}</span>
+<span style="font-size:11px;color:var(--color-neutral-500)">{{ m.label }}</span>
+<span style="font-size:13px;font-variant-numeric:tabular-nums;color:{{ m.color }}">{{ m.amt }}</span>
+</div>
+</sc-for>
+</div>
+<div class="card elev-sm" style="padding:16px;gap:10px;background:linear-gradient(160deg, var(--color-accent-900), var(--color-surface) 75%)">
+<div style="font-size:13px;color:var(--color-neutral-300)">{{ grp.myLabel }}</div>
+<div style="font-size:36px;font-weight:500;letter-spacing:-0.03em;color:var(--color-accent-200);font-variant-numeric:tabular-nums">{{ grp.myAbs }}</div>
+<div style="font-size:12px;color:var(--color-neutral-400)">{{ grp.transfersStr }}</div>
+<button class="btn btn-primary btn-block" onClick="{{ grp.openSettle }}" disabled="{{ grp.noTransfers }}" style="min-height:44px">{{ t.settle }}</button>
+</div>
+<div>
+<h6 style="margin:0 0 4px;color:var(--color-neutral-400)">{{ t.transactions }}</h6>
+<sc-for list="{{ grp.rows }}" as="r" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 0;background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px">
+<div style="width:36px;height:36px;flex:none;border-radius:var(--radius-md);background:var(--color-surface);display:grid;place-items:center;color:var(--color-neutral-300);font-size:18px"><i class="{{ r.icon }}"></i></div>
+<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.title }}</div><div style="font-size:12px;color:var(--color-neutral-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.meta }}</div></div>
+<div style="text-align:right"><div style="font-size:14px;font-weight:500;font-variant-numeric:tabular-nums">{{ r.amount }}</div><div style="font-size:11px;color:var(--color-neutral-500);font-variant-numeric:tabular-nums">{{ r.share }}</div></div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isFriends }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;border:1px solid var(--color-divider);border-radius:var(--radius-md);overflow:hidden">
+<sc-for list="{{ friendTabs }}" as="m" hint-placeholder-count="2">
+<button onClick="{{ m.onClick }}" style="flex:1;font:inherit;font-size:14px;padding:9px;cursor:pointer;background:transparent;border:0;color:{{ m.fg }};box-shadow:{{ m.sh }};display:flex;align-items:center;justify-content:center;gap:6px"><i class="{{ m.icon }}"></i>{{ m.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ isCodeTab }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;gap:16px;align-items:flex-end">
+<div style="padding:12px;border-radius:var(--radius-lg);background:var(--color-neutral-200);box-shadow:0 0 40px color-mix(in srgb, var(--color-accent) 35%, transparent)">
+<div style="width:176px;height:176px;display:grid;grid-template-columns:repeat(25, 1fr)">
+<sc-for list="{{ qr }}" as="q" hint-placeholder-count="0"><div style="background:{{ q.bg }}"></div></sc-for>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:2px;padding-bottom:4px"><span style="font-size:18px;font-weight:500">Corgi</span><span style="font-size:13px;color:var(--color-neutral-500)">@corgi</span></div>
+</div>
+<div style="font-size:13px;color:var(--color-neutral-400);max-width:320px">{{ t.codeHint }}</div>
+<div style="display:flex;gap:8px">
+<button class="btn btn-primary" onClick="{{ shareLink }}" style="flex:1;min-height:44px"><i class="ph ph-share-network"></i>{{ t.shareLink }}</button>
+<button class="btn btn-secondary" onClick="{{ regen }}" style="flex:1;min-height:44px"><i class="ph ph-arrows-clockwise"></i>{{ t.regenerate }}</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ isScanTab }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="position:relative;height:300px;border-radius:var(--radius-lg);background:radial-gradient(circle at 50% 45%, var(--color-neutral-800), var(--color-neutral-900) 70%);overflow:hidden">
+<div style="position:absolute;left:70px;top:50px;width:24px;height:24px;border-top:2px solid var(--color-accent);border-left:2px solid var(--color-accent);border-top-left-radius:6px"></div>
+<div style="position:absolute;right:70px;top:50px;width:24px;height:24px;border-top:2px solid var(--color-accent);border-right:2px solid var(--color-accent);border-top-right-radius:6px"></div>
+<div style="position:absolute;left:70px;bottom:50px;width:24px;height:24px;border-bottom:2px solid var(--color-accent);border-left:2px solid var(--color-accent);border-bottom-left-radius:6px"></div>
+<div style="position:absolute;right:70px;bottom:50px;width:24px;height:24px;border-bottom:2px solid var(--color-accent);border-right:2px solid var(--color-accent);border-bottom-right-radius:6px"></div>
+<div style="position:absolute;left:78px;right:78px;top:149px;height:1px;background:linear-gradient(to right, transparent, var(--color-accent), transparent);box-shadow:0 0 10px var(--color-accent)"></div>
+<div style="position:absolute;left:16px;top:14px;font-size:12px;color:var(--color-neutral-400);display:flex;gap:6px;align-items:center"><i class="ph ph-camera"></i>{{ t.camera }}</div>
+</div>
+<div style="font-size:13px;color:var(--color-neutral-400)">{{ t.scanHint }}</div>
+<button class="btn btn-ghost" onClick="{{ simScan }}" style="align-self:flex-start;font-size:13px">{{ t.simScan }}</button>
+</div>
+</sc-if>
+<sc-if value="{{ hasRequests }}" hint-placeholder-val="{{ false }}">
+<div>
+<h6 style="margin:0 0 6px;color:var(--color-neutral-400)">{{ t.requests }}</h6>
+<sc-for list="{{ requestRows }}" as="f" hint-placeholder-count="1">
+<div style="display:flex;align-items:center;gap:12px;padding:8px 0">
+<span style="width:38px;height:38px;border-radius:50%;background:var(--color-neutral-800);display:grid;place-items:center;font-weight:500;flex:none">{{ f.initial }}</span>
+<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500">{{ f.name }}</div><div style="font-size:12px;color:var(--color-neutral-500)">{{ f.sub }}</div></div>
+<button class="btn btn-ghost" onClick="{{ f.decline }}" style="color:var(--color-neutral-400);font-size:13px">{{ t.decline }}</button>
+<button class="btn btn-primary" onClick="{{ f.accept }}" style="font-size:13px">{{ t.accept }}</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<div>
+<h6 style="margin:0 0 6px;color:var(--color-neutral-400)">{{ t.yourFriends }}</h6>
+<sc-for list="{{ friendRows }}" as="f" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 0;background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat bottom / 100% 1px">
+<span style="width:38px;height:38px;border-radius:50%;background:var(--color-neutral-800);display:grid;place-items:center;font-weight:500;flex:none">{{ f.initial }}</span>
+<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500">{{ f.name }}</div><div style="font-size:12px;color:var(--color-neutral-500)">{{ f.sub }}</div></div>
+<button class="btn btn-icon" style="color:var(--color-neutral-500);font-size:18px" aria-label="More"><i class="ph ph-dots-three"></i></button>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+
+<nav style="position:absolute;left:0;right:0;bottom:0;height:84px;padding-bottom:26px;display:flex;align-items:center;background:linear-gradient(to right, transparent, var(--color-divider) 48px, var(--color-divider) calc(100% - 48px), transparent) no-repeat top / 100% 1px, color-mix(in srgb, var(--color-surface) 92%, transparent);backdrop-filter:blur(12px);z-index:2">
+<sc-for list="{{ navL }}" as="n" hint-placeholder-count="2">
+<button onClick="{{ n.onClick }}" style="all:unset;cursor:pointer;flex:1;position:relative;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:{{ n.fg }}"><span style="position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:1px;background:{{ n.bar }};box-shadow:0 0 8px {{ n.bar }}"></span><i class="{{ n.icon }}" style="font-size:22px"></i>{{ n.label }}</button>
+</sc-for>
+<div style="flex:1;display:flex;justify-content:center">
+<button onClick="{{ openAdd }}" aria-label="{{ t.add }}" style="width:54px;height:54px;margin-top:-14px;border-radius:50%;border:1px solid var(--color-accent);background:var(--color-bg);color:var(--color-accent);font-size:26px;cursor:pointer;display:grid;place-items:center;box-shadow:0 0 22px color-mix(in srgb, var(--color-accent) 45%, transparent), inset 0 0 12px color-mix(in srgb, var(--color-accent) 20%, transparent)" style-hover="background:var(--color-accent-900)" style-active="background:var(--color-accent-800)"><i class="ph ph-plus"></i></button>
+</div>
+<sc-for list="{{ navR }}" as="n" hint-placeholder-count="2">
+<button onClick="{{ n.onClick }}" style="all:unset;cursor:pointer;flex:1;position:relative;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:{{ n.fg }}"><span style="position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:1px;background:{{ n.bar }};box-shadow:0 0 8px {{ n.bar }}"></span><i class="{{ n.icon }}" style="font-size:22px"></i>{{ n.label }}</button>
+</sc-for>
+</nav>
+<div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--color-neutral-300);z-index:6"></div>
+
+<sc-if value="{{ hasSheet }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeSheet }}" style="position:absolute;inset:0;background:color-mix(in srgb, var(--color-bg) 70%, transparent);backdrop-filter:blur(2px);z-index:4"></div>
+</sc-if>
+
+<sc-if value="{{ isAddSheet }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;bottom:0;top:58px;z-index:5;background:var(--color-surface);border-radius:var(--radius-lg) var(--radius-lg) 0 0;box-shadow:var(--shadow-lg);display:flex;flex-direction:column">
+<div style="width:36px;height:4px;border-radius:2px;background:var(--color-neutral-700);margin:8px auto 4px"></div>
+<div style="display:flex;align-items:center;gap:8px;padding:4px 12px 8px 16px">
+<div style="display:flex;flex:1;border:1px solid var(--color-divider);border-radius:var(--radius-md);overflow:hidden">
+<sc-for list="{{ typeOpts }}" as="m" hint-placeholder-count="3">
+<button onClick="{{ m.onClick }}" style="flex:1;font:inherit;font-size:13px;padding:7px 4px;cursor:pointer;background:transparent;border:0;color:{{ m.fg }};box-shadow:{{ m.sh }}">{{ m.label }}</button>
+</sc-for>
+</div>
+<button class="btn btn-icon" onClick="{{ closeSheet }}" style="color:var(--color-neutral-400);font-size:20px" aria-label="Close"><i class="ph ph-x"></i></button>
+</div>
+<div ref="{{ addScrollRef }}" style="flex:1;overflow-y:auto;scrollbar-width:none;padding:0 16px 10px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:44px;font-weight:500;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;color:{{ amtColor }};padding:4px 0 0">{{ amtDisplay }}</div>
+<input class="input" placeholder="{{ t.descPh }}" value="{{ add.desc }}" onChange="{{ onDesc }}">
+<sc-if value="{{ showCats }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:12px;color:var(--color-neutral-400)">{{ t.category }}</span>
+<div style="position:relative"><i class="ph ph-magnifying-glass" style="position:absolute;left:10px;top:10px;color:var(--color-neutral-500)"></i><input class="input" placeholder="{{ t.catSearch }}" value="{{ add.q }}" onChange="{{ onCatQ }}" style="padding-left:32px"></div>
+<div style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px">
+<sc-for list="{{ catChips }}" as="c" hint-placeholder-count="6">
+<button onClick="{{ c.onClick }}" style="flex:none;font:inherit;font-size:13px;padding:6px 10px;border-radius:var(--radius-md);cursor:pointer;display:flex;align-items:center;gap:6px;border:1px solid {{ c.bd }};color:{{ c.fg }};background:{{ c.bg }}"><i class="{{ c.icon }}"></i>{{ c.label }}</button>
+</sc-for>
+<sc-if value="{{ showCreate }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ createCat }}" style="flex:none;font:inherit;font-size:13px;padding:6px 10px;border-radius:var(--radius-md);cursor:pointer;border:1px dashed var(--color-accent);color:var(--color-accent);background:transparent;display:flex;align-items:center;gap:6px"><i class="ph ph-plus"></i>{{ createLabel }}</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ showTransfer }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:12px;color:var(--color-neutral-400)">{{ t.from }}</span>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ fromChips }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.onClick }}" style="font:inherit;font-size:13px;padding:6px 10px;border-radius:var(--radius-md);cursor:pointer;border:1px solid {{ c.bd }};color:{{ c.fg }};background:transparent">{{ c.label }}</button></sc-for></div>
+<span style="font-size:12px;color:var(--color-neutral-400)">{{ t.to }}</span>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ toChips }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.onClick }}" style="font:inherit;font-size:13px;padding:6px 10px;border-radius:var(--radius-md);cursor:pointer;border:1px solid {{ c.bd }};color:{{ c.fg }};background:transparent">{{ c.label }}</button></sc-for></div>
+</div>
+</sc-if>
+<sc-if value="{{ showSharedToggle }}" hint-placeholder-val="{{ true }}">
+<div style="border:1px solid {{ sw1.bd }};border-radius:var(--radius-md);padding:10px 12px;display:flex;flex-direction:column;gap:12px">
+<button onClick="{{ toggleShared }}" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:10px">
+<i class="ph ph-users-three" style="font-size:18px;color:var(--color-accent)"></i>
+<span style="flex:1;font-size:14px">{{ t.shareInGroup }}</span>
+<span style="width:38px;height:22px;border-radius:11px;position:relative;border:1px solid {{ sw1.bd }};background:{{ sw1.bg }}"><span style="position:absolute;top:2px;left:{{ sw1.left }};width:16px;height:16px;border-radius:50%;background:{{ sw1.knob }};transition:left .15s"></span></span>
+</button>
+<sc-if value="{{ add.share }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:var(--color-neutral-400);width:64px">{{ t.group }}</span>
+<sc-for list="{{ groupChips }}" as="c" hint-placeholder-count="2"><button onClick="{{ c.onClick }}" style="font:inherit;font-size:13px;padding:5px 10px;border-radius:var(--radius-md);cursor:pointer;border:1px solid {{ c.bd }};color:{{ c.fg }};background:{{ c.bg }}">{{ c.label }}</button></sc-for>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:var(--color-neutral-400);width:64px">{{ t.whoPaid }}</span>
+<sc-for list="{{ payerChips }}" as="c" hint-placeholder-count="2"><button onClick="{{ c.onClick }}" style="font:inherit;font-size:13px;padding:5px 10px;border-radius:var(--radius-md);cursor:pointer;border:1px solid {{ c.bd }};color:{{ c.fg }};background:{{ c.bg }}">{{ c.label }}</button></sc-for>
+</div>
+<sc-if value="{{ isPair }}" hint-placeholder-val="{{ true }}">
+<div>
+<div style="display:flex;justify-content:space-between;font-size:13px;font-variant-numeric:tabular-nums;margin-bottom:4px"><span><span style="color:var(--color-accent-300)">{{ t.you }} {{ add.pct }} %</span> · {{ mySplit }}</span><span>{{ partnerName }} {{ partnerPct }} % · <span style="color:var(--color-neutral-400)">{{ partnerSplit }}</span></span></div>
+<input type="range" min="0" max="100" step="5" value="{{ add.pct }}" onChange="{{ onPct }}" style="width:100%;margin:0">
+</div>
+</sc-if>
+<sc-if value="{{ isMulti }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;border:1px solid var(--color-divider);border-radius:var(--radius-md);overflow:hidden"><sc-for list="{{ splitOpts }}" as="m" hint-placeholder-count="3"><button onClick="{{ m.onClick }}" style="flex:1;font:inherit;font-size:13px;padding:6px;cursor:pointer;background:transparent;border:0;color:{{ m.fg }};box-shadow:{{ m.sh }}">{{ m.label }}</button></sc-for></div>
+<sc-if value="{{ isSplitEqual }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font-size:12px;color:var(--color-neutral-400)">{{ eachStr }}</span>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{ partChips }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.onClick }}" style="font:inherit;font-size:13px;padding:5px 10px;border-radius:var(--radius-md);cursor:pointer;display:flex;align-items:center;gap:6px;border:1px solid {{ c.bd }};color:{{ c.fg }};background:{{ c.bg }}"><i class="{{ c.icon }}"></i>{{ c.label }}</button></sc-for>
+</div>
+<span style="font-size:12px;color:var(--color-neutral-500)">{{ t.equalHint }}</span>
+</div>
+</sc-if>
+<sc-if value="{{ isSplitCustom }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{ customRows }}" as="r" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:10px">
+<span style="width:26px;height:26px;border-radius:50%;background:{{ r.bg }};color:{{ r.fg }};display:grid;place-items:center;font-size:12px;font-weight:500;flex:none">{{ r.initial }}</span>
+<span style="flex:1;font-size:14px">{{ r.name }}</span>
+<div style="position:relative;width:110px"><input class="input" inputMode="decimal" placeholder="0" value="{{ r.value }}" onChange="{{ r.onChange }}" style="text-align:right;padding-right:26px;font-variant-numeric:tabular-nums"><span style="position:absolute;right:10px;top:8px;font-size:13px;color:var(--color-neutral-500)">{{ unit }}</span></div>
+</div>
+</sc-for>
+<div style="display:flex;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums;color:{{ customSumColor }}"><span>{{ customSumLabel }}</span><span>{{ customRest }}</span></div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ otherPaidNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:var(--color-neutral-500)">{{ otherPaidNote }}</div></sc-if>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<div style="border:1px solid {{ sw2.bd }};border-radius:var(--radius-md);padding:10px 12px;display:flex;flex-direction:column;gap:12px">
+<button onClick="{{ toggleRepeat }}" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:10px">
+<i class="ph ph-repeat" style="font-size:18px;color:var(--color-accent)"></i>
+<span style="flex:1;font-size:14px">{{ t.repeat }}</span>
+<span style="width:38px;height:22px;border-radius:11px;position:relative;border:1px solid {{ sw2.bd }};background:{{ sw2.bg }}"><span style="position:absolute;top:2px;left:{{ sw2.left }};width:16px;height:16px;border-radius:50%;background:{{ sw2.knob }};transition:left .15s"></span></span>
+</button>
+<sc-if value="{{ add.repeat }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;border:1px solid var(--color-divider);border-radius:var(--radius-md);overflow:hidden"><sc-for list="{{ intervalOpts }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.onClick }}" style="flex:1;font:inherit;font-size:13px;padding:6px;cursor:pointer;background:transparent;border:0;color:{{ m.fg }};box-shadow:{{ m.sh }}">{{ m.label }}</button></sc-for></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<div class="field" style="min-width:0"><label>{{ t.start }}</label><input class="input" type="date" value="{{ add.start }}" onChange="{{ onStart }}"></div>
+<div class="field" style="min-width:0"><label>{{ t.end }}</label><input class="input" type="date" value="{{ add.end }}" onChange="{{ onEnd }}"></div>
+</div>
+<div style="font-size:12px;color:var(--color-neutral-500)">{{ repeatHint }}</div>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{ showAcct }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none"><span style="font-size:12px;color:var(--color-neutral-400);flex:none">{{ t.account }}</span>
+<sc-for list="{{ acctChips }}" as="c" hint-placeholder-count="2"><button onClick="{{ c.onClick }}" style="flex:none;font:inherit;font-size:13px;padding:5px 10px;border-radius:var(--radius-md);cursor:pointer;border:1px solid {{ c.bd }};color:{{ c.fg }};background:transparent">{{ c.label }}</button></sc-for>
+</div>
+</sc-if>
+</div>
+<div style="padding:8px 16px 30px;background:var(--color-bg);display:flex;flex-direction:column;gap:8px">
+<div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:4px">
+<sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+<button onClick="{{ k.onClick }}" style="height:42px;border:0;border-radius:var(--radius-md);background:transparent;color:var(--color-text);font:500 22px var(--font-body);cursor:pointer" style-hover="background:color-mix(in srgb, var(--color-text) 6%, transparent)" style-active="background:color-mix(in srgb, var(--color-accent) 18%, transparent)"><i class="{{ k.icon }}"></i>{{ k.label }}</button>
+</sc-for>
+</div>
+<button class="btn btn-primary" onClick="{{ save }}" style="min-height:48px;font-size:15px;box-shadow:0 0 18px color-mix(in srgb, var(--color-accent) 30%, transparent)"><i class="ph ph-check"></i>{{ t.save }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSettleSheet }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;bottom:0;max-height:760px;overflow-y:auto;scrollbar-width:none;z-index:5;background:var(--color-surface);border-radius:var(--radius-lg) var(--radius-lg) 0 0;box-shadow:var(--shadow-lg);padding:8px 18px 40px;display:flex;flex-direction:column;gap:14px">
+<div style="width:36px;height:4px;border-radius:2px;background:var(--color-neutral-700);margin:0 auto;flex:none"></div>
+<div><div style="font-size:22px;font-weight:500">{{ t.settleTitle }} · {{ sGroupName }}</div><div style="font-size:13px;color:var(--color-neutral-400)">{{ sSub }}</div></div>
+<sc-for list="{{ sTransfers }}" as="x" hint-placeholder-count="2">
+<div style="display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:var(--radius-md);border:1px solid {{ x.bd }}">
+<div style="display:flex;align-items:center;gap:10px">
+<span style="width:32px;height:32px;border-radius:50%;background:{{ x.fromBg }};color:{{ x.fromFg }};display:grid;place-items:center;font-weight:500;font-size:13px;flex:none">{{ x.fromI }}</span>
+<i class="ph ph-arrow-right" style="color:var(--color-accent)"></i>
+<span style="width:32px;height:32px;border-radius:50%;background:{{ x.toBg }};color:{{ x.toFg }};display:grid;place-items:center;font-weight:500;font-size:13px;flex:none">{{ x.toI }}</span>
+<div style="flex:1;min-width:0"><div style="font-size:14px">{{ x.names }}</div><div style="font-size:12px;color:var(--color-neutral-500)">{{ x.status }}</div></div>
+<div style="font-size:17px;font-weight:500;color:var(--color-accent-200);font-variant-numeric:tabular-nums">{{ x.amt }}</div>
+</div>
+<sc-if value="{{ x.paypal }}" hint-placeholder-val="{{ false }}"><a href="#" style="font-size:12px;display:flex;gap:6px;align-items:center;text-decoration:none"><i class="ph ph-paypal-logo"></i>{{ x.paypal }}</a></sc-if>
+<sc-if value="{{ x.hasActions }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<sc-if value="{{ x.primary }}" hint-placeholder-val="{{ false }}"><button class="btn btn-primary" onClick="{{ x.primaryAct }}">{{ x.primary }}</button></sc-if>
+<sc-if value="{{ x.demo }}" hint-placeholder-val="{{ false }}"><button class="btn btn-ghost" onClick="{{ x.demoAct }}" style="font-size:12px">{{ x.demo }}</button></sc-if>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<sc-for list="{{ sDone }}" as="x" hint-placeholder-count="0">
+<div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--color-accent-300)"><i class="ph ph-check-circle" style="font-size:18px"></i><span style="flex:1">{{ x.names }}</span><span style="font-variant-numeric:tabular-nums">{{ x.amt }}</span></div>
+</sc-for>
+<button class="btn btn-secondary" onClick="{{ closeSheet }}" style="min-height:44px">{{ t.close }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isAcctEdit }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--color-surface);border-radius:var(--radius-lg) var(--radius-lg) 0 0;box-shadow:var(--shadow-lg);padding:8px 18px 40px;display:flex;flex-direction:column;gap:14px">
+<div style="width:36px;height:4px;border-radius:2px;background:var(--color-neutral-700);margin:0 auto"></div>
+<div style="display:flex;align-items:center;gap:10px"><i class="{{ ae.icon }}" style="font-size:22px;color:var(--color-accent)"></i><div style="font-size:22px;font-weight:500;flex:1">{{ t.editAccount }}</div><button class="btn btn-icon" onClick="{{ closeSheet }}" style="color:var(--color-neutral-400);font-size:20px" aria-label="Close"><i class="ph ph-x"></i></button></div>
+<div class="field"><label>{{ t.name }}</label><input class="input" value="{{ draft.name }}" onChange="{{ onDraftName }}"></div>
+<div class="field"><label>{{ t.startBalance }}</label><input class="input" value="{{ ae.start }}" readonly="{{ true }}" style="color:var(--color-neutral-400)"></div>
+<sc-if value="{{ ae.isGoal }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:var(--radius-md);border:1px solid var(--color-accent-800)">
+<div class="card-kicker">{{ t.goal }}</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<div class="field"><label>{{ t.goalTarget }}</label><input class="input" value="{{ draft.target }}" onChange="{{ onDraftTarget }}" inputMode="decimal"></div>
+<div class="field"><label>{{ t.goalRate }}</label><input class="input" value="{{ draft.rate }}" onChange="{{ onDraftRate }}" inputMode="decimal"></div>
+</div>
+<div class="field"><label>{{ t.goalEnd }}</label><input class="input" type="date" value="{{ draft.end }}" onChange="{{ onDraftEnd }}"></div>
+</div>
+</sc-if>
+<sc-if value="{{ ae.isMain }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:var(--color-neutral-500);display:flex;gap:6px;align-items:center"><i class="ph ph-lock-simple"></i>{{ t.mainNoDelete }}</div></sc-if>
+<div style="display:flex;gap:8px">
+<button class="btn btn-secondary" onClick="{{ archiveAcct }}" disabled="{{ ae.isMain }}" style="flex:1;min-height:44px"><i class="ph ph-archive"></i>{{ t.archive }}</button>
+<button class="btn btn-primary" onClick="{{ saveAcct }}" style="flex:1;min-height:44px"><i class="ph ph-check"></i>{{ t.save }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isGroupEdit }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;bottom:0;max-height:770px;overflow-y:auto;scrollbar-width:none;z-index:5;background:var(--color-surface);border-radius:var(--radius-lg) var(--radius-lg) 0 0;box-shadow:var(--shadow-lg);padding:8px 18px 40px;display:flex;flex-direction:column;gap:16px">
+<div style="width:36px;height:4px;border-radius:2px;background:var(--color-neutral-700);margin:0 auto;flex:none"></div>
+<div style="display:flex;align-items:center;gap:10px"><div style="font-size:22px;font-weight:500;flex:1">{{ sheetTitle }}</div><button class="btn btn-icon" onClick="{{ closeSheet }}" style="color:var(--color-neutral-400);font-size:20px" aria-label="Close"><i class="ph ph-x"></i></button></div>
+<div class="field"><label>{{ t.name }}</label><input class="input" placeholder="{{ t.groupNamePh }}" value="{{ draft.name }}" onChange="{{ onDraftName }}"></div>
+<div>
+<div style="font-size:12px;color:var(--color-neutral-400);margin-bottom:6px">{{ t.members }}</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{ memberChips }}" as="c" hint-placeholder-count="3">
+<button onClick="{{ c.onClick }}" disabled="{{ c.locked }}" style="font:inherit;font-size:13px;padding:4px 10px 4px 4px;border-radius:16px;cursor:pointer;display:flex;align-items:center;gap:6px;border:1px solid {{ c.bd }};color:{{ c.fg }};background:{{ c.bg }}"><span style="width:22px;height:22px;border-radius:50%;background:var(--color-neutral-800);color:var(--color-text);display:grid;place-items:center;font-size:11px">{{ c.initial }}</span>{{ c.label }}<i class="{{ c.icon }}"></i></button>
+</sc-for>
+</div>
+<div style="font-size:12px;color:var(--color-neutral-500);margin-top:6px">{{ t.inviteHint }}</div>
+</div>
+<div>
+<div style="font-size:12px;color:var(--color-neutral-400);margin-bottom:6px">{{ t.modeLabel }}</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ modeCards }}" as="m" hint-placeholder-count="2">
+<button onClick="{{ m.onClick }}" style="all:unset;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--radius-md);border:1px solid {{ m.bd }};background:{{ m.bg }}">
+<span style="width:16px;height:16px;flex:none;margin-top:2px;border-radius:50%;border:1.5px solid {{ m.bd }};background:{{ m.dot }};box-shadow:inset 0 0 0 3px var(--color-surface)"></span>
+<span><span style="display:block;font-size:14px;color:{{ m.fg }}">{{ m.label }}</span><span style="display:block;font-size:12px;color:var(--color-neutral-500)">{{ m.hint }}</span></span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ isNewGroup }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:var(--color-neutral-500);margin-top:6px">{{ t.modeChooseHint }}</div></sc-if>
+</div>
+<div>
+<div style="font-size:12px;color:var(--color-neutral-400);margin-bottom:6px">{{ t.targetAcct }}</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ targetChips }}" as="c" hint-placeholder-count="2"><button onClick="{{ c.onClick }}" style="font:inherit;font-size:13px;padding:5px 10px;border-radius:var(--radius-md);cursor:pointer;border:1px solid {{ c.bd }};color:{{ c.fg }};background:{{ c.bg }}">{{ c.label }}</button></sc-for></div>
+<div style="font-size:12px;color:var(--color-neutral-500);margin-top:6px">{{ t.targetHint }}</div>
+</div>
+<button class="btn btn-primary" onClick="{{ saveGroup }}" disabled="{{ groupSaveDisabled }}" style="min-height:46px"><i class="ph ph-check"></i>{{ groupSaveLabel }}</button>
+<sc-if value="{{ isEditGroup }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:4px">
+<button class="btn btn-ghost" onClick="{{ leaveGroup }}" disabled="{{ leaveDisabled }}" style="align-self:flex-start;color:var(--color-neutral-300)"><i class="ph ph-sign-out"></i>{{ t.leave }}</button>
+<div style="font-size:12px;color:var(--color-neutral-500)">{{ leaveHint }}</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isNotifSheet }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--color-surface);border-radius:var(--radius-lg) var(--radius-lg) 0 0;box-shadow:var(--shadow-lg);padding:8px 18px 40px;display:flex;flex-direction:column;gap:6px">
+<div style="width:36px;height:4px;border-radius:2px;background:var(--color-neutral-700);margin:0 auto 8px"></div>
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div style="font-size:22px;font-weight:500;flex:1">{{ t.notifications }}</div><button class="btn btn-icon" onClick="{{ closeSheet }}" style="color:var(--color-neutral-400);font-size:20px" aria-label="Close"><i class="ph ph-x"></i></button></div>
+<sc-for list="{{ notifs }}" as="n" hint-placeholder-count="4">
+<button onClick="{{ n.onClick }}" style="all:unset;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:10px 6px;margin:0 -6px;border-radius:var(--radius-md)" style-hover="background:color-mix(in srgb, var(--color-text) 5%, transparent)">
+<span style="width:34px;height:34px;flex:none;border-radius:50%;border:1px solid {{ n.bd }};display:grid;place-items:center;color:var(--color-accent-300);font-size:16px"><i class="{{ n.icon }}"></i></span>
+<span style="flex:1;min-width:0"><span style="display:block;font-size:14px">{{ n.text }}</span><span style="display:block;font-size:12px;color:var(--color-neutral-500)">{{ n.when }}</span></span>
+<span style="width:7px;height:7px;border-radius:50%;margin-top:6px;background:{{ n.dot }}"></span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isRecEdit }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--color-surface);border-radius:var(--radius-lg) var(--radius-lg) 0 0;box-shadow:var(--shadow-lg);padding:8px 18px 40px;display:flex;flex-direction:column;gap:14px">
+<div style="width:36px;height:4px;border-radius:2px;background:var(--color-neutral-700);margin:0 auto"></div>
+<div style="display:flex;align-items:center;gap:10px"><i class="ph ph-repeat" style="font-size:22px;color:var(--color-accent)"></i><div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:500">{{ re.title }}</div><div style="font-size:12px;color:var(--color-neutral-500)">{{ re.where }}</div></div><button class="btn btn-icon" onClick="{{ closeSheet }}" style="color:var(--color-neutral-400);font-size:20px" aria-label="Close"><i class="ph ph-x"></i></button></div>
+<div class="field"><label>{{ t.amount }}</label><input class="input" inputMode="decimal" value="{{ draft.amt }}" onChange="{{ onDraftAmt }}" style="font-variant-numeric:tabular-nums"></div>
+<div style="display:flex;border:1px solid var(--color-divider);border-radius:var(--radius-md);overflow:hidden"><sc-for list="{{ reIntervalOpts }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.onClick }}" style="flex:1;font:inherit;font-size:13px;padding:7px;cursor:pointer;background:transparent;border:0;color:{{ m.fg }};box-shadow:{{ m.sh }}">{{ m.label }}</button></sc-for></div>
+<div class="field"><label>{{ t.end }}</label><input class="input" type="date" value="{{ draft.end }}" onChange="{{ onDraftEnd }}"></div>
+<div style="font-size:12px;color:var(--color-neutral-500)">{{ re.next }}</div>
+<div style="display:flex;gap:8px">
+<button class="btn btn-secondary" onClick="{{ endRec }}" style="flex:1;min-height:44px"><i class="ph ph-stop-circle"></i>{{ t.stopRec }}</button>
+<button class="btn btn-primary" onClick="{{ saveRec }}" style="flex:1;min-height:44px"><i class="ph ph-check"></i>{{ t.save }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isProfileSheet }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--color-surface);border-radius:var(--radius-lg) var(--radius-lg) 0 0;box-shadow:var(--shadow-lg);padding:8px 18px 40px;display:flex;flex-direction:column;gap:14px">
+<div style="width:36px;height:4px;border-radius:2px;background:var(--color-neutral-700);margin:0 auto"></div>
+<div style="display:flex;align-items:center;gap:12px">
+<span style="width:52px;height:52px;border-radius:50%;background:var(--color-accent-900);border:1px solid var(--color-accent-700);color:var(--color-accent-200);display:grid;place-items:center;font-size:20px;font-weight:500">C</span>
+<div><div style="font-size:18px;font-weight:500">Corgi</div><div style="font-size:13px;color:var(--color-neutral-500)">corgi@geldos.app</div></div>
+</div>
+<div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-500);margin-top:4px">{{ t.settings }}</div>
+<div style="display:flex;align-items:center;gap:10px;font-size:14px"><i class="ph ph-translate" style="color:var(--color-neutral-400)"></i><span style="flex:1">{{ t.language }}</span>
+<div style="display:flex;border:1px solid var(--color-divider);border-radius:var(--radius-md);overflow:hidden"><sc-for list="{{ langOpts }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.onClick }}" style="font:inherit;font-size:13px;padding:5px 12px;cursor:pointer;background:transparent;border:0;color:{{ m.fg }};box-shadow:{{ m.sh }}">{{ m.label }}</button></sc-for></div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;font-size:14px"><i class="ph ph-paypal-logo" style="color:var(--color-neutral-400)"></i><span style="flex:1">{{ t.paypal }}</span><span style="color:var(--color-neutral-400)">corgi</span><i class="ph ph-caret-right" style="color:var(--color-neutral-600)"></i></div>
+<div style="display:flex;align-items:center;gap:10px;font-size:14px"><i class="ph ph-shield-check" style="color:var(--color-neutral-400)"></i><span style="flex:1">{{ t.twofa }}</span><span style="color:var(--color-neutral-400)">{{ t.off }}</span><i class="ph ph-caret-right" style="color:var(--color-neutral-600)"></i></div>
+<button class="btn btn-secondary" style="min-height:44px;margin-top:6px"><i class="ph ph-sign-out"></i>{{ t.logout }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:16px;right:16px;bottom:100px;z-index:7;padding:12px 14px;border-radius:var(--radius-md);background:var(--color-surface);box-shadow:var(--shadow-md);font-size:14px;display:flex;gap:8px;align-items:center"><i class="ph ph-check-circle" style="color:var(--color-accent);font-size:18px"></i>{{ toast }}</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:412,&quot;height&quot;:866},&quot;lang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;de&quot;,&quot;en&quot;],&quot;default&quot;:&quot;de&quot;,&quot;tsType&quot;:&quot;'de'|'en'&quot;},&quot;initialScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;dash&quot;,&quot;accounts&quot;,&quot;account&quot;,&quot;shared&quot;,&quot;group&quot;,&quot;friends&quot;],&quot;default&quot;:&quot;dash&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;initialSheet&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;add&quot;,&quot;settle&quot;,&quot;profile&quot;,&quot;acctEdit&quot;,&quot;groupEdit&quot;,&quot;groupNew&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;initialAccount&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;giro&quot;,&quot;cash&quot;,&quot;travel&quot;,&quot;emergency&quot;],&quot;default&quot;:&quot;giro&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;initialGroup&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;home&quot;,&quot;trip&quot;],&quot;default&quot;:&quot;home&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;initialFriendsTab&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;code&quot;,&quot;scan&quot;],&quot;default&quot;:&quot;code&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;preset&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;add-repeat&quot;,&quot;add-trip&quot;,&quot;add-transfer&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const T = {
+  de: { overview:'Übersicht', accounts:'Konten', shared:'Gemeinsam', friends:'Freunde', add:'Buchung erfassen',
+    freeKicker:'Freies Geld · Oktober', daysLeft:'noch 5 Tage', perDay:'pro Tag', ofIncome:'frei von', income:'Einnahmen', free:'Freies Geld',
+    goals:'Sparziele', recent:'Letzte Buchungen', all:'Alle', perMonth:'/ Monat', until:'bis',
+    youGet:'Du bekommst', youOwe:'Du schuldest', settledUp:'Alles ausgeglichen', acrossGroups:'über alle Gruppen', inGroups:'in {n} Gruppen', settle:'Ausgleichen',
+    sharedTag:'Gemeinsam', yourShare:'dein Anteil', netWorth:'Gesamtsaldo', privateAccounts:'Privatkonten', sharedAccounts:'Gemeinschaftskonten', main:'Hauptkonto', goal:'Sparziel', newAccount:'Konto anlegen', edit:'Bearbeiten',
+    transactions:'Buchungen', thisMonth:'Oktober 2026', allCats:'Alle', persons:'Personen', upcoming:'Demnächst', notifications:'Benachrichtigungen', amount:'Betrag', stopRec:'Beenden', recStopped:'Wiederholung beendet. Bisherige Buchungen bleiben.', newAcctSoon:'Konto anlegen: Name, Startsaldo, optional Sparziel.',
+    nSettle:'Ausgleich für {g} berechnet.', nTx:'Minla hat „Strom Oktober“ in Haushalt erfasst.', nFriend:'Tobi möchte mit dir befreundet sein.', nInvite:'Paul hat dich zu {g} eingeladen.',
+    gets:'bekommt', owes:'schuldet', getsMe:'bekommst', owesMe:'schuldest', even:'ausgeglichen', paid:'hat bezahlt', youPaid:'Du hast bezahlt', with:'mit',
+    modeLabel:'Ausgleichsmodus', manual:'Manuell', auto:'Automatisch', manualHint:'Ein Mitglied löst den Ausgleich per Knopfdruck aus.', autoHint:'Wird zum Monatsende berechnet, alle werden benachrichtigt.', manualLong:'Manueller Ausgleich', autoLong:'Automatisch am 31.10.',
+    transfersN:'{n} Überweisungen gleichen alles aus.', transfers1:'1 Überweisung gleicht alles aus.', transfers0:'Nichts offen.',
+    newGroup:'Neue Gruppe', groupSettings:'Gruppeneinstellungen', name:'Name', groupNamePh:'z. B. WG, Urlaub, Haushalt', members:'Mitglieder', inviteHint:'Einladen kannst du nur deine Freunde. Tippen fügt hinzu oder entfernt.',
+    modeChooseHint:'Pflichtangabe. Später in den Gruppeneinstellungen änderbar.', targetAcct:'Zielkonto', targetHint:'Hier landen deine bezahlten Ausgaben und Ausgleichszahlungen aus dieser Gruppe.',
+    createGroup:'Gruppe erstellen', saveSettings:'Einstellungen speichern', leave:'Gruppe verlassen', leaveOk:'Dein Saldo ist 0 €, du kannst die Gruppe verlassen.', leaveBlocked:'Verlassen geht erst bei einem Saldo von 0 €.', left:'Gruppe verlassen.', groupCreated:'Gruppe erstellt', groupSaved:'Einstellungen gespeichert',
+    settleTitle:'Ausgleich', open:'Offen', markedPaid:'Als bezahlt markiert', waitPay:'Wartet auf Zahlung', waitConfirm:'Wartet auf Bestätigung', between:'zwischen anderen Mitgliedern',
+    markPaid:'Als bezahlt markieren', confirm:'Erhalt bestätigen', demoMarked:'Demo: als bezahlt markiert', demoConfirmed:'Demo: Erhalt bestätigt', settledToast:'Bestätigt und im Zielkonto gebucht.', close:'Schließen',
+    out:'Ausgabe', in:'Einnahme', transfer:'Umbuchung', descPh:'Beschreibung (optional)', category:'Kategorie', catSearch:'Kategorie suchen oder anlegen', create:'anlegen', account:'Konto', from:'Von', to:'Nach',
+    shareInGroup:'In Gruppe teilen', group:'Gruppe', whoPaid:'Bezahlt von', me:'Ich', you:'Du', splitEqual:'Gleichmäßig aufteilen', each:'je', splitEqualS:'Gleich', splitAmount:'Beträge', splitPct:'Prozent', equalBetween:'auf {n} Personen', equalHint:'Nur für eine Person? Dann nur sie auswählen.', sumLabel:'Summe', restOpen:'noch offen', tooMuch:'zu viel', needSum:'Die Beträge müssen den Gesamtbetrag ergeben.', needPct:'Die Anteile müssen 100 % ergeben.', save:'Speichern', saved:'Gespeichert',
+    needAmount:'Bitte einen Betrag eingeben.', needCat:'Bitte eine Kategorie wählen.', sameAcct:'Bitte zwei verschiedene Konten wählen.', needParts:'Mindestens eine Person muss beteiligt sein.', otherPaid:'{name} hat bezahlt – dein Kontostand ändert sich erst beim Ausgleich.',
+    repeat:'Automatisch wiederholen', monthly:'Monatlich', yearly:'Jährlich', monthlyL:'monatlich', yearlyL:'jährlich', start:'Start', end:'Ende (optional)', repeatM:'Wird am {d}. jedes Monats automatisch gebucht{e}.', repeatY:'Wird jedes Jahr am {date} automatisch gebucht{e}.', until2:' bis {date}',
+    recurringTitle:'Wiederkehrend', next:'nächste', newRecurring:'Neu', repeats:'wiederholt sich',
+    editAccount:'Konto bearbeiten', startBalance:'Startsaldo', goalTarget:'Zielbetrag', goalRate:'Sparrate / Monat', goalEnd:'Enddatum', archive:'Archivieren', mainNoDelete:'Das Hauptkonto kann nicht archiviert werden.', archived:'archiviert', acctSaved:'Konto gespeichert',
+    myCode:'Mein Code', scan:'Scannen', camera:'Kamera', shareLink:'Link teilen', regenerate:'Neu erzeugen', regenerated:'Neuer Code erzeugt. Der alte Link ist ungültig.', linkCopied:'Freundschafts-Link kopiert',
+    codeHint:'Vor Ort gescannt = sofort befreundet. Wer deinen Link öffnet, schickt dir eine Anfrage.', requests:'Anfragen', viaLink:'über deinen Link', accept:'Annehmen', decline:'Ablehnen', yourFriends:'Deine Freunde',
+    scanHint:'Halte den QR-Code deines Gegenübers in den Rahmen.', simScan:'Demo: Code erkannt', nowFriends:'ist jetzt dein Freund.', friendSince:'befreundet', justAdded:'gerade hinzugefügt',
+    settings:'Einstellungen', language:'Sprache', paypal:'PayPal.me-Name', twofa:'Zwei-Faktor-Anmeldung', off:'Aus', logout:'Abmelden', today:'Heute', yesterday:'Gestern' },
+  en: { overview:'Overview', accounts:'Accounts', shared:'Shared', friends:'Friends', add:'Add transaction',
+    freeKicker:'Free to spend · October', daysLeft:'5 days left', perDay:'a day', ofIncome:'free of', income:'Income', free:'Free to spend',
+    goals:'Savings goals', recent:'Recent', all:'All', perMonth:'/ month', until:'by',
+    youGet:'You get back', youOwe:'You owe', settledUp:'All settled up', acrossGroups:'across all groups', inGroups:'in {n} groups', settle:'Settle up',
+    sharedTag:'Shared', yourShare:'your share', netWorth:'Total balance', privateAccounts:'Personal accounts', sharedAccounts:'Shared accounts', main:'Main account', goal:'Savings goal', newAccount:'New account', edit:'Edit',
+    transactions:'Transactions', thisMonth:'October 2026', allCats:'All', persons:'people', upcoming:'Coming up', notifications:'Notifications', amount:'Amount', stopRec:'Stop', recStopped:'Repeat stopped. Past bookings stay.', newAcctSoon:'New account: name, opening balance, optional savings goal.',
+    nSettle:'Settle-up calculated for {g}.', nTx:'Minla added “Electricity October” in Household.', nFriend:'Tobi wants to be your friend.', nInvite:'Paul invited you to {g}.',
+    gets:'gets', owes:'owes', getsMe:'get', owesMe:'owe', even:'settled', paid:'paid', youPaid:'You paid', with:'with',
+    modeLabel:'Settle-up mode', manual:'Manual', auto:'Automatic', manualHint:'Any member starts the settle-up with one tap.', autoHint:'Calculated at month end; everyone gets notified.', manualLong:'Manual settle-up', autoLong:'Automatic on Oct 31',
+    transfersN:'{n} transfers settle everything.', transfers1:'1 transfer settles everything.', transfers0:'Nothing open.',
+    newGroup:'New group', groupSettings:'Group settings', name:'Name', groupNamePh:'e.g. Flat, Holiday, Household', members:'Members', inviteHint:'You can only invite your friends. Tap to add or remove.',
+    modeChooseHint:'Required. You can change it later in group settings.', targetAcct:'Booked to', targetHint:'Expenses you pay and settlements in this group land in this account.',
+    createGroup:'Create group', saveSettings:'Save settings', leave:'Leave group', leaveOk:'Your balance is €0, you can leave.', leaveBlocked:'You can leave once your balance is €0.', left:'Left the group.', groupCreated:'Group created', groupSaved:'Settings saved',
+    settleTitle:'Settle up', open:'Open', markedPaid:'Marked as paid', waitPay:'Waiting for payment', waitConfirm:'Waiting for confirmation', between:'between other members',
+    markPaid:'Mark as paid', confirm:'Confirm receipt', demoMarked:'Demo: marked as paid', demoConfirmed:'Demo: receipt confirmed', settledToast:'Confirmed and booked to your account.', close:'Close',
+    out:'Expense', in:'Income', transfer:'Transfer', descPh:'Description (optional)', category:'Category', catSearch:'Search or create category', create:'create', account:'Account', from:'From', to:'To',
+    shareInGroup:'Share in a group', group:'Group', whoPaid:'Paid by', me:'Me', you:'You', splitEqual:'Split equally', each:'each', splitEqualS:'Equal', splitAmount:'Amounts', splitPct:'Percent', equalBetween:'between {n} people', equalHint:'Just for one person? Select only them.', sumLabel:'Total', restOpen:'left', tooMuch:'too much', needSum:'Amounts must add up to the total.', needPct:'Shares must add up to 100 %.', save:'Save', saved:'Saved',
+    needAmount:'Please enter an amount.', needCat:'Please pick a category.', sameAcct:'Please pick two different accounts.', needParts:'At least one person must be included.', otherPaid:'{name} paid – your balance only changes when you settle up.',
+    repeat:'Repeat automatically', monthly:'Monthly', yearly:'Yearly', monthlyL:'monthly', yearlyL:'yearly', start:'Start', end:'End (optional)', repeatM:'Booked automatically on day {d} of every month{e}.', repeatY:'Booked automatically every year on {date}{e}.', until2:' until {date}',
+    recurringTitle:'Recurring', next:'next', newRecurring:'New', repeats:'repeats',
+    editAccount:'Edit account', startBalance:'Opening balance', goalTarget:'Target', goalRate:'Saving / month', goalEnd:'End date', archive:'Archive', mainNoDelete:'The main account cannot be archived.', archived:'archived', acctSaved:'Account saved',
+    myCode:'My code', scan:'Scan', camera:'Camera', shareLink:'Share link', regenerate:'Regenerate', regenerated:'New code created. The old link no longer works.', linkCopied:'Friend link copied',
+    codeHint:'Scanned in person = friends instantly. Opening your link sends you a request.', requests:'Requests', viaLink:'via your link', accept:'Accept', decline:'Decline', yourFriends:'Your friends',
+    scanHint:'Hold your friend’s QR code inside the frame.', simScan:'Demo: code detected', nowFriends:'is now your friend.', friendSince:'friend', justAdded:'just added',
+    settings:'Settings', language:'Language', paypal:'PayPal.me name', twofa:'Two-factor sign-in', off:'Off', logout:'Sign out', today:'Today', yesterday:'Yesterday' }
+};
+const CATS = {
+  groceries:{de:'Lebensmittel',en:'Groceries',icon:'shopping-cart'}, dining:{de:'Restaurant',en:'Dining out',icon:'fork-knife'},
+  household:{de:'Haushalt',en:'Household',icon:'couch'}, transport:{de:'Mobilität',en:'Transport',icon:'train'},
+  subs:{de:'Abos',en:'Subscriptions',icon:'repeat'}, sport:{de:'Sport',en:'Sport',icon:'barbell'},
+  utilities:{de:'Strom & Gas',en:'Utilities',icon:'lightning'}, housing:{de:'Wohnen',en:'Housing',icon:'house-line'},
+  travel:{de:'Reisen',en:'Travel',icon:'suitcase-rolling'}, insurance:{de:'Versicherung',en:'Insurance',icon:'shield'},
+  salary:{de:'Gehalt',en:'Salary',icon:'briefcase'}, gift:{de:'Geschenk',en:'Gift',icon:'gift'},
+  transfer:{de:'Umbuchung',en:'Transfer',icon:'arrows-left-right'}, refund:{de:'Rückerstattung',en:'Refund',icon:'arrow-u-down-left'}, settle:{de:'Ausgleich',en:'Settlement',icon:'handshake'}
+};
+const OUT_CATS = ['groceries','dining','household','transport','utilities','housing','subs','travel','gift','insurance','sport'];
+const IN_CATS = ['salary','gift'];
+const ACCTS = [
+  {id:'giro', de:'Girokonto', en:'Checking', icon:'bank', start:41901, main:true},
+  {id:'cash', de:'Bargeld', en:'Cash', icon:'money', start:9320},
+  {id:'travel', de:'Japan-Reise', en:'Japan trip', icon:'airplane-tilt', start:109000, goal:{target:300000, rate:15000, end:'2027-05-31'}},
+  {id:'emergency', de:'Notgroschen', en:'Emergency fund', icon:'lifebuoy', start:410000, goal:{target:600000, rate:10000, end:'2027-12-31'}}
+];
+const PEOPLE = { me:{name:'Corgi', initial:'C', paypal:'corgi'}, minla:{name:'Minla', initial:'M', paypal:'minla'}, paul:{name:'Paul', initial:'P', paypal:'paulk'}, jule:{name:'Jule', initial:'J'}, tobi:{name:'Tobi', initial:'T'}, sam:{name:'Sam', initial:'S'} };
+const GROUPS = [
+  {id:'home', name:{de:'Haushalt',en:'Household'}, icon:'house-line', members:['me','minla'], mode:'manual', target:'giro'},
+  {id:'trip', name:{de:'Gardasee',en:'Lake Garda'}, icon:'mountains', members:['me','minla','paul','jule'], mode:'auto', target:'giro'}
+];
+const eq = (c, ms) => { const b = Math.floor(c / ms.length), r = c - b * ms.length, o = {}; ms.forEach((m, i) => { o[m] = b + (i >= ms.length - r ? 1 : 0); }); return o; };
+const pair = (c, pct, other) => { const me = Math.round(c * pct / 100); return {me, [other]: c - me}; };
+const ALL4 = ['me','minla','paul','jule'];
+const PRIV = [
+  {id:'p1',seq:1,d:'2026-10-01',desc:{de:'Gehalt Oktober',en:'October salary'},cat:'salary',acct:'giro',type:'in',c:325000,rec:'r1'},
+  {id:'p2',seq:2,d:'2026-10-01',desc:{de:'Miete (mein Teil)',en:'Rent (my part)'},cat:'housing',acct:'giro',type:'out',c:69000,rec:'r2'},
+  {id:'p3',seq:3,d:'2026-10-03',desc:'Deutschlandticket',cat:'transport',acct:'giro',type:'out',c:5800,rec:'r3'},
+  {id:'p4',seq:4,d:'2026-10-10',desc:{de:'Sparrate Japan',en:'Japan savings'},cat:'transfer',acct:'giro',to:'travel',type:'transfer',c:15000,rec:'r4'},
+  {id:'p5',seq:5,d:'2026-10-15',desc:'FitX',cat:'sport',acct:'giro',type:'out',c:3490,rec:'r5'},
+  {id:'p6',seq:6,d:'2026-10-22',desc:{de:'Bäckerei',en:'Bakery'},cat:'groceries',acct:'cash',type:'out',c:680}
+];
+const SHARED = [
+  {id:'g1',seq:7,d:'2026-10-04',desc:{de:'Ferienwohnung',en:'Holiday flat'},cat:'travel',group:'trip',payer:'paul',c:64000,shares:eq(64000, ALL4)},
+  {id:'g2',seq:8,d:'2026-10-04',desc:{de:'Tanken',en:'Fuel'},cat:'transport',group:'trip',payer:'me',c:8600,shares:eq(8600, ALL4)},
+  {id:'g3',seq:9,d:'2026-10-05',desc:'Pizzeria Da Mario',cat:'dining',group:'trip',payer:'jule',c:9200,shares:eq(9200, ALL4)},
+  {id:'g4',seq:10,d:'2026-10-05',desc:{de:'Supermarkt',en:'Supermarket'},cat:'groceries',group:'trip',payer:'me',c:5440,shares:eq(5440, ['me','minla','jule'])},
+  {id:'s5',seq:11,d:'2026-10-12',desc:{de:'Strom Oktober',en:'Electricity October'},cat:'utilities',group:'home',payer:'minla',c:9600,shares:pair(9600,50,'minla'),rec:'r6'},
+  {id:'s4',seq:12,d:'2026-10-18',desc:'Netflix',cat:'subs',group:'home',payer:'me',c:1799,shares:pair(1799,50,'minla'),rec:'r7'},
+  {id:'s3',seq:13,d:'2026-10-20',desc:'Bella Napoli',cat:'dining',group:'home',payer:'minla',c:7200,shares:pair(7200,50,'minla')},
+  {id:'s2',seq:14,d:'2026-10-24',desc:'IKEA',cat:'household',group:'home',payer:'me',c:24900,shares:pair(24900,40,'minla')},
+  {id:'s1',seq:15,d:'2026-10-26',desc:'Rewe',cat:'groceries',group:'home',payer:'me',c:8460,shares:pair(8460,50,'minla')}
+];
+const REC = [
+  {id:'r1',desc:{de:'Gehalt',en:'Salary'},cat:'salary',type:'in',c:325000,interval:'monthly',start:'2025-01-01',acct:'giro'},
+  {id:'r2',desc:{de:'Miete (mein Teil)',en:'Rent (my part)'},cat:'housing',type:'out',c:69000,interval:'monthly',start:'2025-01-01',acct:'giro'},
+  {id:'r6',desc:{de:'Strom',en:'Electricity'},cat:'utilities',type:'out',c:9600,interval:'monthly',start:'2025-03-12',group:'home',payer:'minla'},
+  {id:'r3',desc:'Deutschlandticket',cat:'transport',type:'out',c:5800,interval:'monthly',start:'2025-05-03',acct:'giro'},
+  {id:'r4',desc:{de:'Sparrate Japan',en:'Japan savings'},cat:'transfer',type:'transfer',c:15000,interval:'monthly',start:'2026-01-10',acct:'giro',to:'travel'},
+  {id:'r5',desc:'FitX',cat:'sport',type:'out',c:3490,interval:'monthly',start:'2025-09-15',acct:'giro'},
+  {id:'r7',desc:'Netflix',cat:'subs',type:'out',c:1799,interval:'monthly',start:'2025-02-18',group:'home',payer:'me'},
+  {id:'r8',desc:{de:'Haftpflichtversicherung',en:'Liability insurance'},cat:'insurance',type:'out',c:6480,interval:'yearly',start:'2024-01-15',acct:'giro'}
+];
+const FRIENDS = ['minla','paul','jule'];
+const TODAY = '2026-10-27';
+const ADD0 = {type:'out', amt:'', cat:null, q:'', acct:'giro', from:'giro', to:'travel', share:false, group:'home', payer:'me', pct:50, parts:null, splitMode:'equal', custom:{}, desc:'', repeat:false, interval:'monthly', start:TODAY, end:''};
+const PRESETS = {
+  'add-repeat': {type:'in', amt:'3250', cat:'salary', desc:'Gehalt', repeat:true, start:'2026-11-01'},
+  'add-trip': {amt:'5', cat:'gift', desc:'Andenken für Paul', share:true, group:'trip', splitMode:'amount', custom:{paul:'5'}},
+  'add-transfer': {type:'transfer', amt:'150', from:'giro', to:'travel'}
+};
+const L = (x, l) => (x == null ? '' : typeof x === 'string' ? x : x[l]);
+const fmt = (c, l) => new Intl.NumberFormat(l === 'de' ? 'de-DE' : 'en-IE', {style:'currency', currency:'EUR'}).format(c / 100);
+const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+const parseAmt = a => { if (!a) return 0; const s = String(a).trim().replace(/\./g, ','); const [e, d = ''] = s.split(','); const v = (parseInt(e || '0', 10) * 100) + parseInt((d + '00').slice(0, 2), 10); return isNaN(v) ? 0 : v; };
+const toInput = c => (c % 100 ? (c / 100).toFixed(2).replace('.', ',') : String(c / 100));
+const ON = {fg:'var(--color-accent)', sh:'inset 0 0 0 1px var(--color-accent)'};
+const OFF = {fg:'var(--color-neutral-400)', sh:'none'};
+const sw = on => ({bd: on ? 'var(--color-accent-700)' : 'var(--color-divider)', bg: on ? 'var(--color-accent-800)' : 'transparent', left: on ? '18px' : '2px', knob: on ? 'var(--color-accent)' : 'var(--color-neutral-500)'});
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+
+class Component extends DCLogic {
+  state = this.init();
+  contentRef = React.createRef();
+  addScrollRef = React.createRef();
+  componentDidMount() { if (this.props.preset === 'add-trip') setTimeout(() => { const el = this.addScrollRef.current; if (el) el.scrollTop = el.scrollHeight; }, 300); }
+  init() {
+    const p = this.props, sheet = p.initialSheet || null;
+    const base = { lang: p.lang || 'de', screen: p.initialScreen || 'dash', acctId: p.initialAccount || 'giro', groupId: p.initialGroup || 'home', sheet,
+      friendsTab: p.initialFriendsTab || 'code', catFilter: 'all', priv: PRIV.slice(), shared: SHARED.slice(), settles: [], groups: GROUPS.map(g => ({...g})), rec: REC.slice(),
+      names: {}, goalOv: {}, archived: [], customCats: {}, add: {...ADD0, ...(PRESETS[p.preset] || {})}, tstage: {}, settleDone: [], settleGroup: p.initialGroup || 'home',
+      qrSeed: 7, friends: FRIENDS.slice(), requests: ['tobi'], toast: null, seq: 100, draft: {} };
+    if (sheet === 'acctEdit') base.draft = this.acctDraft(base, base.acctId);
+    if (sheet === 'groupEdit') base.draft = this.groupDraft(base, base.groupId);
+    if (sheet === 'recEdit') base.draft = {recId:'r6', amt:'96', interval:'monthly', end:''};
+    if (sheet === 'groupNew') base.draft = {isNew:true, name:'', members:['me'], mode:null, target:'giro'};
+    return base;
+  }
+  componentDidUpdate(pp, ps) {
+    if (pp.lang !== this.props.lang && this.props.lang) this.setState({lang: this.props.lang});
+    if ((ps.screen !== this.state.screen || ps.groupId !== this.state.groupId) && this.contentRef.current) this.contentRef.current.scrollTop = 0;
+  }
+  componentWillUnmount() { clearTimeout(this._t); }
+  flash(msg) { clearTimeout(this._t); this.setState({toast: msg}); this._t = setTimeout(() => this.setState({toast: null}), 2600); }
+  cat(id) { return CATS[id] || this.state.customCats[id] || {de:id, en:id, icon:'tag'}; }
+  acct(id) { return ACCTS.find(a => a.id === id); }
+  acctName(id, st = this.state) { return st.names[id] || L(this.acct(id), st.lang); }
+  goalOf(id, st = this.state) { const a = this.acct(id); return a.goal ? {...a.goal, ...(st.goalOv[id] || {})} : null; }
+  group(id) { return this.state.groups.find(g => g.id === id); }
+  pname(id) { return id === 'me' ? T[this.state.lang].you : PEOPLE[id].name; }
+  setAdd(patch) { this.setState(s => ({add: {...s.add, ...patch}})); }
+  acctDraft(st, id) { const a = this.acct(id), g = this.goalOf(id, st); return {id, name: this.acctName(id, st), target: g ? toInput(g.target) : '', rate: g ? toInput(g.rate) : '', end: g ? g.end : ''}; }
+  groupDraft(st, id) { const g = st.groups.find(x => x.id === id); return {isNew:false, id, name: L(g.name, st.lang), members: g.members.slice(), mode: g.mode, target: g.target}; }
+  fmtDate(d, withYear) { const l = this.state.lang; return new Intl.DateTimeFormat(l === 'de' ? 'de-DE' : 'en-GB', withYear ? {day:'numeric', month:'short', year:'numeric'} : {day:'numeric', month:'short'}).format(new Date(d + 'T12:00:00')); }
+  nextDate(r) {
+    if (r.start > TODAY) return r.start;
+    const [y, m, dd] = r.start.split('-');
+    if (r.interval === 'yearly') { const thisY = '2026-' + m + '-' + dd; return thisY > TODAY ? thisY : '2027-' + m + '-' + dd; }
+    return +dd > 27 ? '2026-10-' + dd : '2026-11-' + dd;
+  }
+  net(gid) {
+    const {shared, settles} = this.state, g = this.group(gid), n = {};
+    g.members.forEach(m => { n[m] = 0; });
+    shared.filter(s => s.group === gid).forEach(s => { n[s.payer] = (n[s.payer] || 0) + s.c; Object.keys(s.shares).forEach(m => { n[m] = (n[m] || 0) - s.shares[m]; }); });
+    settles.filter(x => x.group === gid).forEach(x => { n[x.from] += x.c; n[x.to] -= x.c; });
+    return n;
+  }
+  transfers(n) {
+    const cr = [], db = [], out = [];
+    Object.keys(n).forEach(m => { if (n[m] > 0) cr.push([m, n[m]]); else if (n[m] < 0) db.push([m, -n[m]]); });
+    cr.sort((a, b) => b[1] - a[1]); db.sort((a, b) => b[1] - a[1]);
+    let i = 0, j = 0;
+    while (i < db.length && j < cr.length) { const c = Math.min(db[i][1], cr[j][1]); if (c > 0) out.push({from: db[i][0], to: cr[j][0], c}); db[i][1] -= c; cr[j][1] -= c; if (!db[i][1]) i++; if (!cr[j][1]) j++; }
+    return out;
+  }
+  derive() {
+    const {priv, shared, archived} = this.state;
+    const mirrored = shared.filter(s => s.payer === 'me').map(s => ({id:'m' + s.id, seq:s.seq, d:s.d, desc:s.desc, cat:s.cat, acct: this.group(s.group)?.target || 'giro', type:'out', c:s.c, sharedRef:s, myShare:s.shares.me || 0, rec:s.rec}));
+    const all = [...priv, ...mirrored].sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.seq - a.seq);
+    const bal = {};
+    ACCTS.forEach(a => { let b = a.start; all.forEach(t => {
+      if (t.type === 'in' && t.acct === a.id) b += t.c; else if (t.type === 'out' && t.acct === a.id) b -= t.c;
+      else if (t.type === 'transfer') { if (t.acct === a.id) b -= t.c; if (t.to === a.id) b += t.c; } }); bal[a.id] = b; });
+    const income = sum(priv.filter(t => t.type === 'in' && !t.refund), t => t.c);
+    const expenses = sum(priv.filter(t => t.type === 'out' && !t.settle), t => t.c) + sum(shared, s => s.shares.me || 0);
+    const rates = sum(ACCTS.filter(a => a.goal && !archived.includes(a.id)), a => this.goalOf(a.id).rate);
+    const nets = {}; this.state.groups.forEach(g => { nets[g.id] = this.net(g.id); });
+    const totalNet = sum(this.state.groups, g => nets[g.id].me || 0);
+    return {all, bal, income, expenses, rates, free: income - expenses - rates, nets, totalNet};
+  }
+  row(t, persp) {
+    const l = this.state.lang, tt = T[l], c = this.cat(t.cat);
+    let sign = '−', color = 'var(--color-text)';
+    if (t.type === 'in') { sign = '+'; color = 'var(--color-accent-300)'; }
+    if (t.type === 'transfer') { sign = persp && t.to === persp ? '+' : '−'; color = 'var(--color-neutral-300)'; }
+    const meta = [L(c, l)];
+    if (t.sharedRef) meta.push(L(this.group(t.sharedRef.group)?.name, l) + ' · ' + tt.yourShare + ' ' + fmt(t.myShare, l));
+    if (t.type === 'transfer') meta.push(persp === t.to ? '← ' + this.acctName(t.acct) : '→ ' + this.acctName(t.to));
+    if (t.rec) meta.push('↻ ' + tt.monthlyL);
+    if (!persp && t.acct !== 'giro' && t.type !== 'transfer') meta.push(this.acctName(t.acct));
+    return {icon:'ph ph-' + c.icon, title: L(t.desc, l) || L(c, l), meta: meta.join(' · '), amount: sign + ' ' + fmt(t.c, l), color};
+  }
+  dayLabel(d) { const l = this.state.lang; if (d === TODAY) return T[l].today; if (d === '2026-10-26') return T[l].yesterday;
+    return new Intl.DateTimeFormat(l === 'de' ? 'de-DE' : 'en-GB', {weekday:'short', day:'numeric', month:'short'}).format(new Date(d + 'T12:00:00')); }
+  groupRowsOf(list, persp) { const out = []; list.forEach(t => { const lab = this.dayLabel(t.d); let g = out[out.length - 1]; if (!g || g.label !== lab) { g = {label: lab, rows: []}; out.push(g); } g.rows.push(this.row(t, persp)); }); return out; }
+  qr() {
+    let s = this.state.qrSeed * 9301 + 49297; const N = 25, cells = [];
+    const finder = (r, c) => { for (const [fr, fc] of [[0,0],[0,N-7],[N-7,0]]) { const y = r - fr, x = c - fc; if (y >= -1 && y <= 7 && x >= -1 && x <= 7) { if (y < 0 || y > 6 || x < 0 || x > 6) return 0; return (y === 0 || y === 6 || x === 0 || x === 6 || (y >= 2 && y <= 4 && x >= 2 && x <= 4)) ? 1 : 0; } } return -1; };
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { let v = finder(r, c);
+      if (v === -1) { if (r === 6) v = c % 2 === 0 ? 1 : 0; else if (c === 6) v = r % 2 === 0 ? 1 : 0; else { s = (s * 9301 + 49297) % 233280; v = s / 233280 > 0.52 ? 1 : 0; } }
+      cells.push({bg: v ? 'var(--color-bg)' : 'transparent'}); }
+    return cells;
+  }
+  completeTransfer(gid, x) {
+    const l = this.state.lang, g = this.group(gid);
+    this.setState(s => {
+      const seq = s.seq + 1, key = gid + ':' + x.from + ':' + x.to, ts = {...s.tstage}; delete ts[key];
+      const next = {seq, tstage: ts, settles: [...s.settles, {group: gid, from: x.from, to: x.to, c: x.c}], settleDone: [...s.settleDone, {names: this.pname(x.from) + ' → ' + this.pname(x.to), amt: fmt(x.c, l)}]};
+      if (x.to === 'me') next.priv = [...s.priv, {id:'x' + seq, seq, d:TODAY, desc:{de:'Ausgleich von ' + PEOPLE[x.from].name, en:'Settlement from ' + PEOPLE[x.from].name}, cat:'refund', acct:g.target, type:'in', refund:true, c:x.c}];
+      if (x.from === 'me') next.priv = [...s.priv, {id:'x' + seq, seq, d:TODAY, desc:{de:'Ausgleich an ' + PEOPLE[x.to].name, en:'Settlement to ' + PEOPLE[x.to].name}, cat:'settle', acct:g.target, type:'out', settle:true, c:x.c}];
+      return next;
+    });
+    this.flash(T[l].settledToast);
+  }
+  save() {
+    const {add, lang} = this.state, tt = T[lang], c = parseAmt(add.amt);
+    if (!c) return this.flash(tt.needAmount);
+    if (add.type !== 'transfer' && !add.cat) return this.flash(tt.needCat);
+    if (add.type === 'transfer' && add.from === add.to) return this.flash(tt.sameAcct);
+    const g = this.group(add.group), sharing = add.type === 'out' && add.share;
+    let shares = null;
+    if (sharing) {
+      if (g.members.length === 2) shares = pair(c, add.pct, g.members.find(m => m !== 'me'));
+      else if (add.splitMode === 'equal') { const parts = add.parts || g.members; if (!parts.length) return this.flash(tt.needParts); shares = eq(c, parts); }
+      else {
+        const cs = this.customSum(add), target = add.splitMode === 'pct' ? 10000 : c;
+        if (cs !== target) return this.flash(add.splitMode === 'pct' ? tt.needPct : tt.needSum);
+        shares = {}; let acc = 0; const ms = g.members.filter(m => parseAmt((add.custom || {})[m]) > 0);
+        ms.forEach((m, i) => { const v = parseAmt(add.custom[m]); const sh = add.splitMode === 'pct' ? (i === ms.length - 1 ? c - acc : Math.round(c * v / 10000)) : v; shares[m] = sh; acc += sh; });
+      }
+    }
+    this.setState(s => {
+      const seq = s.seq + 1, recId = add.repeat ? 'r' + seq : undefined, next = {seq, sheet: null, add: {...ADD0}};
+      const bookNow = !add.repeat || add.start <= TODAY;
+      const base = {id:'n' + seq, seq, d: TODAY, desc: add.desc || null, cat: add.cat, c, rec: recId};
+      if (bookNow) {
+        if (sharing) next.shared = [...s.shared, {...base, group: add.group, payer: add.payer, shares}];
+        else if (add.type === 'transfer') next.priv = [...s.priv, {...base, cat:'transfer', type:'transfer', acct: add.from, to: add.to}];
+        else next.priv = [...s.priv, {...base, type: add.type, acct: add.acct}];
+      }
+      if (add.repeat) next.rec = [...s.rec, {id: recId, desc: add.desc || null, cat: add.type === 'transfer' ? 'transfer' : add.cat, type: add.type, c, interval: add.interval, start: add.start, end: add.end,
+        acct: add.type === 'transfer' ? add.from : add.acct, to: add.to, group: sharing ? add.group : undefined, payer: sharing ? add.payer : undefined}];
+      return next;
+    });
+    this.flash(tt.saved + ' · ' + fmt(c, lang) + (add.repeat ? ' · ↻ ' + (add.interval === 'monthly' ? tt.monthlyL : tt.yearlyL) : ''));
+  }
+  customSum(add) { const g = this.group(add.group); return sum(g.members, m => parseAmt((add.custom || {})[m])); }
+  saveAcct() {
+    const {draft, lang} = this.state, a = this.acct(draft.id);
+    this.setState(s => {
+      const next = {sheet: null, names: {...s.names, [draft.id]: draft.name}};
+      if (a.goal) next.goalOv = {...s.goalOv, [draft.id]: {target: parseAmt(draft.target) || a.goal.target, rate: parseAmt(draft.rate) || a.goal.rate, end: draft.end || a.goal.end}};
+      return next;
+    });
+    this.flash(T[lang].acctSaved);
+  }
+  saveGroup() {
+    const {draft, lang} = this.state;
+    if (draft.isNew) {
+      const id = 'g' + (this.state.seq + 1);
+      this.setState(s => ({seq: s.seq + 1, groups: [...s.groups, {id, name: draft.name, icon:'users-three', members: draft.members, mode: draft.mode, target: draft.target}], sheet: null, screen: 'group', groupId: id}));
+      this.flash(T[lang].groupCreated);
+    } else {
+      this.setState(s => ({groups: s.groups.map(g => g.id === draft.id ? {...g, name: draft.name || g.name, members: draft.members, mode: draft.mode, target: draft.target} : g), sheet: null}));
+      this.flash(T[lang].groupSaved);
+    }
+  }
+
+  renderVals() {
+    const st = this.state, l = st.lang, t = T[l], D = this.derive(), add = st.add, draft = st.draft;
+    const go = screen => () => this.setState({screen, sheet: null});
+    const chip = (on, label, onClick) => ({label, onClick, bd: on ? 'var(--color-accent)' : 'var(--color-divider)', fg: on ? 'var(--color-accent)' : 'var(--color-neutral-300)', bg: on ? 'color-mix(in srgb, var(--color-accent) 12%, transparent)' : 'transparent'});
+    const netLabel = n => n > 0 ? t.youGet : n < 0 ? t.youOwe : t.settledUp;
+    const openAcctEdit = id => () => this.setState(s => ({sheet:'acctEdit', draft: this.acctDraft(s, id)}));
+    const openGroupEdit = id => () => this.setState(s => ({sheet:'groupEdit', draft: this.groupDraft(s, id)}));
+    const openSettle = gid => () => this.setState({sheet:'settle', settleGroup: gid, settleDone: []});
+    const visibleAccts = ACCTS.filter(a => !st.archived.includes(a.id));
+    const goals = visibleAccts.filter(a => a.goal).map(a => { const g = this.goalOf(a.id), cur = D.bal[a.id], pct = Math.min(100, Math.round(cur / g.target * 100));
+      return {name: this.acctName(a.id), icon:'ph ph-' + a.icon, curStr: fmt(cur, l), targetStr: fmt(g.target, l), pctStr: pct + ' %', w: pct + '%', sub: fmt(g.rate, l) + ' ' + t.perMonth + ' · ' + t.until + ' ' + this.fmtDate(g.end, true)}; });
+    const inc = Math.max(D.income, 1), circ = 2 * Math.PI * 52, freeRatio = Math.max(0, D.free) / inc;
+    const curG = this.group(st.groupId) || st.groups[0];
+    const titles = {dash: t.overview, accounts: t.accounts, shared: t.shared, friends: t.friends, account: this.acctName(st.acctId), group: L(curG.name, l)};
+    const navBtn = (key, icon, label) => { const on = st.screen === key || (key === 'accounts' && st.screen === 'account') || (key === 'shared' && st.screen === 'group');
+      return {onClick: go(key), icon: (on ? 'ph-fill ph-' : 'ph ph-') + icon, label, fg: on ? 'var(--color-accent)' : 'var(--color-neutral-400)', bar: on ? 'var(--color-accent)' : 'transparent'}; };
+    const avatar = m => m === 'me' ? {bg:'var(--color-accent-900)', fg:'var(--color-accent-200)', bd:'var(--color-accent-700)'} : {bg:'var(--color-neutral-800)', fg:'var(--color-text)', bd:'var(--color-neutral-700)'};
+    const groupRows = st.groups.map(g => { const n = D.nets[g.id].me || 0;
+      return {name: L(g.name, l), icon:'ph ph-' + g.icon, membersStr: g.members.map(m => this.pname(m)).join(', '), countStr: g.members.length + ' ' + t.persons,
+        modeStr: g.mode === 'manual' ? t.manual : t.auto, netLabel: netLabel(n), netAbs: fmt(Math.abs(n), l), netStr: n ? (n > 0 ? '+ ' : '− ') + fmt(Math.abs(n), l) : '±0',
+        netColor: n > 0 ? 'var(--color-accent-300)' : n < 0 ? 'var(--color-neutral-300)' : 'var(--color-neutral-500)',
+        avatars: g.members.map(m => ({initial: PEOPLE[m].initial, ...avatar(m)})), onClick: () => this.setState({screen:'group', groupId: g.id, sheet:null}), onEdit: openGroupEdit(g.id)}; });
+    // group detail
+    const gNet = D.nets[curG.id], gTr = this.transfers(gNet), myN = gNet.me || 0;
+    const trStr = n => n === 0 ? t.transfers0 : n === 1 ? t.transfers1 : fill(t.transfersN, {n});
+    const grp = { modeLong: curG.mode === 'manual' ? t.manualLong : t.autoLong, countStr: curG.members.length + ' ' + t.persons, myLabel: netLabel(myN), myAbs: fmt(Math.abs(myN), l),
+      transfersStr: trStr(gTr.length), noTransfers: gTr.length === 0, openSettle: openSettle(curG.id),
+      memberNets: curG.members.map(m => { const n = gNet[m] || 0; return {initial: PEOPLE[m].initial, name: this.pname(m), ...avatar(m), label: n > 0 ? (m === 'me' ? t.getsMe : t.gets) : n < 0 ? (m === 'me' ? t.owesMe : t.owes) : t.even, amt: n ? fmt(Math.abs(n), l) : '–', color: n > 0 ? 'var(--color-accent-300)' : 'var(--color-neutral-300)'}; }),
+      rows: st.shared.filter(s => s.group === curG.id).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.seq - a.seq).map(s => { const c = this.cat(s.cat), np = Object.keys(s.shares).length;
+        return {icon:'ph ph-' + c.icon, title: L(s.desc, l) || L(c, l), meta: (s.payer === 'me' ? t.youPaid : this.pname(s.payer) + ' ' + t.paid) + ' · ' + np + ' ' + t.persons + ' · ' + this.dayLabel(s.d) + (s.rec ? ' · ↻' : ''), amount: fmt(s.c, l), share: s.shares.me != null ? t.yourShare + ' ' + fmt(s.shares.me, l) : '—'}; }) };
+    // settle sheet
+    const sg = this.group(st.settleGroup) || curG, sTr = this.transfers(D.nets[sg.id]);
+    const sTransfers = sTr.map(x => { const key = sg.id + ':' + x.from + ':' + x.to, stage = st.tstage[key] || 0, mine = x.from === 'me' || x.to === 'me';
+      const setStage = v => () => this.setState(s => ({tstage: {...s.tstage, [key]: v}})), done = () => this.completeTransfer(sg.id, x);
+      let status = t.open, primary = '', primaryAct = null, demo = '', demoAct = null;
+      if (!mine) status = t.between;
+      else if (x.from === 'me') { if (stage === 0) { primary = t.markPaid; primaryAct = setStage(1); } else { status = t.waitConfirm; demo = t.demoConfirmed; demoAct = done; } }
+      else { if (stage === 0) { status = t.waitPay; demo = t.demoMarked; demoAct = setStage(1); } else { status = t.markedPaid; primary = t.confirm; primaryAct = done; } }
+      const fa = avatar(x.from), ta = avatar(x.to);
+      return {names: this.pname(x.from) + ' → ' + this.pname(x.to), amt: fmt(x.c, l), status, primary, primaryAct, demo, demoAct, hasActions: mine,
+        paypal: x.from === 'me' && PEOPLE[x.to].paypal ? 'paypal.me/' + PEOPLE[x.to].paypal + '/' + (x.c / 100).toFixed(2) + 'EUR' : '',
+        bd: mine ? 'var(--color-accent-700)' : 'var(--color-neutral-800)', fromI: PEOPLE[x.from].initial, toI: PEOPLE[x.to].initial, fromBg: fa.bg, fromFg: fa.fg, toBg: ta.bg, toFg: ta.fg}; });
+    // accounts
+    const acctTx = D.all.filter(x => x.acct === st.acctId || x.to === st.acctId);
+    const catsHere = [...new Set(acctTx.map(x => x.cat))];
+    const filtered = st.catFilter === 'all' ? acctTx : acctTx.filter(x => x.cat === st.catFilter);
+    const curAcct = this.acct(st.acctId);
+    const recRows = st.rec.map(r => { const c = this.cat(r.cat), g = r.group ? this.group(r.group) : null;
+      const where = g ? L(g.name, l) + ' · ' + (r.payer === 'me' ? t.youPaid : this.pname(r.payer) + ' ' + t.paid) : r.type === 'transfer' ? '→ ' + this.acctName(r.to) : this.acctName(r.acct);
+      const nd = this.nextDate(r);
+      return {icon:'ph ph-' + c.icon, title: L(r.desc, l) || L(c, l), meta: (r.interval === 'monthly' ? t.monthlyL : t.yearlyL) + ' · ' + t.next + ' ' + this.fmtDate(nd, nd.slice(0, 4) !== '2026') + ' · ' + where,
+        amount: (r.type === 'in' ? '+ ' : r.type === 'transfer' ? '' : '− ') + fmt(r.c, l), color: r.type === 'in' ? 'var(--color-accent-300)' : r.type === 'transfer' ? 'var(--color-neutral-300)' : 'var(--color-text)', _nd: nd, where,
+        onEdit: () => this.setState({sheet:'recEdit', draft:{recId: r.id, amt: toInput(r.c), interval: r.interval, end: r.end || ''}})}; }).sort((a, b) => a._nd < b._nd ? -1 : 1);
+    // add sheet
+    const catPool = (add.type === 'in' ? IN_CATS : OUT_CATS).concat(Object.keys(st.customCats));
+    const q = add.q.trim().toLowerCase();
+    const catMatches = catPool.filter(id => !q || L(this.cat(id), l).toLowerCase().includes(q));
+    const exact = catPool.some(id => L(this.cat(id), l).toLowerCase() === q);
+    const amtC = parseAmt(add.amt), amtStr = add.amt || '0';
+    const ag = this.group(add.group) || st.groups[0], isPair = ag.members.length === 2, partner = ag.members.find(m => m !== 'me');
+    const parts = add.parts || ag.members, myS = Math.round(amtC * add.pct / 100);
+    const keyLabels = ['1','2','3','4','5','6','7','8','9',',','0','del'];
+    const press = k => () => this.setState(s => { let a = s.add.amt;
+      if (k === 'del') a = a.slice(0, -1); else if (k === ',') { if (!a.includes(',')) a = (a || '0') + ','; }
+      else { if (a.includes(',') && a.split(',')[1].length >= 2) return null; if (a.replace(',', '').length >= 7) return null; a = a === '0' ? k : a + k; }
+      return {add: {...s.add, amt: a}}; });
+    const endTxt = add.end ? fill(t.until2, {date: this.fmtDate(add.end, true)}) : '';
+    const repeatHint = add.interval === 'monthly' ? fill(t.repeatM, {d: +add.start.slice(8), e: endTxt}) : fill(t.repeatY, {date: this.fmtDate(add.start), e: endTxt});
+    // group edit / new
+    const isNewG = !!draft.isNew, dm = draft.members || [];
+    const editNet = !isNewG && draft.id ? (D.nets[draft.id]?.me || 0) : 0;
+    const memberPool = ['me', ...st.friends];
+    return {
+      t, add, draft, contentRef: this.contentRef, addScrollRef: this.addScrollRef, title: titles[st.screen],
+      showBack: st.screen === 'account' || st.screen === 'group', backAct: go(st.screen === 'group' ? 'shared' : 'accounts'),
+      hdrPencil: st.screen === 'account', hdrPencilAct: openAcctEdit(st.acctId), hdrGear: st.screen === 'group', hdrGearAct: openGroupEdit(curG.id), hdrBell: st.screen !== 'account' && st.screen !== 'group',
+      isDash: st.screen === 'dash', isAccounts: st.screen === 'accounts', isAccount: st.screen === 'account', isShared: st.screen === 'shared', isGroup: st.screen === 'group', isFriends: st.screen === 'friends',
+      freeStr: fmt(D.free, l), incomeStr: fmt(D.income, l), daysLine: t.daysLeft + ' · ≈ ' + fmt(Math.round(Math.max(0, D.free) / 5), l) + ' ' + t.perDay,
+      ringDash: (circ * freeRatio).toFixed(1) + ' ' + circ.toFixed(1), freePctStr: Math.round(freeRatio * 100) + ' %',
+      totalNetLabel: netLabel(D.totalNet), totalNetStr: fmt(Math.abs(D.totalNet), l), totalNetSub: fill(t.inGroups, {n: st.groups.length}),
+      goals, recent: D.all.slice(0, 5).map(x => this.row(x)),
+      goGiro: () => this.setState({screen:'account', acctId:'giro', catFilter:'all'}), goShared: go('shared'),
+      openAdd: () => this.setState(s => ({sheet:'add', add: {...ADD0,
+        ...(s.screen === 'group' ? {share:true, group:s.groupId} : {}),
+        ...(s.screen === 'account' && !this.acct(s.acctId).goal ? {acct:s.acctId} : {}),
+        ...(s.screen === 'account' && this.acct(s.acctId).goal ? {type:'transfer', to:s.acctId} : {})}})),
+      openNotif: () => this.setState({sheet:'notif'}), isNotifSheet: st.sheet === 'notif', isRecEdit: st.sheet === 'recEdit',
+      goAccounts: go('accounts'), newAcctToast: () => this.flash(t.newAcctSoon),
+      upcoming: recRows.slice(0, 3).map(r => ({...r, day: +r._nd.slice(8), mon: new Intl.DateTimeFormat(l === 'de' ? 'de-DE' : 'en-GB', {month:'short'}).format(new Date(r._nd + 'T12:00:00')).replace('.', '')})),
+      notifs: [
+        {icon:'ph ph-calculator', text: fill(t.nSettle, {g: L(GROUPS[1].name, l)}), when: t.today + ', 08:00', go: () => this.setState({screen:'group', groupId:'trip', sheet:null}), unread:true},
+        {icon:'ph ph-receipt', text: t.nTx, when: t.yesterday + ', 19:42', go: () => this.setState({screen:'group', groupId:'home', sheet:null}), unread:true},
+        {icon:'ph ph-user-plus', text: t.nFriend, when: t.yesterday + ', 12:10', go: () => this.setState({screen:'friends', friendsTab:'code', sheet:null})},
+        {icon:'ph ph-users-three', text: fill(t.nInvite, {g: L(GROUPS[1].name, l)}), when: this.fmtDate('2026-10-02'), go: () => this.setState({screen:'group', groupId:'trip', sheet:null})}
+      ].map(n => ({...n, onClick: n.go, bd: n.unread ? 'var(--color-accent-700)' : 'var(--color-neutral-800)', dot: n.unread ? 'var(--color-accent)' : 'transparent'})),
+      re: (() => { const r = st.rec.find(x => x.id === draft.recId); if (!r) return {title:'', where:'', next:''}; const g = r.group ? this.group(r.group) : null;
+        return {title: L(r.desc, l) || L(this.cat(r.cat), l), where: g ? L(g.name, l) : r.type === 'transfer' ? '→ ' + this.acctName(r.to) : this.acctName(r.acct), next: t.next + ': ' + this.fmtDate(this.nextDate({...r, interval: draft.interval || r.interval}), true)}; })(),
+      reIntervalOpts: [['monthly', t.monthly], ['yearly', t.yearly]].map(([k, label]) => ({label, ...(draft.interval === k ? ON : OFF), onClick: () => this.setState(s => ({draft: {...s.draft, interval:k}}))})),
+      onDraftAmt: e => { const v = e.target.value; this.setState(s => ({draft: {...s.draft, amt: v}})); },
+      saveRec: () => { const d = draft, c = parseAmt(d.amt); if (!c) return this.flash(t.needAmount); this.setState(s => ({rec: s.rec.map(r => r.id === d.recId ? {...r, c, interval: d.interval, end: d.end} : r), sheet:null})); this.flash(t.saved); },
+      endRec: () => { const id = draft.recId; this.setState(s => ({rec: s.rec.filter(r => r.id !== id), sheet:null})); this.flash(t.recStopped); }, openTransfer: () => this.setState({sheet:'add', add:{...ADD0, type:'transfer'}}), openAddRepeat: () => this.setState({sheet:'add', add:{...ADD0, repeat:true}}),
+      openProfile: () => this.setState({sheet:'profile'}), closeSheet: () => this.setState({sheet:null}),
+      openGroupNew: () => this.setState({sheet:'groupNew', draft:{isNew:true, name:'', members:['me'], mode:null, target:'giro'}}),
+      navL: [navBtn('dash','squares-four',t.overview), navBtn('accounts','wallet',t.accounts)], navR: [navBtn('shared','hand-coins',t.shared), navBtn('friends','users',t.friends)],
+      totalStr: fmt(sum(visibleAccts, a => D.bal[a.id]), l),
+      acctRows: visibleAccts.map(a => { const g = this.goalOf(a.id); return {name: this.acctName(a.id), icon:'ph ph-' + a.icon, bal: fmt(D.bal[a.id], l),
+        sub: a.main ? t.main : g ? t.goal + ' · ' + Math.round(D.bal[a.id] / g.target * 100) + ' %' : '—', onClick: () => this.setState({screen:'account', acctId:a.id, catFilter:'all'}), onEdit: openAcctEdit(a.id)}; }),
+      groupRows, recRows, grp,
+      acctSub: curAcct.main ? t.main : curAcct.goal ? t.goal : t.privateAccounts, acctBal: fmt(D.bal[st.acctId], l),
+      catFilters: [chip(st.catFilter === 'all', t.allCats, () => this.setState({catFilter:'all'}))].concat(catsHere.map(id => chip(st.catFilter === id, L(this.cat(id), l), () => this.setState({catFilter:id})))),
+      acctGroups: this.groupRowsOf(filtered, st.acctId),
+      friendTabs: [['code', t.myCode, 'qr-code'], ['scan', t.scan, 'scan']].map(([k, label, icon]) => ({label, icon:'ph ph-' + icon, ...(st.friendsTab === k ? ON : OFF), onClick: () => this.setState({friendsTab:k})})),
+      isCodeTab: st.friendsTab === 'code', isScanTab: st.friendsTab === 'scan', qr: st.screen === 'friends' && st.friendsTab === 'code' ? this.qr() : [],
+      shareLink: () => this.flash(t.linkCopied), regen: () => { this.setState(s => ({qrSeed: s.qrSeed + 13})); this.flash(t.regenerated); },
+      simScan: () => { this.setState(s => ({friends: s.friends.includes('sam') ? s.friends : [...s.friends, 'sam'], friendsTab:'code'})); this.flash('Sam ' + t.nowFriends); },
+      hasRequests: st.requests.length > 0,
+      requestRows: st.requests.map(id => ({name: PEOPLE[id].name, initial: PEOPLE[id].initial, sub: t.viaLink,
+        accept: () => { this.setState(s => ({requests: s.requests.filter(x => x !== id), friends: [...s.friends, id]})); this.flash(PEOPLE[id].name + ' ' + t.nowFriends); },
+        decline: () => this.setState(s => ({requests: s.requests.filter(x => x !== id)}))})),
+      friendRows: st.friends.map(id => { const gs = st.groups.filter(g => g.members.includes(id)).map(g => L(g.name, l)); return {name: PEOPLE[id].name, initial: PEOPLE[id].initial, sub: gs.length ? gs.join(', ') : t.justAdded}; }),
+      hasSheet: !!st.sheet, isAddSheet: st.sheet === 'add', isSettleSheet: st.sheet === 'settle', isProfileSheet: st.sheet === 'profile', isAcctEdit: st.sheet === 'acctEdit', isGroupEdit: st.sheet === 'groupEdit' || st.sheet === 'groupNew',
+      typeOpts: [['out', t.out], ['in', t.in], ['transfer', t.transfer]].map(([k, label]) => ({label, ...(add.type === k ? ON : OFF), onClick: () => this.setAdd({type:k, cat:null, share:false})})),
+      amtDisplay: l === 'de' ? amtStr + ' €' : '€' + amtStr.replace(',', '.'), amtColor: add.amt ? 'var(--color-text)' : 'var(--color-neutral-600)',
+      onDesc: e => this.setAdd({desc: e.target.value}), onCatQ: e => this.setAdd({q: e.target.value}),
+      showCats: add.type !== 'transfer', showTransfer: add.type === 'transfer',
+      catChips: catMatches.map(id => { const c = this.cat(id); return {...chip(add.cat === id, L(c, l), () => this.setAdd({cat:id})), icon:'ph ph-' + c.icon}; }),
+      showCreate: !!q && !exact, createLabel: '„' + add.q.trim() + '“ ' + t.create,
+      createCat: () => { const name = add.q.trim(), id = 'c_' + name.toLowerCase(); this.setState(s => ({customCats: {...s.customCats, [id]: {de:name, en:name, icon:'tag'}}, add: {...s.add, cat:id, q:''}})); },
+      fromChips: visibleAccts.map(a => chip(add.from === a.id, this.acctName(a.id), () => this.setAdd({from:a.id}))), toChips: visibleAccts.map(a => chip(add.to === a.id, this.acctName(a.id), () => this.setAdd({to:a.id}))),
+      showSharedToggle: add.type === 'out', toggleShared: () => this.setAdd({share: !add.share}), sw1: sw(add.share), sw2: sw(add.repeat), toggleRepeat: () => this.setAdd({repeat: !add.repeat}),
+      groupChips: st.groups.map(g => chip(add.group === g.id, L(g.name, l), () => this.setAdd({group:g.id, payer:'me', parts:null, pct:50}))),
+      payerChips: ag.members.map(m => chip(add.payer === m, m === 'me' ? t.me : PEOPLE[m].name, () => this.setAdd({payer:m}))),
+      isPair, isMulti: !isPair, partnerName: partner ? PEOPLE[partner].name : '', partnerPct: 100 - add.pct, mySplit: fmt(myS, l), partnerSplit: fmt(amtC - myS, l), onPct: e => this.setAdd({pct: +e.target.value}),
+      eachStr: parts.length ? fill(t.equalBetween, {n: parts.length}) + ' · ' + t.each + ' ' + fmt(Math.floor(amtC / parts.length), l) : '—',
+      splitOpts: [['equal', t.splitEqualS], ['amount', t.splitAmount], ['pct', t.splitPct]].map(([k, label]) => ({label, ...(add.splitMode === k ? ON : OFF), onClick: () => this.setAdd({splitMode:k, custom:{}})})),
+      isSplitEqual: add.splitMode === 'equal', isSplitCustom: add.splitMode !== 'equal', unit: add.splitMode === 'pct' ? '%' : '€',
+      customRows: ag.members.map(m => ({initial: PEOPLE[m].initial, name: m === 'me' ? t.you : PEOPLE[m].name, ...avatar(m), value: (add.custom || {})[m] || '',
+        onChange: e => { const v = e.target.value; this.setState(s => ({add: {...s.add, custom: {...(s.add.custom || {}), [m]: v}}})); }})),
+      ...(() => { const cs = this.customSum(add), target = add.splitMode === 'pct' ? 10000 : amtC, rest = target - cs, ok = rest === 0 && cs > 0;
+        const f = v => add.splitMode === 'pct' ? (v / 100).toLocaleString(l === 'de' ? 'de-DE' : 'en-GB') + ' %' : fmt(v, l);
+        return {customSumLabel: t.sumLabel + ' ' + f(cs) + ' / ' + f(target), customRest: ok ? '✓' : (rest > 0 ? t.restOpen : t.tooMuch) + ' ' + f(Math.abs(rest)), customSumColor: ok ? 'var(--color-accent-300)' : 'var(--color-neutral-400)'}; })(),
+      partChips: ag.members.map(m => { const on = parts.includes(m); return {...chip(on, m === 'me' ? t.you : PEOPLE[m].name, () => this.setAdd({parts: on ? parts.filter(x => x !== m) : [...parts, m]})), icon: on ? 'ph-bold ph-check' : 'ph ph-plus'}; }),
+      otherPaidNote: add.share && add.payer !== 'me' ? fill(t.otherPaid, {name: PEOPLE[add.payer].name}) : '',
+      intervalOpts: [['monthly', t.monthly], ['yearly', t.yearly]].map(([k, label]) => ({label, ...(add.interval === k ? ON : OFF), onClick: () => this.setAdd({interval:k})})),
+      onStart: e => this.setAdd({start: e.target.value || TODAY}), onEnd: e => this.setAdd({end: e.target.value}), repeatHint,
+      showAcct: add.type !== 'transfer' && !(add.share && add.payer !== 'me'),
+      acctChips: visibleAccts.filter(a => !a.goal).map(a => chip(add.acct === a.id, this.acctName(a.id), () => this.setAdd({acct:a.id}))),
+      keys: keyLabels.map(k => ({label: k === 'del' ? '' : k === ',' ? (l === 'de' ? ',' : '.') : k, icon: k === 'del' ? 'ph ph-backspace' : '', onClick: press(k)})),
+      save: () => this.save(),
+      sGroupName: L(sg.name, l), sSub: sTr.length ? trStr(sTr.length) : t.settledUp, sTransfers, sDone: st.settleDone,
+      ae: draft.id && this.acct(draft.id) ? {icon:'ph ph-' + this.acct(draft.id).icon, isMain: !!this.acct(draft.id).main, isGoal: !!this.acct(draft.id).goal, start: fmt(this.acct(draft.id).start, l)} : {icon:'', isMain:false, isGoal:false, start:''},
+      onDraftName: e => { const v = e.target.value; this.setState(s => ({draft: {...s.draft, name: v}})); },
+      onDraftTarget: e => { const v = e.target.value; this.setState(s => ({draft: {...s.draft, target: v}})); },
+      onDraftRate: e => { const v = e.target.value; this.setState(s => ({draft: {...s.draft, rate: v}})); },
+      onDraftEnd: e => { const v = e.target.value; this.setState(s => ({draft: {...s.draft, end: v}})); },
+      saveAcct: () => this.saveAcct(),
+      archiveAcct: () => { const id = draft.id; this.setState(s => ({archived: [...s.archived, id], sheet: null, screen: s.screen === 'account' ? 'accounts' : s.screen})); this.flash(this.acctName(id) + ' ' + t.archived); },
+      sheetTitle: isNewG ? t.newGroup : t.groupSettings, isNewGroup: isNewG, isEditGroup: !isNewG,
+      memberChips: memberPool.map(m => { const on = dm.includes(m), locked = m === 'me';
+        return {...chip(on, m === 'me' ? t.you : PEOPLE[m].name, () => this.setState(s => ({draft: {...s.draft, members: on ? s.draft.members.filter(x => x !== m) : [...s.draft.members, m]}}))), initial: PEOPLE[m].initial, locked, icon: locked ? '' : on ? 'ph ph-x' : 'ph ph-plus'}; }),
+      modeCards: [['manual', t.manual, t.manualHint], ['auto', t.auto, t.autoHint]].map(([k, label, hint]) => { const on = draft.mode === k;
+        return {label, hint, onClick: () => this.setState(s => ({draft: {...s.draft, mode: k}})), bd: on ? 'var(--color-accent)' : 'var(--color-divider)', bg: on ? 'color-mix(in srgb, var(--color-accent) 8%, transparent)' : 'transparent', dot: on ? 'var(--color-accent)' : 'transparent', fg: on ? 'var(--color-accent-200)' : 'var(--color-text)'}; }),
+      targetChips: visibleAccts.filter(a => !a.goal).map(a => chip(draft.target === a.id, this.acctName(a.id), () => this.setState(s => ({draft: {...s.draft, target: a.id}})))),
+      groupSaveLabel: isNewG ? t.createGroup : t.saveSettings, groupSaveDisabled: isNewG ? (!(draft.name || '').trim() || !draft.mode || dm.length < 2) : false,
+      saveGroup: () => this.saveGroup(), leaveDisabled: editNet !== 0, leaveHint: editNet === 0 ? t.leaveOk : t.leaveBlocked + ' (' + netLabel(editNet) + ' ' + fmt(Math.abs(editNet), l) + ')',
+      leaveGroup: () => { const id = draft.id; this.setState(s => ({groups: s.groups.map(g => g.id === id ? {...g, members: g.members.filter(m => m !== 'me')} : g).filter(g => g.members.includes('me')), sheet: null, screen: 'shared'})); this.flash(t.left); },
+      langOpts: [['de', 'DE'], ['en', 'EN']].map(([k, label]) => ({label, ...(l === k ? ON : OFF), onClick: () => this.setState({lang:k})})),
+      toast: st.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
