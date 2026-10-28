@@ -75,12 +75,12 @@ export function SharedAccountDetailPage(): JSX.Element {
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <h1 className="font-heading text-2xl font-semibold">
+        <h2 className="font-heading text-lg font-medium">
           {account.data.name}
-        </h1>
-        <h2 className="mt-2 text-sm font-medium text-muted-foreground">
-          {t("sharedAccounts.detail.members")}
         </h2>
+        <h3 className="mt-2 text-sm font-medium text-muted-foreground">
+          {t("sharedAccounts.detail.members")}
+        </h3>
         <ul className="flex flex-wrap gap-2">
           {account.data.members.map((member) => (
             <li

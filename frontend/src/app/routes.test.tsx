@@ -22,7 +22,6 @@ describe("app routes", () => {
     { path: "/accounts", heading: "Konten" },
     { path: "/shared", heading: "Gemeinsam" },
     { path: "/friends", heading: "Freunde" },
-    { path: "/settings", heading: "Einstellungen" },
   ])(
     "renders the $heading page inside the app shell on $path",
     async ({ path, heading }) => {
@@ -32,7 +31,7 @@ describe("app routes", () => {
         await screen.findByRole("heading", { level: 1, name: heading }),
       ).toBeInTheDocument();
       expect(
-        within(screen.getByRole("main")).getByRole("heading", { level: 1 }),
+        within(screen.getByRole("banner")).getByRole("heading", { level: 1 }),
       ).toHaveTextContent(heading);
     },
   );
@@ -50,6 +49,17 @@ describe("app routes", () => {
       ).toBeInTheDocument();
     },
   );
+
+  it("has no settings page: the route falls through to not-found", async () => {
+    renderRoute("/settings");
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Seite nicht gefunden",
+      }),
+    ).toBeInTheDocument();
+  });
 
   it("renders a translated not-found page for unknown paths inside the shell", async () => {
     renderRoute("/does-not-exist");
@@ -74,7 +84,6 @@ describe("document title", () => {
   it.each([
     { path: "/", title: "Übersicht · Geldos" },
     { path: "/accounts", title: "Konten · Geldos" },
-    { path: "/settings", title: "Einstellungen · Geldos" },
     { path: "/does-not-exist", title: "Seite nicht gefunden · Geldos" },
   ])("sets '$title' on $path", async ({ path, title }) => {
     document.title = "";

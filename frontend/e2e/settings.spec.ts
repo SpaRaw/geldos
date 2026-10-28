@@ -1,21 +1,20 @@
 import { expect, test } from "@playwright/test";
 
-import { signUp } from "./session.ts";
+import { openProfile, signUp } from "./session.ts";
 
-test.describe("settings page", () => {
+test.describe("settings in the profile sheet", () => {
   test("stores language and PayPal.me name across a reload", async ({
     page,
   }) => {
     await signUp(page);
-    await page.goto("/settings");
+    const sheet = await openProfile(page);
 
-    await page.getByLabel("PayPal.me-Name").fill("anna99");
-    await expect(page.getByText("Link: paypal.me/anna99")).toBeVisible();
-    await page.getByRole("button", { name: "Speichern" }).click();
+    await sheet.getByLabel("PayPal.me-Name").fill("anna99");
+    await expect(sheet.getByText("Link: paypal.me/anna99")).toBeVisible();
+    await sheet.getByRole("button", { name: "Speichern" }).click();
     await expect(page.getByText("Einstellungen gespeichert.")).toBeVisible();
 
-    await page.getByRole("combobox", { name: "Sprache" }).click();
-    await page.getByRole("option", { name: "English" }).click();
+    await sheet.getByRole("button", { name: "English" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
     // The server locale wins over whatever the browser remembered.
@@ -23,6 +22,35 @@ test.describe("settings page", () => {
     await page.reload();
 
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.getByLabel("PayPal.me name")).toHaveValue("anna99");
+    const reopened = await openProfile(page);
+    await expect(reopened.getByLabel("PayPal.me name")).toHaveValue("anna99");
+  });
+
+  test("returns focus to the avatar when the sheet closes with Escape", async ({
+    page,
+  }) => {
+    await signUp(page);
+    await openProfile(page);
+
+    await page.keyboard.press("Escape");
+
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(
+      page.getByRole("banner").getByRole("button", { name: "Profil öffnen" }),
+    ).toBeFocused();
+  });
+
+  test("has no settings route or nav item", async ({ page }) => {
+    await signUp(page);
+
+    await expect(page.getByRole("link", { name: "Einstellungen" })).toHaveCount(
+      0,
+    );
+
+    await page.goto("/settings");
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Seite nicht gefunden" }),
+    ).toBeVisible();
   });
 });

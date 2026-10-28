@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw";
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { navItems } from "@/app/nav";
@@ -12,7 +12,6 @@ const destinations = [
   { to: "/accounts", label: "Konten" },
   { to: "/shared", label: "Gemeinsam" },
   { to: "/friends", label: "Freunde" },
-  { to: "/settings", label: "Einstellungen" },
 ] as const;
 
 const linkSummaries = destinations.map(({ label, to }) => ({
@@ -30,7 +29,7 @@ describe("app shell navigation", () => {
     );
   });
 
-  it("is configured from one list of five destinations", () => {
+  it("is configured from one list of four destinations", () => {
     expect(navItems.map((item) => item.to)).toStrictEqual(
       destinations.map((destination) => destination.to),
     );
@@ -114,14 +113,149 @@ describe("app shell navigation", () => {
     expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
   });
 
-  it("keeps the language switcher in the header", async () => {
+  it("keeps settings, language switcher and logout out of the header and nav", async () => {
     renderRoute("/");
 
     const header = await screen.findByRole("banner");
 
     expect(
-      within(header).getByRole("group", { name: "Sprache" }),
+      within(header).queryByRole("group", { name: "Sprache" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(header).queryByRole("button", { name: "Abmelden" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Einstellungen" })).toBeNull();
+    expect(
+      screen
+        .getAllByRole("link")
+        .filter((link) => link.getAttribute("href") === "/settings"),
+    ).toHaveLength(0);
+  });
+
+  it("fills the icon of the active destination only", async () => {
+    const markupOf = async (path: string): Promise<string> => {
+      const view = renderRoute(path);
+      const navs = await screen.findAllByRole("navigation", {
+        name: "Hauptnavigation",
+      });
+      const bottom = navs.at(-1);
+      const markup = within(bottom ?? document.body).getByRole("link", {
+        name: "Konten",
+      }).innerHTML;
+      view.unmount();
+
+      return markup;
+    };
+
+    const active = await markupOf("/accounts");
+    const idle = await markupOf("/");
+
+    expect(active).toContain("<svg");
+    expect(active).not.toBe(idle);
+  });
+
+  it("marks the active destination with a top bar in the bottom tab bar", async () => {
+    renderRoute("/accounts");
+
+    const navs = await screen.findAllByRole("navigation", {
+      name: "Hauptnavigation",
+    });
+    const bottom = navs.at(-1);
+
+    expect(bottom).toBeDefined();
+    expect(
+      within(bottom ?? document.body).getByRole("link", { current: "page" }),
+    ).toHaveClass("text-primary", "before:h-0.5");
+  });
+
+  it("shows the screen title as the page h1 in the header", async () => {
+    renderRoute("/accounts");
+
+    const header = await screen.findByRole("banner");
+
+    expect(
+      within(header).getByRole("heading", { level: 1, name: "Konten" }),
     ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("main")).queryByRole("heading", { level: 1 }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(header).queryByRole("link", { name: "Zurück" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows a back caret when the route declares handle.back", async () => {
+    server.use(
+      http.get("/api/v1/shared-accounts/7", () =>
+        HttpResponse.json({
+          data: { id: 7, name: "WG", settlement_mode: "manual", members: [] },
+        }),
+      ),
+    );
+    renderRoute("/shared/7");
+
+    const header = await screen.findByRole("banner");
+
+    expect(
+      within(header).getByRole("link", { name: "Zurück" }),
+    ).toHaveAttribute("href", "/shared");
+    expect(
+      within(header).getByRole("heading", { level: 1, name: "Gemeinsam" }),
+    ).toBeInTheDocument();
+  });
+
+  it("opens the profile sheet from the avatar with user, language, PayPal.me and logout", async () => {
+    const user = userEvent.setup();
+    renderRoute("/");
+
+    const avatar = await screen.findByRole("button", { name: "Profil öffnen" });
+
+    expect(avatar).toHaveTextContent("A");
+
+    await user.click(avatar);
+    const sheet = await screen.findByRole("dialog", { name: "Profil" });
+
+    expect(within(sheet).getByText("anna")).toBeInTheDocument();
+    expect(within(sheet).getByText("anna@example.com")).toBeInTheDocument();
+    expect(
+      within(sheet).getByRole("group", { name: "Sprache" }),
+    ).toBeInTheDocument();
+    expect(
+      within(sheet).getByRole("button", { name: "Abmelden" }),
+    ).toBeInTheDocument();
+  });
+
+  it("closes the profile sheet on Escape and returns focus to the avatar", async () => {
+    const user = userEvent.setup();
+    renderRoute("/");
+
+    const avatar = await screen.findByRole("button", { name: "Profil öffnen" });
+    await user.click(avatar);
+    await screen.findByRole("dialog", { name: "Profil" });
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    expect(avatar).toHaveFocus();
+  });
+
+  it("returns focus to the avatar after the close button", async () => {
+    const user = userEvent.setup();
+    renderRoute("/");
+
+    const avatar = await screen.findByRole("button", { name: "Profil öffnen" });
+    await user.click(avatar);
+    await user.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Schließen",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(avatar).toHaveFocus();
+    });
   });
 
   it("translates the destinations when the language changes", async () => {
@@ -139,8 +273,8 @@ describe("app shell navigation", () => {
           .map((link) => link.textContent),
       ),
     ).toStrictEqual([
-      ["Overview", "Accounts", "Shared", "Friends", "Settings"],
-      ["Overview", "Accounts", "Shared", "Friends", "Settings"],
+      ["Overview", "Accounts", "Shared", "Friends"],
+      ["Overview", "Accounts", "Shared", "Friends"],
     ]);
     expect(
       screen.getByRole("link", { name: "Skip to content" }),

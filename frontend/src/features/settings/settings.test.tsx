@@ -14,6 +14,13 @@ import {
   mockSettings,
 } from "@/test/session";
 
+async function openProfile(): Promise<void> {
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Profil öffnen" }),
+  );
+  await screen.findByRole("dialog", { name: "Profil" });
+}
+
 function recordPatches(): unknown[] {
   const bodies: unknown[] = [];
   server.use(
@@ -28,28 +35,16 @@ function recordPatches(): unknown[] {
   return bodies;
 }
 
-describe("settings page", () => {
-  // Radix Select relies on pointer-capture and scroll APIs jsdom lacks.
-  beforeAll(() => {
-    Element.prototype.hasPointerCapture = () => false;
-    Element.prototype.setPointerCapture = () => undefined;
-    Element.prototype.releasePointerCapture = () => undefined;
-    Element.prototype.scrollIntoView = () => undefined;
-  });
-
+describe("profile sheet settings", () => {
   it("saves the language, switches the UI at once and stores it on the server", async () => {
     const state = mockSettings();
-    renderRoute("/settings");
+    renderRoute("/");
+    await openProfile();
 
-    await userEvent.click(
-      await screen.findByRole("combobox", { name: "Sprache" }),
-    );
-    await userEvent.click(
-      await screen.findByRole("option", { name: "English" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "English" }));
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Settings" }),
+      await screen.findByRole("dialog", { name: "Profile" }),
     ).toBeInTheDocument();
     expect(i18n.language).toBe("en");
 
@@ -60,7 +55,8 @@ describe("settings page", () => {
 
   it("saves the PayPal.me name and previews the link", async () => {
     const state = mockSettings();
-    renderRoute("/settings");
+    renderRoute("/");
+    await openProfile();
 
     await userEvent.type(
       await screen.findByLabelText("PayPal.me-Name"),
@@ -79,7 +75,8 @@ describe("settings page", () => {
 
   it("shows the stored name and clears it when the field is emptied", async () => {
     const state = mockSettings({ locale: "de", paypal_me_name: "anna99" });
-    renderRoute("/settings");
+    renderRoute("/");
+    await openProfile();
 
     const field = await screen.findByLabelText("PayPal.me-Name");
 
@@ -98,7 +95,8 @@ describe("settings page", () => {
 
   it("rejects an invalid name in the form without calling the server", async () => {
     const bodies = recordPatches();
-    renderRoute("/settings");
+    renderRoute("/");
+    await openProfile();
 
     await userEvent.type(
       await screen.findByLabelText("PayPal.me-Name"),
@@ -122,7 +120,8 @@ describe("settings page", () => {
         ),
       ),
     );
-    renderRoute("/settings");
+    renderRoute("/");
+    await openProfile();
 
     await userEvent.type(
       await screen.findByLabelText("PayPal.me-Name"),
@@ -141,7 +140,8 @@ describe("settings page", () => {
         () => new HttpResponse(null, { status: 500 }),
       ),
     );
-    renderRoute("/settings");
+    renderRoute("/");
+    await openProfile();
 
     await userEvent.type(
       await screen.findByLabelText("PayPal.me-Name"),
@@ -164,7 +164,8 @@ describe("settings page", () => {
         () => new HttpResponse(null, { status: 500 }),
       ),
     );
-    renderRoute("/settings");
+    renderRoute("/");
+    await openProfile();
 
     expect(
       await screen.findByText("Einstellungen konnten nicht geladen werden."),
@@ -186,11 +187,12 @@ describe("settings page", () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    const { router } = renderRoute("/settings");
+    const { router } = renderRoute("/");
+    await openProfile();
 
     await screen.findByLabelText("PayPal.me-Name");
     await userEvent.click(
-      within(screen.getByRole("main")).getByRole("button", {
+      within(screen.getByRole("dialog")).getByRole("button", {
         name: "Abmelden",
       }),
     );
@@ -228,9 +230,10 @@ describe("server locale", () => {
     expect(i18n.language).toBe("en");
   });
 
-  it("stores a switch made with the header switcher", async () => {
+  it("stores a switch made with the profile sheet switcher", async () => {
     const bodies = recordPatches();
     renderRoute("/");
+    await openProfile();
 
     await userEvent.click(
       await screen.findByRole("button", { name: "English" }),
@@ -269,6 +272,7 @@ describe("server locale", () => {
     await waitFor(() => {
       expect(queryClient.getQueryData(settingsKey)).toBeDefined();
     });
+    await openProfile();
     await userEvent.click(
       await screen.findByRole("button", { name: "English" }),
     );

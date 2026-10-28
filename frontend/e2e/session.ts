@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 export const password = "correct-horse-battery";
@@ -38,4 +38,16 @@ export async function signUp(page: Page): Promise<Credentials> {
   ).toBeVisible();
 
   return credentials;
+}
+
+/** Opens the profile sheet from the header avatar and returns the dialog. */
+export async function openProfile(page: Page): Promise<Locator> {
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: /^(Profil öffnen|Open profile)$/u })
+    .click();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet).toBeVisible();
+
+  return sheet;
 }
