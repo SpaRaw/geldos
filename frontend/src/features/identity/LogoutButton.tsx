@@ -28,8 +28,8 @@ export function LogoutButton(): JSX.Element {
 
   return (
     <Button
-      variant="ghost"
-      className="min-h-11 min-w-11 self-start"
+      variant="outline"
+      className="min-h-11 w-full border-border"
       disabled={mutation.isPending}
       aria-busy={mutation.isPending}
       onClick={() => {

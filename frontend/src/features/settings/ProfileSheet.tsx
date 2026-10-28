@@ -37,7 +37,7 @@ export function ProfileSheet(): JSX.Element {
         <div className="flex items-center gap-3">
           <span
             aria-hidden="true"
-            className={`${avatarClasses} size-12 text-lg`}
+            className={`${avatarClasses} size-13 text-lg`}
           >
             {initial}
           </span>
@@ -52,7 +52,9 @@ export function ProfileSheet(): JSX.Element {
         <div className="h-px rule-fade" aria-hidden="true" />
 
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium">{t("settings.language")}</span>
+          <span className="text-sm tracking-widest text-muted-foreground uppercase">
+            {t("settings.language")}
+          </span>
           <LanguageSwitcher />
         </div>
 

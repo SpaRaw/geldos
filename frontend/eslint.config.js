@@ -133,6 +133,31 @@ export default defineConfig([
     },
   },
   {
+    // Type scale (docs/design/screens.md): text-xs only for the bottom tab bar labels in MainNav, row meta lines,
+    // kickers and form labels. shadcn primitives keep their own sizes. A lint rule, not a test: it sees new files on every run.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: [
+      "src/components/ui/**",
+      "src/app/MainNav.tsx",
+      "**/*.test.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Literal[value=/\\btext-xs\\b/]",
+          message:
+            "text-xs is only allowed for the bottom tab bar labels (MainNav), row meta lines, kickers and form labels (docs/design/screens.md). Use text-sm or larger elsewhere.",
+        },
+        {
+          selector: "TemplateElement[value.raw=/\\btext-xs\\b/]",
+          message:
+            "text-xs is only allowed for the bottom tab bar labels (MainNav), row meta lines, kickers and form labels (docs/design/screens.md). Use text-sm or larger elsewhere.",
+        },
+      ],
+    },
+  },
+  {
     files: ["src/lib/api/**"],
     rules: { "no-restricted-imports": "off" },
   },
