@@ -165,7 +165,7 @@ export function FriendLinkLandingPage(): JSX.Element {
 
   return (
     <section className="flex max-w-md flex-col gap-4">
-      <h1 className="font-heading text-2xl font-medium">
+      <h1 className="font-heading text-2xl font-medium tracking-tight">
         {t("friendship.landing.title")}
       </h1>
       {body}

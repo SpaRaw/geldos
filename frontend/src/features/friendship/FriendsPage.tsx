@@ -53,7 +53,9 @@ function Section({
 }): JSX.Element {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="font-heading text-lg font-medium">{title}</h2>
+      <h2 className="font-heading text-sm font-medium text-muted-foreground">
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -74,15 +76,15 @@ function IncomingRow({
   };
 
   return (
-    <li className={rowClass}>
+    <li className={`${rowClass} flex-wrap sm:flex-nowrap`}>
       <Avatar name={name} />
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex min-w-32 flex-1 flex-col">
         <span className="font-medium">{name}</span>
         <span className="text-sm text-muted-foreground">
           {t("friendship.requests.viaLink")}
         </span>
       </span>
-      <span className="flex gap-2">
+      <span className="flex w-full justify-end gap-2 sm:w-auto">
         <Button
           variant="ghost"
           className="min-h-11 text-muted-foreground"
@@ -254,7 +256,7 @@ export function FriendsPage(): JSX.Element {
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <h1 className="font-heading text-2xl font-medium">
+      <h1 className="font-heading text-2xl font-medium tracking-tight">
         {t("friendship.title")}
       </h1>
       <Requests />
