@@ -353,10 +353,11 @@ final class SharedTransactionApiTest extends TestCase
             'split' => ['mode' => 'absolute', 'participants' => [
                 ['user_id' => $me->id, 'value' => 300], ['user_id' => $anna->id, 'value' => 600],
             ]],
-        ])->assertOk()->assertExactJsonStructure(['data' => self::RESOURCE_SHAPE])->assertJsonPath('data.description', 'Strom')->assertJsonPath('data.paid_by', $anna->id);
+        ])->assertOk()->assertExactJsonStructure(['data' => self::RESOURCE_SHAPE])->assertJsonPath('data.description', 'Strom')->assertJsonPath('data.paid_by', $anna->id)->assertJsonPath('data.split.mode', 'absolute');
 
         $transaction->refresh();
         self::assertSame(900, $transaction->amount_cents);
+        self::assertSame('absolute', $transaction->split_mode->value);
         self::assertSame([$me->id => 300, $anna->id => 600], $this->sharesOf($transaction));
         $this->assertDatabaseCount('shared_transaction_shares', 2);
     }
@@ -408,6 +409,17 @@ final class SharedTransactionApiTest extends TestCase
 
         $this->actingAs($me)->patchJson("/api/v1/shared-accounts/{$transaction->shared_account_id}/transactions/{$transaction->id}", ['amount_cents' => 5])
             ->assertUnprocessable()->assertJsonValidationErrors(['split']);
+    }
+
+    public function test_split_update_rejects_a_non_member_participant(): void
+    {
+        [$me, , , $shared] = $this->trio();
+        $outsider = User::factory()->create();
+        $transaction = $this->book($shared, $me);
+
+        $this->actingAs($me)->patchJson("/api/v1/shared-accounts/{$transaction->shared_account_id}/transactions/{$transaction->id}", [
+            'split' => ['mode' => 'equal', 'participants' => [['user_id' => $outsider->id]]],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['split.participants.0.user_id']);
     }
 
     public function test_split_update_with_mismatch_is_rejected_and_changes_nothing(): void
