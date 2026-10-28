@@ -1,4 +1,4 @@
-import { Bell } from "lucide-react";
+import { BellIcon } from "@phosphor-icons/react";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -28,11 +28,11 @@ export function NotificationBell(): JSX.Element {
         "relative min-h-11 min-w-11",
       )}
     >
-      <Bell aria-hidden="true" />
+      <BellIcon aria-hidden="true" />
       {count > 0 ? (
         <span
           aria-hidden="true"
-          className="absolute top-1 right-0.5 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-sm leading-none font-semibold text-background"
+          className="absolute top-1 right-0.5 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-sm leading-none font-medium text-background"
         >
           {count > MAX_SHOWN ? `${String(MAX_SHOWN)}+` : count}
         </span>

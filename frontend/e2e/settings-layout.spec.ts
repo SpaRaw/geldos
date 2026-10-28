@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-import { signUp } from "./session.ts";
+import { openProfile, signUp } from "./session.ts";
 
-test.describe("settings loading placeholder", () => {
+test.describe("profile sheet loading placeholder", () => {
   for (const width of [320, 768, 1280]) {
     for (const language of ["Deutsch", "English"]) {
       test(`placeholder is as high as the PayPal.me form in ${language} at ${String(width)}px (no layout shift)`, async ({
@@ -12,27 +12,31 @@ test.describe("settings loading placeholder", () => {
         await signUp(page);
 
         // Store the language on the server first, so the reload below starts in it.
-        await page.goto("/settings");
-        await page.getByRole("combobox").click();
-        await page.getByRole("option", { name: language }).click();
-        await expect(page.getByRole("combobox")).toContainText(language);
+        const first = await openProfile(page);
+        await first.getByRole("button", { name: language }).click();
+        await expect(
+          first.getByRole("button", { name: language }),
+        ).toHaveAttribute("aria-pressed", "true");
 
         let release: () => void = () => undefined;
         const gate = new Promise<void>((resolve) => {
           release = resolve;
         });
         await page.route("**/api/v1/settings", async (route) => {
-          await gate;
+          if (route.request().method() === "GET") {
+            await gate;
+          }
           await route.continue();
         });
 
         await page.reload();
-        const placeholder = page.getByRole("main").getByRole("status");
+        const sheet = await openProfile(page);
+        const placeholder = sheet.getByRole("status");
         await expect(placeholder).toBeVisible();
         const before = await placeholder.boundingBox();
 
         release();
-        const formLocator = page.getByRole("main").locator("form");
+        const formLocator = sheet.locator("form");
         await expect(formLocator).toBeVisible();
         const form = await formLocator.boundingBox();
 

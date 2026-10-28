@@ -8,8 +8,7 @@
     "overview": "Overview",
     "accounts": "Accounts",
     "shared": "Shared",
-    "friends": "Friends",
-    "settings": "Settings"
+    "friends": "Friends"
   },
   "notifications": {
     "label": "Notifications",
@@ -90,6 +89,7 @@
     }
   },
   "common": {
+    "back": "Back",
     "close": "Close",
     "retry": "Try again",
     "loading": "Loading"
@@ -169,6 +169,10 @@
     "create": "Create \"{{name}}\"",
     "createError": "Could not create the category. Please try again.",
     "searchError": "Could not load categories. Please try again."
+  },
+  "profile": {
+    "open": "Open profile",
+    "title": "Profile"
   },
   "settings": {
     "language": "Language",

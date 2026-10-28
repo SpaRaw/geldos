@@ -1,18 +1,12 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { signUp } from "./session.ts";
+import { openProfile, signUp } from "./session.ts";
 
 test.beforeEach(async ({ page }) => {
   await signUp(page);
 });
 
-const labels = [
-  "Übersicht",
-  "Konten",
-  "Gemeinsam",
-  "Freunde",
-  "Einstellungen",
-] as const;
+const labels = ["Übersicht", "Konten", "Gemeinsam", "Freunde"] as const;
 
 const minTouchTarget = 44;
 // text-xs has a 16 px line height: anything taller means a label wrapped or was cut.
@@ -102,7 +96,7 @@ test.describe("narrowest supported viewport", () => {
   test("fits 320 px without horizontal scroll or wrapped German labels", async ({
     page,
   }) => {
-    for (const path of ["/", "/accounts", "/settings", "/does-not-exist"]) {
+    for (const path of ["/", "/accounts", "/does-not-exist"]) {
       await page.goto(path);
       await expect(page.getByRole("main")).toBeVisible();
 
@@ -133,10 +127,11 @@ test.describe("touch targets", () => {
 
       const controls = [
         ...(await page.getByRole("banner").getByRole("button").all()),
+        ...(await page.getByRole("banner").getByRole("link").all()),
         ...(await mainNav(page).getByRole("link").all()),
       ];
 
-      expect(controls).toHaveLength(3 + labels.length);
+      expect(controls).toHaveLength(2 + labels.length);
       for (const control of controls) {
         expect((await boxOf(control)).height).toBeGreaterThanOrEqual(
           minTouchTarget,
@@ -163,15 +158,16 @@ test.describe("desktop shell", () => {
     expect(mainBox.x).toBeGreaterThanOrEqual(navBox.width);
   });
 
-  test("keeps the language switcher in the header and switches language", async ({
-    page,
-  }) => {
+  test("switches language from the profile sheet", async ({ page }) => {
     await page.goto("/shared");
 
-    await page
-      .getByRole("banner")
+    await (
+      await openProfile(page)
+    )
       .getByRole("button", { name: "English" })
       .click();
+    // The modal sheet hides the page behind it from the a11y tree.
+    await page.keyboard.press("Escape");
 
     await expect(
       page.getByRole("heading", { level: 1, name: "Shared" }),

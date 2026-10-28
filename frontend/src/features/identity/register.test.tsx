@@ -222,6 +222,17 @@ describe("register page", () => {
   });
 });
 
+/** Opens the profile sheet and returns its logout button. */
+async function openProfileLogout(): Promise<HTMLElement> {
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Profil öffnen" }),
+  );
+
+  return within(await screen.findByRole("dialog")).getByRole("button", {
+    name: "Abmelden",
+  });
+}
+
 describe("logout", () => {
   it("posts logout, clears the query cache and goes to /login", async () => {
     let loggedOut = false;
@@ -241,7 +252,7 @@ describe("logout", () => {
     await screen.findByRole("heading", { level: 1, name: "Übersicht" });
     queryClient.setQueryData(["accounts"], [{ id: 1 }]);
 
-    await userEvent.click(screen.getByRole("button", { name: "Abmelden" }));
+    await userEvent.click(await openProfileLogout());
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Anmelden" }),
@@ -262,7 +273,7 @@ describe("logout", () => {
     );
     renderRoute("/");
     await screen.findByRole("heading", { level: 1, name: "Übersicht" });
-    const logout = screen.getByRole("button", { name: "Abmelden" });
+    const logout = await openProfileLogout();
 
     await userEvent.click(logout);
 
@@ -280,7 +291,7 @@ describe("logout", () => {
     const { router } = renderRoute("/");
     await screen.findByRole("heading", { level: 1, name: "Übersicht" });
 
-    await userEvent.click(screen.getByRole("button", { name: "Abmelden" }));
+    await userEvent.click(await openProfileLogout());
 
     expect(
       await screen.findByText(

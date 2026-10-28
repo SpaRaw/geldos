@@ -26,10 +26,7 @@ export function SharedAccountsPage(): JSX.Element {
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="font-heading text-2xl font-semibold">
-          {t("nav.shared")}
-        </h1>
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <CreateSharedAccountDialog />
       </div>
       {accounts.isPending ? <ListSkeleton /> : null}

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { LoaderCircle, LogOut } from "lucide-react";
+import { CircleNotchIcon, SignOutIcon } from "@phosphor-icons/react";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -28,8 +28,8 @@ export function LogoutButton(): JSX.Element {
 
   return (
     <Button
-      variant="ghost"
-      className="min-h-11 min-w-11"
+      variant="outline"
+      className="min-h-11 w-full border-border"
       disabled={mutation.isPending}
       aria-busy={mutation.isPending}
       onClick={() => {
@@ -37,15 +37,15 @@ export function LogoutButton(): JSX.Element {
       }}
     >
       {mutation.isPending ? (
-        <LoaderCircle
+        <CircleNotchIcon
           aria-hidden="true"
           className="animate-spin motion-reduce:animate-none"
           data-testid="button-spinner"
         />
       ) : (
-        <LogOut aria-hidden="true" />
+        <SignOutIcon aria-hidden="true" />
       )}
-      <span className="sr-only sm:not-sr-only">{t("identity.logout")}</span>
+      <span>{t("identity.logout")}</span>
     </Button>
   );
 }

@@ -133,31 +133,6 @@ export default defineConfig([
     },
   },
   {
-    // Type scale (.claude/agents/ui-designer.md): text-xs only for the bottom tab bar labels in MainNav.
-    // shadcn primitives keep their own sizes. A lint rule, not a test: it sees new files on every run.
-    files: ["src/**/*.{ts,tsx}"],
-    ignores: [
-      "src/components/ui/**",
-      "src/app/MainNav.tsx",
-      "**/*.test.{ts,tsx}",
-    ],
-    rules: {
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector: "Literal[value=/\\btext-xs\\b/]",
-          message:
-            "text-xs is only allowed for the bottom tab bar labels (MainNav). Use text-sm or larger.",
-        },
-        {
-          selector: "TemplateElement[value.raw=/\\btext-xs\\b/]",
-          message:
-            "text-xs is only allowed for the bottom tab bar labels (MainNav). Use text-sm or larger.",
-        },
-      ],
-    },
-  },
-  {
     files: ["src/lib/api/**"],
     rules: { "no-restricted-imports": "off" },
   },

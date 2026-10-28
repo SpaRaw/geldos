@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 export const password = "correct-horse-battery";
@@ -40,8 +40,14 @@ export async function signUp(page: Page): Promise<Credentials> {
   return credentials;
 }
 
-/** Logs out and waits until the logout request finished (the app then lands on /login), so a following navigation cannot abort it. */
-export async function logOut(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Abmelden" }).click();
-  await expect(page).toHaveURL(/\/login$/u);
+/** Opens the profile sheet from the header avatar and returns the dialog. */
+export async function openProfile(page: Page): Promise<Locator> {
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: /^(Profil öffnen|Open profile)$/u })
+    .click();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet).toBeVisible();
+
+  return sheet;
 }

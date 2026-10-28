@@ -1,6 +1,11 @@
 import { expect, test } from "./fixtures.ts";
 import { linkIn, waitForMailText } from "./mailpit.ts";
-import { newCredentials, password, submitRegistration } from "./session.ts";
+import {
+  newCredentials,
+  openProfile,
+  password,
+  submitRegistration,
+} from "./session.ts";
 
 test.describe("register, verify, login journey", () => {
   test("registers, verifies by mail link, logs out and in again", async ({
@@ -38,7 +43,11 @@ test.describe("register, verify, login journey", () => {
       0,
     );
 
-    await page.getByRole("button", { name: "Abmelden" }).click();
+    await (
+      await openProfile(page)
+    )
+      .getByRole("button", { name: "Abmelden" })
+      .click();
     await expect(page).toHaveURL(/\/login$/u);
 
     await page.getByLabel("E-Mail-Adresse").fill(user.email);

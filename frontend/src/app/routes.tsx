@@ -16,7 +16,6 @@ import { RegisterPage } from "@/features/identity/RegisterPage";
 import { SharedAccountDetailPage } from "@/features/shared-accounts/SharedAccountDetailPage";
 import { SharedAccountsPage } from "@/features/shared-accounts/SharedAccountsPage";
 import { RequireAuth } from "@/features/identity/RequireAuth";
-import { SettingsPage } from "@/features/settings/SettingsPage";
 
 // Destinations mirror `navItems` in `@/app/nav`. Feature tickets replace the placeholder elements.
 export const routes: RouteObject[] = [
@@ -61,28 +60,39 @@ export const routes: RouteObject[] = [
         children: [
           {
             index: true,
+            handle: { titleKey: "nav.overview" },
             element: <PlaceholderPage titleKey="nav.overview" />,
           },
           {
             path: "accounts",
+            handle: { titleKey: "nav.accounts" },
             element: <AccountsPage />,
           },
           {
             path: "shared",
+            handle: { titleKey: "nav.shared" },
             element: <SharedAccountsPage />,
           },
-          { path: "shared/:id", element: <SharedAccountDetailPage /> },
+          {
+            path: "shared/:id",
+            handle: { titleKey: "nav.shared", back: "/shared" },
+            element: <SharedAccountDetailPage />,
+          },
           {
             path: "friends",
-            element: <FriendsPage />,
+            handle: { titleKey: "nav.friends" },
+            element: <PlaceholderPage titleKey="nav.friends" />,
           },
-          { path: "f/:token", element: <FriendLinkLandingPage /> },
-          { path: "notifications", element: <NotificationsPage /> },
           {
-            path: "settings",
-            element: <SettingsPage />,
+            path: "notifications",
+            handle: { titleKey: "notifications.title" },
+            element: <NotificationsPage />,
           },
-          { path: "*", element: <NotFoundPage /> },
+          {
+            path: "*",
+            handle: { titleKey: "notFound.title" },
+            element: <NotFoundPage />,
+          },
         ],
       },
     ],

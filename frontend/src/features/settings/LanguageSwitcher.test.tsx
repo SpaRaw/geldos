@@ -3,25 +3,28 @@ import userEvent from "@testing-library/user-event";
 
 import { i18n } from "@/i18n";
 import { renderRoute } from "@/test/render";
+import { mockSession } from "@/test/session";
 
 describe("LanguageSwitcher", () => {
   it("switches the UI language between German and English", async () => {
     const user = userEvent.setup();
-    renderRoute("/does-not-exist");
+    mockSession(null);
+    renderRoute("/login");
 
-    await user.click(await screen.findByRole("button", { name: "English" }));
+    await screen.findByRole("heading", { name: "Anmelden" });
+    await user.click(screen.getByRole("button", { name: "English" }));
 
-    expect(i18n.language).toBe("en");
     expect(
-      screen.getByRole("heading", { name: "Page not found" }),
+      await screen.findByRole("heading", { name: "Log in" }),
     ).toBeInTheDocument();
+    expect(i18n.language).toBe("en");
 
     await user.click(screen.getByRole("button", { name: "Deutsch" }));
 
-    expect(i18n.language).toBe("de");
     expect(
-      screen.getByRole("heading", { name: "Seite nicht gefunden" }),
+      await screen.findByRole("heading", { name: "Anmelden" }),
     ).toBeInTheDocument();
+    expect(i18n.language).toBe("de");
   });
 
   it("mirrors the active language on the html lang attribute", async () => {
@@ -35,7 +38,10 @@ describe("LanguageSwitcher", () => {
   });
 
   it("keeps every language button at least 44 px high at all breakpoints", async () => {
-    renderRoute("/does-not-exist");
+    renderRoute("/");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Profil öffnen" }),
+    );
 
     const group = await screen.findByRole("group", { name: "Sprache" });
     const buttons = within(group).getAllByRole("button");

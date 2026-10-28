@@ -1,18 +1,29 @@
+import { CaretLeftIcon } from "@phosphor-icons/react";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
-import { Outlet } from "react-router";
+import { Link, Outlet, useMatches } from "react-router";
 
 import { BottomNav, SideNav } from "@/app/MainNav";
-import { LogoutButton } from "@/features/identity/LogoutButton";
+import { isShellRouteHandle, type ShellRouteHandle } from "@/app/route-handle";
 import { useVerifiedToast } from "@/features/identity/useVerifiedToast";
 import { VerifyEmailBanner } from "@/features/identity/VerifyEmailBanner";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
-import { LanguageSwitcher } from "@/features/settings/LanguageSwitcher";
+import { ProfileSheet } from "@/features/settings/ProfileSheet";
 import { useServerLocale } from "@/features/settings/useServerLocale";
 
-/** Responsive shell: header on top, side nav from `md`, bottom tab bar below `md`. */
+/** The deepest matched route that declares a `handle.titleKey` wins. */
+function useShellHandle(): ShellRouteHandle | undefined {
+  const handles = useMatches()
+    .map((match) => match.handle)
+    .filter(isShellRouteHandle);
+
+  return handles.at(-1);
+}
+
+/** Responsive shell: 52px header on top, side nav from `md`, bottom tab bar below `md`. */
 export function AppLayout(): JSX.Element {
   const { t } = useTranslation();
+  const handle = useShellHandle();
   useVerifiedToast();
   useServerLocale();
 
@@ -24,14 +35,24 @@ export function AppLayout(): JSX.Element {
       >
         {t("nav.skipToContent")}
       </a>
-      <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-background px-4">
-        <span className="min-w-0 truncate font-heading text-lg font-semibold">
-          {t("app.name")}
-        </span>
-        <div className="flex items-center gap-1">
+      <header className="sticky top-0 z-10 flex h-13 shrink-0 items-center justify-between gap-2 border-b bg-background px-4">
+        <div className="flex min-w-0 items-center gap-1">
+          {handle?.back === undefined ? null : (
+            <Link
+              to={handle.back}
+              aria-label={t("common.back")}
+              className="-ml-3 flex min-h-11 min-w-11 items-center justify-center rounded-md text-foreground outline-none hover:bg-brand-900 focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <CaretLeftIcon aria-hidden="true" className="size-6" />
+            </Link>
+          )}
+          <h1 className="min-w-0 truncate font-heading text-2xl font-medium tracking-tight">
+            {handle === undefined ? t("app.name") : t(handle.titleKey)}
+          </h1>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
           <NotificationBell />
-          <LanguageSwitcher />
-          <LogoutButton />
+          <ProfileSheet />
         </div>
       </header>
       <VerifyEmailBanner />

@@ -8,8 +8,7 @@
     "overview": "Übersicht",
     "accounts": "Konten",
     "shared": "Gemeinsam",
-    "friends": "Freunde",
-    "settings": "Einstellungen"
+    "friends": "Freunde"
   },
   "notifications": {
     "label": "Benachrichtigungen",
@@ -90,6 +89,7 @@
     }
   },
   "common": {
+    "back": "Zurück",
     "close": "Schließen",
     "retry": "Erneut versuchen",
     "loading": "Lädt"
@@ -169,6 +169,10 @@
     "create": "„{{name}}“ anlegen",
     "createError": "Kategorie konnte nicht angelegt werden. Bitte erneut versuchen.",
     "searchError": "Kategorien konnten nicht geladen werden. Bitte erneut versuchen."
+  },
+  "profile": {
+    "open": "Profil öffnen",
+    "title": "Profil"
   },
   "settings": {
     "language": "Sprache",
