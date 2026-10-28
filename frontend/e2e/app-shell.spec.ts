@@ -166,6 +166,8 @@ test.describe("desktop shell", () => {
     )
       .getByRole("button", { name: "English" })
       .click();
+    // The modal sheet hides the page behind it from the a11y tree.
+    await page.keyboard.press("Escape");
 
     await expect(
       page.getByRole("heading", { level: 1, name: "Shared" }),

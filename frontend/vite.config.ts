@@ -60,6 +60,10 @@ export default defineConfig(({ command }) => ({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
+    // Phosphor ships thousands of modules behind one barrel; pre-bundle it so test workers import it fast.
+    deps: {
+      optimizer: { web: { enabled: true, include: ["@phosphor-icons/react"] } },
+    },
     restoreMocks: true,
     unstubEnvs: true,
     unstubGlobals: true,
