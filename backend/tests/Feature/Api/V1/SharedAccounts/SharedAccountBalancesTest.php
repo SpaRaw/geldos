@@ -116,6 +116,35 @@ final class SharedAccountBalancesTest extends TestCase
             ->assertJsonPath('data.debts', []);
     }
 
+    public function test_members_and_debts_are_ordered_by_user_id_regardless_of_insert_order(): void
+    {
+        $a = User::factory()->createOne();
+        $b = User::factory()->createOne();
+        $c = User::factory()->createOne();
+        $shared = SharedAccount::factory()->createOne();
+
+        foreach ([$c, $a, $b] as $member) {
+            $shared->members()->attach($member->id, ['joined_at' => now()]);
+        }
+
+        $this->book($shared, $c, TransactionType::Expense, 600, [$a->id => 200, $b->id => 200, $c->id => 200]);
+
+        $this->actingAs($a)->getJson("/api/v1/shared-accounts/{$shared->id}/balances")
+            ->assertOk()
+            ->assertJsonPath('data.members.*.user_id', [$a->id, $b->id, $c->id])
+            ->assertJsonPath('data.debts.*.from_user_id', [$a->id, $b->id]);
+    }
+
+    public function test_an_unbalanced_ledger_is_a_localized_422(): void
+    {
+        [$a, $b, , $shared] = $this->trio();
+        $this->book($shared, $a, TransactionType::Expense, 1_000, [$b->id => 500]);
+
+        $this->actingAs($a)->withHeader('Accept-Language', 'de')->getJson("/api/v1/shared-accounts/{$shared->id}/balances")
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.balances.0', __('shared_accounts.unbalanced_ledger', [], 'de'));
+    }
+
     public function test_query_count_is_constant(): void
     {
         [$a, $b, $c, $shared] = $this->trio();

@@ -18,7 +18,9 @@ final readonly class ComputeSharedAccountBalancesAction
 
     /**
      * Net = paid - own shares for expenses; income counts the other way round.
-     * Every current member is listed, even with a zero balance.
+     * Every current member is listed, even with a zero balance. Former members
+     * who still appear in booked transactions are listed too, so the nets add up
+     * to zero. Keys are sorted by user id.
      *
      * @throws UnbalancedLedger
      */
@@ -26,7 +28,7 @@ final readonly class ComputeSharedAccountBalancesAction
     {
         $net = [];
 
-        foreach ($sharedAccount->members()->get() as $member) {
+        foreach ($sharedAccount->members()->orderBy('users.id')->get() as $member) {
             $net[$member->id] = 0;
         }
 
@@ -50,6 +52,8 @@ final readonly class ComputeSharedAccountBalancesAction
             $userId = $balance->integer('user_id');
             $net[$userId] = ($net[$userId] ?? 0) + $balance->integer('cents');
         }
+
+        ksort($net);
 
         return new SharedAccountBalances($net, $this->settlementMinimizer->minimize($net));
     }
