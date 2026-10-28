@@ -86,7 +86,11 @@ function Confirm({ owner, token, proof }: ConfirmProps): JSX.Element {
         <p role="status">
           {t("friendship.landing.sent", { name: owner.username })}
         </p>
-        <Button asChild className="min-h-11 self-start">
+        <Button
+          asChild
+          variant="outline"
+          className="min-h-11 self-start border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20"
+        >
           <Link to="/friends">{t("friendship.landing.toFriends")}</Link>
         </Button>
       </>
@@ -102,7 +106,8 @@ function Confirm({ owner, token, proof }: ConfirmProps): JSX.Element {
         </p>
       )}
       <PendingButton
-        className="min-h-11 self-start"
+        variant="outline"
+        className="min-h-11 self-start border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20"
         pending={pending}
         onClick={() => {
           void submit();
@@ -160,7 +165,7 @@ export function FriendLinkLandingPage(): JSX.Element {
 
   return (
     <section className="flex max-w-md flex-col gap-4">
-      <h1 className="font-heading text-2xl font-semibold">
+      <h1 className="font-heading text-2xl font-medium">
         {t("friendship.landing.title")}
       </h1>
       {body}

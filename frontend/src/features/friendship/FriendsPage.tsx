@@ -1,3 +1,4 @@
+import { Ellipsis } from "lucide-react";
 import type { JSX } from "react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,8 +16,20 @@ import {
 } from "@/features/friendship/queries";
 import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 
-const rowClass =
-  "flex min-h-14 flex-wrap items-center justify-between gap-2 rounded-lg border p-3";
+const rowClass = "rule-fade flex min-h-14 items-center gap-3 py-2.5";
+const primaryOutline =
+  "min-h-11 border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20";
+
+function Avatar({ name }: { readonly name: string }): JSX.Element {
+  return (
+    <span
+      aria-hidden="true"
+      className="grid size-[38px] flex-none place-items-center rounded-full bg-muted font-medium uppercase"
+    >
+      {name.slice(0, 1)}
+    </span>
+  );
+}
 
 function LoadError({ onRetry }: { readonly onRetry: () => void }): JSX.Element {
   const { t } = useTranslation();
@@ -40,7 +53,7 @@ function Section({
 }): JSX.Element {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="font-heading text-lg font-semibold">{title}</h2>
+      <h2 className="font-heading text-lg font-medium">{title}</h2>
       {children}
     </section>
   );
@@ -62,7 +75,8 @@ function IncomingRow({
 
   return (
     <li className={rowClass}>
-      <span className="flex flex-col">
+      <Avatar name={name} />
+      <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-medium">{name}</span>
         <span className="text-sm text-muted-foreground">
           {t("friendship.requests.viaLink")}
@@ -70,23 +84,8 @@ function IncomingRow({
       </span>
       <span className="flex gap-2">
         <Button
-          className="min-h-11"
-          disabled={busy}
-          aria-label={t("friendship.requests.acceptLabel", { name })}
-          onClick={() => {
-            accept.mutate(request.id, {
-              onSuccess: () => {
-                toast.success(t("friendship.requests.accepted", { name }));
-              },
-              onError: failure,
-            });
-          }}
-        >
-          {t("friendship.requests.accept")}
-        </Button>
-        <Button
-          variant="outline"
-          className="min-h-11"
+          variant="ghost"
+          className="min-h-11 text-muted-foreground"
           disabled={busy}
           aria-label={t("friendship.requests.declineLabel", { name })}
           onClick={() => {
@@ -99,6 +98,22 @@ function IncomingRow({
           }}
         >
           {t("friendship.requests.decline")}
+        </Button>
+        <Button
+          variant="outline"
+          className={primaryOutline}
+          disabled={busy}
+          aria-label={t("friendship.requests.acceptLabel", { name })}
+          onClick={() => {
+            accept.mutate(request.id, {
+              onSuccess: () => {
+                toast.success(t("friendship.requests.accepted", { name }));
+              },
+              onError: failure,
+            });
+          }}
+        >
+          {t("friendship.requests.accept")}
         </Button>
       </span>
     </li>
@@ -120,7 +135,11 @@ function Requests(): JSX.Element | null {
   }
 
   if (requests.isPending) {
-    return <Skeleton className="h-14 w-full motion-reduce:animate-none" />;
+    return (
+      <div role="status" aria-label={t("common.loading")}>
+        <Skeleton className="h-14 w-full motion-reduce:animate-none" />
+      </div>
+    );
   }
 
   const { incoming, outgoing } = requests.data;
@@ -131,7 +150,7 @@ function Requests(): JSX.Element | null {
         <Section title={t("friendship.requests.title")}>
           <ul
             aria-label={t("friendship.requests.title")}
-            className="flex flex-col gap-2"
+            className="flex flex-col"
           >
             {incoming.map((request) => (
               <IncomingRow key={request.id} request={request} />
@@ -143,13 +162,16 @@ function Requests(): JSX.Element | null {
         <Section title={t("friendship.outgoing.title")}>
           <ul
             aria-label={t("friendship.outgoing.title")}
-            className="flex flex-col gap-2"
+            className="flex flex-col"
           >
             {outgoing.map((request) => (
               <li key={request.id} className={rowClass}>
-                <span className="font-medium">{request.user.username}</span>
-                <span className="text-sm text-muted-foreground">
-                  {t("friendship.outgoing.pending")}
+                <Avatar name={request.user.username} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="font-medium">{request.user.username}</span>
+                  <span className="text-sm text-muted-foreground">
+                    {t("friendship.outgoing.pending")}
+                  </span>
                 </span>
               </li>
             ))}
@@ -200,13 +222,15 @@ function FriendList({
   }
 
   return (
-    <ul aria-label={t("friendship.list.title")} className="flex flex-col gap-2">
+    <ul aria-label={t("friendship.list.title")} className="flex flex-col">
       {friends.data.map((friend) => (
         <li key={friend.id} className={rowClass}>
-          <span className="font-medium">{friend.username}</span>
+          <Avatar name={friend.username} />
+          <span className="min-w-0 flex-1 font-medium">{friend.username}</span>
           <Button
-            variant="outline"
-            className="min-h-11"
+            variant="ghost"
+            size="icon"
+            className="size-11 text-muted-foreground"
             aria-label={t("friendship.list.removeLabel", {
               name: friend.username,
             })}
@@ -214,7 +238,7 @@ function FriendList({
               onRemove(friend);
             }}
           >
-            {t("friendship.list.remove")}
+            <Ellipsis aria-hidden="true" />
           </Button>
         </li>
       ))}
@@ -230,7 +254,7 @@ export function FriendsPage(): JSX.Element {
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <h1 className="font-heading text-2xl font-semibold">
+      <h1 className="font-heading text-2xl font-medium">
         {t("friendship.title")}
       </h1>
       <Requests />
