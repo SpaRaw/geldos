@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $description
  * @property int|null $category_id
  * @property int|null $counter_account_id
+ * @property int|null $recurring_transaction_id
  * @property-read Category|null $category
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
