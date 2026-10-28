@@ -52,7 +52,7 @@ export function ProfileSheet(): JSX.Element {
         <div className="h-px rule-fade" aria-hidden="true" />
 
         <div className="flex flex-col gap-2">
-          <span className="text-sm tracking-widest text-muted-foreground uppercase">
+          <span className="text-xs tracking-widest text-muted-foreground uppercase">
             {t("settings.language")}
           </span>
           <LanguageSwitcher />

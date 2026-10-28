@@ -23,7 +23,7 @@ export function LanguageSwitcher(): JSX.Element {
           className={cn(
             "min-h-11 flex-1 rounded-none text-muted-foreground",
             i18n.language === language &&
-              "text-primary shadow-[inset_0_0_0_1px_var(--color-primary)]",
+              "text-primary ring-1 ring-primary ring-inset",
           )}
           aria-pressed={i18n.language === language}
           lang={language}
