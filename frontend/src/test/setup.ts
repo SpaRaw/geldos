@@ -1,4 +1,5 @@
 import "@testing-library/jest-dom/vitest";
+import { configure } from "@testing-library/react";
 
 import { http, HttpResponse } from "msw";
 import { toast } from "sonner";
@@ -6,6 +7,9 @@ import { toast } from "sonner";
 import { i18n } from "@/i18n";
 import { server } from "@/test/msw-server";
 import { mockSession, mockSettings } from "@/test/session";
+
+// The first render in a worker pays the cold import cost of the whole shell (more so under coverage).
+configure({ asyncUtilTimeout: 4000 });
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });

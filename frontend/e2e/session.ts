@@ -39,3 +39,9 @@ export async function signUp(page: Page): Promise<Credentials> {
 
   return credentials;
 }
+
+/** Logs out and waits until the logout request finished (the app then lands on /login), so a following navigation cannot abort it. */
+export async function logOut(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Abmelden" }).click();
+  await expect(page).toHaveURL(/\/login$/u);
+}

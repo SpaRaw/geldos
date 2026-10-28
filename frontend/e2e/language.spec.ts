@@ -24,7 +24,14 @@ test.describe("language switch", () => {
       switcher(page).getByRole("button", { name: "Deutsch" }),
     ).toHaveAttribute("aria-pressed", "true");
 
+    // The language is also saved on the server; reloading before that finished would fall back to German.
+    const saved = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/v1/settings") &&
+        response.request().method() === "PATCH",
+    );
     await switcher(page).getByRole("button", { name: "English" }).click();
+    expect((await saved).ok()).toBe(true);
 
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(switcher(page)).toHaveAccessibleName("Language");
