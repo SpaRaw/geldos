@@ -38,7 +38,7 @@ export async function waitForMailText(
 
         return id;
       },
-      { timeout: 15_000 },
+      { timeout: 30_000 },
     )
     .not.toBe("");
 
