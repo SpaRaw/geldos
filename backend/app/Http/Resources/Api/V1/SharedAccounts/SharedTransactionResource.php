@@ -18,7 +18,7 @@ final class SharedTransactionResource extends JsonResource
     /**
      * `input_value` is cents in absolute mode and basis points (100 % = 10000) in percent mode.
      *
-     * @return array{id: int, shared_account_id: int, type: string, amount_cents: int, booked_on: string, description: string|null, category: array{id: int, name: string}, paid_by: int, created_by: int, split: array{mode: string, shares: list<array{user_id: int, share_cents: int, input_value: int|null}>}, created_at: string}
+     * @return array{id: int, shared_account_id: int, type: string, amount_cents: int, booked_on: string, description: string|null, category: array{id: int, name: string}, paid_by: int, created_by: int, split: array{mode: string, shares: list<array{user_id: int, share_cents: int, input_value: int|null}>}, can_edit: bool, created_at: string}
      */
     #[Override]
     public function toArray(Request $request): array
@@ -45,6 +45,7 @@ final class SharedTransactionResource extends JsonResource
                     ])
                     ->all()),
             ],
+            'can_edit' => $request->user()?->can('update', $this->resource) ?? false,
             'created_at' => $this->resource->created_at->toJSON(),
         ];
     }

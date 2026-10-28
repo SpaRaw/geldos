@@ -32,6 +32,45 @@
   "placeholder": {
     "comingSoon": "This area is coming soon."
   },
+  "friendship": {
+    "title": "Friends",
+    "loadError": "Friends could not be loaded.",
+    "requests": {
+      "title": "Requests",
+      "viaLink": "via your link",
+      "accept": "Accept",
+      "decline": "Decline",
+      "acceptLabel": "Accept request from {{name}}",
+      "declineLabel": "Decline request from {{name}}",
+      "accepted": "{{name}} is now your friend.",
+      "declined": "Request declined."
+    },
+    "outgoing": {
+      "title": "Sent",
+      "pending": "Waiting for confirmation"
+    },
+    "list": {
+      "title": "Your friends",
+      "empty": "No friends yet. Share your link so someone can send you a request.",
+      "remove": "Remove",
+      "removeLabel": "Remove {{name}}"
+    },
+    "remove": {
+      "title": "Remove friend?",
+      "description": "{{name}} will be removed from your friends. Existing shared accounts stay as they are.",
+      "cancel": "Cancel",
+      "submit": "Remove",
+      "success": "{{name}} was removed."
+    },
+    "landing": {
+      "title": "Friend request",
+      "question": "Send a friend request to {{name}}?",
+      "send": "Send request",
+      "sent": "Request sent. {{name}} still has to confirm it.",
+      "invalid": "This friend link is invalid or no longer active.",
+      "toFriends": "Go to friends"
+    }
+  },
   "language": {
     "label": "Language",
     "de": "Deutsch",

@@ -4,6 +4,8 @@ import { AppLayout } from "@/app/AppLayout";
 import { NotFoundPage } from "@/app/NotFoundPage";
 import { PlaceholderPage } from "@/app/PlaceholderPage";
 import { AccountsPage } from "@/features/accounts/AccountsPage";
+import { FriendLinkLandingPage } from "@/features/friendship/FriendLinkLandingPage";
+import { FriendsPage } from "@/features/friendship/FriendsPage";
 import { AuthLayout } from "@/features/identity/AuthLayout";
 import { ForgotPasswordPage } from "@/features/identity/ForgotPasswordPage";
 import { ResetPasswordPage } from "@/features/identity/ResetPasswordPage";

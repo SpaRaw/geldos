@@ -19,6 +19,7 @@ use App\Domain\Ledger\Exceptions\AccountIsArchived;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
+use App\Domain\SharedAccounts\Exceptions\UnbalancedLedger;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
@@ -89,6 +90,12 @@ return Application::configure(basePath: \dirname(__DIR__))
             SplitSumMismatch::class,
             static fn(): ValidationException => ValidationException::withMessages([
                 'split' => Lang::string('shared_accounts.split_sum_mismatch'),
+            ]),
+        );
+        $exceptions->map(
+            UnbalancedLedger::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'balances' => Lang::string('shared_accounts.unbalanced_ledger'),
             ]),
         );
         $exceptions->map(

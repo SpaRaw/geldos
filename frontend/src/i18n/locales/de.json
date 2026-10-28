@@ -32,6 +32,45 @@
   "placeholder": {
     "comingSoon": "Dieser Bereich folgt bald."
   },
+  "friendship": {
+    "title": "Freunde",
+    "loadError": "Freunde konnten nicht geladen werden.",
+    "requests": {
+      "title": "Anfragen",
+      "viaLink": "über deinen Link",
+      "accept": "Annehmen",
+      "decline": "Ablehnen",
+      "acceptLabel": "Anfrage von {{name}} annehmen",
+      "declineLabel": "Anfrage von {{name}} ablehnen",
+      "accepted": "{{name}} ist jetzt dein Freund.",
+      "declined": "Anfrage abgelehnt."
+    },
+    "outgoing": {
+      "title": "Gesendet",
+      "pending": "Wartet auf Bestätigung"
+    },
+    "list": {
+      "title": "Deine Freunde",
+      "empty": "Noch keine Freunde. Teile deinen Link, damit jemand dir eine Anfrage schicken kann.",
+      "remove": "Entfernen",
+      "removeLabel": "{{name}} entfernen"
+    },
+    "remove": {
+      "title": "Freund entfernen?",
+      "description": "{{name}} wird aus deiner Freundesliste entfernt. Bestehende Gemeinschaftskonten bleiben unberührt.",
+      "cancel": "Abbrechen",
+      "submit": "Entfernen",
+      "success": "{{name}} wurde entfernt."
+    },
+    "landing": {
+      "title": "Freundschaftsanfrage",
+      "question": "Freundschaftsanfrage an {{name}} senden?",
+      "send": "Anfrage senden",
+      "sent": "Anfrage gesendet. {{name}} muss sie noch bestätigen.",
+      "invalid": "Dieser Freundschafts-Link ist ungültig oder nicht mehr aktiv.",
+      "toFriends": "Zu den Freunden"
+    }
+  },
   "language": {
     "label": "Sprache",
     "de": "Deutsch",
