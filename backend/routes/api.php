@@ -60,6 +60,7 @@ use App\Http\Controllers\Api\V1\Savings\ShowSavingsGoalController;
 use App\Http\Controllers\Api\V1\Savings\UpdateSavingsGoalController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedTransactionController;
+use App\Http\Controllers\Api\V1\SharedAccounts\DeleteSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\InviteSharedAccountMemberController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedAccountsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedTransactionsController;
@@ -67,6 +68,7 @@ use App\Http\Controllers\Api\V1\SharedAccounts\SetTargetAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountBalancesController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\UpdateSharedAccountController;
+use App\Http\Controllers\Api\V1\SharedAccounts\UpdateSharedTransactionController;
 use App\Http\RateLimiting\LoginRateLimit;
 use Illuminate\Support\Facades\Route;
 
@@ -232,6 +234,18 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereNumber('sharedAccount')
                 ->can('bookTransaction', 'sharedAccount')
                 ->name('shared-accounts.transactions.store');
+            Route::patch('/shared-accounts/{sharedAccount}/transactions/{transaction}', UpdateSharedTransactionController::class)
+                ->whereNumber(['sharedAccount', 'transaction'])
+                ->scopeBindings()
+                ->can('view', 'sharedAccount')
+                ->can('update', 'transaction')
+                ->name('shared-accounts.transactions.update');
+            Route::delete('/shared-accounts/{sharedAccount}/transactions/{transaction}', DeleteSharedTransactionController::class)
+                ->whereNumber(['sharedAccount', 'transaction'])
+                ->scopeBindings()
+                ->can('view', 'sharedAccount')
+                ->can('delete', 'transaction')
+                ->name('shared-accounts.transactions.destroy');
 
             Route::get('/categories', SearchCategoriesController::class)->name('categories.index');
             Route::post('/categories', FindOrCreateCategoryController::class)
