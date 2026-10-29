@@ -259,7 +259,7 @@ function SavingsGoalForm({
           <DialogFooter>
             <PendingButton
               type="submit"
-              className="min-h-11 border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20"
+              className="min-h-11 border-primary bg-transparent text-brand-300 hover:bg-primary/10 active:bg-primary/20"
               pending={form.formState.isSubmitting}
             >
               {t(editing ? "savings.edit.submit" : "savings.create.submit")}

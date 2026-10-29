@@ -101,7 +101,7 @@ export function SavingsTab(): JSX.Element {
           {t("savings.hint")}
         </p>
         <Button
-          className="min-h-11 border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20"
+          className="min-h-11 border-primary bg-transparent text-brand-300 hover:bg-primary/10 active:bg-primary/20"
           onClick={() => {
             setTarget("new");
           }}
