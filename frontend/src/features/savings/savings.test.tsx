@@ -311,4 +311,18 @@ describe("savings tab", () => {
 
     expect(await screen.findByText("Noch keine Sparziele.")).toBeVisible();
   });
+
+  it("announces the loading skeleton as a status", async () => {
+    mockList([main]);
+    server.use(
+      http.get("/api/v1/savings-goals", async () => {
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        return HttpResponse.json({ data: [] });
+      }),
+    );
+    renderRoute("/accounts");
+    await openSavingsTab();
+
+    expect(await screen.findByRole("status")).toBeVisible();
+  });
 });

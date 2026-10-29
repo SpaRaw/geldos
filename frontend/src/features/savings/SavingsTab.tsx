@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon } from "@phosphor-icons/react";
 import { useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -32,7 +32,11 @@ function GoalsContent({
   let content: JSX.Element;
   if (goals.isPending) {
     content = (
-      <div aria-label={t("savings.loading")} className="flex flex-col gap-3">
+      <div
+        role="status"
+        aria-label={t("savings.loading")}
+        className="flex flex-col gap-3"
+      >
         <Skeleton className="h-32 w-full motion-reduce:animate-none" />
         <Skeleton className="h-32 w-full motion-reduce:animate-none" />
       </div>

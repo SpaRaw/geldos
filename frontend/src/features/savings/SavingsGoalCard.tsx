@@ -1,4 +1,4 @@
-import { PencilIcon, Trash2Icon } from "lucide-react";
+import { PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -99,7 +99,7 @@ export function SavingsGoalCard({
               onEdit(goal);
             }}
           >
-            <PencilIcon aria-hidden />
+            <PencilSimpleIcon aria-hidden />
           </Button>
           <Button
             variant="ghost"
@@ -110,7 +110,7 @@ export function SavingsGoalCard({
               onDelete(goal);
             }}
           >
-            <Trash2Icon aria-hidden />
+            <TrashIcon aria-hidden />
           </Button>
         </CardContent>
       </Card>
