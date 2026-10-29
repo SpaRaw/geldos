@@ -50,6 +50,29 @@ describe("app routes", () => {
     },
   );
 
+  it.each([
+    { path: "/friends", label: "friends page" },
+    { path: `/f/${"a".repeat(43)}`, label: "friend link landing" },
+  ])(
+    "renders the $label with a single page heading from the shell",
+    async ({ path }) => {
+      mockSession();
+      mockSettings();
+      renderRoute(path);
+
+      await waitFor(() => {
+        expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+      });
+
+      expect(
+        within(screen.getByRole("banner")).getByRole("heading", { level: 1 }),
+      ).toHaveTextContent("Freunde");
+      expect(
+        screen.queryByText("Seite nicht gefunden"),
+      ).not.toBeInTheDocument();
+    },
+  );
+
   it("has no settings page: the route falls through to not-found", async () => {
     renderRoute("/settings");
 
