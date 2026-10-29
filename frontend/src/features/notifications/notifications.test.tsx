@@ -134,9 +134,9 @@ describe("notification bell", () => {
   it("has no /notifications page any more", async () => {
     renderRoute("/notifications");
 
-    expect(
-      await screen.findByRole("heading", { level: 1 }),
-    ).not.toHaveTextContent("Benachrichtigungen");
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
+      i18n.t("notFound.title"),
+    );
   });
 });
 
@@ -303,7 +303,7 @@ describe("notifications sheet", () => {
           name: "Benachrichtigungen",
           hidden: true,
         }),
-      ).toBeInTheDocument();
+      ).not.toHaveTextContent(/\d/u);
     });
   });
 

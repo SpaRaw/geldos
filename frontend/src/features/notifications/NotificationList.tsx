@@ -1,6 +1,8 @@
 import {
   BellIcon,
+  CalculatorIcon,
   CoinsIcon,
+  ReceiptIcon,
   UserPlusIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react";
@@ -27,9 +29,11 @@ function TypeIcon({ type }: { readonly type: string | null }): JSX.Element {
     case "friend_request":
       return <UserPlusIcon aria-hidden="true" />;
     case "shared_account_invite":
-    case "shared_transaction_created":
       return <UsersThreeIcon aria-hidden="true" />;
+    case "shared_transaction_created":
+      return <ReceiptIcon aria-hidden="true" />;
     case "settlement_calculated":
+      return <CalculatorIcon aria-hidden="true" />;
     case "payment_marked_paid":
     case "payment_confirmed":
       return <CoinsIcon aria-hidden="true" />;
@@ -64,20 +68,23 @@ function NotificationItem({ item, onOpen }: ItemProps): JSX.Element {
           onOpen(item);
         }}
         className={cn(
-          "flex min-h-11 w-full items-center gap-3 rounded-lg border p-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-foreground",
-          read ? "bg-background text-muted-foreground" : "bg-muted font-medium",
+          "flex min-h-14 w-full items-center gap-3 py-2.5 text-left text-sm rule-fade focus-visible:outline-2 focus-visible:outline-primary",
+          read ? "text-muted-foreground" : "font-medium",
         )}
       >
         <span
           aria-hidden="true"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-card text-lg"
+          className={cn(
+            "flex size-9 shrink-0 items-center justify-center rounded-full border bg-card text-lg text-brand-300",
+            read ? "border-ink-800" : "border-brand-700",
+          )}
         >
           <TypeIcon type={item.type} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span>{t(messageKeyFor(item.type))}</span>
           {date === null ? null : (
-            <span className="text-sm font-normal text-muted-foreground">
+            <span className="text-xs font-normal text-muted-foreground">
               {date}
             </span>
           )}
@@ -86,7 +93,7 @@ function NotificationItem({ item, onOpen }: ItemProps): JSX.Element {
           <>
             <span
               aria-hidden="true"
-              className="size-2 shrink-0 rounded-full bg-destructive"
+              className="size-2 shrink-0 rounded-full bg-primary"
             />
             <span className="sr-only">{t("notifications.unread")}</span>
           </>
