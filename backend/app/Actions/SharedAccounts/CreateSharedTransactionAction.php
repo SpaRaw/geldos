@@ -20,6 +20,7 @@ final readonly class CreateSharedTransactionAction
     public function __construct(
         private DatabaseManager $database,
         private ReplaceSharesAction $replaceShares,
+        private MirrorSharedTransactionAction $mirror,
     ) {}
 
     /**
@@ -54,6 +55,7 @@ final readonly class CreateSharedTransactionAction
             $sharedTransaction->save();
 
             $this->replaceShares->handle($sharedTransaction, $split);
+            $this->mirror->handle($sharedTransaction);
 
             return $sharedTransaction->load(['category', 'shares']);
         });
