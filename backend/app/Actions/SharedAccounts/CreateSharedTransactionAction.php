@@ -12,8 +12,10 @@ use App\Domain\SharedAccounts\Split;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
 use App\Models\User;
+use App\Notifications\SharedTransactionAdded;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Support\Facades\Notification;
 
 final readonly class CreateSharedTransactionAction
 {
@@ -40,7 +42,7 @@ final readonly class CreateSharedTransactionAction
         int $categoryId,
         Split $split,
     ): SharedTransaction {
-        return $this->database->transaction(function () use ($creator, $sharedAccount, $paidBy, $type, $amount, $bookedOn, $description, $categoryId, $split): SharedTransaction {
+        $created = $this->database->transaction(function () use ($creator, $sharedAccount, $paidBy, $type, $amount, $bookedOn, $description, $categoryId, $split): SharedTransaction {
             $sharedTransaction = $sharedAccount->transactions()->make([
                 'type' => $type,
                 'amount_cents' => $amount->cents(),
@@ -59,5 +61,30 @@ final readonly class CreateSharedTransactionAction
 
             return $sharedTransaction->load(['category', 'shares']);
         });
+
+        $this->database->connection()->afterCommit(fn() => $this->notifyAffectedMembers($creator, $sharedAccount, $created));
+
+        return $created;
+    }
+
+    private function notifyAffectedMembers(User $creator, SharedAccount $sharedAccount, SharedTransaction $sharedTransaction): void
+    {
+        $affectedIds = $sharedTransaction->shares
+            ->pluck('user_id')
+            ->push($sharedTransaction->paid_by)
+            ->unique()
+            ->reject(static fn(int $id): bool => $id === $creator->id)
+            ->values();
+
+        Notification::send(
+            User::query()->whereIn('id', $affectedIds)->get(),
+            new SharedTransactionAdded(
+                $sharedAccount->id,
+                $sharedTransaction->id,
+                $sharedAccount->name,
+                $creator->username,
+                $sharedTransaction->amount_cents,
+            ),
+        );
     }
 }
