@@ -1,44 +1,138 @@
 import { isAxiosError } from "axios";
-import type { JSX } from "react";
+import { useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useSharedAccount } from "@/features/shared-accounts/queries";
+import { useCurrentUser } from "@/features/identity/queries";
+import type { SharedAccount } from "@/features/shared-accounts/api";
+import { GroupBalanceCard } from "@/features/shared-accounts/GroupBalanceCard";
+import { GroupMemberStrip } from "@/features/shared-accounts/GroupMemberStrip";
+import { GroupTransactionList } from "@/features/shared-accounts/GroupTransactionList";
+import {
+  useSharedAccount,
+  useSharedBalances,
+} from "@/features/shared-accounts/queries";
 
 const NOT_FOUND = 404;
-const tabs = ["transactions", "balances", "settings"] as const;
 
-/** Same box heights as the loaded shell (title, members, tab list, panel line), so nothing shifts. */
+/** Same box heights as the loaded screen (title, tag, strip, card), so nothing shifts. */
 function DetailSkeleton(): JSX.Element {
   return (
     <section
       data-testid="shared-account-skeleton"
       className="flex flex-col gap-4"
     >
-      <div className="flex flex-col">
+      <div className="flex flex-col items-start gap-1">
         <Skeleton className="h-8 w-48" />
-        <Skeleton className="mt-2 h-5 w-24" />
-        <Skeleton className="h-[30px] w-40" />
+        <Skeleton className="h-[26px] w-32" />
       </div>
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-11 w-full" />
-        <Skeleton className="h-5 w-56" />
-      </div>
+      <Skeleton className="h-[88px] w-full" />
+      <Skeleton className="h-24 w-full" />
     </section>
   );
 }
 
-/** Detail shell: members plus tab slots that later tickets fill. */
+function lastDayOfMonth(now: Date): Date {
+  return new Date(now.getFullYear(), now.getMonth() + 1, 0);
+}
+
+function ModeTag({ mode }: { readonly mode: string }): JSX.Element {
+  const { t, i18n } = useTranslation();
+  const [now] = useState(() => new Date());
+  const text =
+    mode === "automatic"
+      ? t("sharedAccounts.group.modeAutomatic", {
+          date: new Intl.DateTimeFormat(i18n.language, {
+            day: "2-digit",
+            month: "2-digit",
+          }).format(lastDayOfMonth(now)),
+        })
+      : t("sharedAccounts.group.modeManual");
+
+  return (
+    <span className="rounded-full border px-3 py-1 text-xs text-muted-foreground">
+      {text}
+    </span>
+  );
+}
+
+interface GroupBodyProps {
+  readonly account: SharedAccount;
+  readonly meId: number;
+}
+
+/** Strip + card come from the balances query. */
+function BalancesSection({ account, meId }: GroupBodyProps): JSX.Element {
+  const { t } = useTranslation();
+  const balances = useSharedBalances(account.id);
+
+  if (balances.isPending) {
+    return <Skeleton className="h-36 w-full" />;
+  }
+
+  if (balances.isError) {
+    return (
+      <div className="flex flex-col items-start gap-2">
+        <p role="alert">{t("sharedAccounts.group.balancesError")}</p>
+        <Button
+          variant="outline"
+          className="h-11"
+          onClick={() => {
+            void balances.refetch();
+          }}
+        >
+          {t("common.retry")}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <GroupMemberStrip
+        members={account.members}
+        balances={balances.data}
+        meId={meId}
+      />
+      <GroupBalanceCard
+        members={account.members}
+        balances={balances.data}
+        meId={meId}
+      />
+    </>
+  );
+}
+
+/** The list has its own query and error state, so a failing half does not hide the other. */
+function GroupBody({ account, meId }: GroupBodyProps): JSX.Element {
+  const { t } = useTranslation();
+
+  return (
+    <>
+      <BalancesSection account={account} meId={meId} />
+      <h3 className="text-sm font-medium text-muted-foreground">
+        {t("sharedAccounts.group.transactionsTitle")}
+      </h3>
+      <GroupTransactionList
+        accountId={account.id}
+        members={account.members}
+        meId={meId}
+      />
+    </>
+  );
+}
+
+/** Group screen (design 2g): mode tag, member strip, balance card, transactions. */
 export function SharedAccountDetailPage(): JSX.Element {
   const { t } = useTranslation();
   const params = useParams();
   const id = Number(params["id"]);
   const account = useSharedAccount(id);
+  const user = useCurrentUser();
 
-  if (account.isPending) {
+  if (account.isPending || user.isPending) {
     return <DetailSkeleton />;
   }
 
@@ -74,40 +168,15 @@ export function SharedAccountDetailPage(): JSX.Element {
 
   return (
     <section className="flex flex-col gap-4">
-      <div>
+      <div className="flex flex-col items-start gap-1">
         <h2 className="font-heading text-lg font-medium">
           {account.data.name}
         </h2>
-        <h3 className="mt-2 text-sm font-medium text-muted-foreground">
-          {t("sharedAccounts.detail.members")}
-        </h3>
-        <ul className="flex flex-wrap gap-2">
-          {account.data.members.map((member) => (
-            <li
-              key={member.id}
-              className="rounded-full border px-3 py-1 text-sm"
-            >
-              {member.username}
-            </li>
-          ))}
-        </ul>
+        <ModeTag mode={account.data.settlement_mode} />
       </div>
-      <Tabs defaultValue="transactions">
-        <TabsList className="h-11 w-full" variant="line">
-          {tabs.map((tab) => (
-            <TabsTrigger key={tab} value={tab} className="h-11">
-              {t(`sharedAccounts.tabs.${tab}`)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {tabs.map((tab) => (
-          <TabsContent key={tab} value={tab}>
-            <p className="text-sm text-muted-foreground">
-              {t("placeholder.comingSoon")}
-            </p>
-          </TabsContent>
-        ))}
-      </Tabs>
+      {user.data === null || user.data === undefined ? null : (
+        <GroupBody account={account.data} meId={user.data.id} />
+      )}
     </section>
   );
 }

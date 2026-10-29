@@ -241,10 +241,31 @@
       "error": "Could not load the shared account.",
       "back": "Back to shared accounts"
     },
-    "tabs": {
-      "transactions": "Transactions",
-      "balances": "Balances",
-      "settings": "Settings"
+    "group": {
+      "modeManual": "Manual settlement",
+      "modeAutomatic": "Automatic on {{date}}",
+      "membersLabel": "Members",
+      "you": "You",
+      "gets": "gets {{amount}}",
+      "getsYou": "you get {{amount}}",
+      "owes": "owes {{amount}}",
+      "owesYou": "you owe {{amount}}",
+      "even": "settled",
+      "youOwe": "You owe {{name}} {{amount}}",
+      "owesYouLine": "{{name}} owes you {{amount}}",
+      "transfers_one": "{{count}} transfer settles everything.",
+      "transfers_other": "{{count}} transfers settle everything.",
+      "allSettled": "All settled",
+      "balancesError": "Could not load balances.",
+      "transactionsTitle": "Transactions",
+      "empty": "No transactions yet.",
+      "transactionsError": "Could not load transactions.",
+      "paidBy": "Paid by {{name}}",
+      "people_one": "{{count}} person",
+      "people_other": "{{count}} people",
+      "myShare": "Your share {{amount}}",
+      "notInvolved": "not involved",
+      "loadMore": "Load more"
     }
   },
   "accounts": {

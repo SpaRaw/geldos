@@ -58,3 +58,55 @@ export async function listInvitableFriends(): Promise<readonly Member[]> {
 
   return friendsSchema.parse(response.data).data;
 }
+
+const balancesSchema = z.object({
+  members: z.array(z.object({ user_id: z.number(), net_cents: z.number() })),
+  debts: z.array(
+    z.object({
+      from_user_id: z.number(),
+      to_user_id: z.number(),
+      cents: z.number(),
+    }),
+  ),
+});
+
+export type Balances = z.infer<typeof balancesSchema>;
+
+export async function fetchBalances(id: number): Promise<Balances> {
+  const response = await http.get<unknown>(
+    `/shared-accounts/${String(id)}/balances`,
+  );
+
+  return balancesSchema.parse(response.data);
+}
+
+const sharedTransactionSchema = z.object({
+  id: z.number(),
+  amount_cents: z.number(),
+  booked_on: z.string(),
+  description: z.string().nullable(),
+  paid_by: z.number(),
+  split: z.object({
+    shares: z.array(z.object({ user_id: z.number(), share_cents: z.number() })),
+  }),
+});
+
+const transactionPageSchema = z.object({
+  data: z.array(sharedTransactionSchema),
+  meta: z.object({ current_page: z.number(), last_page: z.number() }),
+});
+
+export type SharedTransaction = z.infer<typeof sharedTransactionSchema>;
+export type SharedTransactionPage = z.infer<typeof transactionPageSchema>;
+
+export async function fetchSharedTransactions(
+  id: number,
+  page: number,
+): Promise<SharedTransactionPage> {
+  const response = await http.get<unknown>(
+    `/shared-accounts/${String(id)}/transactions`,
+    { params: { page } },
+  );
+
+  return transactionPageSchema.parse(response.data);
+}

@@ -241,10 +241,31 @@
       "error": "Gemeinschaftskonto konnte nicht geladen werden.",
       "back": "Zurück zu Gemeinschaftskonten"
     },
-    "tabs": {
-      "transactions": "Buchungen",
-      "balances": "Salden",
-      "settings": "Einstellungen"
+    "group": {
+      "modeManual": "Manueller Ausgleich",
+      "modeAutomatic": "Automatisch am {{date}}",
+      "membersLabel": "Mitglieder",
+      "you": "Du",
+      "gets": "bekommt {{amount}}",
+      "getsYou": "bekommst {{amount}}",
+      "owes": "schuldet {{amount}}",
+      "owesYou": "schuldest {{amount}}",
+      "even": "ausgeglichen",
+      "youOwe": "Du schuldest {{name}} {{amount}}",
+      "owesYouLine": "{{name}} schuldet dir {{amount}}",
+      "transfers_one": "{{count}} Überweisung gleicht alles aus.",
+      "transfers_other": "{{count}} Überweisungen gleichen alles aus.",
+      "allSettled": "Alles ausgeglichen",
+      "balancesError": "Salden konnten nicht geladen werden.",
+      "transactionsTitle": "Buchungen",
+      "empty": "Noch keine Buchungen.",
+      "transactionsError": "Buchungen konnten nicht geladen werden.",
+      "paidBy": "Bezahlt von {{name}}",
+      "people_one": "{{count}} Person",
+      "people_other": "{{count}} Personen",
+      "myShare": "Dein Anteil {{amount}}",
+      "notInvolved": "nicht beteiligt",
+      "loadMore": "Mehr laden"
     }
   },
   "accounts": {
