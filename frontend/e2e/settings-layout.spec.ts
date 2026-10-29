@@ -31,7 +31,7 @@ test.describe("profile sheet loading placeholder", () => {
 
         await page.reload();
         const sheet = await openProfile(page);
-        const placeholder = sheet.getByRole("status");
+        const placeholder = sheet.getByRole("status").first();
         await expect(placeholder).toBeVisible();
         const before = await placeholder.boundingBox();
 

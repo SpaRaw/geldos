@@ -1,15 +1,19 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import type { JSX } from "react";
+import { useState, type JSX } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Form } from "@/components/ui/form";
-import { fetchCurrentUser, login } from "@/features/identity/api";
+import {
+  fetchCurrentUser,
+  login,
+  type TwoFactorMethod,
+} from "@/features/identity/api";
+import { TwoFactorChallenge } from "@/features/identity/TwoFactorChallenge";
 import { AuthFormFooter } from "@/features/identity/AuthFormFooter";
 import { currentUserKey } from "@/features/identity/queries";
 import { RateLimitNotice } from "@/features/identity/RateLimitNotice";
@@ -21,10 +25,41 @@ import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 
 const fields = ["email", "password"] as const;
 
+interface LoginFormProps {
+  readonly onTwoFactor: (method: TwoFactorMethod) => void;
+  readonly onAuthenticated: () => Promise<void>;
+}
+
+/** Login page: credentials first, then the code step when the server asks for a second factor. */
 export function LoginPage(): JSX.Element {
   const { t } = useTranslation();
   useDocumentTitle(t("identity.login.title"), t("app.name"));
   const queryClient = useQueryClient();
+  const [challenge, setChallenge] = useState<TwoFactorMethod | null>(null);
+
+  // GuestOnly redirects (to `next` or `/`) as soon as the user is in the cache.
+  const finishLogin = async (): Promise<void> => {
+    queryClient.setQueryData(currentUserKey, await fetchCurrentUser());
+  };
+
+  return challenge === null ? (
+    <LoginForm onTwoFactor={setChallenge} onAuthenticated={finishLogin} />
+  ) : (
+    <TwoFactorChallenge
+      method={challenge}
+      onVerified={finishLogin}
+      onBack={() => {
+        setChallenge(null);
+      }}
+    />
+  );
+}
+
+function LoginForm({
+  onTwoFactor,
+  onAuthenticated,
+}: LoginFormProps): JSX.Element {
+  const { t } = useTranslation();
   const [params] = useSearchParams();
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -33,14 +68,15 @@ export function LoginPage(): JSX.Element {
   const { wait, submit } = useAuthSubmit(form, fields);
 
   const onSubmit = submit(async (values) => {
-    if ((await login(values)) === "two_factor") {
-      toast.error(t("identity.login.twoFactorUnavailable"));
+    const outcome = await login(values);
+
+    if (outcome.status === "two_factor") {
+      onTwoFactor(outcome.method);
 
       return;
     }
 
-    // GuestOnly redirects (to `next` or `/`) as soon as the user is in the cache.
-    queryClient.setQueryData(currentUserKey, await fetchCurrentUser());
+    await onAuthenticated();
   });
 
   const next = params.get("next");

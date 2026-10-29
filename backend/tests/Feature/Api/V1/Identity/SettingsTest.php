@@ -6,6 +6,7 @@ namespace Tests\Feature\Api\V1\Identity;
 
 use App\Actions\Identity\UpdateSettingsAction;
 use App\Domain\Identity\Locale;
+use App\Domain\Identity\TwoFactorMethod;
 use App\Http\Controllers\Api\V1\Identity\SettingsController;
 use App\Http\Requests\Api\V1\Identity\UpdateSettingsRequest;
 use App\Http\Resources\Api\V1\Identity\SettingsResource;
@@ -40,7 +41,7 @@ final class SettingsTest extends TestCase
 
         $this->actingAs($user)->getJson('/api/v1/settings')
             ->assertOk()
-            ->assertExactJson(['locale' => 'de', 'paypal_me_name' => null]);
+            ->assertExactJson(['locale' => 'de', 'paypal_me_name' => null, 'two_factor' => null]);
     }
 
     public function test_returns_the_stored_settings(): void
@@ -49,7 +50,21 @@ final class SettingsTest extends TestCase
 
         $this->actingAs($user)->getJson('/api/v1/settings')
             ->assertOk()
-            ->assertExactJson(['locale' => 'en', 'paypal_me_name' => 'MaxMustermann']);
+            ->assertExactJson(['locale' => 'en', 'paypal_me_name' => 'MaxMustermann', 'two_factor' => null]);
+    }
+
+    public function test_reports_the_confirmed_two_factor_method(): void
+    {
+        $user = $this->storedUser(['two_factor_method' => TwoFactorMethod::Email, 'two_factor_confirmed_at' => now()]);
+
+        $this->actingAs($user)->getJson('/api/v1/settings')->assertOk()->assertJsonPath('two_factor', 'email');
+    }
+
+    public function test_an_unconfirmed_two_factor_setup_reports_off(): void
+    {
+        $user = $this->storedUser(['two_factor_method' => TwoFactorMethod::Totp, 'two_factor_confirmed_at' => null]);
+
+        $this->actingAs($user)->getJson('/api/v1/settings')->assertOk()->assertJsonPath('two_factor', null);
     }
 
     public function test_updates_the_locale(): void
@@ -58,7 +73,7 @@ final class SettingsTest extends TestCase
 
         $this->actingAs($user)->patchJson('/api/v1/settings', ['locale' => 'en'])
             ->assertOk()
-            ->assertExactJson(['locale' => 'en', 'paypal_me_name' => null]);
+            ->assertExactJson(['locale' => 'en', 'paypal_me_name' => null, 'two_factor' => null]);
 
         self::assertSame(Locale::En, $user->refresh()->locale);
     }
@@ -69,7 +84,7 @@ final class SettingsTest extends TestCase
 
         $this->actingAs($user)->patchJson('/api/v1/settings', ['paypal_me_name' => 'Max123'])
             ->assertOk()
-            ->assertExactJson(['locale' => 'de', 'paypal_me_name' => 'Max123']);
+            ->assertExactJson(['locale' => 'de', 'paypal_me_name' => 'Max123', 'two_factor' => null]);
 
         self::assertSame('Max123', $user->refresh()->paypal_me_name);
     }
@@ -80,7 +95,7 @@ final class SettingsTest extends TestCase
 
         $this->actingAs($user)->patchJson('/api/v1/settings', ['locale' => 'en', 'paypal_me_name' => 'Max123'])
             ->assertOk()
-            ->assertExactJson(['locale' => 'en', 'paypal_me_name' => 'Max123']);
+            ->assertExactJson(['locale' => 'en', 'paypal_me_name' => 'Max123', 'two_factor' => null]);
     }
 
     public function test_accepts_boundary_lengths(): void
@@ -100,7 +115,7 @@ final class SettingsTest extends TestCase
 
         $this->actingAs($user)->patchJson('/api/v1/settings', [])
             ->assertOk()
-            ->assertExactJson(['locale' => 'en', 'paypal_me_name' => 'Max123']);
+            ->assertExactJson(['locale' => 'en', 'paypal_me_name' => 'Max123', 'two_factor' => null]);
     }
 
     public function test_updating_the_locale_keeps_the_paypal_me_name(): void
@@ -138,7 +153,7 @@ final class SettingsTest extends TestCase
 
         $this->actingAs($user)->patchJson('/api/v1/settings', ['paypal_me_name' => $blank])
             ->assertOk()
-            ->assertExactJson(['locale' => 'de', 'paypal_me_name' => null]);
+            ->assertExactJson(['locale' => 'de', 'paypal_me_name' => null, 'two_factor' => null]);
 
         self::assertNull($user->refresh()->paypal_me_name);
     }
@@ -149,7 +164,7 @@ final class SettingsTest extends TestCase
 
         $this->actingAs($user)->patchJson('/api/v1/settings', ['paypal_me_name' => null])
             ->assertOk()
-            ->assertExactJson(['locale' => 'de', 'paypal_me_name' => null]);
+            ->assertExactJson(['locale' => 'de', 'paypal_me_name' => null, 'two_factor' => null]);
 
         self::assertNull($user->refresh()->paypal_me_name);
     }
@@ -275,7 +290,7 @@ final class SettingsTest extends TestCase
         $this->storedUser(['locale' => Locale::En, 'paypal_me_name' => 'Other1']);
 
         $this->actingAs($user)->getJson('/api/v1/settings')
-            ->assertExactJson(['locale' => 'de', 'paypal_me_name' => null]);
+            ->assertExactJson(['locale' => 'de', 'paypal_me_name' => null, 'two_factor' => null]);
     }
 
     /**

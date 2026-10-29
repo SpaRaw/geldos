@@ -27,10 +27,16 @@ export interface RegisterInput {
   readonly password_confirmation: string;
 }
 
-/** `two_factor`: the password was right but a second factor is needed (handled by a later ticket). */
-export type LoginOutcome = "authenticated" | "two_factor";
+export const twoFactorMethodSchema = z.enum(["totp", "email"]);
 
-const twoFactorBodySchema = z.object({ two_factor: z.string() });
+export type TwoFactorMethod = z.infer<typeof twoFactorMethodSchema>;
+
+/** `two_factor`: the password was right but the server waits for a code of that method. */
+export type LoginOutcome =
+  | { readonly status: "authenticated" }
+  | { readonly status: "two_factor"; readonly method: TwoFactorMethod };
+
+const twoFactorBodySchema = z.object({ two_factor: twoFactorMethodSchema });
 
 /** The signed-in user, or `null` when there is no session (401). */
 export async function fetchCurrentUser(): Promise<CurrentUser | null> {
@@ -51,9 +57,23 @@ export async function login(input: LoginInput): Promise<LoginOutcome> {
   await ensureCsrfCookie();
   const response = await http.post<unknown>("/auth/login", input);
 
-  return twoFactorBodySchema.safeParse(response.data).success
-    ? "two_factor"
-    : "authenticated";
+  const challenge = twoFactorBodySchema.safeParse(response.data);
+
+  return challenge.success
+    ? { status: "two_factor", method: challenge.data.two_factor }
+    : { status: "authenticated" };
+}
+
+/** Finishes a login that waits for its second factor. */
+export async function submitTwoFactorCode(code: string): Promise<void> {
+  await ensureCsrfCookie();
+  await http.post("/auth/two-factor-challenge", { code });
+}
+
+/** Sends a new email code for the pending login. */
+export async function resendTwoFactorCode(): Promise<void> {
+  await ensureCsrfCookie();
+  await http.post("/auth/two-factor-challenge/resend");
 }
 
 export async function register(input: RegisterInput): Promise<CurrentUser> {

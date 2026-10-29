@@ -10,6 +10,7 @@ import { mockSession, mockSettings } from "@/test/session";
 
 describe("app routes", () => {
   beforeEach(() => {
+    mockLists();
     // `/shared` loads its list from the API.
     server.use(
       http.get("/api/v1/shared-accounts", () =>

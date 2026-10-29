@@ -102,7 +102,6 @@
       "title": "Log in",
       "submit": "Log in",
       "toRegister": "No account yet? Register",
-      "twoFactorUnavailable": "Two-factor login is not supported here yet.",
       "toForgot": "Forgot password?"
     },
     "register": {
@@ -129,7 +128,8 @@
       "passwordRequired": "Enter a password.",
       "passwordTooShort": "The password needs at least 10 characters.",
       "passwordTooLong": "The password must not exceed 255 characters.",
-      "passwordMismatch": "The passwords do not match."
+      "passwordMismatch": "The passwords do not match.",
+      "codeInvalid": "Enter the 6-digit code."
     },
     "rateLimit": {
       "wait": "Too many attempts. Please wait a moment and try again.",
@@ -156,6 +156,16 @@
       "resend": "Resend link",
       "resent": "Confirmation link sent.",
       "success": "Email address confirmed."
+    },
+    "twoFactor": {
+      "title": "Two-factor check",
+      "totp": "Enter the code from your authenticator app.",
+      "email": "We sent a code to your email address.",
+      "code": "Verification code",
+      "submit": "Verify",
+      "resend": "Resend code",
+      "resent": "New code sent.",
+      "back": "Back to login"
     }
   },
   "category": {
@@ -185,6 +195,26 @@
       "hint": "Optional. Letters and digits only, up to 20. Leave empty to remove it.",
       "preview": "Link: {{link}}",
       "invalid": "Use 1 to 20 letters or digits."
+    },
+    "twoFactor": {
+      "title": "Two-factor login",
+      "totp": "Authenticator app",
+      "email": "Email code",
+      "statusOff": "Two-factor login is off.",
+      "statusOn": "Two-factor login is on: {{method}}.",
+      "enableTotp": "Use authenticator app",
+      "enableEmail": "Send codes by email",
+      "disable": "Turn off",
+      "password": "Current password",
+      "next": "Continue",
+      "cancel": "Cancel",
+      "scan": "Scan this QR code with your authenticator app.",
+      "qrAlt": "QR code for your authenticator app",
+      "qrFailed": "Could not show the QR code. Enter the key manually.",
+      "secretLabel": "Or enter this key manually",
+      "confirmCode": "Code from the app",
+      "confirm": "Turn on",
+      "passwordRequired": "Enter your password."
     }
   },
   "sharedAccounts": {

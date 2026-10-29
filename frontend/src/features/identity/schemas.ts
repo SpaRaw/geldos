@@ -40,6 +40,14 @@ export const loginSchema = z.object({
   remember: z.boolean(),
 });
 
+/** Mirrors `TotpCodeRequest`: exactly six digits. */
+export const twoFactorCodeSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/u, message("identity.validation.codeInvalid")),
+});
+
 /** Mirrors `RegisterRequest` (uniqueness is checked by the server). */
 export const registerSchema = z
   .object({
@@ -80,5 +88,6 @@ export const resetPasswordSchema = z
 
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
+export type TwoFactorCodeValues = z.infer<typeof twoFactorCodeSchema>;
 export type LoginValues = z.infer<typeof loginSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;

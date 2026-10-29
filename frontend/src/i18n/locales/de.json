@@ -102,7 +102,6 @@
       "title": "Anmelden",
       "submit": "Anmelden",
       "toRegister": "Noch kein Konto? Registrieren",
-      "twoFactorUnavailable": "Die Zwei-Faktor-Anmeldung wird hier noch nicht unterstützt.",
       "toForgot": "Passwort vergessen?"
     },
     "register": {
@@ -129,7 +128,8 @@
       "passwordRequired": "Bitte ein Passwort eingeben.",
       "passwordTooShort": "Das Passwort braucht mindestens 10 Zeichen.",
       "passwordTooLong": "Das Passwort darf höchstens 255 Zeichen haben.",
-      "passwordMismatch": "Die Passwörter stimmen nicht überein."
+      "passwordMismatch": "Die Passwörter stimmen nicht überein.",
+      "codeInvalid": "Gib den 6-stelligen Code ein."
     },
     "rateLimit": {
       "wait": "Zu viele Versuche. Bitte kurz warten und erneut versuchen.",
@@ -156,6 +156,16 @@
       "resend": "Link erneut senden",
       "resent": "Bestätigungslink gesendet.",
       "success": "E-Mail-Adresse bestätigt."
+    },
+    "twoFactor": {
+      "title": "Zwei-Faktor-Prüfung",
+      "totp": "Gib den Code aus deiner Authenticator-App ein.",
+      "email": "Wir haben einen Code an deine E-Mail-Adresse gesendet.",
+      "code": "Bestätigungscode",
+      "submit": "Bestätigen",
+      "resend": "Code erneut senden",
+      "resent": "Neuer Code gesendet.",
+      "back": "Zurück zur Anmeldung"
     }
   },
   "category": {
@@ -185,6 +195,26 @@
       "hint": "Optional. Nur Buchstaben und Ziffern, bis zu 20. Leer lassen entfernt den Namen.",
       "preview": "Link: {{link}}",
       "invalid": "1 bis 20 Buchstaben oder Ziffern verwenden."
+    },
+    "twoFactor": {
+      "title": "Zwei-Faktor-Anmeldung",
+      "totp": "Authenticator-App",
+      "email": "E-Mail-Code",
+      "statusOff": "Die Zwei-Faktor-Anmeldung ist aus.",
+      "statusOn": "Die Zwei-Faktor-Anmeldung ist an: {{method}}.",
+      "enableTotp": "Authenticator-App nutzen",
+      "enableEmail": "Codes per E-Mail senden",
+      "disable": "Ausschalten",
+      "password": "Aktuelles Passwort",
+      "next": "Weiter",
+      "cancel": "Abbrechen",
+      "scan": "Scanne diesen QR-Code mit deiner Authenticator-App.",
+      "qrAlt": "QR-Code für deine Authenticator-App",
+      "qrFailed": "Der QR-Code konnte nicht angezeigt werden. Gib den Schlüssel manuell ein.",
+      "secretLabel": "Oder gib diesen Schlüssel manuell ein",
+      "confirmCode": "Code aus der App",
+      "confirm": "Einschalten",
+      "passwordRequired": "Gib dein Passwort ein."
     }
   },
   "sharedAccounts": {
