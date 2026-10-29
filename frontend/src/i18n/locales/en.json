@@ -295,6 +295,37 @@
       "savings": "Savings"
     }
   },
+  "ledger": {
+    "dashboard": {
+      "balance": "Total balance (active accounts)",
+      "loadError": "Could not load accounts."
+    },
+    "add": "Add transaction",
+    "types": {
+      "expense": "Expense",
+      "income": "Income"
+    },
+    "fields": {
+      "type": "Type",
+      "amount": "Amount",
+      "category": "Category",
+      "description": "Description",
+      "date": "Date",
+      "account": "Account"
+    },
+    "quickAdd": {
+      "title": "New transaction",
+      "submit": "Save",
+      "success": "Transaction saved."
+    },
+    "validation": {
+      "amountPositive": "The amount must be greater than 0.",
+      "dateRequired": "Please choose a date.",
+      "descriptionTooLong": "The description may have at most 255 characters.",
+      "categoryRequired": "Please choose a category.",
+      "accountRequired": "Please choose an account."
+    }
+  },
   "savings": {
     "list": "Savings goals",
     "loading": "Loading savings goals",

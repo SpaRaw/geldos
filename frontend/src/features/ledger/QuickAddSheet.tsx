@@ -1,0 +1,273 @@
+import { useEffect, useMemo, type JSX } from "react";
+import { Controller, useForm, type UseFormReturn } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+
+import { BottomSheet } from "@/components/BottomSheet";
+import { CategoryCombobox } from "@/components/CategoryCombobox";
+import { PendingButton } from "@/components/form/PendingButton";
+import { TextField } from "@/components/form/TextField";
+import { Dialog } from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  useFormField,
+} from "@/components/ui/form";
+import { AmountField } from "@/features/accounts/AmountField";
+import { useAccounts } from "@/features/accounts/queries";
+import { TypeToggle } from "@/features/ledger/TypeToggle";
+import { useCreateTransaction } from "@/features/ledger/queries";
+import {
+  transactionSchema,
+  type TransactionInputValues,
+} from "@/features/ledger/schemas";
+import { todayIso } from "@/features/savings/schemas";
+import { toSupportedLanguage } from "@/i18n";
+import { handleSubmitError } from "@/lib/forms/handleSubmitError";
+import { zodInputResolver } from "@/lib/forms/zodInputResolver";
+
+interface QuickAddSheetProps {
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+}
+
+const fields = [
+  "type",
+  "amount_cents",
+  "booked_on",
+  "description",
+  "category_id",
+  "account_id",
+] as const;
+
+const inputClass =
+  "h-11 w-full rounded-md border border-input bg-transparent px-3 text-base";
+
+/** Bottom sheet to book an income or expense from the dashboard. Its form unmounts on close, so every open starts with the defaults. */
+export function QuickAddSheet({
+  open,
+  onOpenChange,
+}: QuickAddSheetProps): JSX.Element {
+  const { t } = useTranslation();
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <BottomSheet title={t("ledger.quickAdd.title")}>
+        <QuickAddForm
+          onDone={() => {
+            onOpenChange(false);
+          }}
+        />
+      </BottomSheet>
+    </Dialog>
+  );
+}
+
+/** Selects the main account (else the first one) once the accounts are loaded, unless the user chose already. */
+function useDefaultAccount(form: UseFormReturn<TransactionInputValues>): void {
+  const accounts = useAccounts(false).data;
+  const { getValues, setValue } = form;
+
+  useEffect(() => {
+    if (accounts === undefined || getValues("account_id") !== "") {
+      return;
+    }
+    const preferred =
+      accounts.find((account) => account.is_main) ?? accounts[0];
+    if (preferred !== undefined) {
+      setValue("account_id", String(preferred.id));
+    }
+  }, [accounts, getValues, setValue]);
+}
+
+function AccountField({
+  form,
+}: {
+  readonly form: UseFormReturn<TransactionInputValues>;
+}): JSX.Element {
+  const { t } = useTranslation();
+  const accounts = useAccounts(false).data ?? [];
+
+  return (
+    <FormField
+      control={form.control}
+      name="account_id"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>{t("ledger.fields.account")}</FormLabel>
+          <FormControl>
+            <select {...field} className={inputClass}>
+              {accounts.map((account) => (
+                <option key={account.id} value={String(account.id)}>
+                  {account.name}
+                </option>
+              ))}
+            </select>
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+}
+
+function CategoryControl({
+  value,
+  onChange,
+  onBlur,
+}: {
+  readonly value: number | null;
+  readonly onChange: (id: number | null) => void;
+  readonly onBlur: () => void;
+}): JSX.Element {
+  const { error, formItemId, formMessageId } = useFormField();
+
+  return (
+    <CategoryCombobox
+      id={formItemId}
+      value={value}
+      onChange={onChange}
+      onBlur={onBlur}
+      invalid={error !== undefined}
+      {...(error === undefined ? {} : { "aria-describedby": formMessageId })}
+    />
+  );
+}
+
+function CategoryField({
+  form,
+}: {
+  readonly form: UseFormReturn<TransactionInputValues>;
+}): JSX.Element {
+  const { t } = useTranslation();
+
+  return (
+    <FormField
+      control={form.control}
+      name="category_id"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>{t("ledger.fields.category")}</FormLabel>
+          <CategoryControl
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+          />
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+}
+
+interface QuickAddFormState {
+  readonly form: UseFormReturn<TransactionInputValues>;
+  readonly onSubmit: (input: TransactionInputValues) => Promise<void>;
+}
+
+function useQuickAddForm(onDone: () => void): QuickAddFormState {
+  const { t, i18n } = useTranslation();
+  const language = toSupportedLanguage(i18n.resolvedLanguage);
+  const schema = useMemo(() => transactionSchema(language), [language]);
+  const create = useCreateTransaction();
+  const form = useForm<TransactionInputValues>({
+    resolver: zodInputResolver(schema),
+    defaultValues: {
+      type: "expense",
+      amount_cents: "",
+      booked_on: todayIso(),
+      description: "",
+      category_id: null,
+      account_id: "",
+    },
+  });
+  const { trigger, getFieldState, setFocus } = form;
+  useDefaultAccount(form);
+
+  // The amount is the first thing to type. Focus it when the sheet opens (no `autoFocus` prop: a11y lint).
+  useEffect(() => {
+    setFocus("amount_cents");
+  }, [setFocus]);
+
+  // A shown amount error was produced by the old language's schema: validate again with the new one.
+  useEffect(() => {
+    if (getFieldState("amount_cents").invalid) {
+      void trigger("amount_cents");
+    }
+  }, [schema, trigger, getFieldState]);
+
+  const onSubmit = async (input: TransactionInputValues): Promise<void> => {
+    // The resolver validated `input`; parsing again yields the typed values.
+    const parsed = schema.safeParse(input);
+    if (!parsed.success) {
+      return;
+    }
+
+    try {
+      await create.mutateAsync(parsed.data);
+      toast.success(t("ledger.quickAdd.success"));
+      onDone();
+    } catch (error) {
+      handleSubmitError(error, form.setError, fields);
+    }
+  };
+
+  return { form, onSubmit };
+}
+
+function QuickAddForm({
+  onDone,
+}: {
+  readonly onDone: () => void;
+}): JSX.Element {
+  const { t } = useTranslation();
+  const { form, onSubmit } = useQuickAddForm(onDone);
+
+  return (
+    <Form {...form}>
+      <form
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
+      >
+        <Controller
+          control={form.control}
+          name="type"
+          render={({ field }) => (
+            <TypeToggle value={field.value} onChange={field.onChange} />
+          )}
+        />
+        <AmountField
+          control={form.control}
+          name="amount_cents"
+          label={t("ledger.fields.amount")}
+        />
+        <CategoryField form={form} />
+        <TextField
+          control={form.control}
+          name="description"
+          label={t("ledger.fields.description")}
+          autoComplete="off"
+        />
+        <TextField
+          control={form.control}
+          name="booked_on"
+          type="date"
+          label={t("ledger.fields.date")}
+        />
+        <AccountField form={form} />
+        <PendingButton
+          type="submit"
+          className="min-h-11"
+          pending={form.formState.isSubmitting}
+        >
+          {t("ledger.quickAdd.submit")}
+        </PendingButton>
+      </form>
+    </Form>
+  );
+}

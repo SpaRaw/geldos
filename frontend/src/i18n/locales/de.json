@@ -295,6 +295,37 @@
       "savings": "Sparen"
     }
   },
+  "ledger": {
+    "dashboard": {
+      "balance": "Gesamtsaldo (aktive Konten)",
+      "loadError": "Konten konnten nicht geladen werden."
+    },
+    "add": "Transaktion hinzufügen",
+    "types": {
+      "expense": "Ausgabe",
+      "income": "Einnahme"
+    },
+    "fields": {
+      "type": "Typ",
+      "amount": "Betrag",
+      "category": "Kategorie",
+      "description": "Beschreibung",
+      "date": "Datum",
+      "account": "Konto"
+    },
+    "quickAdd": {
+      "title": "Neue Transaktion",
+      "submit": "Speichern",
+      "success": "Transaktion gespeichert."
+    },
+    "validation": {
+      "amountPositive": "Der Betrag muss größer als 0 sein.",
+      "dateRequired": "Bitte ein Datum wählen.",
+      "descriptionTooLong": "Die Beschreibung darf höchstens 255 Zeichen haben.",
+      "categoryRequired": "Bitte eine Kategorie wählen.",
+      "accountRequired": "Bitte ein Konto wählen."
+    }
+  },
   "savings": {
     "list": "Sparziele",
     "loading": "Sparziele werden geladen",
