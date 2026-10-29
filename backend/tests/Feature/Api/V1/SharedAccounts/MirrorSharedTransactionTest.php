@@ -80,6 +80,48 @@ final class MirrorSharedTransactionTest extends TestCase
         self::assertSame(1, Transaction::query()->where('user_id', $anna->id)->count());
     }
 
+    /**
+     * @throws MoneyOverflow
+     */
+    public function test_changing_the_target_moves_existing_mirrors_of_that_member_only(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $mine = $this->createShared($me, $shared, $me, 1_000);
+        $annas = $this->createShared($me, $shared, $anna, 400);
+        $target = Account::factory()->for($me)->createOne();
+        $main = $me->accounts()->where('is_main', true)->firstOrFail();
+        $mainBefore = $main->balance()->cents();
+
+        $this->actingAs($me)
+            ->patchJson("/api/v1/shared-accounts/{$shared->id}/membership", ['target_account_id' => $target->id])
+            ->assertOk();
+
+        $this->assertDatabaseHas('transactions', ['shared_transaction_id' => $mine, 'account_id' => $target->id]);
+        self::assertSame(-1_000, $target->balance()->cents() - $target->opening_balance_cents);
+        self::assertSame($mainBefore + 1_000, $main->balance()->cents());
+        self::assertSame(
+            $anna->accounts()->where('is_main', true)->firstOrFail()->id,
+            Transaction::query()->where('shared_transaction_id', $annas)->firstOrFail()->account_id,
+        );
+    }
+
+    public function test_resetting_the_target_moves_mirrors_back_to_the_main_account(): void
+    {
+        [$me, , $shared] = $this->pair();
+        $target = Account::factory()->for($me)->createOne();
+        $shared->members()->updateExistingPivot($me->id, ['target_account_id' => $target->id]);
+        $id = $this->createShared($me, $shared, $me, 1_000);
+
+        $this->actingAs($me)
+            ->patchJson("/api/v1/shared-accounts/{$shared->id}/membership", ['target_account_id' => null])
+            ->assertOk();
+
+        $this->assertDatabaseHas('transactions', [
+            'shared_transaction_id' => $id,
+            'account_id' => $me->accounts()->where('is_main', true)->firstOrFail()->id,
+        ]);
+    }
+
     public function test_update_changes_the_mirror(): void
     {
         [$me, , $shared] = $this->pair();
