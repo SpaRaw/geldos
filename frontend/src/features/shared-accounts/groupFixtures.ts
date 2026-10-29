@@ -54,12 +54,12 @@ export function mockGroup(options: GroupMock = {}): void {
 
 /** One transaction row. The id derives from the description so rows of one test never share a key. */
 export function tx(
-  description: string,
+  description: string | null,
   paidBy: number,
   shares: readonly [number, number][],
 ): JsonBodyType {
   return {
-    id: description.length,
+    id: description?.length ?? 0,
     amount_cents: shares.reduce((sum, [, cents]) => sum + cents, 0),
     booked_on: "2026-10-12",
     description,

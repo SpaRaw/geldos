@@ -17,6 +17,7 @@ describe("group screen", () => {
     renderRoute("/shared/10");
 
     expect(await screen.findByText("Manueller Ausgleich")).toBeVisible();
+    expect(screen.getByText("3 Personen")).toBeVisible();
   });
 
   it("tags automatic settlement with the last day of the month", async () => {

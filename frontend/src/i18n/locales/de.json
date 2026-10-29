@@ -265,6 +265,7 @@
       "people_other": "{{count}} Personen",
       "myShare": "Dein Anteil {{amount}}",
       "notInvolved": "nicht beteiligt",
+      "noDescription": "Ohne Beschreibung",
       "loadMore": "Mehr laden"
     }
   },

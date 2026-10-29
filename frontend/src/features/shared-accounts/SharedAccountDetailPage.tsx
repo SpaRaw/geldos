@@ -1,3 +1,4 @@
+import { ArrowsClockwiseIcon } from "@phosphor-icons/react";
 import { isAxiosError } from "axios";
 import { useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,11 +26,11 @@ function DetailSkeleton(): JSX.Element {
       className="flex flex-col gap-4"
     >
       <div className="flex flex-col items-start gap-1">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-[26px] w-32" />
+        <Skeleton className="h-7 w-48" />
+        <Skeleton className="h-6 w-32" />
       </div>
-      <Skeleton className="h-[88px] w-full" />
       <Skeleton className="h-24 w-full" />
+      <Skeleton className="h-28 w-full" />
     </section>
   );
 }
@@ -38,7 +39,12 @@ function lastDayOfMonth(now: Date): Date {
   return new Date(now.getFullYear(), now.getMonth() + 1, 0);
 }
 
-function ModeTag({ mode }: { readonly mode: string }): JSX.Element {
+interface ModeTagProps {
+  readonly mode: string;
+  readonly memberCount: number;
+}
+
+function ModeTag({ mode, memberCount }: ModeTagProps): JSX.Element {
   const { t, i18n } = useTranslation();
   const [now] = useState(() => new Date());
   const text =
@@ -52,8 +58,12 @@ function ModeTag({ mode }: { readonly mode: string }): JSX.Element {
       : t("sharedAccounts.group.modeManual");
 
   return (
-    <span className="rounded-full border px-3 py-1 text-xs text-muted-foreground">
-      {text}
+    <span className="flex items-center gap-2 text-xs text-muted-foreground">
+      <span className="flex items-center gap-1 rounded-full border px-3 py-1">
+        <ArrowsClockwiseIcon aria-hidden="true" className="size-3.5" />
+        {text}
+      </span>
+      <span>{t("sharedAccounts.group.people", { count: memberCount })}</span>
     </span>
   );
 }
@@ -69,7 +79,12 @@ function BalancesSection({ account, meId }: GroupBodyProps): JSX.Element {
   const balances = useSharedBalances(account.id);
 
   if (balances.isPending) {
-    return <Skeleton className="h-36 w-full" />;
+    return (
+      <>
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-28 w-full" />
+      </>
+    );
   }
 
   if (balances.isError) {
@@ -172,9 +187,14 @@ export function SharedAccountDetailPage(): JSX.Element {
         <h2 className="font-heading text-lg font-medium">
           {account.data.name}
         </h2>
-        <ModeTag mode={account.data.settlement_mode} />
+        <ModeTag
+          mode={account.data.settlement_mode}
+          memberCount={account.data.members.length}
+        />
       </div>
-      {user.data === null || user.data === undefined ? null : (
+      {user.data === null || user.data === undefined ? (
+        <p role="alert">{t("errors.generic")}</p>
+      ) : (
         <GroupBody account={account.data} meId={user.data.id} />
       )}
     </section>

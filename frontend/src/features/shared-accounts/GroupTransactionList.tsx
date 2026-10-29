@@ -1,3 +1,4 @@
+import { ReceiptIcon } from "@phosphor-icons/react";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -36,31 +37,37 @@ function TransactionRow({ transaction, members, meId }: RowProps): JSX.Element {
   }).format(new Date(`${transaction.booked_on}T00:00:00`));
 
   return (
-    <li className="flex flex-col gap-1 rounded-lg border p-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="min-w-0 truncate font-medium">
-          {transaction.description}
+    <li className="flex min-h-14 items-center gap-3 py-2 rule-fade">
+      <span
+        aria-hidden="true"
+        className="grid size-9 flex-none place-items-center rounded-md bg-card"
+      >
+        <ReceiptIcon className="size-5" />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-sm font-medium">
+          {transaction.description ?? t("sharedAccounts.group.noDescription")}
         </span>
-        <span className="flex-none font-semibold tabular-nums">
-          {formatCents(transaction.amount_cents, lang)}
+        <span className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+          <span>{date}</span>
+          <span>{t("sharedAccounts.group.paidBy", { name: payer })}</span>
+          <span>
+            {t("sharedAccounts.group.people", {
+              count: transaction.split.shares.length,
+            })}
+          </span>
+          <span>
+            {mine === undefined
+              ? t("sharedAccounts.group.notInvolved")
+              : t("sharedAccounts.group.myShare", {
+                  amount: formatCents(mine.share_cents, lang),
+                })}
+          </span>
         </span>
       </div>
-      <div className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-        <span>{date}</span>
-        <span>{t("sharedAccounts.group.paidBy", { name: payer })}</span>
-        <span>
-          {t("sharedAccounts.group.people", {
-            count: transaction.split.shares.length,
-          })}
-        </span>
-        <span>
-          {mine === undefined
-            ? t("sharedAccounts.group.notInvolved")
-            : t("sharedAccounts.group.myShare", {
-                amount: formatCents(mine.share_cents, lang),
-              })}
-        </span>
-      </div>
+      <span className="flex-none text-sm font-medium tabular-nums">
+        {formatCents(transaction.amount_cents, lang)}
+      </span>
     </li>
   );
 }
@@ -78,7 +85,7 @@ export function GroupTransactionList({
     return (
       <div className="flex flex-col gap-2">
         {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-          <Skeleton key={index} className="h-[66px] w-full" />
+          <Skeleton key={index} className="h-14 w-full" />
         ))}
       </div>
     );

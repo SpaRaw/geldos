@@ -62,6 +62,20 @@ describe("group transaction list", () => {
     expect(taxi).toHaveTextContent("nicht beteiligt");
   });
 
+  it("falls back when a transaction has no description", async () => {
+    mockGroup({
+      pages: {
+        1: {
+          data: [tx(null, 1, [[1, 500]])],
+          meta: { current_page: 1, last_page: 1 },
+        },
+      },
+    });
+    renderRoute("/shared/10");
+
+    expect(await screen.findByText("Ohne Beschreibung")).toBeVisible();
+  });
+
   it("shows the empty state", async () => {
     mockGroup();
     renderRoute("/shared/10");
