@@ -4,11 +4,13 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import { navItems } from "@/app/nav";
 import { i18n } from "@/i18n";
 import { server } from "@/test/msw-server";
+import { mockLists } from "@/test/friendship";
 import { renderRoute } from "@/test/render";
 import { mockSession, mockSettings } from "@/test/session";
 
 describe("app routes", () => {
   beforeEach(() => {
+    mockLists();
     // `/shared` loads its list from the API.
     server.use(
       http.get("/api/v1/shared-accounts", () =>

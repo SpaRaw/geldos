@@ -214,7 +214,7 @@ describe("login page", () => {
     ).toBeInTheDocument();
   });
 
-  it("tells the user two-factor login is not available yet and stays on the page", async () => {
+  it("shows the code step instead of the credentials form when two-factor is required", async () => {
     mockSession(null);
     csrfOk();
     server.use(
@@ -227,9 +227,7 @@ describe("login page", () => {
     await fillAndSubmit();
 
     expect(
-      await screen.findByText(
-        "Die Zwei-Faktor-Anmeldung wird hier noch nicht unterstützt.",
-      ),
+      await screen.findByLabelText("Bestätigungscode"),
     ).toBeInTheDocument();
     expect(locationOf(router)).toBe("/login");
   });

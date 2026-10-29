@@ -22,7 +22,7 @@ final class SettingsResource extends JsonResource
     public static $wrap = null;
 
     /**
-     * @return array{locale: string, paypal_me_name: string|null}
+     * @return array{locale: string, paypal_me_name: string|null, two_factor: 'email'|'totp'|null}
      */
     #[Override]
     public function toArray(Request $request): array
@@ -30,6 +30,7 @@ final class SettingsResource extends JsonResource
         return [
             'locale' => $this->resource->locale->value,
             'paypal_me_name' => $this->resource->paypal_me_name,
+            'two_factor' => $this->resource->hasTwoFactorEnabled() ? $this->resource->two_factor_method?->value : null,
         ];
     }
 }

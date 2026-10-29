@@ -28,7 +28,11 @@ function recordPatches(): unknown[] {
       const body: unknown = await request.json();
       bodies.push(body);
 
-      return HttpResponse.json({ locale: "en", paypal_me_name: null });
+      return HttpResponse.json({
+        locale: "en",
+        paypal_me_name: null,
+        two_factor: null,
+      });
     }),
   );
 

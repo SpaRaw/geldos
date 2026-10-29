@@ -57,13 +57,14 @@ const settingsChangesSchema = z.object({
 export interface MockSettings {
   locale: "de" | "en";
   paypal_me_name: string | null;
+  two_factor?: "totp" | "email" | null;
 }
 
 /** Stateful `GET`/`PATCH /api/v1/settings`, like the server. Returns the live state. */
 export function mockSettings(
   initial: MockSettings = { locale: "de", paypal_me_name: null },
 ): MockSettings {
-  const state = { ...initial };
+  const state = { two_factor: null, ...initial };
   server.use(
     http.get("/api/v1/settings", () => HttpResponse.json(state)),
     http.patch("/api/v1/settings", async ({ request }) => {
@@ -79,6 +80,69 @@ export function mockSettings(
   );
 
   return state;
+}
+
+export const TWO_FACTOR_PASSWORD = "correct-password";
+export const TWO_FACTOR_SECRET = "JBSWY3DPEHPK3PXP";
+export const TWO_FACTOR_CODE = "123456";
+
+const passwordBodySchema = z.object({ password: z.string() });
+const codeBodySchema = z.object({ code: z.string() });
+
+function invalid(field: string): Response {
+  return HttpResponse.json(
+    { message: "x", errors: { [field]: ["Ungültig."] } },
+    { status: 422 },
+  );
+}
+
+/** Stateful `/api/v1/two-factor/*` endpoints that update the `two_factor` field of `state`. */
+export function mockTwoFactor(state: MockSettings): void {
+  const setMethod = (method: MockSettings["two_factor"]): void => {
+    Object.assign(state, { two_factor: method });
+  };
+  const noContent = (): Response => new HttpResponse(null, { status: 204 });
+  server.use(
+    http.post("/api/v1/two-factor/totp", async ({ request }) =>
+      passwordBodySchema.parse(await request.json()).password ===
+      TWO_FACTOR_PASSWORD
+        ? HttpResponse.json({
+            secret: TWO_FACTOR_SECRET,
+            otpauth_url: `otpauth://totp/Geldos:anna@example.com?secret=${TWO_FACTOR_SECRET}&issuer=Geldos`,
+          })
+        : invalid("password"),
+    ),
+    http.post("/api/v1/two-factor/totp/confirm", async ({ request }) => {
+      if (codeBodySchema.parse(await request.json()).code !== TWO_FACTOR_CODE) {
+        return invalid("code");
+      }
+      setMethod("totp");
+
+      return noContent();
+    }),
+    http.post("/api/v1/two-factor/email", async ({ request }) => {
+      if (
+        passwordBodySchema.parse(await request.json()).password !==
+        TWO_FACTOR_PASSWORD
+      ) {
+        return invalid("password");
+      }
+      setMethod("email");
+
+      return noContent();
+    }),
+    http.delete("/api/v1/two-factor", async ({ request }) => {
+      if (
+        passwordBodySchema.parse(await request.json()).password !==
+        TWO_FACTOR_PASSWORD
+      ) {
+        return invalid("password");
+      }
+      setMethod(null);
+
+      return noContent();
+    }),
+  );
 }
 
 export function locationOf(router: {

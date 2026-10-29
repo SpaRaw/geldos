@@ -7,6 +7,7 @@ import { LogoutButton } from "@/features/identity/LogoutButton";
 import { useCurrentUser } from "@/features/identity/queries";
 import { LanguageSwitcher } from "@/features/settings/LanguageSwitcher";
 import { PaypalSection } from "@/features/settings/PaypalSection";
+import { TwoFactorSection } from "@/features/settings/TwoFactorSection";
 
 const avatarClasses =
   "flex shrink-0 items-center justify-center rounded-full border border-brand-700 bg-brand-900 font-medium text-brand-200 select-none";
@@ -59,6 +60,8 @@ export function ProfileSheet(): JSX.Element {
         </div>
 
         <PaypalSection />
+
+        <TwoFactorSection />
 
         <div className="h-px rule-fade" aria-hidden="true" />
 
