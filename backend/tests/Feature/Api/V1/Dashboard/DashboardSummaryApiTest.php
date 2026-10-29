@@ -177,7 +177,7 @@ final class DashboardSummaryApiTest extends TestCase
     public function test_bad_month_is_rejected(string $month): void
     {
         $this->actingAs(User::factory()->createOne())
-            ->getJson('/api/v1/dashboard?month=' . $month)
+            ->getJson('/api/v1/dashboard?month=' . rawurlencode($month))
             ->assertUnprocessable()
             ->assertJsonValidationErrors('month');
     }

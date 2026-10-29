@@ -22,7 +22,7 @@ final class ShowDashboardSummaryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'month' => ['sometimes', 'string', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
+            'month' => ['sometimes', 'string', 'regex:/\A\d{4}-(0[1-9]|1[0-2])\z/'],
         ];
     }
 
