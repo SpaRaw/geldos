@@ -23,7 +23,11 @@ final readonly class InviteSharedAccountMemberAction
             $sharedAccount->members()->attach($invitee->id, ['joined_at' => Date::now()]);
         });
 
-        $invitee->notify(new SharedAccountInvite($sharedAccount->id, $sharedAccount->name, $inviter->username));
+        $this->database->connection()->afterCommit(
+            static fn() => $invitee->notify(
+                new SharedAccountInvite($sharedAccount->id, $sharedAccount->name, $inviter->username),
+            ),
+        );
 
         return $sharedAccount->load('members');
     }

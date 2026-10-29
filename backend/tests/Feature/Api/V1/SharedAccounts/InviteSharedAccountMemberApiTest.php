@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Notifications\SharedAccountInvite;
 use App\Policies\SharedAccountPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
@@ -91,6 +92,49 @@ final class InviteSharedAccountMemberApiTest extends TestCase
         );
         Notification::assertNotSentTo([$inviter, $creator], SharedAccountInvite::class);
         Notification::assertCount(1);
+    }
+
+    public function test_notification_waits_for_the_outer_transaction_to_commit(): void
+    {
+        Notification::fake();
+        $creator = User::factory()->createOne();
+        $inviter = User::factory()->createOne();
+        $shared = $this->sharedAccountWith($creator, $inviter);
+        $friend = $this->friendOf($inviter);
+
+        DB::beginTransaction();
+        resolve(InviteSharedAccountMemberAction::class)->handle($shared, $inviter, $friend);
+
+        Notification::assertNothingSent();
+
+        DB::commit();
+
+        Notification::assertSentToTimes($friend, SharedAccountInvite::class, 1);
+    }
+
+    public function test_notification_is_dropped_when_the_outer_transaction_rolls_back(): void
+    {
+        Notification::fake();
+        $creator = User::factory()->createOne();
+        $inviter = User::factory()->createOne();
+        $shared = $this->sharedAccountWith($creator, $inviter);
+        $friend = $this->friendOf($inviter);
+
+        DB::beginTransaction();
+        resolve(InviteSharedAccountMemberAction::class)->handle($shared, $inviter, $friend);
+        DB::rollBack();
+
+        Notification::assertNothingSent();
+    }
+
+    public function test_notification_is_stored_with_type_and_params(): void
+    {
+        $notification = new SharedAccountInvite(1, 'Shared', 'anna');
+
+        self::assertSame(
+            ['type' => 'shared_account_invite', 'params' => ['shared_account_id' => 1, 'name' => 'Shared', 'by' => 'anna']],
+            $notification->toDatabase(new User()),
+        );
     }
 
     public function test_rejected_invites_send_nothing(): void
