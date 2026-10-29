@@ -17,6 +17,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Policies\TransactionPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
 
@@ -120,6 +121,57 @@ final class MirrorSharedTransactionTest extends TestCase
             'shared_transaction_id' => $id,
             'account_id' => $me->accounts()->where('is_main', true)->firstOrFail()->id,
         ]);
+    }
+
+    public function test_a_failing_mirror_rolls_back_the_shared_update(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $id = $this->createShared($me, $shared, $me, 1_000);
+        $anna->accounts()->update(['is_main' => false]);
+
+        $this->actingAs($me)
+            ->patchJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$id}", [
+                'description' => 'Rent May',
+                'paid_by' => $anna->id,
+            ])
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('shared_transactions', ['id' => $id, 'description' => 'Rent', 'paid_by' => $me->id]);
+        $this->assertDatabaseHas('transactions', ['shared_transaction_id' => $id, 'user_id' => $me->id, 'description' => 'Rent']);
+    }
+
+    public function test_a_failing_mirror_rolls_back_the_target_change(): void
+    {
+        [$me, , $shared] = $this->pair();
+        $target = Account::factory()->for($me)->createOne();
+        $shared->members()->updateExistingPivot($me->id, ['target_account_id' => $target->id]);
+        $id = $this->createShared($me, $shared, $me, 1_000);
+        $me->accounts()->where('is_main', true)->update(['is_main' => false]);
+
+        $this->actingAs($me)
+            ->patchJson("/api/v1/shared-accounts/{$shared->id}/membership", ['target_account_id' => null])
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('shared_account_members', [
+            'shared_account_id' => $shared->id,
+            'user_id' => $me->id,
+            'target_account_id' => $target->id,
+        ]);
+        $this->assertDatabaseHas('transactions', ['shared_transaction_id' => $id, 'account_id' => $target->id]);
+    }
+
+    public function test_listing_mirrors_uses_a_constant_number_of_queries(): void
+    {
+        [$me, , $shared] = $this->pair();
+        $account = $me->accounts()->where('is_main', true)->firstOrFail();
+        $this->createShared($me, $shared, $me, 1_000);
+        $withOneMirror = $this->countListQueries($me, $account);
+
+        foreach ([2_000, 3_000, 4_000] as $cents) {
+            $this->createShared($me, $shared, $me, $cents);
+        }
+
+        self::assertSame($withOneMirror, $this->countListQueries($me, $account));
     }
 
     public function test_update_changes_the_mirror(): void
@@ -232,6 +284,17 @@ final class MirrorSharedTransactionTest extends TestCase
         }
 
         return [$me, $anna, $shared];
+    }
+
+    private function countListQueries(User $user, Account $account): int
+    {
+        $queries = 0;
+        DB::listen(static function () use (&$queries): void {
+            ++$queries;
+        });
+        $this->actingAs($user)->getJson("/api/v1/accounts/{$account->id}/transactions")->assertOk();
+
+        return $queries;
     }
 
     private function createShared(User $actor, SharedAccount $shared, User $payer, int $cents): int
