@@ -353,6 +353,21 @@ final class RegisterUserTest extends TestCase
             ->assertJsonPath('errors.username.0', 'Benutzername ist bereits vergeben.');
     }
 
+    public function test_taken_email_is_a_localized_422_on_the_email_field(): void
+    {
+        User::factory()->createOne(['email' => 'taken@example.com']);
+
+        $this->withHeader('Accept-Language', 'en')
+            ->postJson(self::URL, [...self::validPayload(), 'email' => 'taken@example.com'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.email.0', 'The email has already been taken.');
+
+        $this->withHeader('Accept-Language', 'de')
+            ->postJson(self::URL, [...self::validPayload(), 'email' => 'taken@example.com'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.email.0', 'E-Mail-Adresse ist bereits vergeben.');
+    }
+
     public function test_sixth_registration_attempt_within_a_minute_is_throttled(): void
     {
         for ($attempt = 1; $attempt <= 5; ++$attempt) {

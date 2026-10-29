@@ -51,6 +51,18 @@ test/           setup, msw server, render helpers
 - UI: shadcn/ui, mobile-first, WCAG AA. Every string through `t()`.
 - Imports: `@/` alias only. Features must not import each other's internals. Share code via `lib/` or `components/`.
 
+## Security decisions
+
+### User enumeration (#109)
+
+Decision (owner): registration answers `422` with a field error ("has already been taken") for an existing `username` or `email`. Account enumeration through registration is accepted as a residual risk. Reason: a clear message beats a silent "check your mail" flow for a small private app. Pinned by `RegisterUserTest` (status, error key, EN + DE text) and `register.test.tsx` (message shown on the field).
+
+Mitigation is rate limiting only:
+- `POST /auth/register`: 5 per minute for each IP (`register` limiter, keyed by IP only).
+- `POST /auth/login`: 5 per minute for each account + IP pair and 20 per minute for each IP across all emails (`LoginRateLimit`, #102). A full account bucket also counts against the IP bucket, so the 429 of the account bucket is no free existence oracle (#99). This oracle is covered by the same decision: it leaks no more than registration does, and the IP limit caps the probe rate.
+
+Not affected: password reset answers `202` for known and unknown emails (no enumeration there).
+
 ## Testing
 
 - Backend: PHPUnit. `tests/Unit` (domain, no DB), `tests/Feature` (HTTP + DB, `RefreshDatabase`, in-memory SQLite; CI also runs MySQL 8.4). Every test class needs `#[CoversClass]`. Coverage gate 90 %.
