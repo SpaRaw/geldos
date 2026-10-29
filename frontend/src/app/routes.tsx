@@ -11,7 +11,6 @@ import { ForgotPasswordPage } from "@/features/identity/ForgotPasswordPage";
 import { ResetPasswordPage } from "@/features/identity/ResetPasswordPage";
 import { GuestOnly } from "@/features/identity/GuestOnly";
 import { LoginPage } from "@/features/identity/LoginPage";
-import { NotificationsPage } from "@/features/notifications/NotificationsPage";
 import { RegisterPage } from "@/features/identity/RegisterPage";
 import { SharedAccountDetailPage } from "@/features/shared-accounts/SharedAccountDetailPage";
 import { SharedAccountsPage } from "@/features/shared-accounts/SharedAccountsPage";
@@ -87,11 +86,6 @@ export const routes: RouteObject[] = [
             path: "f/:token",
             handle: { titleKey: "friendship.landing.title", back: "/friends" },
             element: <FriendLinkLandingPage />,
-          },
-          {
-            path: "notifications",
-            handle: { titleKey: "notifications.title" },
-            element: <NotificationsPage />,
           },
           {
             path: "*",

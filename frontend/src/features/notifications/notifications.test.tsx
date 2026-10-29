@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 
@@ -11,12 +11,19 @@ interface Item {
   readonly id: string;
   readonly type: string | null;
   readonly read_at: string | null;
+  readonly data?: unknown;
 }
 
 const friendRequest: Item = {
   id: "11111111-1111-4111-8111-111111111111",
   type: "friend_request",
   read_at: null,
+};
+const invite: Item = {
+  id: "44444444-4444-4444-8444-444444444444",
+  type: "shared_account_invite",
+  read_at: null,
+  data: { shared_account_id: 7, name: "Trip", by: "ann" },
 };
 const unknown: Item = {
   id: "22222222-2222-4222-8222-222222222222",
@@ -34,8 +41,8 @@ function mockList(items: readonly Item[]): void {
     http.get("/api/v1/notifications", () =>
       HttpResponse.json({
         data: items.map((item) => ({
-          ...item,
           data: {},
+          ...item,
           created_at: "2026-01-01T10:00:00.000000Z",
         })),
         links: { next: null },
@@ -53,33 +60,45 @@ function mockCount(count: number): void {
   );
 }
 
+async function openSheet(
+  user: ReturnType<typeof userEvent.setup>,
+): Promise<HTMLElement> {
+  await user.click(
+    await screen.findByRole(
+      "button",
+      { name: /^Benachrichtigungen/u },
+      { timeout: 3000 },
+    ),
+  );
+
+  return screen.findByRole("dialog", { name: "Benachrichtigungen" });
+}
+
 describe("notification bell", () => {
-  it("shows the unread count and links to the list", async () => {
+  it("shows the unread count on a button", async () => {
     mockCount(3);
     renderRoute("/");
 
-    const link = await screen.findByRole(
-      "link",
-      {
-        name: "Benachrichtigungen, 3 ungelesen",
-      },
-      { timeout: 3000 },
-    );
-
-    expect(link).toHaveAttribute("href", "/notifications");
+    expect(
+      await screen.findByRole(
+        "button",
+        { name: "Benachrichtigungen, 3 ungelesen" },
+        { timeout: 3000 },
+      ),
+    ).toHaveTextContent("3");
   });
 
   it("shows no badge when nothing is unread", async () => {
     mockCount(0);
     renderRoute("/");
 
-    const link = await screen.findByRole(
-      "link",
-      { name: "Benachrichtigungen" },
-      { timeout: 3000 },
-    );
-
-    expect(link).not.toHaveTextContent(/\d/u);
+    expect(
+      await screen.findByRole(
+        "button",
+        { name: "Benachrichtigungen" },
+        { timeout: 3000 },
+      ),
+    ).not.toHaveTextContent(/\d/u);
   });
 
   it("caps a large count", async () => {
@@ -88,7 +107,7 @@ describe("notification bell", () => {
 
     expect(
       await screen.findByRole(
-        "link",
+        "button",
         { name: "Benachrichtigungen, 150 ungelesen" },
         { timeout: 3000 },
       ),
@@ -99,7 +118,7 @@ describe("notification bell", () => {
     mockCount(1);
     const { queryClient } = renderRoute("/");
     await screen.findByRole(
-      "link",
+      "button",
       { name: "Benachrichtigungen, 1 ungelesen" },
       { timeout: 3000 },
     );
@@ -111,25 +130,32 @@ describe("notification bell", () => {
     expect(query?.observers[0]?.options.refetchInterval).toBe(60_000);
     expect(query?.observers[0]?.options.refetchOnWindowFocus).toBe(true);
   });
-});
 
-describe("notifications page", () => {
-  it("lists translated messages and a generic text for unknown types", async () => {
-    mockList([friendRequest, unknown, alreadyRead]);
+  it("has no /notifications page any more", async () => {
     renderRoute("/notifications");
 
     expect(
-      await screen.findByRole("heading", {
-        level: 1,
-        name: "Benachrichtigungen",
-      }),
+      await screen.findByRole("heading", { level: 1 }),
+    ).not.toHaveTextContent("Benachrichtigungen");
+  });
+});
+
+describe("notifications sheet", () => {
+  it("lists translated messages and a generic text for unknown types", async () => {
+    mockList([friendRequest, unknown, alreadyRead]);
+    renderRoute("/");
+    const sheet = await openSheet(userEvent.setup());
+
+    expect(
+      await within(sheet).findByText(
+        "Du hast eine Freundschaftsanfrage erhalten.",
+      ),
     ).toBeInTheDocument();
     expect(
-      await screen.findByText("Du hast eine Freundschaftsanfrage erhalten."),
+      within(sheet).getByText("Neue Benachrichtigung"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Neue Benachrichtigung")).toBeInTheDocument();
     expect(
-      screen.getByText("Eine Zahlung wurde bestätigt."),
+      within(sheet).getByText("Eine Zahlung wurde bestätigt."),
     ).toBeInTheDocument();
   });
 
@@ -137,7 +163,15 @@ describe("notifications page", () => {
     mockList([friendRequest]);
     mockSettings({ locale: "en", paypal_me_name: null });
     await i18n.changeLanguage("en");
-    renderRoute("/notifications");
+    renderRoute("/");
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole(
+        "button",
+        { name: /^Notifications/u },
+        { timeout: 3000 },
+      ),
+    );
 
     expect(
       await screen.findByText("You received a friend request."),
@@ -146,15 +180,16 @@ describe("notifications page", () => {
 
   it("shows an empty state", async () => {
     mockList([]);
-    renderRoute("/notifications");
+    renderRoute("/");
+    const sheet = await openSheet(userEvent.setup());
 
     expect(
-      await screen.findByText("Keine Benachrichtigungen."),
+      await within(sheet).findByText("Keine Benachrichtigungen."),
     ).toBeInTheDocument();
   });
 
-  it("marks an item read when opened", async () => {
-    mockList([friendRequest]);
+  it("marks read, closes and opens the target on tap", async () => {
+    mockList([invite]);
     let marked: string | null = null;
     server.use(
       http.post("/api/v1/notifications/:id/read", ({ params }) => {
@@ -163,26 +198,75 @@ describe("notifications page", () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    renderRoute("/notifications");
+    const { router } = renderRoute("/");
     const user = userEvent.setup();
+    const sheet = await openSheet(user);
 
     await user.click(
-      await screen.findByRole("button", {
+      await within(sheet).findByRole("button", { name: /Gemeinschaftskonto/u }),
+    );
+
+    await waitFor(() => {
+      expect(marked).toBe(invite.id);
+    });
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/shared/7");
+    });
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens the friends screen for a friend request", async () => {
+    mockList([friendRequest]);
+    const { router } = renderRoute("/");
+    const user = userEvent.setup();
+    const sheet = await openSheet(user);
+
+    await user.click(
+      await within(sheet).findByRole("button", {
         name: /Freundschaftsanfrage erhalten/u,
       }),
     );
 
     await waitFor(() => {
-      expect(marked).toBe(friendRequest.id);
-    });
-    await waitFor(() => {
-      expect(
-        screen.getByRole("button", { name: /Freundschaftsanfrage erhalten/u }),
-      ).toHaveAttribute("data-read", "true");
+      expect(router.state.location.pathname).toBe("/friends");
     });
   });
 
-  it("marks all read", async () => {
+  it("only marks read when there is no target", async () => {
+    mockList([unknown]);
+    let marked = false;
+    server.use(
+      http.post("/api/v1/notifications/:id/read", () => {
+        marked = true;
+
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const { router } = renderRoute("/");
+    const user = userEvent.setup();
+    const sheet = await openSheet(user);
+
+    await user.click(
+      await within(sheet).findByRole("button", {
+        name: /Neue Benachrichtigung/u,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(marked).toBe(true);
+    });
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: /Neue Benachrichtigung/u }),
+      ).toHaveAttribute("data-read", "true");
+    });
+
+    expect(router.state.location.pathname).toBe("/");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("marks all read and updates the badge", async () => {
     mockList([friendRequest, unknown]);
     mockCount(2);
     let called = false;
@@ -193,31 +277,52 @@ describe("notifications page", () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    renderRoute("/notifications");
+    renderRoute("/");
     const user = userEvent.setup();
-    await screen.findByText("Neue Benachrichtigung");
+    const sheet = await openSheet(user);
+    await within(sheet).findByText("Neue Benachrichtigung");
     mockCount(0);
 
-    await user.click(screen.getByRole("button", { name: "Alle gelesen" }));
+    await user.click(
+      within(sheet).getByRole("button", { name: "Alle gelesen" }),
+    );
 
     await waitFor(() => {
       expect(called).toBe(true);
     });
     await waitFor(() => {
       expect(
-        screen
+        within(sheet)
           .getAllByRole("button", { name: /Benachrichtigung|Freundschaft/u })
           .filter((button) => button.dataset["read"] === "true"),
       ).toHaveLength(2);
     });
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", {
+          name: "Benachrichtigungen",
+          hidden: true,
+        }),
+      ).toBeInTheDocument();
+    });
+  });
 
-    expect(
-      await screen.findByRole(
-        "link",
-        { name: "Benachrichtigungen" },
-        { timeout: 3000 },
-      ),
-    ).toBeInTheDocument();
+  it("returns focus to the bell on close", async () => {
+    mockList([]);
+    renderRoute("/");
+    const user = userEvent.setup();
+    const bell = await screen.findByRole(
+      "button",
+      { name: /^Benachrichtigungen/u },
+      { timeout: 3000 },
+    );
+    await openSheet(user);
+
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => {
+      expect(bell).toHaveFocus();
+    });
   });
 
   it("shows an error with retry when the list fails", async () => {
@@ -227,13 +332,14 @@ describe("notifications page", () => {
         () => new HttpResponse(null, { status: 500 }),
       ),
     );
-    renderRoute("/notifications");
+    renderRoute("/");
+    const sheet = await openSheet(userEvent.setup());
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
+    expect(await within(sheet).findByRole("alert")).toHaveTextContent(
       "Etwas ist schiefgelaufen",
     );
     expect(
-      screen.getByRole("button", { name: "Erneut versuchen" }),
+      within(sheet).getByRole("button", { name: "Erneut versuchen" }),
     ).toBeInTheDocument();
   });
 });

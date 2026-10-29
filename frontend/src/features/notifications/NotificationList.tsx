@@ -1,5 +1,12 @@
+import {
+  BellIcon,
+  CoinsIcon,
+  UserPlusIcon,
+  UsersThreeIcon,
+} from "@phosphor-icons/react";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -10,13 +17,31 @@ import {
   useMarkRead,
   useNotifications,
 } from "@/features/notifications/queries";
+import { targetFor } from "@/features/notifications/target";
 import { cn } from "@/lib/utils";
 
 const SKELETON_ROWS = 3;
 
+function TypeIcon({ type }: { readonly type: string | null }): JSX.Element {
+  switch (type) {
+    case "friend_request":
+      return <UserPlusIcon aria-hidden="true" />;
+    case "shared_account_invite":
+    case "shared_transaction_created":
+      return <UsersThreeIcon aria-hidden="true" />;
+    case "settlement_calculated":
+    case "payment_marked_paid":
+    case "payment_confirmed":
+      return <CoinsIcon aria-hidden="true" />;
+    case null:
+    default:
+      return <BellIcon aria-hidden="true" />;
+  }
+}
+
 interface ItemProps {
   readonly item: AppNotification;
-  readonly onOpen: (id: string) => void;
+  readonly onOpen: (item: AppNotification) => void;
 }
 
 function NotificationItem({ item, onOpen }: ItemProps): JSX.Element {
@@ -36,31 +61,35 @@ function NotificationItem({ item, onOpen }: ItemProps): JSX.Element {
         type="button"
         data-read={read}
         onClick={() => {
-          if (!read) {
-            onOpen(item.id);
-          }
+          onOpen(item);
         }}
         className={cn(
-          "flex min-h-11 w-full flex-col items-start gap-0.5 rounded-lg border p-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-foreground",
+          "flex min-h-11 w-full items-center gap-3 rounded-lg border p-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-foreground",
           read ? "bg-background text-muted-foreground" : "bg-muted font-medium",
         )}
       >
-        <span className="flex items-center gap-2">
-          {read ? null : (
+        <span
+          aria-hidden="true"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-card text-lg"
+        >
+          <TypeIcon type={item.type} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span>{t(messageKeyFor(item.type))}</span>
+          {date === null ? null : (
+            <span className="text-sm font-normal text-muted-foreground">
+              {date}
+            </span>
+          )}
+        </span>
+        {read ? null : (
+          <>
             <span
               aria-hidden="true"
               className="size-2 shrink-0 rounded-full bg-destructive"
             />
-          )}
-          <span>{t(messageKeyFor(item.type))}</span>
-          {read ? null : (
             <span className="sr-only">{t("notifications.unread")}</span>
-          )}
-        </span>
-        {date === null ? null : (
-          <span className="text-sm font-normal text-muted-foreground">
-            {date}
-          </span>
+          </>
         )}
       </button>
     </li>
@@ -93,9 +122,15 @@ function ListSkeleton(): JSX.Element {
   );
 }
 
-/** `/notifications`: newest first, opening an item marks it read. */
-export function NotificationsPage(): JSX.Element {
+interface ListProps {
+  /** Called when a tap leads to another screen, so the host can close the sheet. */
+  readonly onNavigate: () => void;
+}
+
+/** Notifications newest first. A tap marks the row read, closes the sheet and opens its target. */
+export function NotificationList({ onNavigate }: ListProps): JSX.Element {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const list = useNotifications();
   const markRead = useMarkRead();
   const markAll = useMarkAllRead();
@@ -103,9 +138,19 @@ export function NotificationsPage(): JSX.Element {
   const failure = (): void => {
     toast.error(t("errors.generic"));
   };
+  const open = (item: AppNotification): void => {
+    if (item.read_at === null) {
+      markRead.mutate(item.id, { onError: failure });
+    }
+    const target = targetFor(item.type, item.data);
+    if (target !== null) {
+      onNavigate();
+      void navigate(target);
+    }
+  };
 
   return (
-    <section className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button
           variant="outline"
@@ -136,13 +181,7 @@ export function NotificationsPage(): JSX.Element {
       {items.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {items.map((item) => (
-            <NotificationItem
-              key={item.id}
-              item={item}
-              onOpen={(id) => {
-                markRead.mutate(id, { onError: failure });
-              }}
-            />
+            <NotificationItem key={item.id} item={item} onOpen={open} />
           ))}
         </ul>
       ) : null}
@@ -158,6 +197,6 @@ export function NotificationsPage(): JSX.Element {
           {t("notifications.loadMore")}
         </Button>
       ) : null}
-    </section>
+    </div>
   );
 }
