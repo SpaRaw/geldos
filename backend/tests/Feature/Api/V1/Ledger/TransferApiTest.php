@@ -47,6 +47,7 @@ final class TransferApiTest extends TestCase
             'id' => $transfer->id,
             'account_id' => $from->id,
             'counter_account_id' => $to->id,
+            'shared_account_id' => null,
             'type' => 'transfer',
             'amount_cents' => 2_500,
             'booked_on' => '2026-03-05',

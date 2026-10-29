@@ -15,6 +15,7 @@ final readonly class UpdateSharedTransactionAction
     public function __construct(
         private DatabaseManager $database,
         private ReplaceSharesAction $replaceShares,
+        private MirrorSharedTransactionAction $mirror,
     ) {}
 
     /**
@@ -24,9 +25,12 @@ final readonly class UpdateSharedTransactionAction
      */
     public function handle(SharedTransaction $sharedTransaction, array $changes): SharedTransaction
     {
-        $sharedTransaction->update($changes);
+        return $this->database->transaction(function () use ($sharedTransaction, $changes): SharedTransaction {
+            $sharedTransaction->update($changes);
+            $this->mirror->handle($sharedTransaction);
 
-        return $sharedTransaction->load(['category', 'shares']);
+            return $sharedTransaction->load(['category', 'shares']);
+        });
     }
 
     /**
@@ -44,6 +48,7 @@ final readonly class UpdateSharedTransactionAction
             $sharedTransaction->update($changes);
 
             $this->replaceShares->handle($sharedTransaction, $split);
+            $this->mirror->handle($sharedTransaction);
 
             return $sharedTransaction->load(['category', 'shares']);
         });

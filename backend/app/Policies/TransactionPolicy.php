@@ -9,16 +9,17 @@ use App\Models\User;
 
 /**
  * TRA-03: only the creator edits or deletes a transaction.
+ * VER-06: a mirrored shared transaction is edited in the shared account only.
  */
 final readonly class TransactionPolicy
 {
     public function update(User $user, Transaction $transaction): bool
     {
-        return $transaction->user_id === $user->id;
+        return $transaction->shared_transaction_id === null && $transaction->user_id === $user->id;
     }
 
     public function delete(User $user, Transaction $transaction): bool
     {
-        return $transaction->user_id === $user->id;
+        return $transaction->shared_transaction_id === null && $transaction->user_id === $user->id;
     }
 }
