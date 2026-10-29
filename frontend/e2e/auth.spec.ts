@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import {
+  logOut,
   newCredentials,
   password,
   signUp,
