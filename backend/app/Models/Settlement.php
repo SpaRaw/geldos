@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 final class Settlement extends Model
 {
-    public const null UPDATED_AT = null;
+    public const UPDATED_AT = null;
 
     /**
      * @return BelongsTo<SharedAccount, $this>

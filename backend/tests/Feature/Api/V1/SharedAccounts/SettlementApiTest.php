@@ -197,6 +197,27 @@ final class SettlementApiTest extends TestCase
         $this->actingAs($outsider)->getJson('/api/v1/shared-accounts/999999/settlement-payments')->assertNotFound();
     }
 
+    public function test_listing_is_paginated_and_per_page_is_capped(): void
+    {
+        [$a, $b, $c, $shared] = $this->trio();
+        $this->book($shared, $a, 9_000, [$a->id => 3_000, $b->id => 3_000, $c->id => 3_000]);
+        $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
+        $url = "/api/v1/shared-accounts/{$shared->id}/settlement-payments";
+
+        $this->getJson("{$url}?per_page=1")
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('meta.per_page', 1)
+            ->assertJsonPath('data.0.from_user_id', $b->id)
+            ->assertJsonStructure(['links' => ['next']]);
+        $this->getJson("{$url}?per_page=1&page=2")
+            ->assertOk()
+            ->assertJsonPath('data.0.from_user_id', $c->id);
+        $this->getJson("{$url}?per_page=101")->assertUnprocessable();
+        $this->getJson("{$url}?per_page=0")->assertUnprocessable();
+    }
+
     public function test_listing_does_not_query_per_payment(): void
     {
         [$a, $b, $c, $shared] = $this->trio();
@@ -208,7 +229,7 @@ final class SettlementApiTest extends TestCase
         DB::enableQueryLog();
         $this->getJson("/api/v1/shared-accounts/{$shared->id}/settlement-payments")->assertOk()->assertJsonCount(2, 'data');
 
-        self::assertLessThanOrEqual(5, count(DB::getQueryLog()));
+        self::assertCount(5, DB::getQueryLog());
     }
 
     /**
