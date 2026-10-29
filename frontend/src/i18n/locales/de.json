@@ -259,6 +259,55 @@
     "validation": {
       "nameRequired": "Bitte einen Namen eingeben.",
       "nameTooLong": "Der Name darf höchstens 50 Zeichen haben."
+    },
+    "tabs": {
+      "accounts": "Konten",
+      "savings": "Sparen"
+    }
+  },
+  "savings": {
+    "list": "Sparziele",
+    "loading": "Sparziele werden geladen",
+    "empty": "Noch keine Sparziele.",
+    "loadError": "Sparziele konnten nicht geladen werden.",
+    "hint": "Spare per Umbuchung auf das verknüpfte Konto. Der Stand des Sparziels ist der Saldo dieses Kontos.",
+    "progress": "{{current}} von {{target}} ({{percent}} %)",
+    "fields": {
+      "name": "Name",
+      "target": "Zielbetrag",
+      "monthlyRate": "Monatliche Sparrate",
+      "monthlyRateHint": "Optional. Leer zählt als 0.",
+      "endsOn": "Enddatum",
+      "account": "Verknüpftes Konto",
+      "accountPlaceholder": "Konto wählen"
+    },
+    "create": {
+      "open": "Sparziel anlegen",
+      "title": "Sparziel anlegen",
+      "submit": "Anlegen",
+      "success": "Sparziel angelegt."
+    },
+    "edit": {
+      "action": "{{name}} bearbeiten",
+      "title": "Sparziel bearbeiten",
+      "submit": "Speichern",
+      "success": "Sparziel gespeichert."
+    },
+    "delete": {
+      "action": "{{name}} löschen",
+      "title": "Sparziel löschen?",
+      "description": "„{{name}}“ wird gelöscht. Das verknüpfte Konto und sein Saldo bleiben erhalten.",
+      "submit": "Löschen",
+      "cancel": "Abbrechen",
+      "success": "Sparziel gelöscht."
+    },
+    "validation": {
+      "nameRequired": "Bitte einen Namen eingeben.",
+      "nameTooLong": "Der Name darf höchstens 50 Zeichen haben.",
+      "targetPositive": "Der Zielbetrag muss größer als 0 sein.",
+      "endsOnRequired": "Bitte ein Enddatum wählen.",
+      "endsOnFuture": "Das Enddatum darf nicht in der Vergangenheit liegen.",
+      "accountRequired": "Bitte ein Konto wählen."
     }
   }
 }

@@ -51,3 +51,13 @@ export async function openProfile(page: Page): Promise<Locator> {
 
   return sheet;
 }
+
+/** Logs out and waits until the logout request finished (the app then lands on /login), so a following navigation cannot abort it. */
+export async function logOut(page: Page): Promise<void> {
+  await (
+    await openProfile(page)
+  )
+    .getByRole("button", { name: "Abmelden" })
+    .click();
+  await expect(page).toHaveURL(/\/login$/u);
+}
