@@ -22,7 +22,7 @@
     "types": {
       "friend_request": "Du hast eine Freundschaftsanfrage erhalten.",
       "shared_account_invite": "Du wurdest zu einem Gemeinschaftskonto eingeladen.",
-      "shared_transaction_created": "Es gibt eine neue Transaktion, die dich betrifft.",
+      "transaction_added": "Es gibt eine neue Transaktion, die dich betrifft.",
       "settlement_calculated": "Ein Ausgleich wurde berechnet.",
       "payment_marked_paid": "Eine Zahlung wurde als bezahlt markiert.",
       "payment_confirmed": "Eine Zahlung wurde bestätigt.",

@@ -22,7 +22,7 @@
     "types": {
       "friend_request": "You received a friend request.",
       "shared_account_invite": "You were invited to a shared account.",
-      "shared_transaction_created": "A new transaction affects you.",
+      "transaction_added": "A new transaction affects you.",
       "settlement_calculated": "A settlement was calculated.",
       "payment_marked_paid": "A payment was marked as paid.",
       "payment_confirmed": "A payment was confirmed.",

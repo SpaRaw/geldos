@@ -2,7 +2,7 @@
 export const messageKeys = {
   friend_request: "notifications.types.friend_request",
   shared_account_invite: "notifications.types.shared_account_invite",
-  shared_transaction_created: "notifications.types.shared_transaction_created",
+  transaction_added: "notifications.types.transaction_added",
   settlement_calculated: "notifications.types.settlement_calculated",
   payment_marked_paid: "notifications.types.payment_marked_paid",
   payment_confirmed: "notifications.types.payment_confirmed",
