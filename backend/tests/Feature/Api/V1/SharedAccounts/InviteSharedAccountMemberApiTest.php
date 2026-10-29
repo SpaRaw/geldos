@@ -11,8 +11,11 @@ use App\Http\Rules\NotMemberOf;
 use App\Models\Friendship;
 use App\Models\SharedAccount;
 use App\Models\User;
+use App\Notifications\SharedAccountInvite;
 use App\Policies\SharedAccountPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
 
@@ -63,6 +66,95 @@ final class InviteSharedAccountMemberApiTest extends TestCase
             'user_id' => $friend->id,
             'target_account_id' => null,
         ]);
+    }
+
+    public function test_invitee_gets_one_notification_inviter_and_old_members_none(): void
+    {
+        Notification::fake();
+        $creator = User::factory()->createOne();
+        $inviter = User::factory()->createOne();
+        $shared = $this->sharedAccountWith($creator, $inviter);
+        $friend = $this->friendOf($inviter);
+
+        $this->actingAs($inviter)
+            ->postJson("/api/v1/shared-accounts/{$shared->id}/members", ['user_id' => $friend->id])
+            ->assertCreated();
+
+        Notification::assertSentToTimes($friend, SharedAccountInvite::class, 1);
+        Notification::assertSentTo(
+            $friend,
+            SharedAccountInvite::class,
+            static fn(SharedAccountInvite $n): bool => $n->toArray($friend) === [
+                'shared_account_id' => $shared->id,
+                'name' => 'Shared',
+                'by' => $inviter->username,
+            ],
+        );
+        Notification::assertNotSentTo([$inviter, $creator], SharedAccountInvite::class);
+        Notification::assertCount(1);
+    }
+
+    public function test_notification_waits_for_the_outer_transaction_to_commit(): void
+    {
+        Notification::fake();
+        $creator = User::factory()->createOne();
+        $inviter = User::factory()->createOne();
+        $shared = $this->sharedAccountWith($creator, $inviter);
+        $friend = $this->friendOf($inviter);
+
+        DB::beginTransaction();
+        resolve(InviteSharedAccountMemberAction::class)->handle($shared, $inviter, $friend);
+
+        Notification::assertNothingSent();
+
+        DB::commit();
+
+        Notification::assertSentToTimes($friend, SharedAccountInvite::class, 1);
+    }
+
+    public function test_notification_is_dropped_when_the_outer_transaction_rolls_back(): void
+    {
+        Notification::fake();
+        $creator = User::factory()->createOne();
+        $inviter = User::factory()->createOne();
+        $shared = $this->sharedAccountWith($creator, $inviter);
+        $friend = $this->friendOf($inviter);
+
+        DB::beginTransaction();
+        resolve(InviteSharedAccountMemberAction::class)->handle($shared, $inviter, $friend);
+        DB::rollBack();
+
+        Notification::assertNothingSent();
+    }
+
+    public function test_notification_is_stored_with_type_and_params(): void
+    {
+        $notification = new SharedAccountInvite(1, 'Shared', 'anna');
+
+        self::assertSame(
+            ['type' => 'shared_account_invite', 'params' => ['shared_account_id' => 1, 'name' => 'Shared', 'by' => 'anna']],
+            $notification->toDatabase(new User()),
+        );
+    }
+
+    public function test_rejected_invites_send_nothing(): void
+    {
+        Notification::fake();
+        $creator = User::factory()->createOne();
+        $inviter = User::factory()->createOne();
+        $shared = $this->sharedAccountWith($creator, $inviter);
+        $creatorsFriend = $this->friendOf($creator);
+        $outsider = User::factory()->createOne();
+        $outsidersFriend = $this->friendOf($outsider);
+
+        $this->actingAs($inviter)
+            ->postJson("/api/v1/shared-accounts/{$shared->id}/members", ['user_id' => $creatorsFriend->id])
+            ->assertUnprocessable();
+        $this->actingAs($outsider)
+            ->postJson("/api/v1/shared-accounts/{$shared->id}/members", ['user_id' => $outsidersFriend->id])
+            ->assertForbidden();
+
+        Notification::assertNothingSent();
     }
 
     public function test_friend_of_creator_only_is_rejected(): void

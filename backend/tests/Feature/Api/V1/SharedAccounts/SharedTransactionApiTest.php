@@ -22,6 +22,7 @@ use App\Http\Requests\Api\V1\SharedAccounts\SharedTransactionRules;
 use App\Http\Requests\Api\V1\SharedAccounts\SplitInput;
 use App\Http\Requests\Api\V1\SharedAccounts\UpdateSharedTransactionRequest;
 use App\Http\Resources\Api\V1\SharedAccounts\SharedTransactionResource;
+use App\Models\Account;
 use App\Models\Category;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
@@ -534,6 +535,7 @@ final class SharedTransactionApiTest extends TestCase
         $shared = SharedAccount::factory()->createOne();
 
         foreach ([$me, $anna, $ben] as $member) {
+            Account::factory()->main()->for($member)->createOne();
             $shared->members()->attach($member->id, ['joined_at' => now()]);
         }
 

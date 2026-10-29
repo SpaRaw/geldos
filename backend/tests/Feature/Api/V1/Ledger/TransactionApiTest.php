@@ -65,6 +65,7 @@ final class TransactionApiTest extends TestCase
             'id' => $transaction->id,
             'account_id' => $account->id,
             'counter_account_id' => null,
+            'shared_account_id' => null,
             'type' => 'expense',
             'amount_cents' => 1_250,
             'booked_on' => '2026-03-05',

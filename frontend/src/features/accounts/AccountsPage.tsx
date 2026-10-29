@@ -5,12 +5,14 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AccountList } from "@/features/accounts/AccountList";
 import type { Account } from "@/features/accounts/api";
 import { ArchiveAccountDialog } from "@/features/accounts/ArchiveAccountDialog";
 import { CreateAccountDialog } from "@/features/accounts/CreateAccountDialog";
 import { useAccounts, useUnarchiveAccount } from "@/features/accounts/queries";
 import { RenameAccountDialog } from "@/features/accounts/RenameAccountDialog";
+import { SavingsTab } from "@/features/savings/SavingsTab";
 import { toSupportedLanguage } from "@/i18n";
 import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 import { formatCents } from "@/lib/money";
@@ -80,53 +82,71 @@ export function AccountsPage(): JSX.Element {
   };
 
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <Button
-          className="min-h-11"
-          onClick={() => {
-            setCreating(true);
-          }}
-        >
-          <PlusIcon aria-hidden />
-          {t("accounts.create.open")}
-        </Button>
-      </div>
+    <Tabs defaultValue="accounts">
+      <TabsList className="h-11 w-full" variant="line">
+        <TabsTrigger value="accounts" className="h-11">
+          {t("accounts.tabs.accounts")}
+        </TabsTrigger>
+        <TabsTrigger value="savings" className="h-11">
+          {t("accounts.tabs.savings")}
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="accounts">
+        <section className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <Button
+              className="min-h-11"
+              onClick={() => {
+                setCreating(true);
+              }}
+            >
+              <PlusIcon aria-hidden />
+              {t("accounts.create.open")}
+            </Button>
+          </div>
 
-      <AccountsTotal accounts={accounts.data} pending={accounts.isPending} />
+          <AccountsTotal
+            accounts={accounts.data}
+            pending={accounts.isPending}
+          />
 
-      <label className="flex min-h-11 items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="size-5"
-          checked={showArchived}
-          onChange={(event) => {
-            setShowArchived(event.target.checked);
-          }}
-        />
-        {t("accounts.showArchived")}
-      </label>
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="size-5"
+              checked={showArchived}
+              onChange={(event) => {
+                setShowArchived(event.target.checked);
+              }}
+            />
+            {t("accounts.showArchived")}
+          </label>
 
-      <AccountList
-        accounts={accounts}
-        onRename={setRenaming}
-        onArchive={setArchiving}
-        onUnarchive={restore}
-      />
+          <AccountList
+            accounts={accounts}
+            onRename={setRenaming}
+            onArchive={setArchiving}
+            onUnarchive={restore}
+          />
 
-      <CreateAccountDialog open={creating} onOpenChange={setCreating} />
-      <RenameAccountDialog
-        account={renaming}
-        onClose={() => {
-          setRenaming(null);
-        }}
-      />
-      <ArchiveAccountDialog
-        account={archiving}
-        onClose={() => {
-          setArchiving(null);
-        }}
-      />
-    </section>
+          <CreateAccountDialog open={creating} onOpenChange={setCreating} />
+          <RenameAccountDialog
+            account={renaming}
+            onClose={() => {
+              setRenaming(null);
+            }}
+          />
+          <ArchiveAccountDialog
+            account={archiving}
+            onClose={() => {
+              setArchiving(null);
+            }}
+          />
+        </section>
+      </TabsContent>
+      <TabsContent value="savings">
+        <SavingsTab />
+      </TabsContent>
+    </Tabs>
   );
 }

@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $category_id
  * @property int|null $counter_account_id
  * @property int|null $recurring_transaction_id
+ * @property int|null $shared_transaction_id
+ * @property-read SharedTransaction|null $sharedTransaction
  * @property-read Category|null $category
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
@@ -55,6 +57,14 @@ final class Transaction extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * @return BelongsTo<SharedTransaction, $this>
+     */
+    public function sharedTransaction(): BelongsTo
+    {
+        return $this->belongsTo(SharedTransaction::class);
     }
 
     /**

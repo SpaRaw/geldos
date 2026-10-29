@@ -85,7 +85,7 @@ export const routes: RouteObject[] = [
           },
           {
             path: "f/:token",
-            handle: { titleKey: "nav.friends", back: "/friends" },
+            handle: { titleKey: "friendship.landing.title", back: "/friends" },
             element: <FriendLinkLandingPage />,
           },
           {
