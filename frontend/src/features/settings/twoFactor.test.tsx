@@ -1,6 +1,8 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { delay, http, HttpResponse } from "msw";
 
+import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
 import {
   csrfOk,
@@ -38,6 +40,53 @@ async function enterPassword(password: string, action: string): Promise<void> {
 }
 
 describe("two-factor settings", () => {
+  it("shows its own loading state while the settings load", async () => {
+    mockSession();
+    csrfOk();
+    server.use(
+      http.get("/api/v1/settings", async () => {
+        await delay("infinite");
+      }),
+    );
+    renderRoute("/");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Profil öffnen" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Profil" });
+
+    expect(
+      within(dialog).getAllByRole("status", { name: "Lädt" }).length,
+    ).toBeGreaterThanOrEqual(2);
+  });
+
+  it("shows its own error with a retry when the settings fail to load", async () => {
+    mockSession();
+    csrfOk();
+    server.use(
+      http.get(
+        "/api/v1/settings",
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    );
+    renderRoute("/");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Profil öffnen" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Profil" });
+
+    await waitFor(() => {
+      expect(within(dialog).getAllByRole("alert")).toHaveLength(2);
+    });
+  });
+
+  it("announces the status text politely", async () => {
+    await openSection();
+
+    expect(
+      await screen.findByText("Die Zwei-Faktor-Anmeldung ist aus."),
+    ).toHaveAttribute("aria-live", "polite");
+  });
+
   it("is off by default and offers both methods", async () => {
     await openSection();
 

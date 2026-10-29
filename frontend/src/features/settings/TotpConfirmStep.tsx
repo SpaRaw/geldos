@@ -23,7 +23,6 @@ interface TotpConfirmStepProps {
   readonly onCancel: () => void;
 }
 
-/** Shows the QR code and the secret text, then confirms the first code from the app. */
 /** QR code (drawn from the setup URL) plus the secret as text for manual entry. */
 function TotpQr({ setup }: { readonly setup: TotpSetup }): JSX.Element {
   const { t } = useTranslation();
@@ -53,19 +52,22 @@ function TotpQr({ setup }: { readonly setup: TotpSetup }): JSX.Element {
           alt={t("settings.twoFactor.qrAlt")}
           width={192}
           height={192}
-          className="self-center rounded-md bg-white"
+          className="self-center rounded-lg bg-ink-200"
         />
       )}
       <div>
         <p className="text-muted-foreground">
           {t("settings.twoFactor.secretLabel")}
         </p>
-        <code className="font-mono break-all select-all">{setup.secret}</code>
+        <code className="font-sans tracking-wider break-all tabular-nums select-all">
+          {setup.secret}
+        </code>
       </div>
     </>
   );
 }
 
+/** Shows the QR code and the secret text, then confirms the first code from the app. */
 export function TotpConfirmStep({
   setup,
   onDone,
@@ -106,7 +108,8 @@ export function TotpConfirmStep({
           <div className="flex gap-2">
             <Button
               type="submit"
-              className="min-h-11"
+              variant="outline"
+              className="min-h-11 border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20"
               disabled={form.formState.isSubmitting}
               aria-busy={form.formState.isSubmitting}
             >

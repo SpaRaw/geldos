@@ -213,8 +213,6 @@
       "secretLabel": "Oder gib diesen Schlüssel manuell ein",
       "confirmCode": "Code aus der App",
       "confirm": "Einschalten",
-      "enabled": "Die Zwei-Faktor-Anmeldung ist an.",
-      "disabled": "Die Zwei-Faktor-Anmeldung ist aus.",
       "passwordRequired": "Gib dein Passwort ein."
     }
   },

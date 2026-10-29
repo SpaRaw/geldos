@@ -213,8 +213,6 @@
       "secretLabel": "Or enter this key manually",
       "confirmCode": "Code from the app",
       "confirm": "Turn on",
-      "enabled": "Two-factor login is on.",
-      "disabled": "Two-factor login is off.",
       "passwordRequired": "Enter your password."
     }
   },

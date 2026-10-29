@@ -57,7 +57,8 @@ export function PasswordStep({
         <div className="flex gap-2">
           <Button
             type="submit"
-            className="min-h-11"
+            variant="outline"
+            className="min-h-11 border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20"
             disabled={form.formState.isSubmitting}
             aria-busy={form.formState.isSubmitting}
           >

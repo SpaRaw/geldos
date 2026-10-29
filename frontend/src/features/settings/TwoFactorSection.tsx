@@ -19,14 +19,19 @@ type Step =
   | { readonly kind: "confirm"; readonly setup: TotpSetup };
 
 /** Settings block: shows the 2FA state and runs the enable (TOTP or email) and disable flows. */
-export function TwoFactorSection(): JSX.Element | null {
+export function TwoFactorSection(): JSX.Element {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const settings = useSettings();
   const [step, setStep] = useState<Step>({ kind: "idle" });
 
   if (settings.data === undefined) {
-    return null;
+    return (
+      <SectionPlaceholder
+        isError={settings.isError}
+        onRetry={settings.refetch}
+      />
+    );
   }
 
   const current = settings.data.two_factor;
@@ -105,7 +110,7 @@ function Idle({ current, onStart }: IdleProps): JSX.Element {
   if (current === null) {
     return (
       <>
-        <p>{t("settings.twoFactor.statusOff")}</p>
+        <p aria-live="polite">{t("settings.twoFactor.statusOff")}</p>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button
             variant="outline"
@@ -132,7 +137,7 @@ function Idle({ current, onStart }: IdleProps): JSX.Element {
 
   return (
     <>
-      <p>
+      <p aria-live="polite">
         {t("settings.twoFactor.statusOn", {
           method: t(`settings.twoFactor.${current}`),
         })}
@@ -147,5 +152,46 @@ function Idle({ current, onStart }: IdleProps): JSX.Element {
         {t("settings.twoFactor.disable")}
       </Button>
     </>
+  );
+}
+
+interface SectionPlaceholderProps {
+  readonly isError: boolean;
+  readonly onRetry: () => unknown;
+}
+
+/** Skeleton while the settings load, an alert with a retry when they fail. */
+function SectionPlaceholder({
+  isError,
+  onRetry,
+}: SectionPlaceholderProps): JSX.Element {
+  const { t } = useTranslation();
+
+  if (isError) {
+    return (
+      <div className="flex flex-col items-start gap-2 text-sm">
+        <p role="alert">{t("settings.loadFailed")}</p>
+        <Button
+          className="min-h-11"
+          onClick={() => {
+            void onRetry();
+          }}
+        >
+          {t("common.retry")}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      role="status"
+      aria-label={t("common.loading")}
+      className="flex animate-pulse flex-col gap-2 motion-reduce:animate-none"
+    >
+      <div className="h-3.5 w-1/3 rounded bg-muted/40" />
+      <div className="h-5 w-2/3 rounded bg-muted/40" />
+      <div className="min-h-11 w-40 rounded-lg bg-muted/40" />
+    </div>
   );
 }

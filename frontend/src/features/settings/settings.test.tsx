@@ -172,13 +172,19 @@ describe("profile sheet settings", () => {
     await openProfile();
 
     expect(
-      await screen.findByText("Einstellungen konnten nicht geladen werden."),
-    ).toBeInTheDocument();
+      (
+        await screen.findAllByText(
+          "Einstellungen konnten nicht geladen werden.",
+        )
+      ).length,
+    ).toBeGreaterThan(0);
 
     mockSettings();
-    await userEvent.click(
-      screen.getByRole("button", { name: "Erneut versuchen" }),
-    );
+    for (const retry of screen.getAllByRole("button", {
+      name: "Erneut versuchen",
+    })) {
+      await userEvent.click(retry);
+    }
 
     expect(await screen.findByLabelText("PayPal.me-Name")).toBeInTheDocument();
   });

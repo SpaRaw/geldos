@@ -1,6 +1,6 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 
 import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
@@ -75,6 +75,28 @@ describe("two-factor login challenge", () => {
     });
 
     expect(await screen.findByText("Neuer Code gesendet.")).toBeInTheDocument();
+  });
+
+  it("shows a spinner on the submit button while verifying", async () => {
+    csrfOk();
+    mockSession(null);
+    server.use(
+      http.post("/api/v1/auth/two-factor-challenge", async () => {
+        await delay("infinite");
+      }),
+    );
+    await loginUntilChallenge("totp");
+
+    await userEvent.type(
+      await screen.findByLabelText("Bestätigungscode"),
+      "123456",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Bestätigen" }));
+
+    const submit = screen.getByRole("button", { name: "Bestätigen" });
+
+    expect(submit).toHaveAttribute("aria-busy", "true");
+    expect(within(submit).getByTestId("button-spinner")).toBeInTheDocument();
   });
 
   it("shows a wrong code on the field and keeps the input", async () => {
