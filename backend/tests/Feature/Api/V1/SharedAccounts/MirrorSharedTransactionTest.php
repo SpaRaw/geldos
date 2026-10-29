@@ -8,6 +8,7 @@ use App\Actions\SharedAccounts\CreateSharedTransactionAction;
 use App\Actions\SharedAccounts\DeleteSharedTransactionAction;
 use App\Actions\SharedAccounts\MirrorSharedTransactionAction;
 use App\Actions\SharedAccounts\UpdateSharedTransactionAction;
+use App\Domain\Shared\Exceptions\MoneyOverflow;
 use App\Http\Resources\Api\V1\Ledger\TransactionResource;
 use App\Models\Account;
 use App\Models\Category;
@@ -16,7 +17,6 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Policies\TransactionPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
 
@@ -37,7 +37,7 @@ final class MirrorSharedTransactionTest extends TestCase
         $target = Account::factory()->for($me)->createOne();
         $shared->members()->updateExistingPivot($me->id, ['target_account_id' => $target->id]);
 
-        $id = $this->createShared($me, $shared, $me, 1_001)->json('data.id');
+        $id = $this->createShared($me, $shared, $me, 1_001);
 
         $this->assertDatabaseHas('transactions', [
             'shared_transaction_id' => $id,
@@ -56,7 +56,7 @@ final class MirrorSharedTransactionTest extends TestCase
     {
         [$me, , $shared] = $this->pair();
 
-        $id = $this->createShared($me, $shared, $me, 500)->json('data.id');
+        $id = $this->createShared($me, $shared, $me, 500);
 
         $this->assertDatabaseHas('transactions', [
             'shared_transaction_id' => $id,
@@ -64,6 +64,9 @@ final class MirrorSharedTransactionTest extends TestCase
         ]);
     }
 
+    /**
+     * @throws MoneyOverflow
+     */
     public function test_other_members_balances_stay_unchanged_when_someone_else_pays(): void
     {
         [$me, $anna, $shared] = $this->pair();
@@ -80,7 +83,7 @@ final class MirrorSharedTransactionTest extends TestCase
     public function test_update_changes_the_mirror(): void
     {
         [$me, , $shared] = $this->pair();
-        $id = $this->createShared($me, $shared, $me, 1_000)->json('data.id');
+        $id = $this->createShared($me, $shared, $me, 1_000);
 
         $this->actingAs($me)
             ->patchJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$id}", [
@@ -100,7 +103,7 @@ final class MirrorSharedTransactionTest extends TestCase
     public function test_update_with_split_changes_the_mirrored_amount(): void
     {
         [$me, $anna, $shared] = $this->pair();
-        $id = $this->createShared($me, $shared, $me, 1_000)->json('data.id');
+        $id = $this->createShared($me, $shared, $me, 1_000);
 
         $this->actingAs($me)
             ->patchJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$id}", [
@@ -116,7 +119,7 @@ final class MirrorSharedTransactionTest extends TestCase
     public function test_payer_change_moves_the_mirror(): void
     {
         [$me, $anna, $shared] = $this->pair();
-        $id = $this->createShared($me, $shared, $me, 1_000)->json('data.id');
+        $id = $this->createShared($me, $shared, $me, 1_000);
 
         $this->actingAs($me)
             ->patchJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$id}", ['paid_by' => $anna->id])
@@ -130,7 +133,7 @@ final class MirrorSharedTransactionTest extends TestCase
     public function test_delete_removes_the_mirror(): void
     {
         [$me, , $shared] = $this->pair();
-        $id = $this->createShared($me, $shared, $me, 1_000)->json('data.id');
+        $id = $this->createShared($me, $shared, $me, 1_000);
 
         $this->actingAs($me)->deleteJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$id}")->assertNoContent();
 
@@ -140,7 +143,7 @@ final class MirrorSharedTransactionTest extends TestCase
     public function test_the_mirror_is_read_only_in_the_private_account(): void
     {
         [$me, , $shared] = $this->pair();
-        $id = $this->createShared($me, $shared, $me, 1_000)->json('data.id');
+        $id = $this->createShared($me, $shared, $me, 1_000);
         $mirror = Transaction::query()->where('shared_transaction_id', $id)->firstOrFail();
 
         $this->actingAs($me)->patchJson("/api/v1/transactions/{$mirror->id}", ['description' => 'x'])->assertForbidden();
@@ -189,11 +192,11 @@ final class MirrorSharedTransactionTest extends TestCase
         return [$me, $anna, $shared];
     }
 
-    private function createShared(User $actor, SharedAccount $shared, User $payer, int $cents): TestResponse
+    private function createShared(User $actor, SharedAccount $shared, User $payer, int $cents): int
     {
         $other = $shared->members()->where('users.id', '!=', $actor->id)->firstOrFail();
 
-        return $this->actingAs($actor)->postJson("/api/v1/shared-accounts/{$shared->id}/transactions", [
+        $response = $this->actingAs($actor)->postJson("/api/v1/shared-accounts/{$shared->id}/transactions", [
             'type' => 'expense',
             'amount_cents' => $cents,
             'booked_on' => '2026-05-04',
@@ -202,5 +205,10 @@ final class MirrorSharedTransactionTest extends TestCase
             'paid_by' => $payer->id,
             'split' => ['mode' => 'equal', 'participants' => [['user_id' => $actor->id], ['user_id' => $other->id]]],
         ])->assertCreated();
+
+        $id = $response->json('data.id');
+        self::assertIsInt($id);
+
+        return $id;
     }
 }
