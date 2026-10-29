@@ -68,7 +68,7 @@ function NotificationItem({ item, onOpen }: ItemProps): JSX.Element {
           onOpen(item);
         }}
         className={cn(
-          "flex min-h-14 w-full items-center gap-3 py-2.5 text-left text-sm rule-fade focus-visible:outline-2 focus-visible:outline-primary",
+          "flex min-h-14 w-full items-center gap-3 py-2.5 text-left text-sm rule-fade hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-primary",
           read ? "text-muted-foreground" : "font-medium",
         )}
       >
