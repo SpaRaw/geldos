@@ -2,7 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 
 import {
   newCredentials,
-  openProfile,
   password,
   signUp,
   submitRegistration,
@@ -20,12 +19,7 @@ test.describe("auth journey", () => {
   }) => {
     const credentials = await signUp(page);
 
-    await (
-      await openProfile(page)
-    )
-      .getByRole("button", { name: "Abmelden" })
-      .click();
-    await expect(page).toHaveURL(/\/login$/u);
+    await logOut(page);
 
     await page.goto("/accounts");
     await expect(page).toHaveURL(/\/login\?next=%2Faccounts$/u);
@@ -54,11 +48,7 @@ test.describe("auth journey", () => {
 
   test("shows the server error for a duplicate username", async ({ page }) => {
     const credentials = await signUp(page);
-    await (
-      await openProfile(page)
-    )
-      .getByRole("button", { name: "Abmelden" })
-      .click();
+    await logOut(page);
 
     await page.goto("/register");
     await submitRegistration(page, {
@@ -72,11 +62,7 @@ test.describe("auth journey", () => {
 
   test("ignores an open redirect target after login", async ({ page }) => {
     const credentials = await signUp(page);
-    await (
-      await openProfile(page)
-    )
-      .getByRole("button", { name: "Abmelden" })
-      .click();
+    await logOut(page);
 
     await page.goto("/login?next=%2F%2Fevil.com");
     await logIn(page, credentials.email);
