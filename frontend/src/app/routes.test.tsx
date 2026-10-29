@@ -4,6 +4,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import { navItems } from "@/app/nav";
 import { i18n } from "@/i18n";
 import { server } from "@/test/msw-server";
+import { landing, mockLists, mockPreview } from "@/test/friendship";
 import { renderRoute } from "@/test/render";
 import { mockSession, mockSettings } from "@/test/session";
 
@@ -49,6 +50,34 @@ describe("app routes", () => {
       ).toBeInTheDocument();
     },
   );
+
+  it("renders the friends page with a single shell heading", async () => {
+    mockSession();
+    mockSettings();
+    mockLists();
+    renderRoute("/friends");
+
+    expect(await screen.findByText("Deine Freunde")).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(
+      within(screen.getByRole("banner")).getByRole("heading", { level: 1 }),
+    ).toHaveTextContent("Freunde");
+  });
+
+  it("renders the friend link landing with a single shell heading", async () => {
+    mockSession();
+    mockSettings();
+    mockPreview();
+    renderRoute(landing);
+
+    expect(
+      await screen.findByText("Freundschaftsanfrage an bob senden?"),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(
+      within(screen.getByRole("banner")).getByRole("heading", { level: 1 }),
+    ).toHaveTextContent("Freundschaftsanfrage");
+  });
 
   it("has no settings page: the route falls through to not-found", async () => {
     renderRoute("/settings");
