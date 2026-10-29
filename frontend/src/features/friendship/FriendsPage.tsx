@@ -256,9 +256,6 @@ export function FriendsPage(): JSX.Element {
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <h1 className="font-heading text-2xl font-medium tracking-tight">
-        {t("friendship.title")}
-      </h1>
       <Requests />
       <Section title={t("friendship.list.title")}>
         <FriendList onRemove={setRemoving} />

@@ -35,7 +35,7 @@ test.describe("friend link landing", () => {
     await page.goto(new URL(url).pathname);
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "Freundschaftsanfrage" }),
+      page.getByRole("heading", { level: 1, name: "Freunde" }),
     ).toBeVisible();
     await expect(
       page.getByText(`Freundschaftsanfrage an ${owner.username} senden?`),
