@@ -17,7 +17,7 @@ final readonly class InviteSharedAccountMemberController
 
     public function __invoke(InviteSharedAccountMemberRequest $request, SharedAccount $sharedAccount): JsonResponse
     {
-        $updated = $this->inviteMember->handle($sharedAccount, $request->userId());
+        $updated = $this->inviteMember->handle($sharedAccount, $request->inviter(), $request->invitee());
 
         return new SharedAccountResource($updated)->response()->setStatusCode(Response::HTTP_CREATED);
     }

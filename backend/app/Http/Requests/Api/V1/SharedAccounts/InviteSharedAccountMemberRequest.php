@@ -9,6 +9,7 @@ use App\Http\Rules\FriendOfUser;
 use App\Http\Rules\NotMemberOf;
 use App\Models\SharedAccount;
 use App\Models\User;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class InviteSharedAccountMemberRequest extends FormRequest
@@ -35,8 +36,13 @@ final class InviteSharedAccountMemberRequest extends FormRequest
         ];
     }
 
-    public function userId(): int
+    public function inviter(): User
     {
-        return $this->integer('user_id');
+        return $this->user() instanceof User ? $this->user() : throw new AuthenticationException();
+    }
+
+    public function invitee(): User
+    {
+        return User::query()->findOrFail($this->integer('user_id'));
     }
 }
