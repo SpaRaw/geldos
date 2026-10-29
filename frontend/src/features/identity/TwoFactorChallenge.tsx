@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle } from "lucide-react";
-import type { JSX } from "react";
+import { useState, type JSX } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -54,9 +54,16 @@ export function TwoFactorChallenge({
     await onVerified();
   });
 
+  const [resending, setResending] = useState(false);
   const onResend = resend.submit(async () => {
-    await resendTwoFactorCode();
-    toast.success(t("identity.twoFactor.resent"));
+    setResending(true);
+
+    try {
+      await resendTwoFactorCode();
+      toast.success(t("identity.twoFactor.resent"));
+    } finally {
+      setResending(false);
+    }
   });
 
   const wait = verify.wait ?? resend.wait;
@@ -90,6 +97,7 @@ export function TwoFactorChallenge({
           <ChallengeFooter
             method={method}
             submitting={form.formState.isSubmitting}
+            resending={resending}
             onResend={() => void onResend({ code: "" })}
             onBack={onBack}
           />
@@ -102,6 +110,7 @@ export function TwoFactorChallenge({
 interface ChallengeFooterProps {
   readonly method: TwoFactorMethod;
   readonly submitting: boolean;
+  readonly resending: boolean;
   readonly onResend: () => void;
   readonly onBack: () => void;
 }
@@ -109,6 +118,7 @@ interface ChallengeFooterProps {
 function ChallengeFooter({
   method,
   submitting,
+  resending,
   onResend,
   onBack,
 }: ChallengeFooterProps): JSX.Element {
@@ -137,8 +147,17 @@ function ChallengeFooter({
           type="button"
           variant="outline"
           className="min-h-11"
+          disabled={resending}
+          aria-busy={resending}
           onClick={onResend}
         >
+          {resending ? (
+            <LoaderCircle
+              aria-hidden="true"
+              className="animate-spin motion-reduce:animate-none"
+              data-testid="button-spinner"
+            />
+          ) : null}
           {t("identity.twoFactor.resend")}
         </Button>
       ) : null}

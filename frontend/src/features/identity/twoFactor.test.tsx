@@ -77,6 +77,35 @@ describe("two-factor login challenge", () => {
     expect(await screen.findByText("Neuer Code gesendet.")).toBeInTheDocument();
   });
 
+  it("disables the resend while it is in flight", async () => {
+    csrfOk();
+    mockSession(null);
+    let resent = 0;
+    server.use(
+      http.post("/api/v1/auth/two-factor-challenge/resend", async () => {
+        resent += 1;
+        await delay("infinite");
+      }),
+    );
+    await loginUntilChallenge("email");
+
+    const resend = await screen.findByRole("button", {
+      name: "Code erneut senden",
+    });
+    await userEvent.click(resend);
+
+    await waitFor(() => {
+      expect(resend).toBeDisabled();
+    });
+
+    expect(resend).toHaveAttribute("aria-busy", "true");
+    expect(within(resend).getByTestId("button-spinner")).toBeInTheDocument();
+
+    await userEvent.click(resend);
+
+    expect(resent).toBe(1);
+  });
+
   it("shows a spinner on the submit button while verifying", async () => {
     csrfOk();
     mockSession(null);

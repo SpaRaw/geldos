@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 
+import { drawQr } from "@/lib/qr";
 import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
 import {
@@ -14,6 +15,8 @@ import {
   TWO_FACTOR_SECRET,
   type MockSettings,
 } from "@/test/session";
+
+vi.mock(import("@/lib/qr"));
 
 async function openSection(initial?: Partial<MockSettings>): Promise<void> {
   mockSession();
@@ -40,6 +43,10 @@ async function enterPassword(password: string, action: string): Promise<void> {
 }
 
 describe("two-factor settings", () => {
+  beforeEach(() => {
+    vi.mocked(drawQr).mockResolvedValue("data:image/png;base64,AAAA");
+  });
+
   it("shows its own loading state while the settings load", async () => {
     mockSession();
     csrfOk();
@@ -128,6 +135,37 @@ describe("two-factor settings", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(TWO_FACTOR_SECRET)).not.toBeInTheDocument();
+  });
+
+  it("reserves the QR box while the code is drawn", async () => {
+    vi.mocked(drawQr).mockReturnValue(new Promise<string>(() => undefined));
+    await openSection();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Authenticator-App nutzen" }),
+    );
+    await enterPassword(TWO_FACTOR_PASSWORD, "Weiter");
+
+    expect(await screen.findByRole("status", { name: "Lädt" })).toHaveClass(
+      "size-48",
+    );
+  });
+
+  it("tells the user when the QR code cannot be drawn and keeps the secret", async () => {
+    vi.mocked(drawQr).mockRejectedValue(new Error("fail"));
+    await openSection();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Authenticator-App nutzen" }),
+    );
+    await enterPassword(TWO_FACTOR_PASSWORD, "Weiter");
+
+    expect(
+      await screen.findByText(
+        "Der QR-Code konnte nicht angezeigt werden. Gib den Schlüssel manuell ein.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText(TWO_FACTOR_SECRET)).toBeInTheDocument();
   });
 
   it("shows a wrong password on the field", async () => {

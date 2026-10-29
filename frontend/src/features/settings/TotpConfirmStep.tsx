@@ -1,5 +1,4 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import QRCode from "qrcode";
 import { useEffect, useState, type JSX } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -12,6 +11,7 @@ import {
   confirmCodeSchema,
   type ConfirmCodeValues,
 } from "@/features/settings/schemas";
+import { drawQr } from "@/lib/qr";
 import { handleSubmitError } from "@/lib/forms/handleSubmitError";
 
 const fields = ["code"] as const;
@@ -23,20 +23,58 @@ interface TotpConfirmStepProps {
   readonly onCancel: () => void;
 }
 
+type QrState =
+  | { readonly kind: "loading" }
+  | { readonly kind: "failed" }
+  | { readonly kind: "ready"; readonly url: string };
+
+/** Fixed-size QR slot: placeholder while drawing, the image when ready, an alert on failure. */
+function QrImage({ qr }: { readonly qr: QrState }): JSX.Element {
+  const { t } = useTranslation();
+
+  if (qr.kind === "ready") {
+    return (
+      <img
+        src={qr.url}
+        alt={t("settings.twoFactor.qrAlt")}
+        width={192}
+        height={192}
+        className="size-48 self-center rounded-lg bg-ink-200"
+      />
+    );
+  }
+
+  if (qr.kind === "failed") {
+    return <p role="alert">{t("settings.twoFactor.qrFailed")}</p>;
+  }
+
+  return (
+    <div
+      role="status"
+      aria-label={t("common.loading")}
+      className="size-48 animate-pulse self-center rounded-lg bg-muted/40 motion-reduce:animate-none"
+    />
+  );
+}
+
 /** QR code (drawn from the setup URL) plus the secret as text for manual entry. */
 function TotpQr({ setup }: { readonly setup: TotpSetup }): JSX.Element {
   const { t } = useTranslation();
-  const [qr, setQr] = useState<string | null>(null);
+  const [qr, setQr] = useState<QrState>({ kind: "loading" });
 
   useEffect(() => {
     let active = true;
-    void QRCode.toDataURL(setup.otpauth_url, { margin: 1, width: 192 }).then(
-      (url) => {
+    drawQr(setup.otpauth_url)
+      .then((url) => {
         if (active) {
-          setQr(url);
+          setQr({ kind: "ready", url });
         }
-      },
-    );
+      })
+      .catch(() => {
+        if (active) {
+          setQr({ kind: "failed" });
+        }
+      });
 
     return () => {
       active = false;
@@ -46,15 +84,7 @@ function TotpQr({ setup }: { readonly setup: TotpSetup }): JSX.Element {
   return (
     <>
       <p>{t("settings.twoFactor.scan")}</p>
-      {qr === null ? null : (
-        <img
-          src={qr}
-          alt={t("settings.twoFactor.qrAlt")}
-          width={192}
-          height={192}
-          className="self-center rounded-lg bg-ink-200"
-        />
-      )}
+      <QrImage qr={qr} />
       <div>
         <p className="text-muted-foreground">
           {t("settings.twoFactor.secretLabel")}

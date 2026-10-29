@@ -210,6 +210,7 @@
       "cancel": "Abbrechen",
       "scan": "Scanne diesen QR-Code mit deiner Authenticator-App.",
       "qrAlt": "QR-Code für deine Authenticator-App",
+      "qrFailed": "Der QR-Code konnte nicht angezeigt werden. Gib den Schlüssel manuell ein.",
       "secretLabel": "Oder gib diesen Schlüssel manuell ein",
       "confirmCode": "Code aus der App",
       "confirm": "Einschalten",

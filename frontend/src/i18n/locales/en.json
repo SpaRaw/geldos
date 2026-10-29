@@ -210,6 +210,7 @@
       "cancel": "Cancel",
       "scan": "Scan this QR code with your authenticator app.",
       "qrAlt": "QR code for your authenticator app",
+      "qrFailed": "Could not show the QR code. Enter the key manually.",
       "secretLabel": "Or enter this key manually",
       "confirmCode": "Code from the app",
       "confirm": "Turn on",

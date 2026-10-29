@@ -189,8 +189,8 @@ function SectionPlaceholder({
       aria-label={t("common.loading")}
       className="flex animate-pulse flex-col gap-2 motion-reduce:animate-none"
     >
-      <div className="h-3.5 w-1/3 rounded bg-muted/40" />
-      <div className="h-5 w-2/3 rounded bg-muted/40" />
+      <div className="h-3.5 w-1/3 rounded-md bg-muted/40" />
+      <div className="h-5 w-2/3 rounded-md bg-muted/40" />
       <div className="min-h-11 w-40 rounded-lg bg-muted/40" />
     </div>
   );
