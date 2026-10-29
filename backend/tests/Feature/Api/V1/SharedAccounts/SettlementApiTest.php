@@ -1,0 +1,250 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Api\V1\SharedAccounts;
+
+use App\Actions\SharedAccounts\ListSettlementPaymentsAction;
+use App\Actions\SharedAccounts\TriggerSettlementAction;
+use App\Domain\Ledger\TransactionType;
+use App\Domain\SharedAccounts\SettlementMode;
+use App\Http\Controllers\Api\V1\SharedAccounts\ListSettlementPaymentsController;
+use App\Http\Controllers\Api\V1\SharedAccounts\TriggerSettlementController;
+use App\Http\Resources\Api\V1\SharedAccounts\SettlementPaymentResource;
+use App\Models\Settlement;
+use App\Models\SettlementPayment;
+use App\Models\SharedAccount;
+use App\Models\SharedTransaction;
+use App\Models\SharedTransactionShare;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\TestCase;
+
+#[CoversClass(TriggerSettlementController::class)]
+#[CoversClass(TriggerSettlementAction::class)]
+#[CoversClass(ListSettlementPaymentsController::class)]
+#[CoversClass(ListSettlementPaymentsAction::class)]
+#[CoversClass(SettlementPaymentResource::class)]
+#[CoversClass(Settlement::class)]
+#[CoversClass(SettlementPayment::class)]
+final class SettlementApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guests_are_rejected(): void
+    {
+        $this->postJson('/api/v1/shared-accounts/1/settlements')->assertUnauthorized();
+        $this->getJson('/api/v1/shared-accounts/1/settlement-payments')->assertUnauthorized();
+    }
+
+    public function test_a_member_triggers_a_settlement_with_the_minimizer_payments(): void
+    {
+        [$a, $b, $c, $shared] = $this->trio();
+        $this->book($shared, $a, 9_000, [$a->id => 3_000, $b->id => 3_000, $c->id => 3_000]);
+
+        $this->actingAs($b)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")
+            ->assertCreated()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.from_user_id', $b->id)
+            ->assertJsonPath('data.0.to_user_id', $a->id)
+            ->assertJsonPath('data.0.amount_cents', 3_000)
+            ->assertJsonPath('data.0.paid_at', null)
+            ->assertJsonPath('data.0.confirmed_at', null)
+            ->assertJsonPath('data.1.from_user_id', $c->id)
+            ->assertJsonPath('data.1.to_user_id', $a->id)
+            ->assertJsonPath('data.1.amount_cents', 3_000);
+
+        $settlement = Settlement::query()->sole();
+        self::assertSame($shared->id, $settlement->shared_account_id);
+        self::assertSame($b->id, $settlement->triggered_by);
+        self::assertSame(2, SettlementPayment::query()->where('settlement_id', $settlement->id)->count());
+    }
+
+    public function test_the_trigger_works_in_both_settlement_modes(): void
+    {
+        foreach ([SettlementMode::Manual, SettlementMode::Automatic] as $mode) {
+            [$a, $b, , $shared] = $this->trio();
+            $shared->settlement_mode = $mode;
+            $shared->save();
+            $this->book($shared, $a, 1_000, [$b->id => 1_000]);
+
+            $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
+        }
+    }
+
+    public function test_non_members_get_403_and_unknown_accounts_404(): void
+    {
+        [$a, $b, , $shared] = $this->trio();
+        $this->book($shared, $a, 1_000, [$b->id => 1_000]);
+
+        $outsider = User::factory()->createOne();
+        $this->actingAs($outsider)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertForbidden();
+        $this->actingAs($outsider)->postJson('/api/v1/shared-accounts/999999/settlements')->assertNotFound();
+        self::assertSame(0, Settlement::query()->count());
+    }
+
+    public function test_zero_nets_are_a_localized_422(): void
+    {
+        [$a, , , $shared] = $this->trio();
+
+        $this->actingAs($a)->withHeader('Accept-Language', 'de')
+            ->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.settlement.0', __('shared_accounts.nothing_to_settle', [], 'de'));
+        self::assertSame(0, Settlement::query()->count());
+    }
+
+    public function test_open_payments_block_a_new_settlement(): void
+    {
+        [$a, $b, , $shared] = $this->trio();
+        $this->book($shared, $a, 1_000, [$b->id => 1_000]);
+        $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
+
+        $this->actingAs($b)->withHeader('Accept-Language', 'de')
+            ->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.settlement.0', __('shared_accounts.open_settlement_payments', [], 'de'));
+        self::assertSame(1, Settlement::query()->count());
+    }
+
+    public function test_open_payments_of_another_account_do_not_block(): void
+    {
+        [$a, $b, , $shared] = $this->trio();
+        $this->book($shared, $a, 1_000, [$b->id => 1_000]);
+        [$a2, $b2, , $other] = $this->trio();
+        $this->book($other, $a2, 1_000, [$b2->id => 1_000]);
+        $this->actingAs($a2)->postJson("/api/v1/shared-accounts/{$other->id}/settlements")->assertCreated();
+
+        $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
+    }
+
+    public function test_confirmed_payments_do_not_block(): void
+    {
+        [$a, $b, , $shared] = $this->trio();
+        $this->book($shared, $a, 1_000, [$b->id => 1_000]);
+        $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
+        SettlementPayment::query()->update(['confirmed_at' => now()]);
+
+        $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
+    }
+
+    public function test_members_list_the_open_payments_with_paypal_urls(): void
+    {
+        [$a, $b, $c, $shared] = $this->trio();
+        $a->paypal_me_name = 'anna';
+        $a->save();
+        $this->book($shared, $a, 9_050, [$a->id => 3_000, $b->id => 3_000, $c->id => 3_050]);
+        $this->actingAs($b)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
+
+        $payment = SettlementPayment::query()->where('from_user_id', $c->id)->sole();
+
+        $this->actingAs($c)->getJson("/api/v1/shared-accounts/{$shared->id}/settlement-payments")
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0', [
+                'id' => $payment->id,
+                'from_user_id' => $c->id,
+                'to_user_id' => $a->id,
+                'amount_cents' => 3_050,
+                'paid_at' => null,
+                'confirmed_at' => null,
+                'paypal_me_url' => 'https://paypal.me/anna/30.50EUR',
+            ]);
+    }
+
+    public function test_paypal_url_is_null_without_a_paypal_me_name(): void
+    {
+        [$a, $b, , $shared] = $this->trio();
+        $this->book($shared, $a, 1_000, [$b->id => 1_000]);
+
+        $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")
+            ->assertCreated()
+            ->assertJsonPath('data.0.paypal_me_url', null)
+            ->assertJsonPath('data.0.amount_cents', 1_000);
+    }
+
+    public function test_confirmed_payments_and_other_accounts_are_not_listed(): void
+    {
+        [$a, $b, , $shared] = $this->trio();
+        $this->book($shared, $a, 1_000, [$b->id => 1_000]);
+        $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
+        [$a2, $b2, , $other] = $this->trio();
+        $this->book($other, $a2, 500, [$b2->id => 500]);
+        $this->actingAs($a2)->postJson("/api/v1/shared-accounts/{$other->id}/settlements")->assertCreated();
+
+        $this->actingAs($a)->getJson("/api/v1/shared-accounts/{$shared->id}/settlement-payments")
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.amount_cents', 1_000);
+
+        SettlementPayment::query()
+            ->whereHas('settlement', static fn($query) => $query->where('shared_account_id', $shared->id))
+            ->update(['confirmed_at' => now()]);
+
+        $this->actingAs($a)->getJson("/api/v1/shared-accounts/{$shared->id}/settlement-payments")
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+    }
+
+    public function test_listing_denies_non_members_and_unknown_accounts(): void
+    {
+        [, , , $shared] = $this->trio();
+        $outsider = User::factory()->createOne();
+
+        $this->actingAs($outsider)->getJson("/api/v1/shared-accounts/{$shared->id}/settlement-payments")->assertForbidden();
+        $this->actingAs($outsider)->getJson('/api/v1/shared-accounts/999999/settlement-payments')->assertNotFound();
+    }
+
+    public function test_listing_does_not_query_per_payment(): void
+    {
+        [$a, $b, $c, $shared] = $this->trio();
+        $a->paypal_me_name = 'anna';
+        $a->save();
+        $this->book($shared, $a, 9_000, [$a->id => 3_000, $b->id => 3_000, $c->id => 3_000]);
+        $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
+
+        DB::enableQueryLog();
+        $this->getJson("/api/v1/shared-accounts/{$shared->id}/settlement-payments")->assertOk()->assertJsonCount(2, 'data');
+
+        self::assertLessThanOrEqual(5, count(DB::getQueryLog()));
+    }
+
+    /**
+     * @param array<int, int> $shares user id => share cents
+     */
+    private function book(SharedAccount $shared, User $payer, int $amount, array $shares): void
+    {
+        $transaction = SharedTransaction::factory()->createOne([
+            'shared_account_id' => $shared->id,
+            'created_by' => $payer->id,
+            'paid_by' => $payer->id,
+            'type' => TransactionType::Expense,
+            'amount_cents' => $amount,
+        ]);
+
+        foreach ($shares as $userId => $cents) {
+            $share = new SharedTransactionShare(['user_id' => $userId, 'share_cents' => $cents]);
+            $share->shared_transaction_id = $transaction->id;
+            $share->save();
+        }
+    }
+
+    /**
+     * @return array{User, User, User, SharedAccount}
+     */
+    private function trio(): array
+    {
+        $a = User::factory()->createOne();
+        $b = User::factory()->createOne();
+        $c = User::factory()->createOne();
+        $shared = SharedAccount::factory()->createOne();
+
+        foreach ([$a, $b, $c] as $member) {
+            $shared->members()->attach($member->id, ['joined_at' => now()]);
+        }
+
+        return [$a, $b, $c, $shared];
+    }
+}

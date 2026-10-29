@@ -37,4 +37,12 @@ final readonly class SharedAccountPolicy
     {
         return $sharedAccount->hasMember($user);
     }
+
+    /**
+     * GEM-08: any member triggers a settlement, in both modes.
+     */
+    public function settle(User $user, SharedAccount $sharedAccount): bool
+    {
+        return $sharedAccount->hasMember($user);
+    }
 }
