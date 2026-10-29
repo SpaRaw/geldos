@@ -152,6 +152,43 @@ describe("register page", () => {
     expect(screen.getByText("E-Mail ist vergeben.")).toBeInTheDocument();
   });
 
+  it("marks the username and email fields invalid with the 'already taken' text of the server", async () => {
+    mockSession(null);
+    csrfOk();
+    server.use(
+      http.post("/api/v1/auth/register", () =>
+        HttpResponse.json(
+          {
+            message: "Benutzername ist bereits vergeben.",
+            errors: {
+              username: ["Benutzername ist bereits vergeben."],
+              email: ["E-Mail-Adresse ist bereits vergeben."],
+            },
+          },
+          { status: 422 },
+        ),
+      ),
+    );
+    renderRoute("/register");
+
+    await fillAndSubmit();
+
+    const username = await screen.findByLabelText("Benutzername");
+    const email = screen.getByLabelText("E-Mail-Adresse");
+
+    await waitFor(() => {
+      expect(username).toBeInvalid();
+    });
+
+    expect(username).toHaveAccessibleDescription(
+      "Benutzername ist bereits vergeben.",
+    );
+    expect(email).toBeInvalid();
+    expect(email).toHaveAccessibleDescription(
+      "E-Mail-Adresse ist bereits vergeben.",
+    );
+  });
+
   it("tells the user to wait after a 429", async () => {
     mockSession(null);
     csrfOk();
