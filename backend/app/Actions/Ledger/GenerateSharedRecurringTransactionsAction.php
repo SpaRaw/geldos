@@ -37,7 +37,7 @@ final readonly class GenerateSharedRecurringTransactionsAction
         $rules = RecurringTransaction::query()
             ->whereNotNull('shared_account_id')
             ->whereDate('start_on', '<=', $today->toDateString())
-            ->with('user')
+            ->with(['user', 'sharedAccount'])
             ->lazyById();
 
         foreach ($rules as $rule) {
@@ -52,7 +52,7 @@ final readonly class GenerateSharedRecurringTransactionsAction
         $split = $rule->split();
 
         if ($rule->paid_by === null || ! $this->everyoneIsMember($rule, $rule->paid_by, $split)) {
-            $this->logger->warning('Skipped shared recurring rule: payer or participant is no longer a member.', [
+            $this->logger->warning('Skipped shared recurring rule: creator, payer or participant is no longer a member.', [
                 'recurring_transaction_id' => $rule->id,
             ]);
 
@@ -107,10 +107,11 @@ final readonly class GenerateSharedRecurringTransactionsAction
     private function everyoneIsMember(RecurringTransaction $rule, int $paidBy, Split $split): bool
     {
         $wanted = array_values(array_unique([
+            $rule->user_id,
             $paidBy,
             ...array_map(static fn(SplitParticipant $participant): int => $participant->userId, $split->participants),
         ]));
 
-        return $rule->sharedAccount()->firstOrFail()->members()->whereIn('users.id', $wanted)->count() === count($wanted);
+        return $rule->sharedAccount?->members()->whereIn('users.id', $wanted)->count() === count($wanted);
     }
 }

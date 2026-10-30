@@ -6,6 +6,7 @@ namespace Tests\Feature\Api\V1\Ledger;
 
 use App\Actions\Ledger\CreateSharedRecurringTransactionAction;
 use App\Actions\Ledger\UpdateRecurringTransactionAction;
+use App\Domain\Ledger\TransactionLimits;
 use App\Domain\SharedAccounts\Split;
 use App\Domain\SharedAccounts\SplitMode;
 use App\Domain\SharedAccounts\SplitParticipant;
@@ -20,8 +21,10 @@ use App\Models\Category;
 use App\Models\RecurringTransaction;
 use App\Models\SharedAccount;
 use App\Models\User;
+use App\Policies\RecurringTransactionPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 #[CoversClass(CreateSharedRecurringTransactionController::class)]
@@ -33,6 +36,7 @@ use Tests\TestCase;
 #[CoversClass(RecurringTransactionRules::class)]
 #[CoversClass(RecurringTransactionResource::class)]
 #[CoversClass(RecurringTransaction::class)]
+#[CoversClass(RecurringTransactionPolicy::class)]
 final class SharedRecurringTransactionApiTest extends TestCase
 {
     use RefreshDatabase;
@@ -176,6 +180,65 @@ final class SharedRecurringTransactionApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.description', 'Rent');
         $this->actingAs($me)->deleteJson("/api/v1/recurring-transactions/{$rule->id}")->assertNoContent();
+    }
+
+    public function test_a_creator_who_left_the_account_cannot_show_or_edit_but_can_delete(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $rule = $this->sharedRule($me, $anna, $shared);
+        $shared->members()->detach($me->id);
+
+        $this->actingAs($me)->getJson("/api/v1/recurring-transactions/{$rule->id}")->assertForbidden();
+        $this->actingAs($me)->patchJson("/api/v1/recurring-transactions/{$rule->id}", ['description' => 'x'])->assertForbidden();
+        $this->actingAs($me)->deleteJson("/api/v1/recurring-transactions/{$rule->id}")->assertNoContent();
+    }
+
+    public function test_unknown_shared_account_is_not_found(): void
+    {
+        [$me, $anna] = $this->pair();
+
+        $this->actingAs($me)
+            ->postJson('/api/v1/shared-accounts/999999/recurring-transactions', $this->payload(Category::factory()->createOne(), $me, $anna))
+            ->assertNotFound();
+    }
+
+    /**
+     * @param array<string, mixed> $override
+     */
+    #[DataProvider('invalidSchedulePayloads')]
+    public function test_invalid_schedule_input_is_rejected(array $override, string $field): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+
+        $this->actingAs($me)
+            ->postJson("/api/v1/shared-accounts/{$shared->id}/recurring-transactions", [
+                ...$this->payload(Category::factory()->createOne(), $me, $anna),
+                ...$override,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors($field);
+
+        self::assertSame(0, RecurringTransaction::query()->count());
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>, string}>
+     */
+    public static function invalidSchedulePayloads(): array
+    {
+        return [
+            'transfer type' => [['type' => 'transfer'], 'type'],
+            'missing type' => [['type' => null], 'type'],
+            'zero amount' => [['amount_cents' => 0], 'amount_cents'],
+            'float amount' => [['amount_cents' => 12.5], 'amount_cents'],
+            'amount above max' => [['amount_cents' => TransactionLimits::AMOUNT_MAX_CENTS + 1], 'amount_cents'],
+            'unknown category' => [['category_id' => 999_999], 'category_id'],
+            'missing category' => [['category_id' => null], 'category_id'],
+            'weekly interval' => [['interval' => 'weekly'], 'interval'],
+            'missing start' => [['start_on' => null], 'start_on'],
+            'bad start format' => [['start_on' => '2026-1-1'], 'start_on'],
+            'long description' => [['description' => str_repeat('a', 256)], 'description'],
+        ];
     }
 
     public function test_creator_lists_shared_rules(): void

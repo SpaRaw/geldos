@@ -102,6 +102,19 @@ final class GenerateSharedRecurringTransactionsCommandTest extends TestCase
         self::assertSame(1, SharedTransaction::query()->where('recurring_transaction_id', $healthy->id)->count());
     }
 
+    public function test_it_skips_and_logs_when_the_creator_left(): void
+    {
+        Date::setTestNow('2026-03-10 10:00:00');
+        [$me, $anna, $shared] = $this->pair();
+        $rule = $this->rule($me, $anna, $shared, ['start_on' => '2026-03-10'], [$me, $anna]);
+        $shared->members()->detach($me->id);
+        $this->expectWarnings();
+
+        self::assertSame(0, Artisan::call('ledger:generate-recurring'));
+
+        self::assertSame(0, SharedTransaction::query()->where('recurring_transaction_id', $rule->id)->count());
+    }
+
     public function test_it_skips_and_logs_a_split_that_no_longer_adds_up(): void
     {
         Date::setTestNow('2026-03-10 10:00:00');
