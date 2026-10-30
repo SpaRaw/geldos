@@ -307,6 +307,17 @@
       "inviteHint": "Einladen kannst du nur deine Freunde."
     }
   },
+  "dashboard": {
+    "goals": {
+      "title": "Sparziele",
+      "loading": "Sparziele werden geladen",
+      "loadError": "Sparziele konnten nicht geladen werden.",
+      "empty": "Noch keine Sparziele. Lege ein Konto mit Sparziel an.",
+      "create": "Konto anlegen",
+      "amounts": "{{current}} / {{target}}",
+      "plan": "{{rate}} / Monat · bis {{date}}"
+    }
+  },
   "accounts": {
     "title": "Konten",
     "total": "Gesamt (aktive Konten)",
