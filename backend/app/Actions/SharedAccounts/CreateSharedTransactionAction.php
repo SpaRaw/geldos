@@ -67,7 +67,7 @@ final readonly class CreateSharedTransactionAction
      */
     public function handleRecurring(RecurringTransaction $rule, int $paidBy, Split $split, CarbonImmutable $bookedOn): SharedTransaction
     {
-        $sharedAccount = $rule->sharedAccount()->firstOrFail();
+        $sharedAccount = $rule->sharedAccount ?? $rule->sharedAccount()->firstOrFail();
         $draft = $sharedAccount->transactions()->make([
             'type' => $rule->type,
             'amount_cents' => $rule->amount_cents,
@@ -79,7 +79,7 @@ final readonly class CreateSharedTransactionAction
         ]);
         $draft->recurring_transaction_id = $rule->id;
 
-        return $this->persist($draft, $rule->user()->firstOrFail(), $sharedAccount, $split);
+        return $this->persist($draft, $rule->user ?? $rule->user()->firstOrFail(), $sharedAccount, $split);
     }
 
     /**
@@ -88,8 +88,9 @@ final readonly class CreateSharedTransactionAction
      */
     private function persist(SharedTransaction $draft, User $creator, SharedAccount $sharedAccount, Split $split): SharedTransaction
     {
-        $created = $this->database->transaction(function () use ($draft, $creator, $split): SharedTransaction {
+        $created = $this->database->transaction(function () use ($draft, $creator, $sharedAccount, $split): SharedTransaction {
             $draft->creator()->associate($creator);
+            $draft->setRelation('sharedAccount', $sharedAccount);
             $draft->save();
 
             $this->replaceShares->handle($draft, $split);

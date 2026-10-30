@@ -20,7 +20,9 @@ final readonly class MirrorSharedTransactionAction
     public function handle(SharedTransaction $sharedTransaction): Transaction
     {
         $payer = $sharedTransaction->payer()->firstOrFail();
-        $account = $this->targetAccount->handle($payer, $sharedTransaction->sharedAccount()->firstOrFail());
+        $sharedAccount = ($sharedTransaction->relationLoaded('sharedAccount') ? $sharedTransaction->sharedAccount : null)
+            ?? $sharedTransaction->sharedAccount()->firstOrFail();
+        $account = $this->targetAccount->handle($payer, $sharedAccount);
 
         $mirror = Transaction::query()->where('shared_transaction_id', $sharedTransaction->id)->first() ?? new Transaction();
         $mirror->shared_transaction_id = $sharedTransaction->id;

@@ -20,6 +20,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -77,7 +78,21 @@ final class GenerateSharedRecurringTransactionsCommandTest extends TestCase
         Notification::assertNotSentTo($me, SharedTransactionAdded::class);
     }
 
-    public function test_it_skips_and_logs_when_the_payer_account_was_deleted(): void
+    public function test_it_loads_the_shared_account_once_however_many_occurrences_are_booked(): void
+    {
+        Date::setTestNow('2026-06-01 10:00:00');
+        [$me, $anna, $shared] = $this->pair();
+        $this->rule($me, $anna, $shared, ['start_on' => '2026-01-15'], [$me, $anna]);
+        DB::enableQueryLog();
+
+        Artisan::call('ledger:generate-recurring');
+
+        $selects = array_column(DB::getQueryLog(), 'query');
+        self::assertSame(5, SharedTransaction::query()->count());
+        self::assertCount(1, array_filter($selects, static fn(string $sql): bool => str_starts_with($sql, 'select') && preg_match('/from [`"]shared_accounts[`"]/', $sql) === 1));
+    }
+
+    public function test_it_skips_and_logs_when_the_payer_user_was_deleted(): void
     {
         Date::setTestNow('2026-03-10 10:00:00');
         [$me, $anna, $shared] = $this->pair();

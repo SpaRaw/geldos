@@ -24,6 +24,7 @@ use App\Models\User;
 use App\Policies\RecurringTransactionPolicy;
 use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -330,6 +331,27 @@ final class SharedRecurringTransactionApiTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $private->id);
+    }
+
+    public function test_list_query_count_does_not_grow_with_the_number_of_rules(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $this->sharedRule($me, $anna, $shared);
+        $this->actingAs($me)->getJson('/api/v1/recurring-transactions')->assertOk();
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->getJson('/api/v1/recurring-transactions')->assertOk();
+        $queriesForOne = count(DB::getQueryLog());
+
+        $this->sharedRule($me, $anna, $shared);
+        $this->sharedRule($me, $anna, $shared);
+        $this->sharedRule($me, $anna, $shared);
+        $this->sharedRule($me, $anna, $shared);
+
+        DB::flushQueryLog();
+        $this->getJson('/api/v1/recurring-transactions')->assertOk()->assertJsonCount(5, 'data');
+
+        self::assertCount($queriesForOne, DB::getQueryLog());
     }
 
     public function test_creator_lists_shared_rules(): void
