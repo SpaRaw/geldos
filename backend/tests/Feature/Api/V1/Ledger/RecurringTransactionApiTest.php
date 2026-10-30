@@ -227,6 +227,8 @@ final class RecurringTransactionApiTest extends TestCase
         yield 'start in the future' => ['monthly', '2026-06-01', '2026-06-01'];
 
         yield 'booking day is today' => ['monthly', '2026-01-10', '2026-03-10'];
+
+        yield 'booking day passed in Berlin, still today in UTC' => ['monthly', '2026-01-09', '2026-04-09'];
     }
 
     #[DataProvider('nextOnCases')]

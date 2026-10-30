@@ -166,7 +166,7 @@ function IntervalField({
       render={({ field }) => (
         <OptionGroup
           label={t("recurring.fields.interval")}
-          variant="chips"
+          variant="segmented"
           options={[
             { value: "monthly", label: t("recurring.option.monthly") },
             { value: "yearly", label: t("recurring.option.yearly") },

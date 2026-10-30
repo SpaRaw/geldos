@@ -44,13 +44,13 @@ function RecurringRow({
       {/* The API has no category icon, so the tile shows the repeat glyph alone. */}
       <span
         aria-hidden
-        className="flex size-10 shrink-0 items-center justify-center rounded-md bg-card text-muted-foreground"
+        className="flex size-9 shrink-0 items-center justify-center rounded-md bg-card text-muted-foreground"
       >
         <RepeatIcon weight="bold" className="size-5 text-primary" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-medium">{title}</span>
-        <span className="truncate text-sm text-muted-foreground">{meta}</span>
+        <span className="truncate text-sm font-medium">{title}</span>
+        <span className="truncate text-xs text-muted-foreground">{meta}</span>
       </div>
       <span
         className={cn(
