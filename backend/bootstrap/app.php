@@ -19,6 +19,8 @@ use App\Domain\Ledger\Exceptions\AccountIsArchived;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use App\Domain\SharedAccounts\Exceptions\BalanceNotSettled;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
+use App\Domain\SharedAccounts\Exceptions\NothingToSettle;
+use App\Domain\SharedAccounts\Exceptions\OpenSettlementPayments;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Exceptions\UnbalancedLedger;
 use App\Http\Middleware\EnsureEmailIsVerified;

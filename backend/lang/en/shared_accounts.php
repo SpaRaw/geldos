@@ -9,5 +9,6 @@ return [
     'split_invalid' => 'The split is not valid.',
     'target_account_unavailable' => 'The target account must be one of your active accounts.',
     'unbalanced_ledger' => 'The balances of this account are inconsistent.',
-    'balance_not_settled' => 'You can only leave once your balance is 0 EUR.',
+    'nothing_to_settle' => 'Nothing to settle: all balances are zero.',
+    'open_settlement_payments' => 'Open payments exist. Confirm them before starting a new settlement.',
 ];

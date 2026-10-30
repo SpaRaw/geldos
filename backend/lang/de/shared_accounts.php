@@ -9,5 +9,6 @@ return [
     'split_invalid' => 'Die Aufteilung ist ungültig.',
     'target_account_unavailable' => 'Das Zielkonto muss eines deiner aktiven Konten sein.',
     'unbalanced_ledger' => 'Die Salden dieses Kontos sind inkonsistent.',
-    'balance_not_settled' => 'Du kannst erst austreten, wenn dein Saldo 0 € beträgt.',
+    'nothing_to_settle' => 'Nichts auszugleichen: alle Salden sind null.',
+    'open_settlement_payments' => 'Es gibt offene Zahlungen. Bestätige sie, bevor ein neuer Ausgleich startet.',
 ];
