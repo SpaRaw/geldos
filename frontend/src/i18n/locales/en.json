@@ -330,7 +330,7 @@
       "accountRequired": "Please choose an account.",
       "targetRequired": "Please choose a different target account."
     },
-    "addLong": "Add entry",
+    "addLong": "Add transaction",
     "accounts": {
       "loadError": "Could not load accounts.",
       "empty": "No active account available."

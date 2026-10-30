@@ -125,11 +125,11 @@ export function BottomNav({ onAdd }: AddProps): JSX.Element {
                   aria-label={t("ledger.add")}
                   onClick={onAdd}
                   className={cn(
-                    "size-13.5 rounded-full glow-primary [&_svg:not([class*='size-'])]:size-6",
+                    "-mt-3.5 size-13.5 rounded-full glow-primary",
                     addOutline,
                   )}
                 >
-                  <PlusIcon aria-hidden="true" />
+                  <PlusIcon aria-hidden="true" className="size-6.5" />
                 </Button>
               </li>
             ) : null}

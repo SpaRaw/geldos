@@ -136,6 +136,24 @@ function CategoryField({
   );
 }
 
+/** Save button pinned to the bottom of the scrolling sheet. */
+function SubmitFooter({ pending }: { readonly pending: boolean }): JSX.Element {
+  const { t } = useTranslation();
+
+  return (
+    <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-col bg-card px-4 pt-2 pb-4">
+      <PendingButton
+        type="submit"
+        variant="outline"
+        className={primaryOutline}
+        pending={pending}
+      >
+        {t("ledger.quickAdd.submit")}
+      </PendingButton>
+    </div>
+  );
+}
+
 interface QuickAddFormState {
   readonly form: UseFormReturn<TransactionInputValues>;
   readonly onSubmit: (input: TransactionInputValues) => Promise<void>;
@@ -261,14 +279,7 @@ function QuickAddForm({
             exclude={form.watch("account_id")}
           />
         ) : null}
-        <PendingButton
-          type="submit"
-          variant="outline"
-          className={primaryOutline}
-          pending={form.formState.isSubmitting}
-        >
-          {t("ledger.quickAdd.submit")}
-        </PendingButton>
+        <SubmitFooter pending={form.formState.isSubmitting} />
       </form>
     </Form>
   );

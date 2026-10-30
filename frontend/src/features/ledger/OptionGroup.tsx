@@ -23,7 +23,7 @@ const optionClass: Record<
   segmented: {
     group: "flex overflow-hidden rounded-md border border-border",
     option: "min-h-11 flex-1 px-2 text-sm font-medium",
-    active: "text-primary shadow-[inset_0_0_0_1px_var(--primary)]",
+    active: "text-primary ring-1 ring-primary ring-inset",
     idle: "text-muted-foreground",
   },
   chips: {

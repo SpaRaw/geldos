@@ -8,7 +8,6 @@ test.describe("quick-add transaction", () => {
   test("books an expense from the dashboard in three steps and updates the balance", async ({
     page,
     loginAs,
-    isMobile,
   }) => {
     // Categories are global: a unique name keeps parallel projects from finding each other's category.
     const category = `E2E ${randomUUID().slice(0, 8)}`;
@@ -17,10 +16,7 @@ test.describe("quick-add transaction", () => {
     await expect(page.getByTestId("dashboard-balance")).toContainText("0,00");
 
     // Step 1: tap +.
-    const add = isMobile
-      ? page.getByRole("button", { name: "Transaktion hinzufügen" })
-      : page.getByRole("button", { name: "Buchung erfassen" });
-    await add.click();
+    await page.getByRole("button", { name: "Buchung erfassen" }).click();
     const sheet = page.getByRole("dialog", { name: "Neue Transaktion" });
     await expect(sheet.getByLabel("Betrag")).toBeFocused();
     await expect(

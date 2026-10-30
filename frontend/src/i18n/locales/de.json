@@ -300,7 +300,7 @@
       "balance": "Gesamtsaldo (aktive Konten)",
       "loadError": "Konten konnten nicht geladen werden."
     },
-    "add": "Transaktion hinzufügen",
+    "add": "Buchung erfassen",
     "types": {
       "expense": "Ausgabe",
       "income": "Einnahme",

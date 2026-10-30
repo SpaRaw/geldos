@@ -52,9 +52,14 @@ function mockCreate(captured: Captured[], status = 201): void {
 }
 
 async function openSheet(): Promise<HTMLElement> {
-  await userEvent.click(
-    await screen.findByRole("button", { name: "Transaktion hinzufügen" }),
-  );
+  // The shell renders the mobile `+` and the desktop button; CSS hides one of them.
+  const [add] = await screen.findAllByRole("button", {
+    name: "Buchung erfassen",
+  });
+  if (add === undefined) {
+    throw new Error("No add button");
+  }
+  await userEvent.click(add);
 
   return screen.findByRole("dialog", { name: "Neue Transaktion" });
 }
