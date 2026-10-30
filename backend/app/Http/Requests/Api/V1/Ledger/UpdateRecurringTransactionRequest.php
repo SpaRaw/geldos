@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Api\V1\Ledger;
 
+use App\Http\Requests\Api\V1\SharedAccounts\SplitInput;
 use App\Models\RecurringTransaction;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Lang;
@@ -23,7 +24,28 @@ final class UpdateRecurringTransactionRequest extends FormRequest
      */
     public function rules(): array
     {
+        $rule = $this->route('recurringTransaction');
+
+        if ($rule instanceof RecurringTransaction && $rule->shared_account_id !== null) {
+            return RecurringTransactionRules::forUpdateShared($rule->shared_account_id, $this->input('split.mode'));
+        }
+
         return RecurringTransactionRules::forUpdate($this->ownActiveAccount());
+    }
+
+    /**
+     * Attributes to store. The split object becomes the rule's split columns.
+     *
+     * @return array<string, mixed>
+     */
+    public function changes(): array
+    {
+        $validated = $this->validated();
+        $changes = array_diff_key($validated, ['split' => true]);
+
+        return array_key_exists('split', $validated)
+            ? [...$changes, ...RecurringTransaction::splitAttributes(SplitInput::from($this))]
+            : $changes;
     }
 
     /**

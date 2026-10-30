@@ -9,12 +9,14 @@ use App\Domain\Shared\Money;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Split;
+use App\Models\RecurringTransaction;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
 use App\Models\User;
 use App\Notifications\SharedTransactionAdded;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Notification;
 
 final readonly class CreateSharedTransactionAction
@@ -42,24 +44,58 @@ final readonly class CreateSharedTransactionAction
         int $categoryId,
         Split $split,
     ): SharedTransaction {
-        $created = $this->database->transaction(function () use ($creator, $sharedAccount, $paidBy, $type, $amount, $bookedOn, $description, $categoryId, $split): SharedTransaction {
-            $sharedTransaction = $sharedAccount->transactions()->make([
-                'type' => $type,
-                'amount_cents' => $amount->cents(),
-                'booked_on' => $bookedOn,
-                'description' => $description === '' ? null : $description,
-                'category_id' => $categoryId,
-                'paid_by' => $paidBy,
-                'split_mode' => $split->mode,
-            ]);
+        $draft = $sharedAccount->transactions()->make([
+            'type' => $type,
+            'amount_cents' => $amount->cents(),
+            'booked_on' => $bookedOn,
+            'description' => $description === '' ? null : $description,
+            'category_id' => $categoryId,
+            'paid_by' => $paidBy,
+            'split_mode' => $split->mode,
+        ]);
 
-            $sharedTransaction->creator()->associate($creator);
-            $sharedTransaction->save();
+        return $this->persist($draft, $creator, $sharedAccount, $split);
+    }
 
-            $this->replaceShares->handle($sharedTransaction, $split);
-            $this->mirror->handle($sharedTransaction);
+    /**
+     * Books one occurrence of a shared recurring rule as the rule's creator. The unique index on
+     * (recurring_transaction_id, booked_on) stops a duplicate.
+     *
+     * @throws InvalidSplit
+     * @throws SplitSumMismatch
+     * @throws UniqueConstraintViolationException when the occurrence is already booked
+     */
+    public function handleRecurring(RecurringTransaction $rule, int $paidBy, Split $split, CarbonImmutable $bookedOn): SharedTransaction
+    {
+        $sharedAccount = $rule->sharedAccount()->firstOrFail();
+        $draft = $sharedAccount->transactions()->make([
+            'type' => $rule->type,
+            'amount_cents' => $rule->amount_cents,
+            'booked_on' => $bookedOn,
+            'description' => $rule->description,
+            'category_id' => $rule->category_id,
+            'paid_by' => $paidBy,
+            'split_mode' => $split->mode,
+        ]);
+        $draft->recurring_transaction_id = $rule->id;
 
-            return $sharedTransaction->load(['category', 'shares']);
+        return $this->persist($draft, $rule->user()->firstOrFail(), $sharedAccount, $split);
+    }
+
+    /**
+     * @throws InvalidSplit
+     * @throws SplitSumMismatch
+     */
+    private function persist(SharedTransaction $draft, User $creator, SharedAccount $sharedAccount, Split $split): SharedTransaction
+    {
+        $created = $this->database->transaction(function () use ($draft, $creator, $split): SharedTransaction {
+            $draft->creator()->associate($creator);
+            $draft->save();
+
+            $this->replaceShares->handle($draft, $split);
+            $this->mirror->handle($draft);
+
+            return $draft->load(['category', 'shares']);
         });
 
         $this->database->connection()->afterCommit(fn() => $this->notifyAffectedMembers($creator, $sharedAccount, $created));

@@ -15,16 +15,27 @@ use Override;
 final class RecurringTransactionResource extends JsonResource
 {
     /**
-     * @return array{id: int, account_id: int, type: string, amount_cents: int, description: string|null, category: array{id: int, name: string}, interval: string, start_on: string, end_on: string|null, created_at: string}
+     * @return array{id: int, account_id: int|null, shared_account_id: int|null, paid_by: int|null, split: array{mode: string, participants: list<array{user_id: int, value: int|null}>}|null, type: string, amount_cents: int, description: string|null, category: array{id: int, name: string}, interval: string, start_on: string, end_on: string|null, created_at: string}
      */
     #[Override]
     public function toArray(Request $request): array
     {
         $category = $this->resource->category;
+        $split = $this->resource->isShared() ? $this->resource->split() : null;
 
         return [
             'id' => $this->resource->id,
             'account_id' => $this->resource->account_id,
+            'shared_account_id' => $this->resource->shared_account_id,
+            'paid_by' => $this->resource->paid_by,
+            'split' => $split === null ? null : [
+                'mode' => $split->mode->value,
+                'participants' => array_map(
+                    static fn(int $userId, ?int $value): array => ['user_id' => $userId, 'value' => $value],
+                    array_keys($split->inputValues()),
+                    $split->inputValues(),
+                ),
+            ],
             'type' => $this->resource->type->value,
             'amount_cents' => $this->resource->amount_cents,
             'description' => $this->resource->description,

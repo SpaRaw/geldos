@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $description
  * @property int $category_id
  * @property SplitMode $split_mode
+ * @property int|null $recurring_transaction_id
  * @property-read Category $category
  * @property-read Collection<int, SharedTransactionShare> $shares
  * @property CarbonImmutable $created_at

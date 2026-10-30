@@ -40,7 +40,7 @@ final readonly class SharedTransactionRules
     /**
      * @return array<string, list<mixed>>
      */
-    private static function payerAndSplit(int $sharedAccountId, mixed $splitMode): array
+    public static function payerAndSplit(int $sharedAccountId, mixed $splitMode): array
     {
         $member = Rule::exists('shared_account_members', 'user_id')->where('shared_account_id', $sharedAccountId);
 
