@@ -79,6 +79,8 @@ final readonly class CreateSharedTransactionAction
             'split_mode' => $split->mode,
         ]);
         $draft->recurring_transaction_id = $rule->id;
+        $draft->setRelation('category', $rule->category);
+        $draft->setRelation('payer', $rule->payer);
 
         return $this->persist($draft, $rule->user ?? $rule->user()->firstOrFail(), $sharedAccount, $split);
     }
@@ -99,7 +101,7 @@ final readonly class CreateSharedTransactionAction
             $this->replaceShares->handle($draft, $split);
             $this->mirror->handle($draft);
 
-            return $draft->load(['category', 'shares']);
+            return $draft->loadMissing(['category', 'shares']);
         });
 
         $this->database->connection()->afterCommit(fn() => $this->notifyAffectedMembers($creator, $sharedAccount, $created));
@@ -117,7 +119,7 @@ final readonly class CreateSharedTransactionAction
             ->values();
 
         Notification::send(
-            User::query()->whereIn('id', $affectedIds)->get(),
+            $sharedAccount->loadMissing('members')->members->whereIn('id', $affectedIds->all())->values(),
             new SharedTransactionAdded(
                 $sharedAccount->id,
                 $sharedTransaction->id,

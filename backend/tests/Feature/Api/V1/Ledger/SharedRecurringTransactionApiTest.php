@@ -45,6 +45,7 @@ final class SharedRecurringTransactionApiTest extends TestCase
 
     public function test_a_member_creates_a_shared_rule_with_payer_and_split(): void
     {
+        $this->travelTo('2026-03-10 12:00:00');
         [$me, $anna, $shared] = $this->pair();
         $category = Category::factory()->createOne(['name' => 'Miete']);
 
@@ -76,6 +77,7 @@ final class SharedRecurringTransactionApiTest extends TestCase
             'interval' => 'monthly',
             'start_on' => '2026-01-01',
             'end_on' => null,
+            'next_on' => '2026-04-01',
             'created_at' => $rule->created_at->toJSON(),
         ]]);
     }

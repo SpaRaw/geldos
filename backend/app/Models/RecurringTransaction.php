@@ -54,6 +54,14 @@ final class RecurringTransaction extends Model
     }
 
     /**
+     * @return BelongsTo<User, $this>
+     */
+    public function payer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'paid_by');
+    }
+
+    /**
      * @return BelongsTo<Account, $this>
      */
     public function account(): BelongsTo

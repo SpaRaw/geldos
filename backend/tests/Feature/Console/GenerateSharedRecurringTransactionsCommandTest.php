@@ -33,6 +33,8 @@ final class GenerateSharedRecurringTransactionsCommandTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const int SELECTS_PER_OCCURRENCE = 5;
+
     protected function tearDown(): void
     {
         Date::setTestNow();
@@ -78,18 +80,18 @@ final class GenerateSharedRecurringTransactionsCommandTest extends TestCase
         Notification::assertNotSentTo($me, SharedTransactionAdded::class);
     }
 
-    public function test_it_loads_the_shared_account_once_however_many_occurrences_are_booked(): void
+    public function test_query_count_grows_by_a_fixed_cost_per_occurrence_and_never_by_users_or_categories(): void
     {
         Date::setTestNow('2026-06-01 10:00:00');
-        [$me, $anna, $shared] = $this->pair();
-        $this->rule($me, $anna, $shared, ['start_on' => '2026-01-15'], [$me, $anna]);
-        DB::enableQueryLog();
+        $one = $this->selectsWhileGenerating('2026-05-15');
+        $four = $this->selectsWhileGenerating('2026-02-15');
 
-        Artisan::call('ledger:generate-recurring');
+        self::assertSame(4, SharedTransaction::query()->count() - 1);
+        self::assertSame(self::SELECTS_PER_OCCURRENCE * 3, count($four) - count($one));
 
-        $selects = array_column(DB::getQueryLog(), 'query');
-        self::assertSame(5, SharedTransaction::query()->count());
-        self::assertCount(1, array_filter($selects, static fn(string $sql): bool => str_starts_with($sql, 'select') && preg_match('/from [`"]shared_accounts[`"]/', $sql) === 1));
+        foreach (['users', 'categories'] as $table) {
+            self::assertSame($this->selectsFrom($one, $table), $this->selectsFrom($four, $table), $table);
+        }
     }
 
     public function test_it_skips_and_logs_when_the_payer_user_was_deleted(): void
@@ -207,6 +209,36 @@ final class GenerateSharedRecurringTransactionsCommandTest extends TestCase
         $rule->delete();
 
         self::assertNull(SharedTransaction::query()->sole()->recurring_transaction_id);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function selectsWhileGenerating(string $startOn): array
+    {
+        RecurringTransaction::query()->delete();
+        [$me, $anna, $shared] = $this->pair();
+        $this->rule($me, $anna, $shared, ['start_on' => $startOn], [$me, $anna]);
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        Artisan::call('ledger:generate-recurring');
+
+        $selects = array_values(array_filter(
+            array_column(DB::getQueryLog(), 'query'),
+            static fn(string $sql): bool => str_starts_with($sql, 'select'),
+        ));
+        DB::disableQueryLog();
+
+        return $selects;
+    }
+
+    /**
+     * @param list<string> $selects
+     */
+    private function selectsFrom(array $selects, string $table): int
+    {
+        return count(array_filter($selects, static fn(string $sql): bool => preg_match('/^select (?:(?!\bfrom\b).)*\bfrom [`"]' . $table . '[`"]/', $sql) === 1));
     }
 
     /**
