@@ -1,7 +1,8 @@
-import { CaretRightIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
 import { BottomSheet } from "@/components/BottomSheet";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,10 @@ export function TwoFactorSection(): JSX.Element {
           type="button"
           className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span>{t("settings.twoFactor.rowLabel")}</span>{" "}
+          <span className="flex items-center gap-2">
+            <ShieldCheckIcon aria-hidden="true" />
+            {t("settings.twoFactor.rowLabel")}
+          </span>{" "}
           <span className="flex items-center gap-1 text-muted-foreground">
             {t(`settings.twoFactor.state.${current ?? "off"}`)}
             <CaretRightIcon aria-hidden="true" />
@@ -82,14 +86,25 @@ function TwoFactorSetup({
   const idle = (): void => {
     setStep({ kind: "idle" });
   };
-  const refresh = async (): Promise<void> => {
+  const refresh = async (disabled: boolean): Promise<void> => {
     await queryClient.invalidateQueries({ queryKey: settingsKey });
+    toast.success(
+      t(
+        disabled
+          ? "settings.twoFactor.disabledToast"
+          : "settings.twoFactor.enabledToast",
+      ),
+    );
     onClose();
   };
 
   if (step.kind === "confirm") {
     return (
-      <TotpConfirmStep setup={step.setup} onDone={refresh} onCancel={idle} />
+      <TotpConfirmStep
+        setup={step.setup}
+        onDone={async () => refresh(false)}
+        onCancel={idle}
+      />
     );
   }
 
@@ -112,10 +127,10 @@ function TwoFactorSetup({
             });
           } else if (action === "email") {
             await enableEmailTwoFactor(password);
-            await refresh();
+            await refresh(false);
           } else {
             await disableTwoFactor(password);
-            await refresh();
+            await refresh(true);
           }
         }}
       />

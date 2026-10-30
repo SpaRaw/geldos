@@ -232,6 +232,8 @@
       "invalid": "1 bis 20 Buchstaben oder Ziffern verwenden."
     },
     "twoFactor": {
+      "enabledToast": "Zwei-Faktor-Anmeldung eingeschaltet.",
+      "disabledToast": "Zwei-Faktor-Anmeldung ausgeschaltet.",
       "rowLabel": "Zwei-Faktor",
       "state": { "off": "Aus", "totp": "App", "email": "E-Mail" },
       "title": "Zwei-Faktor-Anmeldung",

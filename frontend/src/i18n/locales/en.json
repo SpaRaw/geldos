@@ -232,6 +232,8 @@
       "invalid": "Use 1 to 20 letters or digits."
     },
     "twoFactor": {
+      "enabledToast": "Two-factor login turned on.",
+      "disabledToast": "Two-factor login turned off.",
       "rowLabel": "Two-factor",
       "state": { "off": "Off", "totp": "App", "email": "Email" },
       "title": "Two-factor login",

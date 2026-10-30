@@ -141,6 +141,9 @@ describe("two-factor settings", () => {
     expect(
       await screen.findByRole("button", { name: "Zwei-Faktor App" }),
     ).toBeInTheDocument();
+    expect(
+      await screen.findByText("Zwei-Faktor-Anmeldung eingeschaltet."),
+    ).toBeInTheDocument();
     expect(screen.queryByText(TWO_FACTOR_SECRET)).not.toBeInTheDocument();
   });
 
@@ -261,6 +264,9 @@ describe("two-factor settings", () => {
 
     expect(
       await screen.findByRole("button", { name: "Zwei-Faktor Aus" }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText("Zwei-Faktor-Anmeldung ausgeschaltet."),
     ).toBeInTheDocument();
   });
 
