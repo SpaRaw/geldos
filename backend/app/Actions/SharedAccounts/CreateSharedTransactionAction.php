@@ -25,6 +25,7 @@ final readonly class CreateSharedTransactionAction
         private DatabaseManager $database,
         private ReplaceSharesAction $replaceShares,
         private MirrorSharedTransactionAction $mirror,
+        private LockSharedAccount $lock,
     ) {}
 
     /**
@@ -89,6 +90,8 @@ final readonly class CreateSharedTransactionAction
     private function persist(SharedTransaction $draft, User $creator, SharedAccount $sharedAccount, Split $split): SharedTransaction
     {
         $created = $this->database->transaction(function () use ($draft, $creator, $sharedAccount, $split): SharedTransaction {
+            $this->lock->handle($sharedAccount->id);
+
             $draft->creator()->associate($creator);
             $draft->setRelation('sharedAccount', $sharedAccount);
             $draft->save();

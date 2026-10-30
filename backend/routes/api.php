@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Accounts\CreateAccountController;
 use App\Http\Controllers\Api\V1\Accounts\ListAccountsController;
 use App\Http\Controllers\Api\V1\Accounts\RenameAccountController;
 use App\Http\Controllers\Api\V1\Accounts\UnarchiveAccountController;
+use App\Http\Controllers\Api\V1\Dashboard\ShowDashboardSummaryController;
 use App\Http\Controllers\Api\V1\Friendship\AcceptFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\DeclineFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\ListFriendRequestsController;
@@ -63,11 +64,14 @@ use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\DeleteSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\InviteSharedAccountMemberController;
+use App\Http\Controllers\Api\V1\SharedAccounts\LeaveSharedAccountController;
+use App\Http\Controllers\Api\V1\SharedAccounts\ListSettlementPaymentsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedAccountsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedTransactionsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\SetTargetAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountBalancesController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountController;
+use App\Http\Controllers\Api\V1\SharedAccounts\TriggerSettlementController;
 use App\Http\Controllers\Api\V1\SharedAccounts\UpdateSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\UpdateSharedTransactionController;
 use App\Http\RateLimiting\LoginRateLimit;
@@ -188,6 +192,7 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                     ->name('preview');
             });
 
+            Route::get('/dashboard', ShowDashboardSummaryController::class)->name('dashboard.show');
             Route::get('/savings-goals', ListSavingsGoalsController::class)->name('savings-goals.index');
             Route::post('/savings-goals', CreateSavingsGoalController::class)->name('savings-goals.store');
             Route::get('/savings-goals/{savingsGoal}', ShowSavingsGoalController::class)
@@ -222,11 +227,23 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereNumber('sharedAccount')
                 ->can('update', 'sharedAccount')
                 ->name('shared-accounts.membership.update');
+            Route::delete('/shared-accounts/{sharedAccount}/membership', LeaveSharedAccountController::class)
+                ->whereNumber('sharedAccount')
+                ->can('leave', 'sharedAccount')
+                ->name('shared-accounts.membership.destroy');
 
             Route::get('/shared-accounts/{sharedAccount}/balances', ShowSharedAccountBalancesController::class)
                 ->whereNumber('sharedAccount')
                 ->can('view', 'sharedAccount')
                 ->name('shared-accounts.balances.show');
+            Route::post('/shared-accounts/{sharedAccount}/settlements', TriggerSettlementController::class)
+                ->whereNumber('sharedAccount')
+                ->can('settle', 'sharedAccount')
+                ->name('shared-accounts.settlements.store');
+            Route::get('/shared-accounts/{sharedAccount}/settlement-payments', ListSettlementPaymentsController::class)
+                ->whereNumber('sharedAccount')
+                ->can('view', 'sharedAccount')
+                ->name('shared-accounts.settlement-payments.index');
             Route::get('/shared-accounts/{sharedAccount}/transactions', ListSharedTransactionsController::class)
                 ->whereNumber('sharedAccount')
                 ->can('view', 'sharedAccount')

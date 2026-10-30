@@ -69,6 +69,26 @@
       "sent": "Anfrage gesendet. {{name}} muss sie noch bestätigen.",
       "invalid": "Dieser Freundschafts-Link ist ungültig oder nicht mehr aktiv.",
       "toFriends": "Zu den Freunden"
+    },
+    "add": {
+      "open": "Freund hinzufügen",
+      "title": "Freund hinzufügen",
+      "intro": "Zeig den QR-Code deinem Freund oder teile den Link. Du bestätigst die Anfrage danach selbst.",
+      "qrAlt": "QR-Code für deinen Freundschafts-Link",
+      "qrError": "Der QR-Code konnte nicht erstellt werden.",
+      "loadError": "Dein Link konnte nicht geladen werden.",
+      "linkLabel": "Dein Freundschafts-Link",
+      "share": "Link teilen",
+      "copy": "Link kopieren",
+      "copied": "Link kopiert.",
+      "shareText": "Füge mich bei Geldos als Freund hinzu.",
+      "copyFailed": "Link konnte nicht kopiert werden.",
+      "regenerate": "Neuen Link erzeugen",
+      "regenerateTitle": "Neuen Link erzeugen?",
+      "regenerateDescription": "Der alte Link und QR-Code werden ungültig. Wer sie noch hat, kann dir keine Anfrage mehr senden.",
+      "regenerateConfirm": "Neu erzeugen",
+      "regenerateCancel": "Abbrechen",
+      "regenerated": "Neuer Link erzeugt. Der alte Link ist nicht mehr gültig."
     }
   },
   "language": {
@@ -180,6 +200,21 @@
     "createError": "Kategorie konnte nicht angelegt werden. Bitte erneut versuchen.",
     "searchError": "Kategorien konnten nicht geladen werden. Bitte erneut versuchen."
   },
+  "avatar": {
+    "title": "Profilbild",
+    "choose": "Bild auswählen",
+    "upload": "Hochladen",
+    "cancel": "Abbrechen",
+    "remove": "Bild entfernen",
+    "previewAlt": "Vorschau des neuen Profilbilds",
+    "hint": "JPG, PNG oder WebP, höchstens {{megabytes}} MB.",
+    "saved": "Profilbild gespeichert.",
+    "removed": "Profilbild entfernt.",
+    "errors": {
+      "type": "Bitte ein Bild als JPG, PNG oder WebP wählen.",
+      "size": "Das Bild darf höchstens {{megabytes}} MB groß sein."
+    }
+  },
   "profile": {
     "open": "Profil öffnen",
     "title": "Profil"
@@ -245,6 +280,31 @@
       "transactions": "Buchungen",
       "balances": "Salden",
       "settings": "Einstellungen"
+    },
+    "settings": {
+      "title": "Gruppeneinstellungen",
+      "edit": "Einstellungen von {{name}}",
+      "mode": "Ausgleichsmodus",
+      "modes": {
+        "manual": "Manuell",
+        "automatic": "Automatisch"
+      },
+      "modeHints": {
+        "manual": "Ein Mitglied löst den Ausgleich per Knopfdruck aus.",
+        "automatic": "Wird zum Monatsende berechnet, alle werden benachrichtigt."
+      },
+      "submit": "Einstellungen speichern",
+      "saved": "Einstellungen gespeichert.",
+      "you": "Du",
+      "invite": "Hinzufügen",
+      "invited": "Mitglieder hinzugefügt.",
+      "inviteError": "Nicht alle Mitglieder konnten hinzugefügt werden.",
+      "noInvitable": "Alle deine Freunde sind schon Mitglieder.",
+      "target": "Zielkonto",
+      "targetHint": "Hier landen deine bezahlten Ausgaben und Ausgleichszahlungen aus dieser Gruppe.",
+      "targetSaved": "Zielkonto gespeichert.",
+      "targetError": "Zielkonto konnte nicht gespeichert werden.",
+      "inviteHint": "Einladen kannst du nur deine Freunde."
     }
   },
   "accounts": {
@@ -295,6 +355,48 @@
       "savings": "Sparen"
     }
   },
+  "ledger": {
+    "dashboard": {
+      "balance": "Gesamtsaldo (aktive Konten)",
+      "loadError": "Konten konnten nicht geladen werden."
+    },
+    "add": "Buchung erfassen",
+    "types": {
+      "expense": "Ausgabe",
+      "income": "Einnahme",
+      "transfer": "Umbuchung"
+    },
+    "fields": {
+      "type": "Typ",
+      "amount": "Betrag",
+      "category": "Kategorie",
+      "description": "Beschreibung",
+      "date": "Datum",
+      "account": "Konto",
+      "amountPlaceholder": "0,00",
+      "from": "Von",
+      "to": "Nach"
+    },
+    "quickAdd": {
+      "title": "Neue Transaktion",
+      "submit": "Speichern",
+      "success": "Transaktion gespeichert."
+    },
+    "validation": {
+      "amountPositive": "Der Betrag muss größer als 0 sein.",
+      "dateRequired": "Bitte ein Datum wählen.",
+      "descriptionTooLong": "Die Beschreibung darf höchstens 255 Zeichen haben.",
+      "categoryRequired": "Bitte eine Kategorie wählen.",
+      "accountRequired": "Bitte ein Konto wählen.",
+      "targetRequired": "Bitte ein anderes Zielkonto wählen."
+    },
+    "addLong": "Buchung erfassen",
+    "accounts": {
+      "loadError": "Konten konnten nicht geladen werden.",
+      "empty": "Kein aktives Konto vorhanden.",
+      "noTarget": "Kein weiteres aktives Konto vorhanden."
+    }
+  },
   "savings": {
     "list": "Sparziele",
     "loading": "Sparziele werden geladen",
@@ -338,6 +440,47 @@
       "endsOnRequired": "Bitte ein Enddatum wählen.",
       "endsOnFuture": "Das Enddatum darf nicht in der Vergangenheit liegen.",
       "accountRequired": "Bitte ein Konto wählen."
+    }
+  },
+  "recurring": {
+    "title": "Wiederkehrend",
+    "list": "Wiederkehrende Buchungen",
+    "loading": "Wiederkehrende Buchungen werden geladen",
+    "empty": "Noch keine wiederkehrenden Buchungen.",
+    "loadError": "Wiederkehrende Buchungen konnten nicht geladen werden.",
+    "interval": {
+      "monthly": "monatlich",
+      "yearly": "jährlich"
+    },
+    "option": {
+      "monthly": "Monatlich",
+      "yearly": "Jährlich"
+    },
+    "next": "nächste {{date}}",
+    "nextLong": "Nächste Buchung: {{date}}",
+    "ended": "beendet",
+    "fields": {
+      "amount": "Betrag",
+      "interval": "Intervall",
+      "endOn": "Ende (optional)"
+    },
+    "edit": {
+      "action": "{{name}} bearbeiten",
+      "title": "Wiederkehrend bearbeiten",
+      "submit": "Speichern",
+      "success": "Wiederkehrende Buchung gespeichert."
+    },
+    "end": {
+      "action": "Beenden",
+      "title": "Wiederkehrende Buchung beenden?",
+      "description": "„{{name}}“ wird nicht mehr automatisch gebucht. Bisherige Buchungen bleiben erhalten.",
+      "submit": "Beenden",
+      "cancel": "Abbrechen",
+      "success": "Wiederkehrende Buchung beendet."
+    },
+    "validation": {
+      "amountPositive": "Der Betrag muss größer als 0 sein.",
+      "endOnInvalid": "Bitte ein gültiges Datum wählen."
     }
   }
 }

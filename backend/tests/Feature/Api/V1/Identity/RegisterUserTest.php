@@ -54,6 +54,7 @@ final class RegisterUserTest extends TestCase
             'username' => 'max.mustermann',
             'email' => 'max@example.com',
             'email_verified_at' => null,
+            'avatar_url' => null,
         ]);
         self::assertTrue(Hash::check('correct-horse-battery', $user->password));
     }

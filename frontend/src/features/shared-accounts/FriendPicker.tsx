@@ -9,13 +9,24 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useInvitableFriends } from "@/features/shared-accounts/queries";
 import type { CreateSharedAccountValues } from "@/features/shared-accounts/schemas";
 
+const NO_IDS: readonly number[] = [];
+
 interface FriendPickerProps {
   readonly value: readonly number[];
   readonly onChange: (ids: number[]) => void;
+  /** Friends that are already members and must not be offered. */
+  readonly excludeIds?: readonly number[];
+  /** Shown when no friend is left to pick. */
+  readonly emptyMessage?: string;
 }
 
 /** Multi-select of the user's friends (only friends can be invited). */
-function FriendPicker({ value, onChange }: FriendPickerProps): JSX.Element {
+export function FriendPicker({
+  value,
+  onChange,
+  excludeIds = NO_IDS,
+  emptyMessage,
+}: FriendPickerProps): JSX.Element {
   const { t } = useTranslation();
   const friends = useInvitableFriends();
 
@@ -43,10 +54,14 @@ function FriendPicker({ value, onChange }: FriendPickerProps): JSX.Element {
     );
   }
 
-  if (friends.data.length === 0) {
+  const candidates = friends.data.filter(
+    (friend) => !excludeIds.includes(friend.id),
+  );
+
+  if (candidates.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        {t("sharedAccounts.create.noFriends")}
+        {emptyMessage ?? t("sharedAccounts.create.noFriends")}
       </p>
     );
   }
@@ -59,7 +74,7 @@ function FriendPicker({ value, onChange }: FriendPickerProps): JSX.Element {
 
   return (
     <ul className="flex max-h-60 flex-col overflow-y-auto">
-      {friends.data.map((friend) => {
+      {candidates.map((friend) => {
         const inputId = `shared-account-friend-${String(friend.id)}`;
 
         return (

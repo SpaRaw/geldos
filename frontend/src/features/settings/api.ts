@@ -56,3 +56,18 @@ export async function enableEmailTwoFactor(password: string): Promise<void> {
 export async function disableTwoFactor(password: string): Promise<void> {
   await http.delete("/two-factor", { data: { password } });
 }
+
+const avatarSchema = z.object({ avatar_url: z.string().nullable() });
+
+/** Sends the picture as multipart form data; returns the URL of the stored (resized) picture. */
+export async function uploadAvatar(file: File): Promise<string | null> {
+  const body = new FormData();
+  body.append("avatar", file);
+  const response = await http.post<unknown>("/profile/avatar", body);
+
+  return avatarSchema.parse(response.data).avatar_url;
+}
+
+export async function removeAvatar(): Promise<void> {
+  await http.delete("/profile/avatar");
+}

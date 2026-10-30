@@ -11,6 +11,7 @@ import type { Account } from "@/features/accounts/api";
 import { ArchiveAccountDialog } from "@/features/accounts/ArchiveAccountDialog";
 import { CreateAccountDialog } from "@/features/accounts/CreateAccountDialog";
 import { useAccounts, useUnarchiveAccount } from "@/features/accounts/queries";
+import { RecurringSection } from "@/features/accounts/RecurringSection";
 import { RenameAccountDialog } from "@/features/accounts/RenameAccountDialog";
 import { SavingsTab } from "@/features/savings/SavingsTab";
 import { toSupportedLanguage } from "@/i18n";
@@ -64,6 +65,30 @@ function AccountsTotal({
   );
 }
 
+function ShowArchivedToggle({
+  checked,
+  onChange,
+}: {
+  readonly checked: boolean;
+  readonly onChange: (checked: boolean) => void;
+}): JSX.Element {
+  const { t } = useTranslation();
+
+  return (
+    <label className="flex min-h-11 items-center gap-2 text-sm">
+      <input
+        type="checkbox"
+        className="size-5"
+        checked={checked}
+        onChange={(event) => {
+          onChange(event.target.checked);
+        }}
+      />
+      {t("accounts.showArchived")}
+    </label>
+  );
+}
+
 export function AccountsPage(): JSX.Element {
   const { t } = useTranslation();
   useDocumentTitle(t("nav.accounts"), t("app.name"));
@@ -110,17 +135,10 @@ export function AccountsPage(): JSX.Element {
             pending={accounts.isPending}
           />
 
-          <label className="flex min-h-11 items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-5"
-              checked={showArchived}
-              onChange={(event) => {
-                setShowArchived(event.target.checked);
-              }}
-            />
-            {t("accounts.showArchived")}
-          </label>
+          <ShowArchivedToggle
+            checked={showArchived}
+            onChange={setShowArchived}
+          />
 
           <AccountList
             accounts={accounts}
@@ -129,6 +147,7 @@ export function AccountsPage(): JSX.Element {
             onUnarchive={restore}
           />
 
+          <RecurringSection />
           <CreateAccountDialog open={creating} onOpenChange={setCreating} />
           <RenameAccountDialog
             account={renaming}
