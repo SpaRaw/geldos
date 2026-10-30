@@ -10,6 +10,7 @@ export const userSchema = z.object({
   username: z.string(),
   email: z.string(),
   email_verified_at: z.string().nullable(),
+  avatar_url: z.string().nullable(),
 });
 
 export type CurrentUser = z.infer<typeof userSchema>;

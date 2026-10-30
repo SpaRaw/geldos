@@ -1,22 +1,21 @@
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Avatar } from "@/components/Avatar";
 import { BottomSheet } from "@/components/BottomSheet";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { LogoutButton } from "@/features/identity/LogoutButton";
 import { useCurrentUser } from "@/features/identity/queries";
+import { AvatarSection } from "@/features/settings/AvatarSection";
 import { LanguageSwitcher } from "@/features/settings/LanguageSwitcher";
 import { PaypalSection } from "@/features/settings/PaypalSection";
 import { TwoFactorSection } from "@/features/settings/TwoFactorSection";
-
-const avatarClasses =
-  "flex shrink-0 items-center justify-center rounded-full border border-brand-700 bg-brand-900 font-medium text-brand-200 select-none";
 
 /** Avatar button in the header. It opens the profile sheet with language, PayPal.me name and logout. */
 export function ProfileSheet(): JSX.Element {
   const { t } = useTranslation();
   const user = useCurrentUser().data;
-  const initial = (user?.username ?? "").slice(0, 1).toUpperCase();
+  const name = user?.username ?? "";
 
   return (
     <Dialog>
@@ -26,22 +25,20 @@ export function ProfileSheet(): JSX.Element {
           aria-label={t("profile.open")}
           className="flex min-h-11 min-w-11 items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span
-            aria-hidden="true"
-            className={`${avatarClasses} size-8.5 text-sm`}
-          >
-            {initial}
-          </span>
+          <Avatar
+            name={name}
+            src={user?.avatar_url}
+            className="size-8.5 text-sm"
+          />
         </button>
       </DialogTrigger>
       <BottomSheet title={t("profile.title")}>
         <div className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className={`${avatarClasses} size-13 text-lg`}
-          >
-            {initial}
-          </span>
+          <Avatar
+            name={name}
+            src={user?.avatar_url}
+            className="size-13 text-lg"
+          />
           <div className="min-w-0">
             <p className="truncate text-lg font-medium">{user?.username}</p>
             <p className="truncate text-sm text-muted-foreground">
@@ -51,6 +48,8 @@ export function ProfileSheet(): JSX.Element {
         </div>
 
         <div className="h-px rule-fade" aria-hidden="true" />
+
+        <AvatarSection />
 
         <div className="flex flex-col gap-2">
           <span className="text-xs tracking-widest text-muted-foreground uppercase">
