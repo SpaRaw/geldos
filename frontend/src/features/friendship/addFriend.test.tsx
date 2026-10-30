@@ -104,6 +104,50 @@ describe("add friend page", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows an error with retry when drawing the QR fails", async () => {
+    mockLink();
+    vi.mocked(drawQr).mockRejectedValueOnce(new Error("canvas"));
+    renderRoute("/friends/add");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "QR-Code konnte nicht erstellt werden",
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Erneut versuchen" }),
+    );
+
+    expect(
+      await screen.findByRole("img", {
+        name: "QR-Code für deinen Freundschafts-Link",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("styles the actions per design and the QR on an ink panel", async () => {
+    mockLink();
+    vi.stubGlobal("navigator", { share: vi.fn() });
+    renderRoute("/friends/add");
+
+    const image = await screen.findByRole("img", {
+      name: "QR-Code für deinen Freundschafts-Link",
+    });
+    const share = await screen.findByRole("button", { name: "Link teilen" });
+    const regenerate = screen.getByRole("button", {
+      name: "Neuen Link erzeugen",
+    });
+
+    expect(screen.getByTestId("qr-panel")).toHaveClass(
+      "bg-ink-200",
+      "p-3",
+      "rounded-lg",
+    );
+    expect(image).toHaveClass("size-44");
+    expect(share).toHaveClass("border-primary", "text-primary");
+    expect(share).not.toHaveClass("bg-primary");
+    expect(regenerate).toHaveClass("min-h-11");
+  });
+
   it("shares the plain link with the Web Share API", async () => {
     mockLink();
     const share = vi.fn().mockResolvedValue(undefined);
@@ -181,8 +225,10 @@ describe("add friend page", () => {
     );
     renderRoute("/friends");
 
-    expect(
-      await screen.findByRole("link", { name: "Freund hinzufügen" }),
-    ).toHaveAttribute("href", "/friends/add");
+    const link = await screen.findByRole("link", { name: "Freund hinzufügen" });
+
+    expect(link).toHaveAttribute("href", "/friends/add");
+    expect(link).toHaveClass("border-primary", "text-primary");
+    expect(link).not.toHaveClass("bg-primary");
   });
 });

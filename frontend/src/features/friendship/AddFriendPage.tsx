@@ -22,11 +22,27 @@ import {
 import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 import { drawQr } from "@/lib/qr";
 
-const QR_SIZE_CLASS = "size-48";
+const QR_SIZE_CLASS = "size-44";
+const OUTLINE_PRIMARY =
+  "min-h-11 border-primary text-primary bg-transparent hover:bg-primary/10 active:bg-primary/20";
+
+function QrSkeleton(): JSX.Element {
+  const { t } = useTranslation();
+
+  return (
+    <Skeleton
+      className={`${QR_SIZE_CLASS} motion-reduce:animate-none`}
+      role="status"
+      aria-label={t("common.loading")}
+    />
+  );
+}
 
 function QrImage({ url }: { readonly url: string }): JSX.Element {
   const { t } = useTranslation();
   const [image, setImage] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let current = true;
@@ -39,30 +55,45 @@ function QrImage({ url }: { readonly url: string }): JSX.Element {
       .catch(() => {
         if (current) {
           setImage(null);
+          setFailed(true);
         }
       });
 
     return () => {
       current = false;
     };
-  }, [url]);
+  }, [url, attempt]);
 
-  if (image === null) {
+  if (failed) {
     return (
-      <Skeleton
-        className={`${QR_SIZE_CLASS} motion-reduce:animate-none`}
-        role="status"
-        aria-label={t("common.loading")}
-      />
+      <div role="alert" className="flex flex-col items-start gap-2 text-sm">
+        <p>{t("friendship.add.qrError")}</p>
+        <Button
+          variant="outline"
+          className="min-h-11"
+          onClick={() => {
+            setFailed(false);
+            setAttempt((n) => n + 1);
+          }}
+        >
+          {t("common.retry")}
+        </Button>
+      </div>
     );
   }
 
+  if (image === null) {
+    return <QrSkeleton />;
+  }
+
   return (
-    <img
-      src={image}
-      alt={t("friendship.add.qrAlt")}
-      className={`${QR_SIZE_CLASS} rounded-lg bg-white p-2`}
-    />
+    <div data-testid="qr-panel" className="rounded-lg bg-ink-200 p-3">
+      <img
+        src={image}
+        alt={t("friendship.add.qrAlt")}
+        className={QR_SIZE_CLASS}
+      />
+    </div>
   );
 }
 
@@ -105,7 +136,8 @@ function ShareButton({ link }: { readonly link: string }): JSX.Element {
 
   return (
     <Button
-      className="min-h-11"
+      variant="outline"
+      className={OUTLINE_PRIMARY}
       onClick={() => {
         void (canShare ? share() : copy());
       }}
@@ -190,31 +222,27 @@ export function AddFriendPage(): JSX.Element {
       <p className="text-sm text-muted-foreground">
         {t("friendship.add.intro")}
       </p>
-      {qr.data === undefined ? (
+      {qr.data === undefined ? <QrSkeleton /> : <QrImage url={qr.data.url} />}
+      {link.data === undefined ? (
         <Skeleton
-          className={`${QR_SIZE_CLASS} motion-reduce:animate-none`}
+          className="h-27 w-full motion-reduce:animate-none"
           role="status"
           aria-label={t("common.loading")}
         />
-      ) : (
-        <QrImage url={qr.data.url} />
-      )}
-      {link.data === undefined ? (
-        <Skeleton className="h-11 w-full motion-reduce:animate-none" />
       ) : (
         <>
           <p className="flex w-full flex-col gap-1 text-sm">
             <span className="text-muted-foreground">
               {t("friendship.add.linkLabel")}
             </span>
-            <span className="font-mono break-all">{link.data}</span>
+            <span className="break-all">{link.data}</span>
           </p>
           <ShareButton link={link.data} />
         </>
       )}
       <Button
-        variant="ghost"
-        className="min-h-11 text-muted-foreground"
+        variant="outline"
+        className="min-h-11"
         onClick={() => {
           setConfirming(true);
         }}

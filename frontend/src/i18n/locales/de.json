@@ -75,6 +75,7 @@
       "title": "Freund hinzufügen",
       "intro": "Zeig den QR-Code deinem Freund oder teile den Link. Du bestätigst die Anfrage danach selbst.",
       "qrAlt": "QR-Code für deinen Freundschafts-Link",
+      "qrError": "Der QR-Code konnte nicht erstellt werden.",
       "loadError": "Dein Link konnte nicht geladen werden.",
       "linkLabel": "Dein Freundschafts-Link",
       "share": "Link teilen",

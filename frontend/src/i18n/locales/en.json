@@ -75,6 +75,7 @@
       "title": "Add friend",
       "intro": "Show the QR code to a friend or share the link. You confirm the request afterwards.",
       "qrAlt": "QR code for your friend link",
+      "qrError": "The QR code could not be created.",
       "loadError": "Your link could not be loaded.",
       "linkLabel": "Your friend link",
       "share": "Share link",

@@ -257,7 +257,11 @@ export function FriendsPage(): JSX.Element {
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <Button asChild className="min-h-11 self-start">
+      <Button
+        asChild
+        variant="outline"
+        className="min-h-11 self-start border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20"
+      >
         <Link to="/friends/add">{t("friendship.add.open")}</Link>
       </Button>
       <Requests />
