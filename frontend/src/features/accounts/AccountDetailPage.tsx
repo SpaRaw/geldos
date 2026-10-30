@@ -1,0 +1,82 @@
+import { useState, type JSX } from "react";
+import { useTranslation } from "react-i18next";
+import { useParams } from "react-router";
+
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAccounts } from "@/features/accounts/queries";
+import { currentMonth } from "@/features/accounts/period";
+import { TransactionFilterBar } from "@/features/accounts/TransactionFilterBar";
+import { TransactionList } from "@/features/accounts/TransactionList";
+import type { TransactionFilters } from "@/features/accounts/transactionsApi";
+import { useAccountTransactions } from "@/features/accounts/transactionsQueries";
+import { toSupportedLanguage } from "@/i18n";
+import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
+import { formatCents } from "@/lib/money";
+
+/** `/accounts/:id`: account header and its filterable transaction list (read only). */
+export function AccountDetailPage(): JSX.Element {
+  const { t, i18n } = useTranslation();
+  const params = useParams();
+  const id = Number(params["id"]);
+  // Archived accounts stay reachable, and counter accounts of transfers may be archived.
+  const accounts = useAccounts(true);
+  const account = accounts.data?.find((candidate) => candidate.id === id);
+  const [filters, setFilters] = useState<TransactionFilters>(() => ({
+    ...currentMonth(new Date()),
+    categoryId: null,
+  }));
+  const transactions = useAccountTransactions(id, filters);
+  useDocumentTitle(account?.name ?? t("nav.accounts"), t("app.name"));
+
+  if (accounts.isError) {
+    return (
+      <div role="alert" className="flex flex-col items-start gap-3">
+        <p>{t("accounts.loadError")}</p>
+        <Button
+          variant="outline"
+          className="min-h-11"
+          onClick={() => void accounts.refetch()}
+        >
+          {t("common.retry")}
+        </Button>
+      </div>
+    );
+  }
+
+  if (accounts.isPending) {
+    return (
+      <div
+        role="status"
+        aria-label={t("accounts.loading")}
+        className="flex flex-col gap-3"
+      >
+        <Skeleton className="h-16 w-full motion-reduce:animate-none" />
+        <Skeleton className="h-14 w-full motion-reduce:animate-none" />
+      </div>
+    );
+  }
+
+  if (account === undefined) {
+    return <p role="alert">{t("accounts.detail.notFound")}</p>;
+  }
+
+  return (
+    <section className="flex flex-col gap-4">
+      <header className="flex flex-col">
+        <h2 className="truncate text-2xl font-semibold">{account.name}</h2>
+        <span
+          data-testid="account-balance"
+          className="text-lg font-semibold tabular-nums"
+        >
+          {formatCents(
+            account.balance_cents,
+            toSupportedLanguage(i18n.resolvedLanguage),
+          )}
+        </span>
+      </header>
+      <TransactionFilterBar filters={filters} onChange={setFilters} />
+      <TransactionList transactions={transactions} accounts={accounts.data} />
+    </section>
+  );
+}

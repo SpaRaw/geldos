@@ -293,6 +293,25 @@
     "tabs": {
       "accounts": "Konten",
       "savings": "Sparen"
+    },
+    "detail": {
+      "filters": "Filter",
+      "from": "Von",
+      "to": "Bis",
+      "category": "Kategorie",
+      "allCategories": "Alle Kategorien",
+      "loading": "Transaktionen werden geladen",
+      "loadError": "Transaktionen konnten nicht geladen werden.",
+      "empty": "Keine Transaktionen in diesem Zeitraum.",
+      "loadMore": "Mehr laden",
+      "notFound": "Konto nicht gefunden.",
+      "transferTo": "Überweisung an {{account}}",
+      "transferFrom": "Überweisung von {{account}}",
+      "type": {
+        "income": "Einnahme",
+        "expense": "Ausgabe",
+        "transfer": "Überweisung"
+      }
     }
   },
   "savings": {

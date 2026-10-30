@@ -293,6 +293,25 @@
     "tabs": {
       "accounts": "Accounts",
       "savings": "Savings"
+    },
+    "detail": {
+      "filters": "Filters",
+      "from": "From",
+      "to": "To",
+      "category": "Category",
+      "allCategories": "All categories",
+      "loading": "Loading transactions",
+      "loadError": "Transactions could not be loaded.",
+      "empty": "No transactions in this period.",
+      "loadMore": "Load more",
+      "notFound": "Account not found.",
+      "transferTo": "Transfer to {{account}}",
+      "transferFrom": "Transfer from {{account}}",
+      "type": {
+        "income": "Income",
+        "expense": "Expense",
+        "transfer": "Transfer"
+      }
     }
   },
   "savings": {
