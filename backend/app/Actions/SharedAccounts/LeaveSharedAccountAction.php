@@ -15,6 +15,7 @@ final readonly class LeaveSharedAccountAction
     public function __construct(
         private DatabaseManager $database,
         private ComputeSharedAccountBalancesAction $computeBalances,
+        private LockSharedAccount $lock,
     ) {}
 
     /**
@@ -26,6 +27,8 @@ final readonly class LeaveSharedAccountAction
     public function handle(User $member, SharedAccount $sharedAccount): void
     {
         $this->database->transaction(function () use ($member, $sharedAccount): void {
+            $this->lock->handle($sharedAccount->id);
+
             $netCents = $this->computeBalances->handle($sharedAccount)->netCents[$member->id] ?? 0;
 
             if ($netCents !== 0) {

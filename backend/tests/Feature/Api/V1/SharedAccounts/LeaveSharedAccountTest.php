@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Api\V1\SharedAccounts;
 
 use App\Actions\SharedAccounts\LeaveSharedAccountAction;
+use App\Actions\SharedAccounts\LockSharedAccount;
 use App\Domain\SharedAccounts\Exceptions\BalanceNotSettled;
 use App\Http\Controllers\Api\V1\SharedAccounts\LeaveSharedAccountController;
 use App\Models\SharedAccount;
@@ -17,6 +18,7 @@ use Tests\TestCase;
 #[CoversClass(LeaveSharedAccountController::class)]
 #[CoversClass(LeaveSharedAccountAction::class)]
 #[CoversClass(BalanceNotSettled::class)]
+#[CoversClass(LockSharedAccount::class)]
 final class LeaveSharedAccountTest extends TestCase
 {
     use RefreshDatabase;
@@ -97,6 +99,24 @@ final class LeaveSharedAccountTest extends TestCase
             ->getJson("/api/v1/shared-accounts/{$shared->id}/balances")
             ->assertOk()
             ->assertJsonPath('data.members.1.net_cents', 0);
+    }
+
+    public function test_the_remaining_balances_and_debts_do_not_change_when_a_settled_member_leaves(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $bob = User::factory()->createOne();
+        $shared->members()->attach($bob->id, ['joined_at' => now()]);
+        $this->book($shared, $anna, [$anna->id => 500, $bob->id => 500]);
+
+        $before = $this->actingAs($anna)->getJson("/api/v1/shared-accounts/{$shared->id}/balances")->assertOk();
+        $this->actingAs($me)->deleteJson("/api/v1/shared-accounts/{$shared->id}/membership")->assertNoContent();
+        $after = $this->actingAs($anna)->getJson("/api/v1/shared-accounts/{$shared->id}/balances")->assertOk();
+
+        $expected = [$anna->id => 500, $bob->id => -500];
+        self::assertSame($expected, $before->collect('data.members')->pluck('net_cents', 'user_id')->only(array_keys($expected))->all());
+        self::assertSame($expected, $after->collect('data.members')->pluck('net_cents', 'user_id')->only(array_keys($expected))->all());
+        self::assertSame($before->json('data.debts'), $after->json('data.debts'));
+        self::assertSame([['from_user_id' => $bob->id, 'to_user_id' => $anna->id, 'cents' => 500]], $after->json('data.debts'));
     }
 
     public function test_a_group_without_members_stays_in_the_database_but_in_no_list(): void

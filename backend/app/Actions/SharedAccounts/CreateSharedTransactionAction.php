@@ -23,6 +23,7 @@ final readonly class CreateSharedTransactionAction
         private DatabaseManager $database,
         private ReplaceSharesAction $replaceShares,
         private MirrorSharedTransactionAction $mirror,
+        private LockSharedAccount $lock,
     ) {}
 
     /**
@@ -43,6 +44,8 @@ final readonly class CreateSharedTransactionAction
         Split $split,
     ): SharedTransaction {
         $created = $this->database->transaction(function () use ($creator, $sharedAccount, $paidBy, $type, $amount, $bookedOn, $description, $categoryId, $split): SharedTransaction {
+            $this->lock->handle($sharedAccount->id);
+
             $sharedTransaction = $sharedAccount->transactions()->make([
                 'type' => $type,
                 'amount_cents' => $amount->cents(),
