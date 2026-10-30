@@ -63,6 +63,7 @@ use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\DeleteSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\InviteSharedAccountMemberController;
+use App\Http\Controllers\Api\V1\SharedAccounts\LeaveSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSettlementPaymentsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedAccountsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedTransactionsController;

@@ -65,6 +65,7 @@ final class RecurringTransactionApiTest extends TestCase
 
     public function test_a_rule_is_created_for_the_signed_in_user(): void
     {
+        $this->travelTo('2026-03-10 12:00:00');
         $user = User::factory()->createOne();
         $account = Account::factory()->for($user)->createOne();
         $category = Category::factory()->createOne(['name' => 'Miete']);
@@ -84,6 +85,7 @@ final class RecurringTransactionApiTest extends TestCase
             'interval' => 'monthly',
             'start_on' => '2026-01-01',
             'end_on' => '2026-12-31',
+            'next_on' => '2026-04-01',
             'created_at' => $rule->created_at->toJSON(),
         ]]);
         self::assertSame($user->id, $rule->user_id);
@@ -213,8 +215,60 @@ final class RecurringTransactionApiTest extends TestCase
             ->assertJsonValidationErrors('per_page');
     }
 
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function nextOnCases(): iterable
+    {
+        yield 'monthly' => ['monthly', '2026-01-15', '2026-03-15'];
+
+        yield 'yearly' => ['yearly', '2025-02-20', '2027-02-20'];
+
+        yield 'start in the future' => ['monthly', '2026-06-01', '2026-06-01'];
+
+        yield 'booking day is today' => ['monthly', '2026-01-10', '2026-03-10'];
+
+        yield 'booking day passed in Berlin, still today in UTC' => ['monthly', '2026-01-09', '2026-04-09'];
+    }
+
+    #[DataProvider('nextOnCases')]
+    public function test_next_on_is_the_next_booking_date_from_today_in_berlin(string $interval, string $start, string $expected): void
+    {
+        // 23:30 UTC on Mar 9 is already Mar 10 in Berlin.
+        $this->travelTo('2026-03-09 23:30:00');
+        $rule = RecurringTransaction::factory()->createOne(['interval' => $interval, 'start_on' => $start]);
+
+        $this->actingAs($rule->user)
+            ->getJson('/api/v1/recurring-transactions')
+            ->assertOk()
+            ->assertJsonPath('data.0.next_on', $expected);
+    }
+
+    public function test_next_on_is_null_once_the_rule_has_ended(): void
+    {
+        $this->travelTo('2026-03-10 12:00:00');
+        $rule = RecurringTransaction::factory()->createOne(['start_on' => '2026-01-15', 'end_on' => '2026-02-28']);
+
+        $this->actingAs($rule->user)
+            ->getJson("/api/v1/recurring-transactions/{$rule->id}")
+            ->assertOk()
+            ->assertJsonPath('data.next_on', null);
+    }
+
+    public function test_next_on_includes_the_end_date(): void
+    {
+        $this->travelTo('2026-03-10 12:00:00');
+        $rule = RecurringTransaction::factory()->createOne(['start_on' => '2026-01-15', 'end_on' => '2026-03-15']);
+
+        $this->actingAs($rule->user)
+            ->getJson("/api/v1/recurring-transactions/{$rule->id}")
+            ->assertOk()
+            ->assertJsonPath('data.next_on', '2026-03-15');
+    }
+
     public function test_owner_shows_a_rule(): void
     {
+        $this->travelTo('2026-03-10 12:00:00');
         $category = Category::factory()->createOne(['name' => 'Miete']);
         $rule = RecurringTransaction::factory()->createOne([
             'category_id' => $category->id,
@@ -236,6 +290,7 @@ final class RecurringTransactionApiTest extends TestCase
                 'interval' => 'monthly',
                 'start_on' => '2026-01-01',
                 'end_on' => '2026-12-31',
+                'next_on' => '2026-04-01',
                 'created_at' => $rule->created_at->toJSON(),
             ]]);
     }
@@ -263,6 +318,7 @@ final class RecurringTransactionApiTest extends TestCase
 
     public function test_owner_updates_a_rule_without_touching_generated_transactions(): void
     {
+        $this->travelTo('2026-03-10 12:00:00');
         $user = User::factory()->createOne();
         $category = Category::factory()->createOne(['name' => 'Gehalt']);
         $rule = RecurringTransaction::factory()->for($user)->createOne([
@@ -292,6 +348,7 @@ final class RecurringTransactionApiTest extends TestCase
                 'interval' => 'yearly',
                 'start_on' => '2026-01-01',
                 'end_on' => '2027-01-01',
+                'next_on' => '2027-01-01',
                 'created_at' => $rule->created_at->toJSON(),
             ]]);
 
@@ -409,12 +466,12 @@ final class RecurringTransactionApiTest extends TestCase
     {
         $user = User::factory()->createOne();
         $rule = RecurringTransaction::factory()->for($user)->createOne();
-        $transaction = Transaction::factory()->for($user)->createOne();
+        $transaction = Transaction::factory()->for($user)->createOne(['recurring_transaction_id' => $rule->id]);
 
         $this->actingAs($user)->deleteJson("/api/v1/recurring-transactions/{$rule->id}")->assertNoContent();
 
         $this->assertDatabaseMissing('recurring_transactions', ['id' => $rule->id]);
-        $this->assertDatabaseHas('transactions', ['id' => $transaction->id]);
+        $this->assertDatabaseHas('transactions', ['id' => $transaction->id, 'recurring_transaction_id' => null]);
     }
 
     public function test_table_has_the_agreed_columns_and_list_index(): void
