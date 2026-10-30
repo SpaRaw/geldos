@@ -396,5 +396,46 @@
       "endsOnFuture": "The end date must not be in the past.",
       "accountRequired": "Please choose an account."
     }
+  },
+  "recurring": {
+    "title": "Recurring",
+    "list": "Recurring transactions",
+    "loading": "Loading recurring transactions",
+    "empty": "No recurring transactions yet.",
+    "loadError": "Recurring transactions could not be loaded.",
+    "interval": {
+      "monthly": "monthly",
+      "yearly": "yearly"
+    },
+    "option": {
+      "monthly": "Monthly",
+      "yearly": "Yearly"
+    },
+    "next": "next {{date}}",
+    "nextLong": "Next booking: {{date}}",
+    "ended": "ended",
+    "fields": {
+      "amount": "Amount",
+      "interval": "Interval",
+      "endOn": "End (optional)"
+    },
+    "edit": {
+      "action": "Edit {{name}}",
+      "title": "Edit recurring transaction",
+      "submit": "Save",
+      "success": "Recurring transaction saved."
+    },
+    "end": {
+      "action": "End",
+      "title": "End recurring transaction?",
+      "description": "“{{name}}” will no longer be booked automatically. Past bookings stay.",
+      "submit": "End",
+      "cancel": "Cancel",
+      "success": "Recurring transaction ended."
+    },
+    "validation": {
+      "amountPositive": "The amount must be greater than 0.",
+      "endOnInvalid": "Please choose a valid date."
+    }
   }
 }

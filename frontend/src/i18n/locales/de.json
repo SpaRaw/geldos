@@ -396,5 +396,46 @@
       "endsOnFuture": "Das Enddatum darf nicht in der Vergangenheit liegen.",
       "accountRequired": "Bitte ein Konto wählen."
     }
+  },
+  "recurring": {
+    "title": "Wiederkehrend",
+    "list": "Wiederkehrende Buchungen",
+    "loading": "Wiederkehrende Buchungen werden geladen",
+    "empty": "Noch keine wiederkehrenden Buchungen.",
+    "loadError": "Wiederkehrende Buchungen konnten nicht geladen werden.",
+    "interval": {
+      "monthly": "monatlich",
+      "yearly": "jährlich"
+    },
+    "option": {
+      "monthly": "Monatlich",
+      "yearly": "Jährlich"
+    },
+    "next": "nächste {{date}}",
+    "nextLong": "Nächste Buchung: {{date}}",
+    "ended": "beendet",
+    "fields": {
+      "amount": "Betrag",
+      "interval": "Intervall",
+      "endOn": "Ende (optional)"
+    },
+    "edit": {
+      "action": "{{name}} bearbeiten",
+      "title": "Wiederkehrend bearbeiten",
+      "submit": "Speichern",
+      "success": "Wiederkehrende Buchung gespeichert."
+    },
+    "end": {
+      "action": "Beenden",
+      "title": "Wiederkehrende Buchung beenden?",
+      "description": "„{{name}}“ wird nicht mehr automatisch gebucht. Bisherige Buchungen bleiben erhalten.",
+      "submit": "Beenden",
+      "cancel": "Abbrechen",
+      "success": "Wiederkehrende Buchung beendet."
+    },
+    "validation": {
+      "amountPositive": "Der Betrag muss größer als 0 sein.",
+      "endOnInvalid": "Bitte ein gültiges Datum wählen."
+    }
   }
 }

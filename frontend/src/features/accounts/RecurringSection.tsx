@@ -1,0 +1,154 @@
+import { PencilIcon, RepeatIcon } from "lucide-react";
+import { useState, type JSX } from "react";
+import { useTranslation } from "react-i18next";
+
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { Account } from "@/features/accounts/api";
+import { EditRecurringDialog } from "@/features/accounts/EditRecurringDialog";
+import { useAccounts } from "@/features/accounts/queries";
+import type { Recurring } from "@/features/accounts/recurringApi";
+import { useRecurring } from "@/features/accounts/recurringQueries";
+import { formatShortDate } from "@/features/accounts/recurringDate";
+import { toSupportedLanguage } from "@/i18n";
+import { formatCents } from "@/lib/money";
+import { cn } from "@/lib/utils";
+
+interface RecurringRowProps {
+  readonly rule: Recurring;
+  readonly accountName: string | undefined;
+  readonly onEdit: (rule: Recurring) => void;
+}
+
+function RecurringRow({
+  rule,
+  accountName,
+  onEdit,
+}: RecurringRowProps): JSX.Element {
+  const { t, i18n } = useTranslation();
+  const lang = toSupportedLanguage(i18n.resolvedLanguage);
+  const title = rule.description ?? rule.category.name;
+  const income = rule.type === "income";
+  const meta = [
+    t(`recurring.interval.${rule.interval}`),
+    rule.next_on === null
+      ? t("recurring.ended")
+      : t("recurring.next", { date: formatShortDate(rule.next_on, lang) }),
+    accountName,
+  ]
+    .filter((part) => part !== undefined)
+    .join(" · ");
+
+  return (
+    <li className="flex items-center gap-3 rounded-lg border border-border px-3 py-2">
+      <span
+        aria-hidden
+        className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-brand-300"
+      >
+        <RepeatIcon className="size-5" />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate font-medium">{title}</span>
+        <span className="truncate text-sm text-muted-foreground">{meta}</span>
+      </div>
+      <span
+        className={cn(
+          "font-semibold whitespace-nowrap tabular-nums",
+          income ? "text-brand-300" : "text-foreground",
+        )}
+      >
+        {income ? "+" : ""}
+        {formatCents(income ? rule.amount_cents : -rule.amount_cents, lang)}
+      </span>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-11"
+        aria-label={t("recurring.edit.action", { name: title })}
+        onClick={() => {
+          onEdit(rule);
+        }}
+      >
+        <PencilIcon aria-hidden />
+      </Button>
+    </li>
+  );
+}
+
+function namesById(
+  accounts: readonly Account[] | undefined,
+): Map<number, string> {
+  return new Map((accounts ?? []).map((account) => [account.id, account.name]));
+}
+
+/** "Wiederkehrend" on the accounts page: the user's rules, each with a pencil that opens the edit sheet. */
+export function RecurringSection(): JSX.Element {
+  const { t } = useTranslation();
+  const rules = useRecurring();
+  const accounts = useAccounts(true);
+  const [editing, setEditing] = useState<Recurring | null>(null);
+  const names = namesById(accounts.data);
+
+  let body: JSX.Element;
+  if (rules.isError) {
+    body = (
+      <div role="alert" className="flex flex-col items-start gap-3">
+        <p>{t("recurring.loadError")}</p>
+        <Button
+          variant="outline"
+          className="min-h-11"
+          onClick={() => void rules.refetch()}
+        >
+          {t("common.retry")}
+        </Button>
+      </div>
+    );
+  } else if (rules.isPending) {
+    body = (
+      <div
+        role="status"
+        aria-label={t("recurring.loading")}
+        className="flex flex-col gap-2"
+      >
+        <Skeleton className="h-16 w-full motion-reduce:animate-none" />
+        <Skeleton className="h-16 w-full motion-reduce:animate-none" />
+      </div>
+    );
+  } else if (rules.data.length === 0) {
+    body = <p className="text-muted-foreground">{t("recurring.empty")}</p>;
+  } else {
+    body = (
+      <ul aria-label={t("recurring.list")} className="flex flex-col gap-2">
+        {rules.data.map((rule) => (
+          <RecurringRow
+            key={rule.id}
+            rule={rule}
+            accountName={names.get(rule.account_id)}
+            onEdit={setEditing}
+          />
+        ))}
+      </ul>
+    );
+  }
+
+  return (
+    <section
+      aria-labelledby="recurring-heading"
+      className="flex flex-col gap-3"
+    >
+      <h2 id="recurring-heading" className="text-lg font-semibold">
+        {t("recurring.title")}
+      </h2>
+      {body}
+      <EditRecurringDialog
+        rule={editing}
+        accountName={
+          editing === null ? undefined : names.get(editing.account_id)
+        }
+        onClose={() => {
+          setEditing(null);
+        }}
+      />
+    </section>
+  );
+}
