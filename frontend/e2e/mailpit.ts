@@ -19,10 +19,11 @@ function mailpitUrl(): string {
   return `http://127.0.0.1:${String(appPort + 1000)}/api/v1`;
 }
 
-/** Waits until a mail to `email` arrived and returns its plain text body. */
+/** Waits until a mail to `email` (optionally with `subject` in its subject) arrived and returns its plain text body. */
 export async function waitForMailText(
   request: APIRequestContext,
   email: string,
+  subject?: string,
 ): Promise<string> {
   let id = "";
 
@@ -30,7 +31,12 @@ export async function waitForMailText(
     .poll(
       async () => {
         const response = await request.get(`${mailpitUrl()}/search`, {
-          params: { query: `to:"${email}"` },
+          params: {
+            query:
+              subject === undefined
+                ? `to:"${email}"`
+                : `to:"${email}" subject:"${subject}"`,
+          },
         });
         expect(response.ok()).toBe(true);
         const body = (await response.json()) as MailpitSearch;
