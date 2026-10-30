@@ -120,6 +120,37 @@ export function tokenRejection(error: unknown): string | null {
   return parsed.success ? (parsed.data.errors.token[0] ?? null) : null;
 }
 
+const qrLinkSchema = z.object({ url: z.string(), expires_at: z.string() });
+const friendLinkSchema = z.object({ token: z.string(), url: z.string() });
+
+/** The signed, short-lived link a QR code carries. */
+export interface FriendQr {
+  readonly url: string;
+  /** When the signed code stops working, as epoch milliseconds. */
+  readonly expiresAt: number;
+}
+
+export async function getFriendQr(): Promise<FriendQr> {
+  const response = await http.get<unknown>("/friend-link/qr");
+  const parsed = qrLinkSchema.parse(response.data);
+
+  return { url: parsed.url, expiresAt: Date.parse(parsed.expires_at) };
+}
+
+/** The plain, shareable friend link (no signed code). */
+export async function getFriendLink(): Promise<string> {
+  const response = await http.get<unknown>("/friend-link");
+
+  return friendLinkSchema.parse(response.data).url;
+}
+
+/** Issues a new token. The old link and QR stop working. */
+export async function regenerateFriendLink(): Promise<string> {
+  const response = await http.post<unknown>("/friend-link/regenerate");
+
+  return friendLinkSchema.parse(response.data).url;
+}
+
 /** True when the preview/request says the link does not exist (404). */
 export function isLinkMissing(error: unknown): boolean {
   return isAxiosError(error) && error.response?.status === 404;

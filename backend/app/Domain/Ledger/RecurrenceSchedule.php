@@ -44,6 +44,22 @@ final readonly class RecurrenceSchedule
         }
     }
 
+    /**
+     * First occurrence on or after $from (calendar dates only). The caller compares it with the rule's end date.
+     */
+    public function nextOnOrAfter(DateTimeImmutable $from): DateTimeImmutable
+    {
+        $first = $from->format(self::DAY);
+
+        for ($index = 0; ; ++$index) {
+            $occurrence = $this->occurrence($index);
+
+            if ($occurrence->format(self::DAY) >= $first) {
+                return $occurrence;
+            }
+        }
+    }
+
     private function occurrence(int $index): DateTimeImmutable
     {
         $start = $this->startOn->setTime(0, 0);

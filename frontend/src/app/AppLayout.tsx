@@ -1,13 +1,15 @@
 import { CaretLeftIcon } from "@phosphor-icons/react";
-import type { JSX } from "react";
+import { useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Outlet, useMatches } from "react-router";
 
 import { BottomNav, SideNav } from "@/app/MainNav";
 import { isShellRouteHandle, type ShellRouteHandle } from "@/app/route-handle";
 import { useVerifiedToast } from "@/features/identity/useVerifiedToast";
+import { QuickAddSheet } from "@/features/ledger/QuickAddSheet";
 import { VerifyEmailBanner } from "@/features/identity/VerifyEmailBanner";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
+import { SharedAccountSettingsGear } from "@/features/shared-accounts/SettingsTriggers";
 import { ProfileSheet } from "@/features/settings/ProfileSheet";
 import { useServerLocale } from "@/features/settings/useServerLocale";
 
@@ -24,6 +26,10 @@ function useShellHandle(): ShellRouteHandle | undefined {
 export function AppLayout(): JSX.Element {
   const { t } = useTranslation();
   const handle = useShellHandle();
+  const [adding, setAdding] = useState(false);
+  const openAdd = (): void => {
+    setAdding(true);
+  };
   useVerifiedToast();
   useServerLocale();
 
@@ -51,13 +57,16 @@ export function AppLayout(): JSX.Element {
           </h1>
         </div>
         <div className="flex shrink-0 items-center gap-1">
+          {handle?.sharedAccountSettings === true ? (
+            <SharedAccountSettingsGear />
+          ) : null}
           <NotificationBell />
           <ProfileSheet />
         </div>
       </header>
       <VerifyEmailBanner />
       <div className="flex flex-1">
-        <SideNav />
+        <SideNav onAdd={openAdd} />
         <main
           id="main-content"
           tabIndex={-1}
@@ -66,7 +75,8 @@ export function AppLayout(): JSX.Element {
           <Outlet />
         </main>
       </div>
-      <BottomNav />
+      <BottomNav onAdd={openAdd} />
+      <QuickAddSheet open={adding} onOpenChange={setAdding} />
     </div>
   );
 }

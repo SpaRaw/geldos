@@ -6,6 +6,7 @@ import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CreateSharedAccountDialog } from "@/features/shared-accounts/CreateSharedAccountDialog";
+import { SharedAccountSettingsPencil } from "@/features/shared-accounts/SettingsTriggers";
 import { useSharedAccounts } from "@/features/shared-accounts/queries";
 
 const SKELETON_ROWS = [0, 1, 2] as const;
@@ -54,10 +55,13 @@ export function SharedAccountsPage(): JSX.Element {
       {accounts.isSuccess && accounts.data.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {accounts.data.map((account) => (
-            <li key={account.id}>
+            <li
+              key={account.id}
+              className="flex items-center gap-1 rounded-lg border bg-card pr-1"
+            >
               <Link
                 to={`/shared/${String(account.id)}`}
-                className="flex min-h-16 items-center justify-between gap-2 rounded-lg border bg-card px-4 py-2"
+                className="flex min-h-16 min-w-0 flex-1 items-center justify-between gap-2 px-4 py-2"
               >
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate font-medium">{account.name}</span>
@@ -69,6 +73,10 @@ export function SharedAccountsPage(): JSX.Element {
                 </span>
                 <ChevronRight aria-hidden="true" className="shrink-0" />
               </Link>
+              <SharedAccountSettingsPencil
+                accountId={account.id}
+                name={account.name}
+              />
             </li>
           ))}
         </ul>

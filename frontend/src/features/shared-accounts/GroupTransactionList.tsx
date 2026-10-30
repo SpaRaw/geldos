@@ -50,25 +50,27 @@ function TransactionRow({ transaction, members, meId }: RowProps): JSX.Element {
           {transaction.description ?? t("sharedAccounts.group.noDescription")}
         </span>
         <span className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-          <span>{date}</span>
           <span>{paidBy}</span>
           <span>
             {t("sharedAccounts.group.people", {
               count: transaction.split.shares.length,
             })}
           </span>
-          <span>
-            {mine === undefined
-              ? t("sharedAccounts.group.notInvolved")
-              : t("sharedAccounts.group.myShare", {
-                  amount: formatCents(mine.share_cents, lang),
-                })}
-          </span>
+          <span>{date}</span>
         </span>
       </div>
-      <span className="flex-none text-sm font-medium tabular-nums">
-        {formatCents(transaction.amount_cents, lang)}
-      </span>
+      <div className="flex flex-none flex-col items-end">
+        <span className="text-sm font-medium tabular-nums">
+          {formatCents(transaction.amount_cents, lang)}
+        </span>
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {mine === undefined
+            ? t("sharedAccounts.group.notInvolved")
+            : t("sharedAccounts.group.myShare", {
+                amount: formatCents(mine.share_cents, lang),
+              })}
+        </span>
+      </div>
     </li>
   );
 }
@@ -143,7 +145,9 @@ export function GroupTransactionList({
             void query.fetchNextPage();
           }}
         >
-          {t("sharedAccounts.group.loadMore")}
+          {query.isFetchingNextPage
+            ? t("sharedAccounts.group.loadingMore")
+            : t("sharedAccounts.group.loadMore")}
         </Button>
       ) : null}
     </div>

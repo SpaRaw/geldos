@@ -39,7 +39,7 @@ describe("group transaction list", () => {
     expect(pizza).toHaveTextContent("12.10.2026");
     expect(pizza).toHaveTextContent("20,00 €");
     expect(pizza).toHaveTextContent("Du hast bezahlt");
-    expect(taxi).toHaveTextContent("Bezahlt von ben");
+    expect(taxi).toHaveTextContent("ben hat bezahlt");
   });
 
   it("counts the people on the split", async () => {

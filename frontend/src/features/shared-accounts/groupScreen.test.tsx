@@ -47,6 +47,7 @@ describe("group screen", () => {
               username: "anna",
               email: "anna@example.com",
               email_verified_at: null,
+              avatar_url: null,
             }),
       ),
     );

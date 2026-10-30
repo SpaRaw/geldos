@@ -37,4 +37,20 @@ final readonly class SharedAccountPolicy
     {
         return $sharedAccount->hasMember($user);
     }
+
+    /**
+     * GEM-08: any member triggers a settlement, in both modes.
+     */
+    public function settle(User $user, SharedAccount $sharedAccount): bool
+    {
+        return $sharedAccount->hasMember($user);
+    }
+
+    /**
+     * GEM-09: any member may try to leave; the zero-balance rule lives in LeaveSharedAccountAction.
+     */
+    public function leave(User $user, SharedAccount $sharedAccount): bool
+    {
+        return $sharedAccount->hasMember($user);
+    }
 }

@@ -9,6 +9,7 @@ export const testUser: CurrentUser = {
   username: "anna",
   email: "anna@example.com",
   email_verified_at: null,
+  avatar_url: null,
 };
 
 /** Answers `GET /api/v1/user` as a signed-in user (default) or, with `null`, as a guest (401). */

@@ -11,6 +11,7 @@ import {
   useFormField,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { amountErrorKeys } from "@/lib/money";
 
 interface AmountFieldProps<T extends FieldValues> {
@@ -18,6 +19,8 @@ interface AmountFieldProps<T extends FieldValues> {
   readonly name: FieldPath<T>;
   readonly label: string;
   readonly description?: string;
+  readonly placeholder?: string;
+  readonly inputClassName?: string;
 }
 
 /** Amount validation messages are i18n keys; server messages are plain text and pass through. */
@@ -45,6 +48,8 @@ export function AmountField<T extends FieldValues>({
   name,
   label,
   description,
+  placeholder,
+  inputClassName,
 }: AmountFieldProps<T>): JSX.Element {
   return (
     <FormField
@@ -58,7 +63,8 @@ export function AmountField<T extends FieldValues>({
               {...field}
               inputMode="decimal"
               autoComplete="off"
-              className="h-11"
+              {...(placeholder === undefined ? {} : { placeholder })}
+              className={cn("h-11", inputClassName)}
             />
           </FormControl>
           {description === undefined ? null : (

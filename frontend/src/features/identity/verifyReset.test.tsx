@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 
+import { main, mockList } from "@/test/accounts";
 import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
 import { csrfOk, locationOf, mockSession, testUser } from "@/test/session";
@@ -29,6 +30,8 @@ describe("verification banner", () => {
 
   it("shows a wait message on 429", async () => {
     mockSession();
+    // The dashboard at "/" loads the accounts; an unmocked load would add a second alert.
+    mockList([main]);
     server.use(
       http.post(
         "/api/v1/auth/verification-notification",
