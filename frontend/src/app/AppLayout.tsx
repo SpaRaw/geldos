@@ -8,6 +8,7 @@ import { isShellRouteHandle, type ShellRouteHandle } from "@/app/route-handle";
 import { useVerifiedToast } from "@/features/identity/useVerifiedToast";
 import { VerifyEmailBanner } from "@/features/identity/VerifyEmailBanner";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
+import { SharedAccountSettingsGear } from "@/features/shared-accounts/SettingsTriggers";
 import { ProfileSheet } from "@/features/settings/ProfileSheet";
 import { useServerLocale } from "@/features/settings/useServerLocale";
 
@@ -51,6 +52,9 @@ export function AppLayout(): JSX.Element {
           </h1>
         </div>
         <div className="flex shrink-0 items-center gap-1">
+          {handle?.sharedAccountSettings === true ? (
+            <SharedAccountSettingsGear />
+          ) : null}
           <NotificationBell />
           <ProfileSheet />
         </div>

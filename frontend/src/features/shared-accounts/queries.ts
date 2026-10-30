@@ -9,11 +9,15 @@ import {
 import {
   createSharedAccount,
   fetchSharedAccount,
+  inviteSharedAccountMember,
   listInvitableFriends,
   listSharedAccounts,
+  setTargetAccount,
+  updateSharedAccount,
   type CreateSharedAccountInput,
   type Member,
   type SharedAccount,
+  type UpdateSharedAccountInput,
 } from "@/features/shared-accounts/api";
 
 const listKey = ["shared-accounts", "list"] as const;
@@ -41,6 +45,43 @@ export function useInvitableFriends(): UseQueryResult<readonly Member[]> {
     queryKey: friendsKey,
     queryFn: listInvitableFriends,
   });
+}
+
+/** Refreshes the list and every group detail after a settings change. */
+function useInvalidatingMutation<V, R>(
+  action: (variables: V) => Promise<R>,
+): UseMutationResult<R, Error, V> {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: action,
+    onSuccess: async () =>
+      queryClient.invalidateQueries({ queryKey: ["shared-accounts"] }),
+  });
+}
+
+export function useUpdateSharedAccount(
+  id: number,
+): UseMutationResult<SharedAccount, Error, UpdateSharedAccountInput> {
+  return useInvalidatingMutation(async (input: UpdateSharedAccountInput) =>
+    updateSharedAccount(id, input),
+  );
+}
+
+export function useInviteSharedAccountMember(
+  id: number,
+): UseMutationResult<SharedAccount, Error, number> {
+  return useInvalidatingMutation(async (userId: number) =>
+    inviteSharedAccountMember(id, userId),
+  );
+}
+
+export function useSetTargetAccount(
+  id: number,
+): UseMutationResult<Member, Error, number | null> {
+  return useInvalidatingMutation(async (accountId: number | null) =>
+    setTargetAccount(id, accountId),
+  );
 }
 
 export function useCreateSharedAccount(): UseMutationResult<

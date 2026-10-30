@@ -245,6 +245,30 @@
       "transactions": "Buchungen",
       "balances": "Salden",
       "settings": "Einstellungen"
+    },
+    "settings": {
+      "title": "Gruppeneinstellungen",
+      "edit": "Einstellungen von {{name}}",
+      "mode": "Ausgleichsmodus",
+      "modes": {
+        "manual": "Manuell",
+        "automatic": "Automatisch"
+      },
+      "modeHints": {
+        "manual": "Ein Mitglied löst den Ausgleich aus.",
+        "automatic": "Berechnung zum Monatsende."
+      },
+      "submit": "Einstellungen speichern",
+      "saved": "Einstellungen gespeichert.",
+      "you": "Du",
+      "invite": "Hinzufügen",
+      "invited": "Mitglieder hinzugefügt.",
+      "inviteError": "Nicht alle Mitglieder konnten hinzugefügt werden.",
+      "noInvitable": "Alle deine Freunde sind schon Mitglieder.",
+      "target": "Zielkonto",
+      "targetHint": "Dein Anteil an dieser Gruppe wird hier gebucht.",
+      "targetSaved": "Zielkonto gespeichert.",
+      "targetError": "Zielkonto konnte nicht gespeichert werden."
     }
   },
   "accounts": {

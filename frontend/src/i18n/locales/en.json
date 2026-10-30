@@ -245,6 +245,30 @@
       "transactions": "Transactions",
       "balances": "Balances",
       "settings": "Settings"
+    },
+    "settings": {
+      "title": "Group settings",
+      "edit": "Settings of {{name}}",
+      "mode": "Settlement mode",
+      "modes": {
+        "manual": "Manual",
+        "automatic": "Automatic"
+      },
+      "modeHints": {
+        "manual": "A member starts the settlement.",
+        "automatic": "Calculated at month end."
+      },
+      "submit": "Save settings",
+      "saved": "Settings saved.",
+      "you": "You",
+      "invite": "Add",
+      "invited": "Members added.",
+      "inviteError": "Could not add all members.",
+      "noInvitable": "All your friends are already members.",
+      "target": "Target account",
+      "targetHint": "Your share of this group is booked here.",
+      "targetSaved": "Target account saved.",
+      "targetError": "Could not save the target account."
     }
   },
   "accounts": {
