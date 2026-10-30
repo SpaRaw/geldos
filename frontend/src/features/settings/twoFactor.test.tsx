@@ -281,6 +281,14 @@ describe("two-factor settings", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("gives the row a hover state", async () => {
+    await openSection({ two_factor: "totp" }, false);
+
+    expect(
+      await screen.findByRole("button", { name: "Zwei-Faktor App" }),
+    ).toHaveClass("hover:bg-muted/50");
+  });
+
   it("shows the email state on the row", async () => {
     await openSection({ two_factor: "email" }, false);
 

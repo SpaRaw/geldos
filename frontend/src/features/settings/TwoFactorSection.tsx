@@ -44,10 +44,13 @@ export function TwoFactorSection(): JSX.Element {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md text-left text-sm outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="flex items-center gap-2">
-            <ShieldCheckIcon aria-hidden="true" />
+            <ShieldCheckIcon
+              aria-hidden="true"
+              className="text-muted-foreground"
+            />
             {t("settings.twoFactor.rowLabel")}
           </span>{" "}
           <span className="flex items-center gap-1 text-muted-foreground">
