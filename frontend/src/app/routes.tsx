@@ -3,6 +3,7 @@ import type { RouteObject } from "react-router";
 import { AppLayout } from "@/app/AppLayout";
 import { NotFoundPage } from "@/app/NotFoundPage";
 import { AccountsPage } from "@/features/accounts/AccountsPage";
+import { AddFriendPage } from "@/features/friendship/AddFriendPage";
 import { FriendLinkLandingPage } from "@/features/friendship/FriendLinkLandingPage";
 import { FriendsPage } from "@/features/friendship/FriendsPage";
 import { AuthLayout } from "@/features/identity/AuthLayout";
@@ -82,6 +83,11 @@ export const routes: RouteObject[] = [
             path: "friends",
             handle: { titleKey: "nav.friends" },
             element: <FriendsPage />,
+          },
+          {
+            path: "friends/add",
+            handle: { titleKey: "friendship.add.title", back: "/friends" },
+            element: <AddFriendPage />,
           },
           {
             path: "f/:token",

@@ -69,6 +69,25 @@
       "sent": "Anfrage gesendet. {{name}} muss sie noch bestätigen.",
       "invalid": "Dieser Freundschafts-Link ist ungültig oder nicht mehr aktiv.",
       "toFriends": "Zu den Freunden"
+    },
+    "add": {
+      "open": "Freund hinzufügen",
+      "title": "Freund hinzufügen",
+      "intro": "Zeig den QR-Code deinem Freund oder teile den Link. Du bestätigst die Anfrage danach selbst.",
+      "qrAlt": "QR-Code für deinen Freundschafts-Link",
+      "loadError": "Dein Link konnte nicht geladen werden.",
+      "linkLabel": "Dein Freundschafts-Link",
+      "share": "Link teilen",
+      "copy": "Link kopieren",
+      "copied": "Link kopiert.",
+      "shareText": "Füge mich bei Geldos als Freund hinzu.",
+      "copyFailed": "Link konnte nicht kopiert werden.",
+      "regenerate": "Neuen Link erzeugen",
+      "regenerateTitle": "Neuen Link erzeugen?",
+      "regenerateDescription": "Der alte Link und QR-Code werden ungültig. Wer sie noch hat, kann dir keine Anfrage mehr senden.",
+      "regenerateConfirm": "Neu erzeugen",
+      "regenerateCancel": "Abbrechen",
+      "regenerated": "Neuer Link erzeugt. Der alte Link ist nicht mehr gültig."
     }
   },
   "language": {

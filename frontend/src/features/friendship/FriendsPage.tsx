@@ -2,6 +2,7 @@ import { Ellipsis } from "lucide-react";
 import type { JSX } from "react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -256,6 +257,9 @@ export function FriendsPage(): JSX.Element {
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
+      <Button asChild className="min-h-11 self-start">
+        <Link to="/friends/add">{t("friendship.add.open")}</Link>
+      </Button>
       <Requests />
       <Section title={t("friendship.list.title")}>
         <FriendList onRemove={setRemoving} />

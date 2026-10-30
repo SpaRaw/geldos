@@ -1,0 +1,188 @@
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+
+import { drawQr } from "@/lib/qr";
+import { server } from "@/test/msw-server";
+import { renderRoute } from "@/test/render";
+import { csrfOk, mockSession, mockSettings } from "@/test/session";
+
+vi.mock(import("@/lib/qr"));
+
+const plain = "https://geldos.example/f/PLAINTOKEN";
+const future = (ms: number): string => new Date(Date.now() + ms).toISOString();
+
+interface Calls {
+  qr: number;
+  regenerated: number;
+}
+
+function mockLink(expiresInMs = 300_000): Calls {
+  const calls: Calls = { qr: 0, regenerated: 0 };
+  let token = "PLAINTOKEN";
+  server.use(
+    http.get("/api/v1/friend-link/qr", () => {
+      calls.qr += 1;
+
+      return HttpResponse.json({
+        url: `https://geldos.example/f/${token}?e=1&c=${String(calls.qr)}`,
+        expires_at: future(expiresInMs),
+      });
+    }),
+    http.get("/api/v1/friend-link", () =>
+      HttpResponse.json({
+        token,
+        url: `https://geldos.example/f/${token}`,
+      }),
+    ),
+    http.post("/api/v1/friend-link/regenerate", () => {
+      calls.regenerated += 1;
+      token = "NEWTOKEN";
+
+      return HttpResponse.json({
+        token,
+        url: `https://geldos.example/f/${token}`,
+      });
+    }),
+  );
+
+  return calls;
+}
+
+describe("add friend page", () => {
+  beforeEach(() => {
+    mockSession();
+    mockSettings();
+    csrfOk();
+    vi.mocked(drawQr).mockResolvedValue("data:image/png;base64,AAAA");
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("renders the QR with alt text and the plain link as text", async () => {
+    mockLink();
+    renderRoute("/friends/add");
+
+    const image = await screen.findByRole("img", {
+      name: "QR-Code für deinen Freundschafts-Link",
+    });
+
+    expect(image).toHaveAttribute("src", "data:image/png;base64,AAAA");
+    expect(await screen.findByText(plain)).toBeInTheDocument();
+    expect(vi.mocked(drawQr)).toHaveBeenCalledWith(
+      expect.stringContaining("e=1&c=1"),
+    );
+  });
+
+  it("refetches the QR before it expires", async () => {
+    const calls = mockLink(1500);
+    renderRoute("/friends/add");
+
+    await waitFor(() => {
+      expect(calls.qr).toBeGreaterThanOrEqual(2);
+    });
+  });
+
+  it("shows an error with retry when the QR fails", async () => {
+    server.use(
+      http.get("/api/v1/friend-link/qr", () =>
+        HttpResponse.json({}, { status: 500 }),
+      ),
+      http.get("/api/v1/friend-link", () =>
+        HttpResponse.json({ token: "T", url: plain }),
+      ),
+    );
+    renderRoute("/friends/add");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "konnte nicht geladen werden",
+    );
+    expect(
+      screen.getByRole("button", { name: "Erneut versuchen" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shares the plain link with the Web Share API", async () => {
+    mockLink();
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { share });
+    renderRoute("/friends/add");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Link teilen" }),
+    );
+
+    expect(share).toHaveBeenCalledWith(expect.objectContaining({ url: plain }));
+  });
+
+  it("copies the plain link when sharing is unavailable", async () => {
+    mockLink();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", {
+      share: undefined,
+      clipboard: { writeText },
+    });
+    renderRoute("/friends/add");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Link kopieren" }),
+    );
+
+    expect(writeText).toHaveBeenCalledWith(plain);
+    expect(await screen.findByText("Link kopiert.")).toBeInTheDocument();
+  });
+
+  it("regenerates after confirm and shows the new link", async () => {
+    const calls = mockLink();
+    renderRoute("/friends/add");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Neuen Link erzeugen" }),
+    );
+
+    expect(calls.regenerated).toBe(0);
+    expect(
+      await screen.findByText(/Der alte Link und QR-Code werden ungültig/u),
+    ).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Neu erzeugen" }));
+
+    expect(
+      await screen.findByText(
+        "Neuer Link erzeugt. Der alte Link ist nicht mehr gültig.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText("https://geldos.example/f/NEWTOKEN"),
+    ).toBeInTheDocument();
+    expect(calls.regenerated).toBe(1);
+  });
+
+  it("keeps the old link when regenerate is cancelled", async () => {
+    const calls = mockLink();
+    renderRoute("/friends/add");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Neuen Link erzeugen" }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Abbrechen" }));
+
+    expect(calls.regenerated).toBe(0);
+  });
+
+  it("links from the friends page", async () => {
+    server.use(
+      http.get("/api/v1/friends", () => HttpResponse.json({ data: [] })),
+      http.get("/api/v1/friend-requests", () =>
+        HttpResponse.json({ data: { incoming: [], outgoing: [] } }),
+      ),
+    );
+    renderRoute("/friends");
+
+    expect(
+      await screen.findByRole("link", { name: "Freund hinzufügen" }),
+    ).toHaveAttribute("href", "/friends/add");
+  });
+});

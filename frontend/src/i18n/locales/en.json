@@ -69,6 +69,25 @@
       "sent": "Request sent. {{name}} still has to confirm it.",
       "invalid": "This friend link is invalid or no longer active.",
       "toFriends": "Go to friends"
+    },
+    "add": {
+      "open": "Add friend",
+      "title": "Add friend",
+      "intro": "Show the QR code to a friend or share the link. You confirm the request afterwards.",
+      "qrAlt": "QR code for your friend link",
+      "loadError": "Your link could not be loaded.",
+      "linkLabel": "Your friend link",
+      "share": "Share link",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "shareText": "Add me as a friend on Geldos.",
+      "copyFailed": "Link could not be copied.",
+      "regenerate": "Create new link",
+      "regenerateTitle": "Create a new link?",
+      "regenerateDescription": "The old link and QR code stop working. Anyone who still has them can no longer send you a request.",
+      "regenerateConfirm": "Create new",
+      "regenerateCancel": "Cancel",
+      "regenerated": "New link created. The old link is no longer valid."
     }
   },
   "language": {
