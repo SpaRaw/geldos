@@ -209,6 +209,34 @@ describe("edit sheet", () => {
     );
   });
 
+  it("shows an amount_cents 422 error on the amount field", async () => {
+    csrfOk();
+    mockList([main]);
+    mockRules([rent]);
+    server.use(
+      http.patch("/api/v1/recurring-transactions/5", () =>
+        HttpResponse.json(
+          {
+            message: "invalid",
+            errors: { amount_cents: ["Der Betrag ist zu hoch."] },
+          },
+          { status: 422 },
+        ),
+      ),
+    );
+    renderRoute("/accounts");
+    const dialog = await openEditSheet();
+
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Speichern" }),
+    );
+
+    expect(
+      await within(dialog).findByText("Der Betrag ist zu hoch."),
+    ).toBeVisible();
+    expect(within(dialog).getByLabelText("Betrag")).toBeInvalid();
+  });
+
   it("toasts a generic error when saving fails", async () => {
     csrfOk();
     mockList([main]);

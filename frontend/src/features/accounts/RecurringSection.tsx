@@ -46,7 +46,7 @@ function RecurringRow({
         aria-hidden
         className="flex size-9 shrink-0 items-center justify-center rounded-md bg-card text-muted-foreground"
       >
-        <RepeatIcon weight="bold" className="size-5 text-primary" />
+        <RepeatIcon weight="regular" className="size-5 text-primary" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-medium">{title}</span>
@@ -70,7 +70,7 @@ function RecurringRow({
           onEdit(rule);
         }}
       >
-        <PencilSimpleIcon aria-hidden />
+        <PencilSimpleIcon aria-hidden className="text-muted-foreground" />
       </Button>
     </li>
   );

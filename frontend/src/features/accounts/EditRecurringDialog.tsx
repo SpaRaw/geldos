@@ -28,8 +28,8 @@ import {
 } from "@/features/accounts/recurringSchemas";
 import { centsToInput } from "@/features/savings/schemas";
 import { OptionGroup } from "@/features/ledger/OptionGroup";
+import { submitFailed } from "@/features/accounts/recurringSubmitError";
 import { toSupportedLanguage } from "@/i18n";
-import { handleSubmitError } from "@/lib/forms/handleSubmitError";
 import { zodInputResolver } from "@/lib/forms/zodInputResolver";
 
 interface EditRecurringDialogProps {
@@ -38,8 +38,6 @@ interface EditRecurringDialogProps {
   readonly accountName: string | undefined;
   readonly onClose: () => void;
 }
-
-const fields = ["amount", "interval", "end_on"] as const;
 
 export function EditRecurringDialog({
   rule,
@@ -98,7 +96,7 @@ function useRecurringForm(
       toast.success(t("recurring.edit.success"));
       onDone();
     } catch (error) {
-      handleSubmitError(error, form.setError, fields);
+      submitFailed(error, form.setError);
     }
   };
 
