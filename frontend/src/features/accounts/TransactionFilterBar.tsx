@@ -17,7 +17,7 @@ interface TransactionFilterBarProps {
 }
 
 const chipClass =
-  "inline-flex min-h-11 shrink-0 items-center rounded-md border px-2.5 py-1.5 text-sm";
+  "inline-flex min-h-11 shrink-0 items-center rounded-md border px-2.5 py-1.5 text-sm hover:bg-primary/10";
 const chipActiveClass = "border-primary bg-primary/10 text-brand-300";
 
 function DateField({
@@ -162,7 +162,11 @@ function CategoryChips({
         aria-live="polite"
         className="text-xs text-muted-foreground"
       >
-        {searchStatus(search.isPending, found.length === 0 && term !== "", t)}
+        {searchStatus(
+          search.isPending,
+          search.isSuccess && found.length === 0,
+          t,
+        )}
       </p>
       {search.isError ? (
         <p role="alert" className="text-sm">

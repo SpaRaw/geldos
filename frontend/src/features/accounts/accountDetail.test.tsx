@@ -315,9 +315,17 @@ describe("account detail page", () => {
     );
     renderRoute("/accounts/1");
 
+    await userEvent.type(
+      await screen.findByLabelText("Kategorie suchen"),
+      "zzz",
+    );
+
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Kategorien konnten nicht geladen werden.",
     );
+    expect(
+      screen.queryByText("Keine Kategorie gefunden."),
+    ).not.toBeInTheDocument();
   });
 
   it("links to the account from the accounts page", async () => {
