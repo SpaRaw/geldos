@@ -39,7 +39,20 @@ final class CurrentUserTest extends TestCase
                 'username' => 'max.mustermann',
                 'email' => 'max@example.com',
                 'email_verified_at' => '2026-01-02T03:04:05.000000Z',
+                'avatar_url' => null,
             ]);
+    }
+
+    public function test_avatar_url_points_to_the_avatar_endpoint_when_a_picture_is_set(): void
+    {
+        $user = User::factory()->createOne(['avatar_path' => 'avatars/abc.webp']);
+
+        $url = $this->actingAs($user)->getJson('/api/v1/user')
+            ->assertOk()
+            ->json('avatar_url');
+
+        self::assertIsString($url);
+        self::assertStringStartsWith("/api/v1/users/{$user->id}/avatar?v=", $url);
     }
 
     public function test_unverified_users_have_no_verification_timestamp(): void

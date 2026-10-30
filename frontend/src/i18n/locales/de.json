@@ -22,7 +22,7 @@
     "types": {
       "friend_request": "Du hast eine Freundschaftsanfrage erhalten.",
       "shared_account_invite": "Du wurdest zu einem Gemeinschaftskonto eingeladen.",
-      "shared_transaction_created": "Es gibt eine neue Transaktion, die dich betrifft.",
+      "transaction_added": "Es gibt eine neue Transaktion, die dich betrifft.",
       "settlement_calculated": "Ein Ausgleich wurde berechnet.",
       "payment_marked_paid": "Eine Zahlung wurde als bezahlt markiert.",
       "payment_confirmed": "Eine Zahlung wurde bestätigt.",
@@ -180,6 +180,21 @@
     "createError": "Kategorie konnte nicht angelegt werden. Bitte erneut versuchen.",
     "searchError": "Kategorien konnten nicht geladen werden. Bitte erneut versuchen."
   },
+  "avatar": {
+    "title": "Profilbild",
+    "choose": "Bild auswählen",
+    "upload": "Hochladen",
+    "cancel": "Abbrechen",
+    "remove": "Bild entfernen",
+    "previewAlt": "Vorschau des neuen Profilbilds",
+    "hint": "JPG, PNG oder WebP, höchstens {{megabytes}} MB.",
+    "saved": "Profilbild gespeichert.",
+    "removed": "Profilbild entfernt.",
+    "errors": {
+      "type": "Bitte ein Bild als JPG, PNG oder WebP wählen.",
+      "size": "Das Bild darf höchstens {{megabytes}} MB groß sein."
+    }
+  },
   "profile": {
     "open": "Profil öffnen",
     "title": "Profil"
@@ -293,6 +308,48 @@
     "tabs": {
       "accounts": "Konten",
       "savings": "Sparen"
+    }
+  },
+  "ledger": {
+    "dashboard": {
+      "balance": "Gesamtsaldo (aktive Konten)",
+      "loadError": "Konten konnten nicht geladen werden."
+    },
+    "add": "Buchung erfassen",
+    "types": {
+      "expense": "Ausgabe",
+      "income": "Einnahme",
+      "transfer": "Umbuchung"
+    },
+    "fields": {
+      "type": "Typ",
+      "amount": "Betrag",
+      "category": "Kategorie",
+      "description": "Beschreibung",
+      "date": "Datum",
+      "account": "Konto",
+      "amountPlaceholder": "0,00",
+      "from": "Von",
+      "to": "Nach"
+    },
+    "quickAdd": {
+      "title": "Neue Transaktion",
+      "submit": "Speichern",
+      "success": "Transaktion gespeichert."
+    },
+    "validation": {
+      "amountPositive": "Der Betrag muss größer als 0 sein.",
+      "dateRequired": "Bitte ein Datum wählen.",
+      "descriptionTooLong": "Die Beschreibung darf höchstens 255 Zeichen haben.",
+      "categoryRequired": "Bitte eine Kategorie wählen.",
+      "accountRequired": "Bitte ein Konto wählen.",
+      "targetRequired": "Bitte ein anderes Zielkonto wählen."
+    },
+    "addLong": "Buchung erfassen",
+    "accounts": {
+      "loadError": "Konten konnten nicht geladen werden.",
+      "empty": "Kein aktives Konto vorhanden.",
+      "noTarget": "Kein weiteres aktives Konto vorhanden."
     }
   },
   "savings": {

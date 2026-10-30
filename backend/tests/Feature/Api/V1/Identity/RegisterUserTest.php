@@ -54,6 +54,7 @@ final class RegisterUserTest extends TestCase
             'username' => 'max.mustermann',
             'email' => 'max@example.com',
             'email_verified_at' => null,
+            'avatar_url' => null,
         ]);
         self::assertTrue(Hash::check('correct-horse-battery', $user->password));
     }
@@ -351,6 +352,21 @@ final class RegisterUserTest extends TestCase
 
         $this->postJson(self::URL, [...self::validPayload(), 'username' => 'Vergeben'])
             ->assertJsonPath('errors.username.0', 'Benutzername ist bereits vergeben.');
+    }
+
+    public function test_taken_email_is_a_localized_422_on_the_email_field(): void
+    {
+        User::factory()->createOne(['email' => 'taken@example.com']);
+
+        $this->withHeader('Accept-Language', 'en')
+            ->postJson(self::URL, [...self::validPayload(), 'email' => 'taken@example.com'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.email.0', 'The email has already been taken.');
+
+        $this->withHeader('Accept-Language', 'de')
+            ->postJson(self::URL, [...self::validPayload(), 'email' => 'taken@example.com'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.email.0', 'E-Mail-Adresse ist bereits vergeben.');
     }
 
     public function test_sixth_registration_attempt_within_a_minute_is_throttled(): void

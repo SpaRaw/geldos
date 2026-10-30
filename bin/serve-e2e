@@ -21,6 +21,10 @@ envs=(
     SESSION_DRIVER=file
     CACHE_STORE=array
     QUEUE_CONNECTION=database
+    # Parallel workers share one SQLite file: wait for locks and take the write lock up front, instead of failing with "database is locked".
+    DB_BUSY_TIMEOUT=10000
+    DB_JOURNAL_MODE=WAL
+    DB_TRANSACTION_MODE=IMMEDIATE
     MAIL_MAILER=smtp
     "MAIL_PORT=${mail_smtp_port}"
     PHP_CLI_SERVER_WORKERS=4

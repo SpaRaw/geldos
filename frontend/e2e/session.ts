@@ -1,4 +1,10 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import {
+  expect,
+  type APIRequestContext,
+  type Locator,
+  type Page,
+  type PlaywrightWorkerArgs,
+} from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 export const password = "correct-horse-battery";
@@ -60,4 +66,49 @@ export async function logOut(page: Page): Promise<void> {
     .getByRole("button", { name: "Abmelden" })
     .click();
   await expect(page).toHaveURL(/\/login$/u);
+}
+
+/** Sanctum SPA auth: prime the XSRF cookie, then echo it as header on state-changing calls. */
+export async function csrfHeaders(
+  request: APIRequestContext,
+  origin: string,
+): Promise<Record<string, string>> {
+  await request.get("/sanctum/csrf-cookie");
+  const { cookies } = await request.storageState();
+  const token = cookies.find((cookie) => cookie.name === "XSRF-TOKEN")?.value;
+
+  return {
+    Accept: "application/json",
+    Origin: origin,
+    Referer: `${origin}/`,
+    "X-XSRF-TOKEN": decodeURIComponent(token ?? ""),
+  };
+}
+
+/**
+ * Turns on email two-factor for `user` through the API only. Uses its own request context, so the
+ * test's browser stays signed out and the next login hits the challenge.
+ */
+export async function enableEmailTwoFactor(
+  playwright: PlaywrightWorkerArgs["playwright"],
+  origin: string,
+  user: Credentials,
+): Promise<void> {
+  const context = await playwright.request.newContext({ baseURL: origin });
+
+  try {
+    const login = await context.post("/api/v1/auth/login", {
+      headers: await csrfHeaders(context, origin),
+      data: { email: user.email, password },
+    });
+    expect(login.ok()).toBe(true);
+
+    const enabled = await context.post("/api/v1/two-factor/email", {
+      headers: await csrfHeaders(context, origin),
+      data: { password },
+    });
+    expect(enabled.status()).toBe(204);
+  } finally {
+    await context.dispose();
+  }
 }
