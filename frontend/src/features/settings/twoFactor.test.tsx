@@ -75,6 +75,29 @@ describe("two-factor settings", () => {
     ).toBeGreaterThanOrEqual(2);
   });
 
+  it("loads as a single row-height bar so the row does not shift", async () => {
+    mockSession();
+    csrfOk();
+    server.use(
+      http.get("/api/v1/settings", async () => {
+        await delay("infinite");
+      }),
+    );
+    renderRoute("/");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Profil öffnen" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Profil" });
+
+    const bars = within(dialog)
+      .getAllByRole("status", { name: "Lädt" })
+      .filter((el) => el.classList.contains("min-h-11"));
+
+    expect(bars).toHaveLength(1);
+    expect(bars[0]).toHaveClass("w-full");
+    expect(bars[0]).toBeEmptyDOMElement();
+  });
+
   it("shows its own error with a retry when the settings fail to load", async () => {
     mockSession();
     csrfOk();
