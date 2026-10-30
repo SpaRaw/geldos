@@ -299,7 +299,6 @@
       "from": "From",
       "to": "To",
       "category": "Category",
-      "allCategories": "All categories",
       "loading": "Loading transactions",
       "loadError": "Transactions could not be loaded.",
       "empty": "No transactions in this period.",
@@ -311,7 +310,13 @@
         "income": "Income",
         "expense": "Expense",
         "transfer": "Transfer"
-      }
+      },
+      "categorySearch": "Search categories",
+      "all": "All",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "loadingMore": "Loading more transactions",
+      "categoriesError": "Categories could not be loaded."
     }
   },
   "savings": {

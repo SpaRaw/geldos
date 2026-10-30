@@ -32,6 +32,11 @@ function tx(overrides: Partial<Tx> & { id: number }): Tx {
   };
 }
 
+const categories = Array.from({ length: 12 }, (_unused, index) => ({
+  id: index + 1,
+  name: `Kategorie ${String(index + 1).padStart(2, "0")}`,
+}));
+
 /** Serves `pages` in order, one per request; records every query string. */
 function mockTransactions(pages: Tx[][]): string[] {
   const queries: string[] = [];
@@ -47,14 +52,16 @@ function mockTransactions(pages: Tx[][]): string[] {
         meta: { next_cursor: next },
       });
     }),
-    http.get("/api/v1/categories", () =>
-      HttpResponse.json({
-        data: [
-          { id: 7, name: "Lebensmittel" },
-          { id: 8, name: "Gehalt" },
-        ],
-      }),
-    ),
+    // Like the API: substring match, at most 10 results.
+    http.get("/api/v1/categories", ({ request }) => {
+      const q = new URL(request.url).searchParams.get("q") ?? "";
+
+      return HttpResponse.json({
+        data: categories
+          .filter((category) => category.name.includes(q))
+          .slice(0, 10),
+      });
+    }),
   );
 
   return queries;
@@ -105,12 +112,12 @@ describe("account detail page", () => {
     ]);
     renderRoute("/accounts/1");
 
-    const groups = await screen.findAllByRole("group");
-
-    expect(groups).toHaveLength(2);
+    expect(
+      await screen.findByRole("group", { name: /So\., 10\. Mai/u }),
+    ).toBeInTheDocument();
     expect(
       within(
-        screen.getByRole("group", { name: /15\. Mai 2026/u }),
+        screen.getByRole("group", { name: /Fr\., 15\. Mai/u }),
       ).getAllByRole("listitem"),
     ).toHaveLength(2);
     expect(screen.getByText("+1.000,00", { exact: false })).toBeInTheDocument();
@@ -122,10 +129,20 @@ describe("account detail page", () => {
     renderRoute("/accounts/1");
     await screen.findByText("-25,00", { exact: false });
 
-    await userEvent.selectOptions(
-      await screen.findByLabelText("Kategorie"),
-      "Gehalt",
+    // Only 10 chips are listed; the 11th is reached by searching.
+    await screen.findByRole("button", { name: "Kategorie 10" });
+    await userEvent.type(
+      screen.getByLabelText("Kategorie suchen"),
+      "Kategorie 11",
     );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Kategorie 11" }),
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Kategorie 11" }),
+    ).toHaveAttribute("aria-pressed", "true");
+
     fireEvent.change(screen.getByLabelText("Von"), {
       target: { value: "2026-04-01" },
     });
@@ -134,7 +151,7 @@ describe("account detail page", () => {
     });
 
     await vi.waitFor(() => {
-      expect(queries.at(-1)).toContain("category_id=8");
+      expect(queries.at(-1)).toContain("category_id=11");
       expect(queries.at(-1)).toContain("from=2026-04-01");
       expect(queries.at(-1)).toContain("to=2026-04-30");
     });
@@ -219,6 +236,57 @@ describe("account detail page", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Konto nicht gefunden.",
+    );
+  });
+
+  it("labels today and yesterday and shows the period tag", async () => {
+    mockTransactions([
+      [
+        tx({ id: 1, booked_on: "2026-05-20" }),
+        tx({ id: 2, booked_on: "2026-05-19" }),
+      ],
+    ]);
+    renderRoute("/accounts/1");
+
+    expect(
+      await screen.findByRole("group", { name: "Heute" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Gestern" })).toBeInTheDocument();
+    expect(screen.getByTestId("period-tag")).toHaveTextContent("Mai 2026");
+  });
+
+  it("uses design tokens for amounts, never color alone", async () => {
+    mockTransactions([
+      [
+        tx({ id: 1, type: "income", direction: "in", description: "Lohn" }),
+        tx({ id: 2, description: "Rewe" }),
+        tx({ id: 3, type: "transfer", counter_account_id: 2 }),
+      ],
+    ]);
+    renderRoute("/accounts/1");
+
+    expect(await screen.findByText("+25,00", { exact: false })).toHaveClass(
+      "text-brand-300",
+    );
+    expect(screen.getAllByText("-25,00", { exact: false })[0]).toHaveClass(
+      "text-foreground",
+    );
+    expect(screen.getAllByText("-25,00", { exact: false })[1]).toHaveClass(
+      "text-ink-300",
+    );
+  });
+
+  it("shows when categories fail to load", async () => {
+    mockTransactions([[tx({ id: 1 })]]);
+    server.use(
+      http.get("/api/v1/categories", () =>
+        HttpResponse.json({}, { status: 500 }),
+      ),
+    );
+    renderRoute("/accounts/1");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Kategorien konnten nicht geladen werden.",
     );
   });
 

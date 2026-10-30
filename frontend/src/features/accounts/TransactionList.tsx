@@ -1,3 +1,8 @@
+import {
+  ArrowDownIcon,
+  ArrowsLeftRightIcon,
+  ArrowUpIcon,
+} from "@phosphor-icons/react";
 import type { UseInfiniteQueryResult } from "@tanstack/react-query";
 import type { ParseKeys } from "i18next";
 import type { JSX } from "react";
@@ -6,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Account } from "@/features/accounts/api";
+import { dayKey, shiftDay } from "@/features/accounts/period";
 import type { AccountTransaction } from "@/features/accounts/transactionsApi";
 import { toSupportedLanguage, type SupportedLanguage } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -15,6 +21,8 @@ interface TransactionListProps {
   readonly transactions: UseInfiniteQueryResult<AccountTransaction[]>;
   readonly accounts: readonly Account[];
 }
+
+type Translate = (key: ParseKeys, options?: Record<string, string>) => string;
 
 /** Money in is positive, money out negative. Transfers follow their direction. */
 function signedCents(transaction: AccountTransaction): number {
@@ -48,8 +56,6 @@ function groupByDate(
   return groups;
 }
 
-type Translate = (key: ParseKeys, options?: Record<string, string>) => string;
-
 /** Transfer rows name the counter account and direction; others show description and category. */
 function rowText(
   transaction: AccountTransaction,
@@ -75,6 +81,30 @@ function rowText(
   };
 }
 
+function amountClass(transaction: AccountTransaction): string {
+  if (transaction.type === "transfer") {
+    return "text-ink-300";
+  }
+
+  return transaction.type === "income" ? "text-brand-300" : "text-foreground";
+}
+
+function RowIcon({
+  transaction,
+}: {
+  readonly transaction: AccountTransaction;
+}): JSX.Element {
+  if (transaction.type === "transfer") {
+    return <ArrowsLeftRightIcon aria-hidden />;
+  }
+
+  return transaction.type === "income" ? (
+    <ArrowDownIcon aria-hidden />
+  ) : (
+    <ArrowUpIcon aria-hidden />
+  );
+}
+
 function TransactionRow({
   transaction,
   accounts,
@@ -95,21 +125,22 @@ function TransactionRow({
   const { title, subtitle } = rowText(transaction, counter, t);
 
   return (
-    <li className="flex min-h-14 items-center justify-between gap-3 py-2">
-      <div className="flex min-w-0 flex-col">
-        <span className="truncate font-medium">{title}</span>
+    <li className="flex min-h-14 items-center gap-3 py-2 rule-fade">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-card text-muted-foreground">
+        <RowIcon transaction={transaction} />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-sm font-medium">{title}</span>
         {subtitle === null ? null : (
-          <span className="truncate text-sm text-muted-foreground">
+          <span className="truncate text-xs text-muted-foreground">
             {subtitle}
           </span>
         )}
       </div>
       <span
         className={cn(
-          "shrink-0 font-semibold tabular-nums",
-          cents > 0
-            ? "text-emerald-700 dark:text-emerald-400"
-            : "text-red-700 dark:text-red-400",
+          "shrink-0 font-medium tabular-nums",
+          amountClass(transaction),
         )}
       >
         {formatSigned(cents, lang)}
@@ -118,12 +149,59 @@ function TransactionRow({
   );
 }
 
-function dateHeading(date: string, lang: SupportedLanguage): string {
+/** Heute / Gestern, else a short weekday date such as `Mi., 22. Okt.`. */
+function dateHeading(
+  date: string,
+  lang: SupportedLanguage,
+  t: Translate,
+): string {
+  const today = dayKey(new Date());
+
+  if (date === today) {
+    return t("accounts.detail.today");
+  }
+
+  if (date === shiftDay(today, -1)) {
+    return t("accounts.detail.yesterday");
+  }
+
   // Parsed and printed in UTC so the calendar day never shifts with the device zone.
   return new Intl.DateTimeFormat(lang, {
-    dateStyle: "full",
+    weekday: "short",
+    day: "numeric",
+    month: "short",
     timeZone: "UTC",
   }).format(new Date(`${date}T00:00:00Z`));
+}
+
+/** Cursor paging button plus a polite live region that announces the fetch. */
+function LoadMore({
+  transactions,
+}: {
+  readonly transactions: UseInfiniteQueryResult<AccountTransaction[]>;
+}): JSX.Element {
+  const { t } = useTranslation();
+  const loading = transactions.isFetchingNextPage;
+
+  return (
+    <>
+      <p role="status" aria-live="polite" className="sr-only">
+        {loading ? t("accounts.detail.loadingMore") : ""}
+      </p>
+      {transactions.hasNextPage ? (
+        <Button
+          variant="outline"
+          className="min-h-11 self-center"
+          disabled={loading}
+          onClick={() => void transactions.fetchNextPage()}
+        >
+          {loading
+            ? t("accounts.detail.loadingMore")
+            : t("accounts.detail.loadMore")}
+        </Button>
+      ) : null}
+    </>
+  );
 }
 
 /** Date-grouped rows, or the loading, error or empty state that stands in for them. */
@@ -180,11 +258,11 @@ export function TransactionList({
         >
           <h3
             id={`tx-date-${group.date}`}
-            className="text-sm font-medium text-muted-foreground"
+            className="text-xs text-muted-foreground"
           >
-            {dateHeading(group.date, lang)}
+            {dateHeading(group.date, lang, t)}
           </h3>
-          <ul className="divide-y">
+          <ul>
             {group.items.map((transaction) => (
               <TransactionRow
                 key={transaction.id}
@@ -195,16 +273,7 @@ export function TransactionList({
           </ul>
         </div>
       ))}
-      {transactions.hasNextPage ? (
-        <Button
-          variant="outline"
-          className="min-h-11 self-center"
-          disabled={transactions.isFetchingNextPage}
-          onClick={() => void transactions.fetchNextPage()}
-        >
-          {t("accounts.detail.loadMore")}
-        </Button>
-      ) : null}
+      <LoadMore transactions={transactions} />
     </div>
   );
 }

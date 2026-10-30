@@ -5,18 +5,42 @@ import { useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccounts } from "@/features/accounts/queries";
-import { currentMonth } from "@/features/accounts/period";
+import { currentMonth, isWholeMonth } from "@/features/accounts/period";
 import { TransactionFilterBar } from "@/features/accounts/TransactionFilterBar";
 import { TransactionList } from "@/features/accounts/TransactionList";
 import type { TransactionFilters } from "@/features/accounts/transactionsApi";
 import { useAccountTransactions } from "@/features/accounts/transactionsQueries";
-import { toSupportedLanguage } from "@/i18n";
+import { toSupportedLanguage, type SupportedLanguage } from "@/i18n";
 import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 import { formatCents } from "@/lib/money";
+
+/** "Mai 2026" for a whole month, else "01.05.2026 - 15.05.2026". */
+function periodTag(
+  filters: TransactionFilters,
+  lang: SupportedLanguage,
+): string {
+  const parse = (day: string): Date => new Date(`${day}T00:00:00Z`);
+
+  if (isWholeMonth(filters.from, filters.to)) {
+    return new Intl.DateTimeFormat(lang, {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(parse(filters.from));
+  }
+
+  const format = new Intl.DateTimeFormat(lang, {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  });
+
+  return `${format.format(parse(filters.from))} - ${format.format(parse(filters.to))}`;
+}
 
 /** `/accounts/:id`: account header and its filterable transaction list (read only). */
 export function AccountDetailPage(): JSX.Element {
   const { t, i18n } = useTranslation();
+  const lang = toSupportedLanguage(i18n.resolvedLanguage);
   const params = useParams();
   const id = Number(params["id"]);
   // Archived accounts stay reachable, and counter accounts of transfers may be archived.
@@ -63,16 +87,26 @@ export function AccountDetailPage(): JSX.Element {
 
   return (
     <section className="flex flex-col gap-4">
-      <header className="flex flex-col">
-        <h2 className="truncate text-2xl font-semibold">{account.name}</h2>
+      <header className="flex flex-col gap-1">
+        {account.is_main ? (
+          <span className="text-xs tracking-widest text-primary uppercase">
+            {t("accounts.main")}
+          </span>
+        ) : null}
+        <h2 className="truncate text-2xl font-medium tracking-tight">
+          {account.name}
+        </h2>
         <span
           data-testid="account-balance"
-          className="text-lg font-semibold tabular-nums"
+          className="text-4xl font-medium tabular-nums"
         >
-          {formatCents(
-            account.balance_cents,
-            toSupportedLanguage(i18n.resolvedLanguage),
-          )}
+          {formatCents(account.balance_cents, lang)}
+        </span>
+        <span
+          data-testid="period-tag"
+          className="text-xs text-muted-foreground"
+        >
+          {periodTag(filters, lang)}
         </span>
       </header>
       <TransactionFilterBar filters={filters} onChange={setFilters} />

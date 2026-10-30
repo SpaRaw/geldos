@@ -20,13 +20,8 @@ const pageSchema = z.object({
   meta: z.object({ next_cursor: z.string().nullable() }),
 });
 
-const categoriesSchema = z.object({
-  data: z.array(z.object({ id: z.number(), name: z.string() })),
-});
-
 export type AccountTransaction = z.infer<typeof transactionSchema>;
 export type AccountTransactionPage = z.infer<typeof pageSchema>;
-export type CategoryOption = z.infer<typeof categoriesSchema>["data"][number];
 
 /** `from` and `to` are `Y-m-d`; `categoryId` is `null` for all categories. */
 export interface TransactionFilters {
@@ -55,10 +50,4 @@ export async function fetchAccountTransactions(
   );
 
   return pageSchema.parse(response.data);
-}
-
-export async function fetchCategories(): Promise<CategoryOption[]> {
-  const response = await http.get<unknown>("/categories");
-
-  return categoriesSchema.parse(response.data).data;
 }

@@ -1,16 +1,12 @@
 import {
   useInfiniteQuery,
-  useQuery,
   type UseInfiniteQueryResult,
-  type UseQueryResult,
 } from "@tanstack/react-query";
 
 import {
   fetchAccountTransactions,
-  fetchCategories,
   type AccountTransaction,
   type AccountTransactionPage,
-  type CategoryOption,
   type TransactionFilters,
 } from "@/features/accounts/transactionsApi";
 
@@ -29,17 +25,11 @@ export function useAccountTransactions(
     string | null
   >({
     queryKey: [...accountTransactionsKey, accountId, filters],
+    enabled: Number.isInteger(accountId),
     queryFn: async ({ pageParam }) =>
       fetchAccountTransactions(accountId, filters, pageParam),
     initialPageParam: null,
     getNextPageParam: (last) => last.meta.next_cursor,
     select: (data) => data.pages.flatMap((page) => page.data),
-  });
-}
-
-export function useCategoryOptions(): UseQueryResult<CategoryOption[]> {
-  return useQuery({
-    queryKey: ["categories", "options"],
-    queryFn: fetchCategories,
   });
 }

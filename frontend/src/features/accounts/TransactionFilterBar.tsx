@@ -1,84 +1,192 @@
-import type { JSX } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 
+import { searchCategories, type Category } from "@/components/categoryApi";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useCategoryOptions } from "@/features/accounts/transactionsQueries";
 import type { TransactionFilters } from "@/features/accounts/transactionsApi";
+import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
+import { cn } from "@/lib/utils";
+
+const SEARCH_DEBOUNCE_MS = 200;
 
 interface TransactionFilterBarProps {
   readonly filters: TransactionFilters;
   readonly onChange: (filters: TransactionFilters) => void;
 }
 
-/** Period (native date inputs) and category. An incomplete date is ignored until it is valid. */
+const chipClass =
+  "inline-flex min-h-11 shrink-0 items-center rounded-md border px-2.5 py-1.5 text-sm";
+const chipActiveClass = "border-primary bg-primary/10 text-brand-300";
+
+function DateField({
+  id,
+  label,
+  value,
+  min,
+  max,
+  onPick,
+}: {
+  readonly id: string;
+  readonly label: string;
+  readonly value: string;
+  readonly min?: string;
+  readonly max?: string;
+  readonly onPick: (day: string) => void;
+}): JSX.Element {
+  return (
+    <div className="flex flex-col gap-1">
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        id={id}
+        type="date"
+        className="h-11"
+        value={value}
+        min={min}
+        max={max}
+        onChange={(event) => {
+          // An incomplete date is ignored until it is valid.
+          if (event.target.value !== "") {
+            onPick(event.target.value);
+          }
+        }}
+      />
+    </div>
+  );
+}
+
+function Chip({
+  active,
+  label,
+  onSelect,
+}: {
+  readonly active: boolean;
+  readonly label: string;
+  readonly onSelect: () => void;
+}): JSX.Element {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      className={cn(chipClass, active && chipActiveClass)}
+      onClick={onSelect}
+    >
+      {label}
+    </button>
+  );
+}
+
+/**
+ * Chip row fed by the debounced category search (the API lists at most 10 per request),
+ * so any category is reachable by typing part of its name.
+ */
+function CategoryChips({
+  filters,
+  onChange,
+}: TransactionFilterBarProps): JSX.Element {
+  const { t } = useTranslation();
+  const [typed, setTyped] = useState("");
+  const [picked, setPicked] = useState<Category | null>(null);
+  const term = useDebouncedValue(typed, SEARCH_DEBOUNCE_MS).trim();
+  const search = useQuery({
+    queryKey: ["categories", "search", term],
+    queryFn: async ({ signal }) => searchCategories(term, signal),
+  });
+  const found = search.data ?? [];
+  // The chosen category stays on screen while a later search no longer lists it.
+  const results =
+    picked !== null &&
+    picked.id === filters.categoryId &&
+    !found.some((category) => category.id === picked.id)
+      ? [picked, ...found]
+      : found;
+
+  return (
+    <>
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="tx-category-search">
+          {t("accounts.detail.categorySearch")}
+        </Label>
+        <Input
+          id="tx-category-search"
+          type="search"
+          className="h-11"
+          value={typed}
+          onChange={(event) => {
+            setTyped(event.target.value);
+          }}
+        />
+      </div>
+      <div
+        role="group"
+        aria-label={t("accounts.detail.category")}
+        className="-mx-4 flex gap-2 overflow-x-auto px-4"
+      >
+        <Chip
+          active={filters.categoryId === null}
+          label={t("accounts.detail.all")}
+          onSelect={() => {
+            onChange({ ...filters, categoryId: null });
+          }}
+        />
+        {results.map((category) => (
+          <Chip
+            key={category.id}
+            active={filters.categoryId === category.id}
+            label={category.name}
+            onSelect={() => {
+              setPicked(category);
+              onChange({ ...filters, categoryId: category.id });
+            }}
+          />
+        ))}
+      </div>
+      {search.isError ? (
+        <p role="alert" className="text-sm">
+          {t("accounts.detail.categoriesError")}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+/** Period (native date inputs) and category chips. */
 export function TransactionFilterBar({
   filters,
   onChange,
 }: TransactionFilterBarProps): JSX.Element {
   const { t } = useTranslation();
-  const categories = useCategoryOptions();
 
   return (
     <form
       aria-label={t("accounts.detail.filters")}
-      className="grid grid-cols-2 gap-3 sm:grid-cols-3"
+      className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
       }}
     >
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="tx-from">{t("accounts.detail.from")}</Label>
-        <Input
+      <div className="grid grid-cols-2 gap-3">
+        <DateField
           id="tx-from"
-          type="date"
-          className="h-11"
+          label={t("accounts.detail.from")}
           value={filters.from}
           max={filters.to}
-          onChange={(event) => {
-            if (event.target.value !== "") {
-              onChange({ ...filters, from: event.target.value });
-            }
+          onPick={(from) => {
+            onChange({ ...filters, from });
           }}
         />
-      </div>
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="tx-to">{t("accounts.detail.to")}</Label>
-        <Input
+        <DateField
           id="tx-to"
-          type="date"
-          className="h-11"
+          label={t("accounts.detail.to")}
           value={filters.to}
           min={filters.from}
-          onChange={(event) => {
-            if (event.target.value !== "") {
-              onChange({ ...filters, to: event.target.value });
-            }
+          onPick={(to) => {
+            onChange({ ...filters, to });
           }}
         />
       </div>
-      <div className="col-span-2 flex flex-col gap-1 sm:col-span-1">
-        <Label htmlFor="tx-category">{t("accounts.detail.category")}</Label>
-        <select
-          id="tx-category"
-          className="h-11 w-full rounded-lg border border-input bg-transparent px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring md:text-sm dark:bg-input/30"
-          value={filters.categoryId === null ? "" : String(filters.categoryId)}
-          onChange={(event) => {
-            const id = Number.parseInt(event.target.value, 10);
-            onChange({
-              ...filters,
-              categoryId: Number.isNaN(id) ? null : id,
-            });
-          }}
-        >
-          <option value="">{t("accounts.detail.allCategories")}</option>
-          {(categories.data ?? []).map((category) => (
-            <option key={category.id} value={String(category.id)}>
-              {category.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <CategoryChips filters={filters} onChange={onChange} />
     </form>
   );
 }
