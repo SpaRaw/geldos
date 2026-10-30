@@ -76,6 +76,22 @@ describe("group transaction list", () => {
     expect(await screen.findByText("Ohne Beschreibung")).toBeVisible();
   });
 
+  it("words the payer when they are no longer a member", async () => {
+    mockGroup({
+      pages: {
+        1: {
+          data: [tx("Kino", 99, [[1, 500]])],
+          meta: { current_page: 1, last_page: 1 },
+        },
+      },
+    });
+    renderRoute("/shared/10");
+
+    expect(
+      await screen.findByText("Ein ehemaliges Mitglied hat bezahlt"),
+    ).toBeVisible();
+  });
+
   it("shows the empty state", async () => {
     mockGroup();
     renderRoute("/shared/10");

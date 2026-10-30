@@ -59,7 +59,11 @@ export function GroupMemberStrip({
         >
           <span
             aria-hidden="true"
-            className="grid size-10 place-items-center rounded-full bg-muted font-medium uppercase"
+            className={`grid size-10 place-items-center rounded-full border font-medium uppercase ${
+              member.id === meId
+                ? "border-brand-700 bg-brand-900 text-brand-200"
+                : "border-ink-700 bg-ink-800 text-foreground"
+            }`}
           >
             {member.username.slice(0, 1)}
           </span>

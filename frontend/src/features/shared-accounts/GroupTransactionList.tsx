@@ -26,12 +26,13 @@ interface RowProps {
 function TransactionRow({ transaction, members, meId }: RowProps): JSX.Element {
   const { t, i18n } = useTranslation();
   const lang = toSupportedLanguage(i18n.resolvedLanguage);
-  const payerName =
-    members.find((member) => member.id === transaction.paid_by)?.username ?? "";
+  const payer = members.find((member) => member.id === transaction.paid_by);
+  const others =
+    payer === undefined
+      ? t("sharedAccounts.group.paidByFormer")
+      : t("sharedAccounts.group.paidBy", { name: payer.username });
   const paidBy =
-    transaction.paid_by === meId
-      ? t("sharedAccounts.group.paidByYou")
-      : t("sharedAccounts.group.paidBy", { name: payerName });
+    transaction.paid_by === meId ? t("sharedAccounts.group.paidByYou") : others;
   const mine = transaction.split.shares.find((share) => share.user_id === meId);
   const date = new Intl.DateTimeFormat(i18n.language, {
     dateStyle: "medium",

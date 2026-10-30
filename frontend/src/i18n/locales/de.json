@@ -295,6 +295,7 @@
       "empty": "Noch keine Buchungen.",
       "transactionsError": "Buchungen konnten nicht geladen werden.",
       "paidBy": "{{name}} hat bezahlt",
+      "paidByFormer": "Ein ehemaliges Mitglied hat bezahlt",
       "paidByYou": "Du hast bezahlt",
       "people_one": "{{count}} Person",
       "people_other": "{{count}} Personen",
@@ -303,11 +304,6 @@
       "noDescription": "Ohne Beschreibung",
       "loadMore": "Mehr laden",
       "loadingMore": "Lädt ..."
-    },
-    "tabs": {
-      "transactions": "Buchungen",
-      "balances": "Salden",
-      "settings": "Einstellungen"
     },
     "settings": {
       "title": "Gruppeneinstellungen",

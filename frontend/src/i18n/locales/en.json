@@ -295,6 +295,7 @@
       "empty": "No transactions yet.",
       "transactionsError": "Could not load transactions.",
       "paidBy": "{{name}} paid",
+      "paidByFormer": "A former member paid",
       "paidByYou": "You paid",
       "people_one": "{{count}} person",
       "people_other": "{{count}} people",
@@ -303,11 +304,6 @@
       "noDescription": "No description",
       "loadMore": "Load more",
       "loadingMore": "Loading ..."
-    },
-    "tabs": {
-      "transactions": "Transactions",
-      "balances": "Balances",
-      "settings": "Settings"
     },
     "settings": {
       "title": "Group settings",
