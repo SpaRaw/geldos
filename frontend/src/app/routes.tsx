@@ -2,7 +2,6 @@ import type { RouteObject } from "react-router";
 
 import { AppLayout } from "@/app/AppLayout";
 import { NotFoundPage } from "@/app/NotFoundPage";
-import { PlaceholderPage } from "@/app/PlaceholderPage";
 import { AccountsPage } from "@/features/accounts/AccountsPage";
 import { FriendLinkLandingPage } from "@/features/friendship/FriendLinkLandingPage";
 import { FriendsPage } from "@/features/friendship/FriendsPage";
@@ -60,7 +59,7 @@ export const routes: RouteObject[] = [
           {
             index: true,
             handle: { titleKey: "nav.overview" },
-            element: <PlaceholderPage titleKey="nav.overview" />,
+            element: <DashboardPage />,
           },
           {
             path: "accounts",

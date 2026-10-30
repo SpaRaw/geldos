@@ -16,6 +16,7 @@ final readonly class UpdateSharedTransactionAction
         private DatabaseManager $database,
         private ReplaceSharesAction $replaceShares,
         private MirrorSharedTransactionAction $mirror,
+        private LockSharedAccount $lock,
     ) {}
 
     /**
@@ -26,6 +27,8 @@ final readonly class UpdateSharedTransactionAction
     public function handle(SharedTransaction $sharedTransaction, array $changes): SharedTransaction
     {
         return $this->database->transaction(function () use ($sharedTransaction, $changes): SharedTransaction {
+            $this->lock->handle($sharedTransaction->shared_account_id);
+
             $sharedTransaction->update($changes);
             $this->mirror->handle($sharedTransaction);
 
@@ -44,6 +47,8 @@ final readonly class UpdateSharedTransactionAction
     public function handleWithSplit(SharedTransaction $sharedTransaction, array $changes, Split $split): SharedTransaction
     {
         return $this->database->transaction(function () use ($sharedTransaction, $changes, $split): SharedTransaction {
+            $this->lock->handle($sharedTransaction->shared_account_id);
+
             $sharedTransaction->split_mode = $split->mode;
             $sharedTransaction->update($changes);
 

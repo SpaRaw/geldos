@@ -62,6 +62,7 @@ use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\DeleteSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\InviteSharedAccountMemberController;
+use App\Http\Controllers\Api\V1\SharedAccounts\LeaveSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedAccountsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedTransactionsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\SetTargetAccountController;
@@ -221,6 +222,10 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereNumber('sharedAccount')
                 ->can('update', 'sharedAccount')
                 ->name('shared-accounts.membership.update');
+            Route::delete('/shared-accounts/{sharedAccount}/membership', LeaveSharedAccountController::class)
+                ->whereNumber('sharedAccount')
+                ->can('leave', 'sharedAccount')
+                ->name('shared-accounts.membership.destroy');
 
             Route::get('/shared-accounts/{sharedAccount}/balances', ShowSharedAccountBalancesController::class)
                 ->whereNumber('sharedAccount')

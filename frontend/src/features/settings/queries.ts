@@ -6,9 +6,12 @@ import {
   type UseQueryResult,
 } from "@tanstack/react-query";
 
+import { currentUserKey } from "@/features/identity/queries";
 import {
   fetchSettings,
+  removeAvatar,
   updateSettings,
+  uploadAvatar,
   type Settings,
   type SettingsChanges,
 } from "@/features/settings/api";
@@ -32,5 +35,30 @@ export function useUpdateSettings(): UseMutationResult<
     onSuccess: (settings) => {
       queryClient.setQueryData(settingsKey, settings);
     },
+  });
+}
+
+/** Uploads a new profile picture; the cached user is refreshed so every Avatar updates. */
+export function useUploadAvatar(): UseMutationResult<
+  string | null,
+  Error,
+  File
+> {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: uploadAvatar,
+    onSuccess: async () =>
+      queryClient.invalidateQueries({ queryKey: currentUserKey }),
+  });
+}
+
+export function useRemoveAvatar(): UseMutationResult<void, Error, void> {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: removeAvatar,
+    onSuccess: async () =>
+      queryClient.invalidateQueries({ queryKey: currentUserKey }),
   });
 }
