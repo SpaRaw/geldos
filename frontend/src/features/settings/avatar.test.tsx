@@ -163,6 +163,44 @@ describe("profile picture", () => {
     expect(api.uploads).toHaveLength(0);
   });
 
+  it("returns focus to the choose control after cancel and after a rejected pick", async () => {
+    mockAvatarApi();
+    renderRoute("/");
+    const sheet = await openProfile();
+    const choose = (): HTMLElement =>
+      within(sheet).getByLabelText("Bild auswählen");
+
+    await userEvent.upload(choose(), pngFile());
+    await userEvent.click(
+      await within(sheet).findByRole("button", { name: "Abbrechen" }),
+    );
+
+    expect(choose()).toHaveFocus();
+
+    await userEvent.upload(choose(), pngFile("big.png", MAX_BYTES + 1));
+    await within(sheet).findByRole("alert");
+
+    expect(choose()).toHaveFocus();
+  });
+
+  it("returns focus to the choose control after a successful upload", async () => {
+    mockAvatarApi();
+    renderRoute("/");
+    const sheet = await openProfile();
+
+    await userEvent.upload(
+      within(sheet).getByLabelText("Bild auswählen"),
+      pngFile(),
+    );
+    await userEvent.click(
+      await within(sheet).findByRole("button", { name: "Hochladen" }),
+    );
+
+    await waitFor(() => {
+      expect(within(sheet).getByLabelText("Bild auswählen")).toHaveFocus();
+    });
+  });
+
   it("shows the server 422 message and keeps the preview for a retry", async () => {
     mockAvatarApi();
     server.use(

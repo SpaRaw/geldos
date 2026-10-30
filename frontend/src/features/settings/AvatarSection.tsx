@@ -1,4 +1,4 @@
-import type { ChangeEvent, JSX } from "react";
+import { useEffect, useRef, type ChangeEvent, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Avatar } from "@/components/Avatar";
@@ -28,13 +28,23 @@ function PickControls({
   onRemove,
 }: PickControlsProps): JSX.Element {
   const { t } = useTranslation();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // The key only changes after cancel, a finished upload or a rejected pick: the focused control is gone, so
+  // keyboard and screen reader users land on the choose control again.
+  useEffect(() => {
+    if (inputKey > 0) {
+      inputRef.current?.focus();
+    }
+  }, [inputKey]);
 
   return (
     <>
-      <label className="relative inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-primary px-4 text-sm text-primary focus-within:ring-2 focus-within:ring-ring">
+      <label className="relative inline-flex min-h-11 cursor-pointer items-center rounded-md border border-primary px-4 text-sm text-brand-300 focus-within:ring-2 focus-within:ring-ring">
         {t("avatar.choose")}
         <input
           key={inputKey}
+          ref={inputRef}
           type="file"
           accept={AVATAR_TYPES.join(",")}
           className="absolute inset-0 cursor-pointer opacity-0"
@@ -74,7 +84,8 @@ function PreviewControls({
     <>
       <Button
         type="button"
-        className="min-h-11"
+        variant="outline"
+        className="min-h-11 border-primary bg-transparent text-brand-300 hover:bg-primary/10 active:bg-primary/20"
         disabled={uploading}
         aria-busy={uploading}
         onClick={onUpload}

@@ -1,6 +1,8 @@
 import { useEffect, useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 
+import { cn } from "@/lib/utils";
+
 interface AvatarPreviewProps {
   readonly file: File;
   readonly className?: string;
@@ -33,7 +35,10 @@ export function AvatarPreview({
 
   return (
     <span
-      className={`${className ?? ""} flex shrink-0 overflow-hidden rounded-full border border-brand-700 bg-brand-900`}
+      className={cn(
+        "flex shrink-0 overflow-hidden rounded-full border border-brand-700 bg-brand-900",
+        className,
+      )}
     >
       {preview?.file === file ? (
         <img
