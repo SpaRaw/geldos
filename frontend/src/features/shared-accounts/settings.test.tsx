@@ -237,6 +237,86 @@ describe("shared account settings sheet", () => {
     expect(await screen.findByText("Zielkonto gespeichert.")).toBeVisible();
   });
 
+  it.each([
+    [
+      "saving",
+      async (sheet: HTMLElement) => {
+        server.use(
+          http.patch("/api/v1/shared-accounts/10", () =>
+            HttpResponse.json({ data: group() }),
+          ),
+        );
+        await within(sheet).findByLabelText("Name");
+        await userEvent.click(
+          within(sheet).getByRole("button", {
+            name: "Einstellungen speichern",
+          }),
+        );
+      },
+    ],
+    [
+      "inviting",
+      async (sheet: HTMLElement) => {
+        server.use(
+          http.post("/api/v1/shared-accounts/10/members", () =>
+            HttpResponse.json({ data: group() }, { status: 201 }),
+          ),
+        );
+        await userEvent.click(
+          await within(sheet).findByRole("checkbox", { name: "cleo" }),
+        );
+        await userEvent.click(
+          within(sheet).getByRole("button", { name: "Hinzufügen" }),
+        );
+      },
+    ],
+    [
+      "changing the target",
+      async (sheet: HTMLElement) => {
+        server.use(
+          http.patch("/api/v1/shared-accounts/10/membership", () =>
+            HttpResponse.json({ data: { ...anna, target_account_id: 2 } }),
+          ),
+        );
+        await userEvent.click(
+          await within(sheet).findByRole("radio", { name: /Bargeld/ }),
+        );
+      },
+    ],
+  ])("refetches the group and the list after %s", async (_name, act) => {
+    const calls = { group: 0, list: 0 };
+    const data = group();
+    server.use(
+      http.get("/api/v1/shared-accounts", () => {
+        calls.list += 1;
+
+        return HttpResponse.json({ data: [data] });
+      }),
+      http.get("/api/v1/shared-accounts/10", () => {
+        calls.group += 1;
+
+        return HttpResponse.json({ data });
+      }),
+    );
+    renderRoute("/shared");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Einstellungen von Urlaub" }),
+    );
+    const sheet = await screen.findByRole("dialog", {
+      name: "Gruppeneinstellungen",
+    });
+    await within(sheet).findByLabelText("Name");
+    const before = { ...calls };
+
+    await act(sheet);
+
+    await waitFor(() => {
+      expect(calls.list).toBeGreaterThan(before.list);
+    });
+
+    expect(calls.group).toBeGreaterThan(before.group);
+  });
+
   it("does not offer savings-goal accounts as target", async () => {
     mockGroup(group(), [5]);
     const sheet = await openFromGear();

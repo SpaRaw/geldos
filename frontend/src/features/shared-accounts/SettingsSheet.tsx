@@ -84,7 +84,7 @@ function SettingsForm({ account, onDone }: BodyProps): JSX.Element {
               <div
                 role="radiogroup"
                 aria-labelledby="settlement-mode-label"
-                className="flex gap-2"
+                className="flex flex-col gap-2"
               >
                 {modes.map((mode) => (
                   <RadioOption
