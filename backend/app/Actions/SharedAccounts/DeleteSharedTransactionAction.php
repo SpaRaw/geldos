@@ -10,11 +10,16 @@ use Illuminate\Database\DatabaseManager;
 
 final readonly class DeleteSharedTransactionAction
 {
-    public function __construct(private DatabaseManager $database) {}
+    public function __construct(
+        private DatabaseManager $database,
+        private LockSharedAccount $lock,
+    ) {}
 
     public function handle(SharedTransaction $sharedTransaction): void
     {
-        $this->database->transaction(static function () use ($sharedTransaction): void {
+        $this->database->transaction(function () use ($sharedTransaction): void {
+            $this->lock->handle($sharedTransaction->shared_account_id);
+
             Transaction::query()->where('shared_transaction_id', $sharedTransaction->id)->delete();
             $sharedTransaction->delete();
         });
