@@ -18,7 +18,10 @@ import {
 
 vi.mock(import("@/lib/qr"));
 
-async function openSection(initial?: Partial<MockSettings>): Promise<void> {
+async function openSection(
+  initial?: Partial<MockSettings>,
+  openSetup = true,
+): Promise<void> {
   mockSession();
   csrfOk();
   const state = mockSettings({
@@ -32,6 +35,12 @@ async function openSection(initial?: Partial<MockSettings>): Promise<void> {
     await screen.findByRole("button", { name: "Profil öffnen" }),
   );
   await screen.findByRole("dialog", { name: "Profil" });
+  if (openSetup) {
+    await userEvent.click(
+      await screen.findByRole("button", { name: /^Zwei-Faktor / }),
+    );
+    await screen.findByRole("dialog", { name: "Zwei-Faktor-Anmeldung" });
+  }
 }
 
 async function enterPassword(password: string, action: string): Promise<void> {
@@ -130,9 +139,7 @@ describe("two-factor settings", () => {
     await userEvent.click(screen.getByRole("button", { name: "Einschalten" }));
 
     expect(
-      await screen.findByText(
-        "Die Zwei-Faktor-Anmeldung ist an: Authenticator-App.",
-      ),
+      await screen.findByRole("button", { name: "Zwei-Faktor App" }),
     ).toBeInTheDocument();
     expect(screen.queryByText(TWO_FACTOR_SECRET)).not.toBeInTheDocument();
   });
@@ -222,8 +229,11 @@ describe("two-factor settings", () => {
     await enterPassword(TWO_FACTOR_PASSWORD, "Weiter");
 
     expect(
-      await screen.findByText("Die Zwei-Faktor-Anmeldung ist an: E-Mail-Code."),
+      await screen.findByRole("button", { name: "Zwei-Faktor E-Mail" }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("dialog", { name: "Zwei-Faktor-Anmeldung" }),
+    ).not.toBeInTheDocument();
   });
 
   it("needs the password to disable and turns the section off", async () => {
@@ -242,15 +252,58 @@ describe("two-factor settings", () => {
       TWO_FACTOR_PASSWORD,
     );
     await userEvent.click(
-      within(screen.getByRole("dialog")).getByRole("button", {
+      within(
+        screen.getByRole("dialog", { name: "Zwei-Faktor-Anmeldung" }),
+      ).getByRole("button", {
         name: "Ausschalten",
       }),
     );
 
+    expect(
+      await screen.findByRole("button", { name: "Zwei-Faktor Aus" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the totp state on the row without the setup open", async () => {
+    await openSection({ two_factor: "totp" }, false);
+
+    expect(
+      await screen.findByRole("button", { name: "Zwei-Faktor App" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("dialog", { name: "Zwei-Faktor-Anmeldung" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows the email state on the row", async () => {
+    await openSection({ two_factor: "email" }, false);
+
+    expect(
+      await screen.findByRole("button", { name: "Zwei-Faktor E-Mail" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows off on the row and renders no inline setup", async () => {
+    await openSection(undefined, false);
+
+    expect(
+      await screen.findByRole("button", { name: "Zwei-Faktor Aus" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Authenticator-App nutzen" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("returns focus to the row when the setup closes", async () => {
+    await openSection();
+    await userEvent.keyboard("{Escape}");
+
     await waitFor(() => {
       expect(
-        screen.getByText("Die Zwei-Faktor-Anmeldung ist aus."),
-      ).toBeInTheDocument();
+        screen.getByRole("button", { name: "Zwei-Faktor Aus" }),
+      ).toHaveFocus();
     });
+
+    expect(screen.getByRole("dialog", { name: "Profil" })).toBeInTheDocument();
   });
 });

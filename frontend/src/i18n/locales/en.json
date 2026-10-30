@@ -232,6 +232,8 @@
       "invalid": "Use 1 to 20 letters or digits."
     },
     "twoFactor": {
+      "rowLabel": "Two-factor",
+      "state": { "off": "Off", "totp": "App", "email": "Email" },
       "title": "Two-factor login",
       "totp": "Authenticator app",
       "email": "Email code",
