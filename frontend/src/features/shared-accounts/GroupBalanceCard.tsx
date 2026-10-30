@@ -60,7 +60,7 @@ export function GroupBalanceCard({
         ) : (
           <>
             {lines.map((line) => (
-              <p key={line.key} className="font-medium">
+              <p key={line.key} className="font-medium tabular-nums">
                 {line.text}
               </p>
             ))}

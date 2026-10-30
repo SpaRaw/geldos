@@ -12,6 +12,10 @@ describe("group screen", () => {
     mockSession();
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("tags manual settlement", async () => {
     mockGroup({ mode: "manual" });
     renderRoute("/shared/10");
@@ -29,8 +33,33 @@ describe("group screen", () => {
     renderRoute("/shared/10");
 
     expect(await screen.findByText("Automatisch am 31.10.")).toBeVisible();
+  });
 
-    vi.useRealTimers();
+  it("retries loading the current user after an error", async () => {
+    mockGroup();
+    let fail = true;
+    server.use(
+      http.get("/api/v1/user", () =>
+        fail
+          ? new HttpResponse(null, { status: 500 })
+          : HttpResponse.json({
+              id: 1,
+              username: "anna",
+              email: "anna@example.com",
+              email_verified_at: null,
+            }),
+      ),
+    );
+    renderRoute("/shared/10");
+
+    expect(await screen.findByRole("alert")).toBeVisible();
+
+    fail = false;
+    await userEvent.click(
+      screen.getByRole("button", { name: "Erneut versuchen" }),
+    );
+
+    expect(await screen.findByText("Du schuldest ben 15,00 €")).toBeVisible();
   });
 
   it("words the member strip for me, others and zero", async () => {

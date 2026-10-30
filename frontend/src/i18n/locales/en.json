@@ -236,7 +236,6 @@
       "friendsError": "Could not load your friends."
     },
     "detail": {
-      "members": "Members",
       "notFound": "Shared account not found.",
       "error": "Could not load the shared account.",
       "back": "Back to shared accounts"

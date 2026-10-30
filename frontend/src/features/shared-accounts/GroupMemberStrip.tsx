@@ -64,7 +64,7 @@ export function GroupMemberStrip({
             {member.username.slice(0, 1)}
           </span>
           <span className="text-sm font-medium">{member.username}</span>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-muted-foreground tabular-nums">
             {status(member)}
           </span>
         </li>

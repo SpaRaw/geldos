@@ -236,7 +236,6 @@
       "friendsError": "Freunde konnten nicht geladen werden."
     },
     "detail": {
-      "members": "Mitglieder",
       "notFound": "Gemeinschaftskonto nicht gefunden.",
       "error": "Gemeinschaftskonto konnte nicht geladen werden.",
       "back": "Zurück zu Gemeinschaftskonten"

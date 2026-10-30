@@ -58,7 +58,7 @@ function ModeTag({ mode, memberCount }: ModeTagProps): JSX.Element {
       : t("sharedAccounts.group.modeManual");
 
   return (
-    <span className="flex items-center gap-2 text-xs text-muted-foreground">
+    <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
       <span className="flex items-center gap-1 rounded-full border px-3 py-1">
         <ArrowsClockwiseIcon aria-hidden="true" className="size-3.5" />
         {text}
@@ -193,7 +193,18 @@ export function SharedAccountDetailPage(): JSX.Element {
         />
       </div>
       {user.data === null || user.data === undefined ? (
-        <p role="alert">{t("errors.generic")}</p>
+        <div className="flex flex-col items-start gap-2">
+          <p role="alert">{t("errors.generic")}</p>
+          <Button
+            variant="outline"
+            className="h-11"
+            onClick={() => {
+              void user.refetch();
+            }}
+          >
+            {t("common.retry")}
+          </Button>
+        </div>
       ) : (
         <GroupBody account={account.data} meId={user.data.id} />
       )}
