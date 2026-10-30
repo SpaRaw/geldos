@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
@@ -33,6 +34,8 @@ return new class extends Migration {
             $table->dropUnique(['recurring_transaction_id', 'booked_on']);
             $table->dropColumn('recurring_transaction_id');
         });
+
+        DB::table('recurring_transactions')->whereNotNull('shared_account_id')->delete();
 
         Schema::table('recurring_transactions', static function (Blueprint $table): void {
             $table->dropForeign(['shared_account_id']);
