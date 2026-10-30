@@ -197,6 +197,12 @@ describe("shared account settings sheet", () => {
     });
 
     expect(await screen.findByText("Mitglieder hinzugefügt.")).toBeVisible();
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("dialog", { name: "Gruppeneinstellungen" }),
+      ).not.toBeInTheDocument();
+    });
   });
 
   it("selects the main account as the current target by default", async () => {

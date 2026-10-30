@@ -19,8 +19,10 @@ import { RadioOption } from "@/features/shared-accounts/RadioOption";
 
 export function MembersSection({
   account,
+  onDone,
 }: {
   readonly account: SharedAccount;
+  readonly onDone: () => void;
 }): JSX.Element {
   const { t } = useTranslation();
   const me = useCurrentUser();
@@ -28,15 +30,19 @@ export function MembersSection({
   const [selected, setSelected] = useState<number[]>([]);
 
   const add = async (): Promise<void> => {
+    // Ids that were invited drop out; a failed one and the rest stay selected for a retry.
+    let remaining = selected;
     try {
       for (const id of selected) {
         await invite.mutateAsync(id);
+        remaining = remaining.filter((other) => other !== id);
       }
       toast.success(t("sharedAccounts.settings.invited"));
+      onDone();
     } catch {
       toast.error(t("sharedAccounts.settings.inviteError"));
     } finally {
-      setSelected([]);
+      setSelected(remaining);
     }
   };
 

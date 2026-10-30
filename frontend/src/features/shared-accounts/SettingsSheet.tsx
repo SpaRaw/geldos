@@ -152,7 +152,7 @@ function SettingsBody({
   return (
     <>
       <SettingsForm account={account.data} onDone={onDone} />
-      <MembersSection account={account.data} />
+      <MembersSection account={account.data} onDone={onDone} />
       <TargetAccountSection account={account.data} onDone={onDone} />
     </>
   );
