@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { z } from "zod";
 
 import { todayIso } from "@/features/savings/schemas";
@@ -61,7 +61,9 @@ async function openSheet(): Promise<HTMLElement> {
 
 async function accountLoaded(sheet: HTMLElement): Promise<void> {
   await waitFor(() => {
-    expect(within(sheet).getByLabelText("Konto")).toHaveValue("1");
+    expect(
+      within(sheet).getByRole("radio", { name: "Girokonto" }),
+    ).toBeChecked();
   });
 }
 
@@ -194,8 +196,13 @@ describe("quick-add transaction", () => {
     expect(
       await within(sheet).findByText("Der Betrag muss größer als 0 sein."),
     ).toBeVisible();
+
+    await userEvent.clear(within(sheet).getByLabelText("Betrag"));
+    await userEvent.type(within(sheet).getByLabelText("Betrag"), "5");
+    await save(sheet);
+
     expect(
-      within(sheet).getByText("Bitte eine Kategorie wählen."),
+      await within(sheet).findByText("Bitte eine Kategorie wählen."),
     ).toBeVisible();
     expect(captured).toHaveLength(0);
   });
@@ -215,5 +222,116 @@ describe("quick-add transaction", () => {
     expect(within(sheet).getByText("Kategorie existiert nicht.")).toBeVisible();
     expect(within(sheet).getByLabelText("Betrag")).toHaveValue("99999999");
     expect(screen.getByRole("dialog")).toBeVisible();
+  });
+
+  it("books a transfer between two accounts without a category", async () => {
+    mockList([main, cash]);
+    const bodies: unknown[] = [];
+    server.use(
+      http.post("/api/v1/transfers", async ({ request }) => {
+        bodies.push(await request.json());
+
+        return HttpResponse.json({ data: { id: 5 } }, { status: 201 });
+      }),
+    );
+    renderRoute("/");
+
+    const sheet = await openSheet();
+    await accountLoaded(sheet);
+    await userEvent.click(
+      within(sheet).getByRole("radio", { name: "Umbuchung" }),
+    );
+
+    expect(within(sheet).queryByRole("combobox")).toBeNull();
+
+    await userEvent.type(within(sheet).getByLabelText("Betrag"), "20");
+    await save(sheet);
+
+    expect(
+      await within(sheet).findByText("Bitte ein anderes Zielkonto wählen."),
+    ).toBeVisible();
+
+    const target = within(
+      within(sheet).getByRole("radiogroup", { name: "Nach" }),
+    );
+
+    expect(target.queryByRole("radio", { name: "Girokonto" })).toBeNull();
+
+    await userEvent.click(target.getByRole("radio", { name: "Bargeld" }));
+    await save(sheet);
+
+    await waitFor(() => {
+      expect(bodies).toStrictEqual([
+        {
+          from_account_id: 1,
+          to_account_id: 2,
+          amount_cents: 2000,
+          booked_on: todayIso(),
+        },
+      ]);
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+  });
+
+  it("moves between the types with the arrow keys", async () => {
+    mockList([main]);
+    renderRoute("/");
+
+    const sheet = await openSheet();
+    within(sheet).getByRole("radio", { name: "Ausgabe" }).focus();
+    await userEvent.keyboard("{ArrowRight}");
+
+    expect(
+      within(sheet).getByRole("radio", { name: "Einnahme" }),
+    ).toBeChecked();
+    expect(
+      within(sheet).getByRole("radio", { name: "Einnahme" }),
+    ).toHaveFocus();
+  });
+
+  it("shows a skeleton while the accounts load", async () => {
+    server.use(
+      http.get("/api/v1/accounts", async () => {
+        await delay("infinite");
+
+        return HttpResponse.json({ data: [] });
+      }),
+    );
+    renderRoute("/");
+
+    const sheet = await openSheet();
+
+    expect(
+      within(sheet).getByRole("status", { name: "Konten werden geladen" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows an alert when the accounts fail to load", async () => {
+    server.use(
+      http.get(
+        "/api/v1/accounts",
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    );
+    renderRoute("/");
+
+    const sheet = await openSheet();
+
+    expect(
+      await within(sheet).findByText("Konten konnten nicht geladen werden."),
+    ).toBeVisible();
+  });
+
+  it("tells the user when there is no active account", async () => {
+    mockList([]);
+    renderRoute("/");
+
+    const sheet = await openSheet();
+
+    expect(
+      await within(sheet).findByText("Kein aktives Konto vorhanden."),
+    ).toBeVisible();
   });
 });

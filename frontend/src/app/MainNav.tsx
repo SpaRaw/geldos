@@ -1,9 +1,22 @@
-import type { JSX } from "react";
+import { PlusIcon } from "@phosphor-icons/react";
+import { Fragment, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
 
 import { navItems, type NavItem } from "@/app/nav";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+interface AddProps {
+  /** Opens the quick-add sheet. */
+  readonly onAdd: () => void;
+}
+
+const addOutline =
+  "border-primary bg-background text-primary hover:bg-primary/10 active:bg-primary/20 dark:bg-background";
+
+/** The `+` sits in the middle of the tab bar: after the second of four items. */
+const addPosition = 2;
 
 type NavLayout = "side" | "bottom";
 
@@ -58,7 +71,7 @@ function NavItemLink({ item, layout }: NavItemLinkProps): JSX.Element {
 }
 
 /** Sidebar navigation, visible from the `md` breakpoint up. */
-export function SideNav(): JSX.Element {
+export function SideNav({ onAdd }: AddProps): JSX.Element {
   const { t } = useTranslation();
 
   return (
@@ -67,6 +80,17 @@ export function SideNav(): JSX.Element {
       className="hidden w-56 shrink-0 border-r border-border md:block"
     >
       <ul className="sticky top-13 flex flex-col gap-1 p-2">
+        <li className="pb-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onAdd}
+            className={cn("min-h-11 w-full gap-2", addOutline)}
+          >
+            <PlusIcon aria-hidden="true" className="size-5" />
+            {t("ledger.addLong")}
+          </Button>
+        </li>
         {navItems.map((item) => (
           <li key={item.to}>
             <NavItemLink item={item} layout="side" />
@@ -78,7 +102,7 @@ export function SideNav(): JSX.Element {
 }
 
 /** Bottom tab bar, visible below the `md` breakpoint. Respects the device safe area. */
-export function BottomNav(): JSX.Element {
+export function BottomNav({ onAdd }: AddProps): JSX.Element {
   const { t } = useTranslation();
 
   return (
@@ -91,10 +115,28 @@ export function BottomNav(): JSX.Element {
         className="pointer-events-none absolute inset-x-0 top-0 h-px rule-fade-top"
       />
       <ul className="flex">
-        {navItems.map((item) => (
-          <li key={item.to} className="flex min-w-0 flex-auto">
-            <NavItemLink item={item} layout="bottom" />
-          </li>
+        {navItems.map((item, index) => (
+          <Fragment key={item.to}>
+            {index === addPosition ? (
+              <li className="flex flex-none items-center justify-center px-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-label={t("ledger.add")}
+                  onClick={onAdd}
+                  className={cn(
+                    "size-13.5 rounded-full glow-primary [&_svg:not([class*='size-'])]:size-6",
+                    addOutline,
+                  )}
+                >
+                  <PlusIcon aria-hidden="true" />
+                </Button>
+              </li>
+            ) : null}
+            <li className="flex min-w-0 flex-auto">
+              <NavItemLink item={item} layout="bottom" />
+            </li>
+          </Fragment>
         ))}
       </ul>
     </nav>

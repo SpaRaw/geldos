@@ -1,12 +1,9 @@
-import { PlusIcon } from "@phosphor-icons/react";
-import { useState, type JSX } from "react";
+import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccounts } from "@/features/accounts/queries";
-import { QuickAddSheet } from "@/features/ledger/QuickAddSheet";
 import { toSupportedLanguage } from "@/i18n";
 import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 import { formatCents } from "@/lib/money";
@@ -41,10 +38,9 @@ function Balance(): JSX.Element {
   );
 }
 
-/** Dashboard at `/`: the balance of the active accounts and the `+` button that opens the quick-add sheet. */
+/** Dashboard at `/`: the balance of the active accounts. The quick-add `+` lives in the app shell nav. */
 export function DashboardPage(): JSX.Element {
   const { t } = useTranslation();
-  const [adding, setAdding] = useState(false);
   useDocumentTitle(t("nav.overview"), t("app.name"));
 
   return (
@@ -57,17 +53,6 @@ export function DashboardPage(): JSX.Element {
           <Balance />
         </CardContent>
       </Card>
-      <Button
-        type="button"
-        aria-label={t("ledger.add")}
-        onClick={() => {
-          setAdding(true);
-        }}
-        className="fixed right-4 bottom-20 z-20 size-14 rounded-full shadow-lg md:right-8 md:bottom-8"
-      >
-        <PlusIcon aria-hidden="true" className="size-6" />
-      </Button>
-      <QuickAddSheet open={adding} onOpenChange={setAdding} />
     </section>
   );
 }

@@ -303,7 +303,8 @@
     "add": "Add transaction",
     "types": {
       "expense": "Expense",
-      "income": "Income"
+      "income": "Income",
+      "transfer": "Transfer"
     },
     "fields": {
       "type": "Type",
@@ -311,7 +312,10 @@
       "category": "Category",
       "description": "Description",
       "date": "Date",
-      "account": "Account"
+      "account": "Account",
+      "amountPlaceholder": "0.00",
+      "from": "From",
+      "to": "To"
     },
     "quickAdd": {
       "title": "New transaction",
@@ -323,7 +327,13 @@
       "dateRequired": "Please choose a date.",
       "descriptionTooLong": "The description may have at most 255 characters.",
       "categoryRequired": "Please choose a category.",
-      "accountRequired": "Please choose an account."
+      "accountRequired": "Please choose an account.",
+      "targetRequired": "Please choose a different target account."
+    },
+    "addLong": "Add entry",
+    "accounts": {
+      "loadError": "Could not load accounts.",
+      "empty": "No active account available."
     }
   },
   "savings": {

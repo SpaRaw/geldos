@@ -10,7 +10,6 @@ import { TextField } from "@/components/form/TextField";
 import { Dialog } from "@/components/ui/dialog";
 import {
   Form,
-  FormControl,
   FormField,
   FormItem,
   FormLabel,
@@ -19,8 +18,9 @@ import {
 } from "@/components/ui/form";
 import { AmountField } from "@/features/accounts/AmountField";
 import { useAccounts } from "@/features/accounts/queries";
-import { TypeToggle } from "@/features/ledger/TypeToggle";
-import { useCreateTransaction } from "@/features/ledger/queries";
+import { AccountChips } from "@/features/ledger/AccountChips";
+import { OptionGroup } from "@/features/ledger/OptionGroup";
+import { useBook } from "@/features/ledger/queries";
 import {
   transactionSchema,
   type TransactionInputValues,
@@ -42,12 +42,15 @@ const fields = [
   "description",
   "category_id",
   "account_id",
+  "to_account_id",
 ] as const;
 
-const inputClass =
-  "h-11 w-full rounded-md border border-input bg-transparent px-3 text-base";
+const types = ["expense", "income", "transfer"] as const;
 
-/** Bottom sheet to book an income or expense from the dashboard. Its form unmounts on close, so every open starts with the defaults. */
+const primaryOutline =
+  "min-h-11 border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20 dark:bg-transparent dark:hover:bg-primary/10";
+
+/** Bottom sheet to book an income, expense or transfer from the dashboard. Its form unmounts on close, so every open starts with the defaults. */
 export function QuickAddSheet({
   open,
   onOpenChange,
@@ -82,37 +85,6 @@ function useDefaultAccount(form: UseFormReturn<TransactionInputValues>): void {
       setValue("account_id", String(preferred.id));
     }
   }, [accounts, getValues, setValue]);
-}
-
-function AccountField({
-  form,
-}: {
-  readonly form: UseFormReturn<TransactionInputValues>;
-}): JSX.Element {
-  const { t } = useTranslation();
-  const accounts = useAccounts(false).data ?? [];
-
-  return (
-    <FormField
-      control={form.control}
-      name="account_id"
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>{t("ledger.fields.account")}</FormLabel>
-          <FormControl>
-            <select {...field} className={inputClass}>
-              {accounts.map((account) => (
-                <option key={account.id} value={String(account.id)}>
-                  {account.name}
-                </option>
-              ))}
-            </select>
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
 }
 
 function CategoryControl({
@@ -173,7 +145,7 @@ function useQuickAddForm(onDone: () => void): QuickAddFormState {
   const { t, i18n } = useTranslation();
   const language = toSupportedLanguage(i18n.resolvedLanguage);
   const schema = useMemo(() => transactionSchema(language), [language]);
-  const create = useCreateTransaction();
+  const book = useBook();
   const form = useForm<TransactionInputValues>({
     resolver: zodInputResolver(schema),
     defaultValues: {
@@ -183,6 +155,7 @@ function useQuickAddForm(onDone: () => void): QuickAddFormState {
       description: "",
       category_id: null,
       account_id: "",
+      to_account_id: "",
     },
   });
   const { trigger, getFieldState, setFocus } = form;
@@ -208,7 +181,7 @@ function useQuickAddForm(onDone: () => void): QuickAddFormState {
     }
 
     try {
-      await create.mutateAsync(parsed.data);
+      await book.mutateAsync(parsed.data);
       toast.success(t("ledger.quickAdd.success"));
       onDone();
     } catch (error) {
@@ -226,6 +199,7 @@ function QuickAddForm({
 }): JSX.Element {
   const { t } = useTranslation();
   const { form, onSubmit } = useQuickAddForm(onDone);
+  const transfer = form.watch("type") === "transfer";
 
   return (
     <Form {...form}>
@@ -238,15 +212,30 @@ function QuickAddForm({
           control={form.control}
           name="type"
           render={({ field }) => (
-            <TypeToggle value={field.value} onChange={field.onChange} />
+            <OptionGroup
+              label={t("ledger.fields.type")}
+              variant="segmented"
+              options={types.map((type) => ({
+                value: type,
+                label: t(`ledger.types.${type}`),
+              }))}
+              value={field.value}
+              onChange={(value) => {
+                field.onChange(
+                  types.find((type) => type === value) ?? "expense",
+                );
+              }}
+            />
           )}
         />
         <AmountField
           control={form.control}
           name="amount_cents"
           label={t("ledger.fields.amount")}
+          placeholder={t("ledger.fields.amountPlaceholder")}
+          inputClassName="h-auto py-2 text-4xl placeholder:text-ink-600 md:text-4xl"
         />
-        <CategoryField form={form} />
+        {transfer ? null : <CategoryField form={form} />}
         <TextField
           control={form.control}
           name="description"
@@ -259,10 +248,23 @@ function QuickAddForm({
           type="date"
           label={t("ledger.fields.date")}
         />
-        <AccountField form={form} />
+        <AccountChips
+          control={form.control}
+          name="account_id"
+          label={t(transfer ? "ledger.fields.from" : "ledger.fields.account")}
+        />
+        {transfer ? (
+          <AccountChips
+            control={form.control}
+            name="to_account_id"
+            label={t("ledger.fields.to")}
+            exclude={form.watch("account_id")}
+          />
+        ) : null}
         <PendingButton
           type="submit"
-          className="min-h-11"
+          variant="outline"
+          className={primaryOutline}
           pending={form.formState.isSubmitting}
         >
           {t("ledger.quickAdd.submit")}

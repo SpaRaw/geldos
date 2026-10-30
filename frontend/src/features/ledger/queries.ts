@@ -6,23 +6,19 @@ import {
 
 import { accountsKey } from "@/features/accounts/queries";
 import {
-  createTransaction,
-  type CreateTransactionInput,
+  book,
+  type BookingInput,
   type Transaction,
 } from "@/features/ledger/api";
 
 /** Prefix of every dashboard query. Booking a transaction invalidates it. */
 export const dashboardKey = ["dashboard"] as const;
 
-export function useCreateTransaction(): UseMutationResult<
-  Transaction,
-  Error,
-  CreateTransactionInput
-> {
+export function useBook(): UseMutationResult<Transaction, Error, BookingInput> {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: createTransaction,
+    mutationFn: book,
     onSuccess: async () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: accountsKey }),

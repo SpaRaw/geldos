@@ -303,7 +303,8 @@
     "add": "Transaktion hinzufügen",
     "types": {
       "expense": "Ausgabe",
-      "income": "Einnahme"
+      "income": "Einnahme",
+      "transfer": "Umbuchung"
     },
     "fields": {
       "type": "Typ",
@@ -311,7 +312,10 @@
       "category": "Kategorie",
       "description": "Beschreibung",
       "date": "Datum",
-      "account": "Konto"
+      "account": "Konto",
+      "amountPlaceholder": "0,00",
+      "from": "Von",
+      "to": "Nach"
     },
     "quickAdd": {
       "title": "Neue Transaktion",
@@ -323,7 +327,13 @@
       "dateRequired": "Bitte ein Datum wählen.",
       "descriptionTooLong": "Die Beschreibung darf höchstens 255 Zeichen haben.",
       "categoryRequired": "Bitte eine Kategorie wählen.",
-      "accountRequired": "Bitte ein Konto wählen."
+      "accountRequired": "Bitte ein Konto wählen.",
+      "targetRequired": "Bitte ein anderes Zielkonto wählen."
+    },
+    "addLong": "Buchung erfassen",
+    "accounts": {
+      "loadError": "Konten konnten nicht geladen werden.",
+      "empty": "Kein aktives Konto vorhanden."
     }
   },
   "savings": {
