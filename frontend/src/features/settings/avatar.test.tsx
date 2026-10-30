@@ -248,6 +248,10 @@ describe("profile picture", () => {
         within(sheet).queryByRole("button", { name: "Bild entfernen" }),
       ).not.toBeInTheDocument();
     });
+
+    await waitFor(() => {
+      expect(within(sheet).getByLabelText("Bild auswählen")).toHaveFocus();
+    });
   });
 
   it("shows the picture in the header", async () => {

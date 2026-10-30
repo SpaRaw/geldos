@@ -81,6 +81,8 @@ export function useAvatarPicker(): AvatarPicker {
     remove.mutate(undefined, {
       onSuccess: () => {
         setProblem(null);
+        // The remove button is gone now; remounting the input returns focus to the choose control.
+        setInputKey((key) => key + 1);
         toast.success(t("avatar.removed"));
       },
       onError: () => {

@@ -56,7 +56,7 @@ function PickControls({
         <Button
           type="button"
           variant="ghost"
-          className="min-h-11 text-primary"
+          className="min-h-11 text-brand-300"
           disabled={busy}
           onClick={onRemove}
         >
@@ -95,7 +95,7 @@ function PreviewControls({
       <Button
         type="button"
         variant="ghost"
-        className="min-h-11 text-primary"
+        className="min-h-11 text-brand-300"
         disabled={uploading}
         onClick={onCancel}
       >
