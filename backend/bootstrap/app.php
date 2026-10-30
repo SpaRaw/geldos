@@ -17,6 +17,7 @@ use App\Domain\Identity\Exceptions\TwoFactorAlreadyEnabled;
 use App\Domain\Identity\Exceptions\UnreadableAvatarImage;
 use App\Domain\Ledger\Exceptions\AccountIsArchived;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
+use App\Domain\SharedAccounts\Exceptions\BalanceNotSettled;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Exceptions\UnbalancedLedger;
@@ -96,6 +97,12 @@ return Application::configure(basePath: \dirname(__DIR__))
             UnbalancedLedger::class,
             static fn(): ValidationException => ValidationException::withMessages([
                 'balances' => Lang::string('shared_accounts.unbalanced_ledger'),
+            ]),
+        );
+        $exceptions->map(
+            BalanceNotSettled::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'membership' => Lang::string('shared_accounts.balance_not_settled'),
             ]),
         );
         $exceptions->map(

@@ -9,4 +9,5 @@ return [
     'split_invalid' => 'The split is not valid.',
     'target_account_unavailable' => 'The target account must be one of your active accounts.',
     'unbalanced_ledger' => 'The balances of this account are inconsistent.',
+    'balance_not_settled' => 'You can only leave once your balance is 0 EUR.',
 ];
