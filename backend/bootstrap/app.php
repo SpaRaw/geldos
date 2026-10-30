@@ -108,6 +108,18 @@ return Application::configure(basePath: \dirname(__DIR__))
             ]),
         );
         $exceptions->map(
+            NothingToSettle::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'settlement' => Lang::string('shared_accounts.nothing_to_settle'),
+            ]),
+        );
+        $exceptions->map(
+            OpenSettlementPayments::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'settlement' => Lang::string('shared_accounts.open_settlement_payments'),
+            ]),
+        );
+        $exceptions->map(
             InvalidSplit::class,
             static fn(): ValidationException => ValidationException::withMessages([
                 'split' => Lang::string('shared_accounts.split_invalid'),
