@@ -329,6 +329,21 @@ describe("quick-add transaction", () => {
     ).toBeVisible();
   });
 
+  it("tells the user when a transfer has no other account to go to", async () => {
+    mockList([main]);
+    renderRoute("/");
+
+    const sheet = await openSheet();
+    await accountLoaded(sheet);
+    await userEvent.click(
+      within(sheet).getByRole("radio", { name: "Umbuchung" }),
+    );
+
+    expect(
+      await within(sheet).findByText("Kein weiteres aktives Konto vorhanden."),
+    ).toBeVisible();
+  });
+
   it("tells the user when there is no active account", async () => {
     mockList([]);
     renderRoute("/");

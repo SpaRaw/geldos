@@ -251,7 +251,7 @@ function QuickAddForm({
           name="amount_cents"
           label={t("ledger.fields.amount")}
           placeholder={t("ledger.fields.amountPlaceholder")}
-          inputClassName="h-auto py-2 text-4xl placeholder:text-ink-600 md:text-4xl"
+          inputClassName="h-auto py-2 text-4xl placeholder:text-ink-400 md:text-4xl"
         />
         {transfer ? null : <CategoryField form={form} />}
         <TextField

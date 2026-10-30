@@ -333,7 +333,8 @@
     "addLong": "Buchung erfassen",
     "accounts": {
       "loadError": "Konten konnten nicht geladen werden.",
-      "empty": "Kein aktives Konto vorhanden."
+      "empty": "Kein aktives Konto vorhanden.",
+      "noTarget": "Kein weiteres aktives Konto vorhanden."
     }
   },
   "savings": {

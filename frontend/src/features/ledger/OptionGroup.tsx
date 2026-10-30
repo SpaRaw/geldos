@@ -23,13 +23,13 @@ const optionClass: Record<
   segmented: {
     group: "flex overflow-hidden rounded-md border border-border",
     option: "min-h-11 flex-1 px-2 text-sm font-medium",
-    active: "text-primary ring-1 ring-primary ring-inset",
+    active: "text-brand-300 ring-1 ring-primary ring-inset",
     idle: "text-muted-foreground",
   },
   chips: {
     group: "flex flex-wrap gap-2",
     option: "min-h-11 rounded-md border px-2.5 py-1.5 text-sm",
-    active: "border-primary bg-primary/10 text-primary",
+    active: "border-primary bg-primary/10 text-brand-300",
     idle: "border-border",
   },
 };

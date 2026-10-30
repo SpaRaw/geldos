@@ -50,7 +50,11 @@ export function AccountChips({
   if (options.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        {t("ledger.accounts.empty")}
+        {t(
+          accounts.data.length === 0
+            ? "ledger.accounts.empty"
+            : "ledger.accounts.noTarget",
+        )}
       </p>
     );
   }

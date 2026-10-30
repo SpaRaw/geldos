@@ -333,7 +333,8 @@
     "addLong": "Add transaction",
     "accounts": {
       "loadError": "Could not load accounts.",
-      "empty": "No active account available."
+      "empty": "No active account available.",
+      "noTarget": "No other active account available."
     }
   },
   "savings": {
