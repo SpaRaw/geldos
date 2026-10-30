@@ -11,6 +11,7 @@ import { ResetPasswordPage } from "@/features/identity/ResetPasswordPage";
 import { GuestOnly } from "@/features/identity/GuestOnly";
 import { LoginPage } from "@/features/identity/LoginPage";
 import { RegisterPage } from "@/features/identity/RegisterPage";
+import { DashboardPage } from "@/features/ledger/DashboardPage";
 import { SharedAccountDetailPage } from "@/features/shared-accounts/SharedAccountDetailPage";
 import { SharedAccountsPage } from "@/features/shared-accounts/SharedAccountsPage";
 import { RequireAuth } from "@/features/identity/RequireAuth";
