@@ -195,9 +195,7 @@ function LoadMore({
           disabled={loading}
           onClick={() => void transactions.fetchNextPage()}
         >
-          {loading
-            ? t("accounts.detail.loadingMore")
-            : t("accounts.detail.loadMore")}
+          {t("accounts.detail.loadMore")}
         </Button>
       ) : null}
     </>

@@ -363,6 +363,7 @@
       "loadError": "Transactions could not be loaded.",
       "empty": "No transactions in this period.",
       "loadMore": "Load more",
+      "kickerPrivate": "Private accounts",
       "notFound": "Account not found.",
       "transferTo": "Transfer to {{account}}",
       "transferFrom": "Transfer from {{account}}",

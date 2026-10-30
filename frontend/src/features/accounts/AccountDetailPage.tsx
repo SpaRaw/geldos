@@ -88,11 +88,11 @@ export function AccountDetailPage(): JSX.Element {
   return (
     <section className="flex flex-col gap-4">
       <header className="flex flex-col gap-1">
-        {account.is_main ? (
-          <span className="text-xs tracking-widest text-primary uppercase">
-            {t("accounts.main")}
-          </span>
-        ) : null}
+        <span className="text-xs tracking-widest text-primary uppercase">
+          {account.is_main
+            ? t("accounts.main")
+            : t("accounts.detail.kickerPrivate")}
+        </span>
         <h2 className="truncate text-2xl font-medium tracking-tight">
           {account.name}
         </h2>
