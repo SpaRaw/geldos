@@ -1,3 +1,4 @@
+import { ArrowsClockwiseIcon, ShareNetworkIcon } from "@phosphor-icons/react";
 import type { JSX } from "react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -30,11 +31,16 @@ function QrSkeleton(): JSX.Element {
   const { t } = useTranslation();
 
   return (
-    <Skeleton
-      className={`${QR_SIZE_CLASS} motion-reduce:animate-none`}
+    <div
+      data-testid="qr-skeleton"
       role="status"
       aria-label={t("common.loading")}
-    />
+      className="rounded-lg bg-ink-200 p-3"
+    >
+      <Skeleton
+        className={`${QR_SIZE_CLASS} bg-ink-300 motion-reduce:animate-none`}
+      />
+    </div>
   );
 }
 
@@ -87,7 +93,10 @@ function QrImage({ url }: { readonly url: string }): JSX.Element {
   }
 
   return (
-    <div data-testid="qr-panel" className="rounded-lg bg-ink-200 p-3">
+    <div
+      data-testid="qr-panel"
+      className="rounded-lg bg-ink-200 p-3 glow-primary"
+    >
       <img
         src={image}
         alt={t("friendship.add.qrAlt")}
@@ -142,6 +151,7 @@ function ShareButton({ link }: { readonly link: string }): JSX.Element {
         void (canShare ? share() : copy());
       }}
     >
+      <ShareNetworkIcon aria-hidden="true" data-testid="share-icon" />
       {canShare ? t("friendship.add.share") : t("friendship.add.copy")}
     </Button>
   );
@@ -247,6 +257,7 @@ export function AddFriendPage(): JSX.Element {
           setConfirming(true);
         }}
       >
+        <ArrowsClockwiseIcon aria-hidden="true" data-testid="regenerate-icon" />
         {t("friendship.add.regenerate")}
       </Button>
       <RegenerateDialog

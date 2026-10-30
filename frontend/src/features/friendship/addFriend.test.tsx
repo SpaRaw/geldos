@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 
@@ -83,6 +83,63 @@ describe("add friend page", () => {
     await waitFor(() => {
       expect(calls.qr).toBeGreaterThanOrEqual(2);
     });
+  });
+
+  it("stops polling the QR once a refetch fails", async () => {
+    let qrCalls = 0;
+    server.use(
+      http.get("/api/v1/friend-link/qr", () => {
+        qrCalls += 1;
+
+        return qrCalls === 1
+          ? HttpResponse.json({
+              url: "https://geldos.example/f/T?e=1&c=1",
+              expires_at: future(1500),
+            })
+          : HttpResponse.json({}, { status: 500 });
+      }),
+      http.get("/api/v1/friend-link", () =>
+        HttpResponse.json({ token: "T", url: plain }),
+      ),
+    );
+    renderRoute("/friends/add");
+
+    await waitFor(() => {
+      expect(qrCalls).toBe(2);
+    });
+    await screen.findByRole("alert");
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+
+    expect(qrCalls).toBe(2);
+  }, 10_000);
+
+  it("keeps the QR skeleton the size of the loaded panel", async () => {
+    mockLink();
+    renderRoute("/friends/add");
+
+    const skeleton = await screen.findByTestId("qr-skeleton");
+
+    expect(skeleton).toHaveClass("bg-ink-200", "p-3", "rounded-lg");
+
+    await screen.findByTestId("qr-panel");
+  });
+
+  it("glows the QR panel and adds icons to the actions", async () => {
+    mockLink();
+    vi.stubGlobal("navigator", { share: vi.fn() });
+    renderRoute("/friends/add");
+
+    expect(await screen.findByTestId("qr-panel")).toHaveClass("glow-primary");
+
+    const share = await screen.findByRole("button", { name: "Link teilen" });
+    const regenerate = screen.getByRole("button", {
+      name: "Neuen Link erzeugen",
+    });
+
+    expect(within(share).getByTestId("share-icon")).toBeInTheDocument();
+    expect(
+      within(regenerate).getByTestId("regenerate-icon"),
+    ).toBeInTheDocument();
   });
 
   it("shows an error with retry when the QR fails", async () => {

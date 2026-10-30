@@ -55,7 +55,8 @@ export function useFriendQr(): UseQueryResult<FriendQr> {
     refetchInterval: (query) => {
       const expiresAt = query.state.data?.expiresAt;
 
-      return expiresAt === undefined
+      // A failed refetch must not keep hammering the API; the user retries.
+      return expiresAt === undefined || query.state.status === "error"
         ? false
         : Math.max(MIN_REFRESH_MS, expiresAt - Date.now() - REFRESH_MARGIN_MS);
     },
