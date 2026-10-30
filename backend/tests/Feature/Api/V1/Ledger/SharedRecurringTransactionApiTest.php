@@ -22,6 +22,7 @@ use App\Models\RecurringTransaction;
 use App\Models\SharedAccount;
 use App\Models\User;
 use App\Policies\RecurringTransactionPolicy;
+use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -239,6 +240,96 @@ final class SharedRecurringTransactionApiTest extends TestCase
             'bad start format' => [['start_on' => '2026-1-1'], 'start_on'],
             'long description' => [['description' => str_repeat('a', 256)], 'description'],
         ];
+    }
+
+    /**
+     * @param Closure(User, User): array<string, mixed> $override
+     */
+    #[DataProvider('invalidSplitPayloads')]
+    public function test_invalid_split_input_is_rejected_on_create(Closure $override, string $field): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+
+        $this->actingAs($me)
+            ->postJson("/api/v1/shared-accounts/{$shared->id}/recurring-transactions", [
+                ...$this->payload(Category::factory()->createOne(), $me, $anna),
+                ...$override($me, $anna),
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors($field);
+
+        self::assertSame(0, RecurringTransaction::query()->count());
+    }
+
+    /**
+     * @param Closure(User, User): array<string, mixed> $override
+     */
+    #[DataProvider('invalidSplitPayloads')]
+    public function test_invalid_split_input_is_rejected_on_update(Closure $override, string $field): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $rule = $this->sharedRule($me, $anna, $shared);
+
+        $this->actingAs($me)
+            ->patchJson("/api/v1/recurring-transactions/{$rule->id}", $override($me, $anna))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors($field);
+    }
+
+    /**
+     * @return array<string, array{Closure(User, User): array<string, mixed>, string}>
+     */
+    public static function invalidSplitPayloads(): array
+    {
+        $split = static fn(string $mode, array $participants): array => ['split' => ['mode' => $mode, 'participants' => $participants]];
+
+        return [
+            'unknown mode' => [static fn(User $me, User $anna): array => $split('bogus', [['user_id' => $me->id]]), 'split.mode'],
+            'no participants' => [static fn(): array => $split('equal', []), 'split.participants'],
+            'too many participants' => [
+                static fn(): array => $split('equal', array_map(static fn(int $id): array => ['user_id' => $id], range(1, 21))),
+                'split.participants',
+            ],
+            'missing user id' => [static fn(): array => $split('equal', [[]]), 'split.participants.0.user_id'],
+            'non-integer user id' => [static fn(): array => $split('equal', [['user_id' => 'x']]), 'split.participants.0.user_id'],
+            'duplicate participant' => [
+                static fn(User $me): array => $split('equal', [['user_id' => $me->id], ['user_id' => $me->id]]),
+                'split.participants.0.user_id',
+            ],
+            'absolute below one' => [static fn(User $me): array => $split('absolute', [['user_id' => $me->id, 'value' => 0]]), 'split.participants.0.value'],
+            'percent zero' => [static fn(User $me): array => $split('percent', [['user_id' => $me->id, 'value' => 0]]), 'split.participants.0.value'],
+            'percent above 100' => [static fn(User $me): array => $split('percent', [['user_id' => $me->id, 'value' => 100.5]]), 'split.participants.0.value'],
+            'percent three decimals' => [static fn(User $me): array => $split('percent', [['user_id' => $me->id, 'value' => 33.333]]), 'split.participants.0.value'],
+            'non-integer payer' => [static fn(): array => ['paid_by' => 'x'], 'paid_by'],
+        ];
+    }
+
+    public function test_update_rejects_an_empty_split_and_an_end_before_the_stored_start(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $rule = $this->sharedRule($me, $anna, $shared);
+
+        $this->actingAs($me)
+            ->patchJson("/api/v1/recurring-transactions/{$rule->id}", ['split' => []])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('split');
+        $this->actingAs($me)
+            ->patchJson("/api/v1/recurring-transactions/{$rule->id}", ['end_on' => '2000-01-01'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('end_on');
+    }
+
+    public function test_list_hides_shared_rules_of_accounts_the_creator_left(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $this->sharedRule($me, $anna, $shared);
+        $private = RecurringTransaction::factory()->for($me)->createOne();
+        $shared->members()->detach($me->id);
+
+        $this->actingAs($me)->getJson('/api/v1/recurring-transactions')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $private->id);
     }
 
     public function test_creator_lists_shared_rules(): void

@@ -15,10 +15,12 @@ use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Notifications\SharedTransactionAdded;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Notification;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\LoggerInterface;
@@ -60,6 +62,33 @@ final class GenerateSharedRecurringTransactionsCommandTest extends TestCase
         self::assertSame($booked->id, $mirror->shared_transaction_id);
         self::assertSame($anna->id, $mirror->user_id);
         self::assertSame(10_001, $mirror->amount_cents);
+    }
+
+    public function test_it_notifies_affected_members_but_not_the_creator(): void
+    {
+        Date::setTestNow('2026-03-10 10:00:00');
+        Notification::fake();
+        [$me, $anna, $shared] = $this->pair();
+        $this->rule($me, $anna, $shared, ['start_on' => '2026-03-10'], [$me, $anna]);
+
+        Artisan::call('ledger:generate-recurring');
+
+        Notification::assertSentTo($anna, SharedTransactionAdded::class);
+        Notification::assertNotSentTo($me, SharedTransactionAdded::class);
+    }
+
+    public function test_it_skips_and_logs_when_the_payer_account_was_deleted(): void
+    {
+        Date::setTestNow('2026-03-10 10:00:00');
+        [$me, $anna, $shared] = $this->pair();
+        $rule = $this->rule($me, $anna, $shared, ['start_on' => '2026-03-10'], [$me, $anna]);
+        $anna->delete();
+        $this->expectWarnings();
+
+        self::assertSame(0, Artisan::call('ledger:generate-recurring'));
+
+        self::assertNull($rule->refresh()->paid_by);
+        self::assertSame(0, SharedTransaction::query()->count());
     }
 
     public function test_it_catches_up_missed_months_and_respects_the_end_date(): void

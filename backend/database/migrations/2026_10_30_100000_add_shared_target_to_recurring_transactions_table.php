@@ -15,7 +15,7 @@ return new class extends Migration {
             $table->foreignId('shared_account_id')->nullable()->after('account_id')
                 ->constrained()->cascadeOnDelete();
             $table->foreignId('paid_by')->nullable()->after('shared_account_id')
-                ->constrained('users')->cascadeOnDelete();
+                ->constrained('users')->nullOnDelete();
             $table->string('split_mode', 20)->nullable()->after('paid_by');
             $table->json('split_participants')->nullable()->after('split_mode');
         });
