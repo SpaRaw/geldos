@@ -223,6 +223,7 @@ function SectionPlaceholder({
       <div className="flex flex-col items-start gap-2 text-sm">
         <p role="alert">{t("settings.loadFailed")}</p>
         <Button
+          variant="outline"
           className="min-h-11"
           onClick={() => {
             void onRetry();

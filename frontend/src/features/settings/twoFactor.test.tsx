@@ -116,6 +116,12 @@ describe("two-factor settings", () => {
     await waitFor(() => {
       expect(within(dialog).getAllByRole("alert")).toHaveLength(2);
     });
+    // PayPal renders first, the two-factor row is the last section.
+    const retries = within(dialog).getAllByRole("button", {
+      name: "Erneut versuchen",
+    });
+
+    expect(retries.at(-1)).toHaveClass("bg-background");
   });
 
   it("announces the status text politely", async () => {
