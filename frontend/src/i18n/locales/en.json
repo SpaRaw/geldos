@@ -249,14 +249,14 @@
     "settings": {
       "title": "Group settings",
       "edit": "Settings of {{name}}",
-      "mode": "Settlement mode",
+      "mode": "Settle-up mode",
       "modes": {
         "manual": "Manual",
         "automatic": "Automatic"
       },
       "modeHints": {
-        "manual": "A member starts the settlement.",
-        "automatic": "Calculated at month end."
+        "manual": "Any member starts the settle-up with one tap.",
+        "automatic": "Calculated at month end; everyone gets notified."
       },
       "submit": "Save settings",
       "saved": "Settings saved.",
@@ -266,9 +266,10 @@
       "inviteError": "Could not add all members.",
       "noInvitable": "All your friends are already members.",
       "target": "Target account",
-      "targetHint": "Your share of this group is booked here.",
+      "targetHint": "Expenses you pay and settlements in this group land in this account.",
       "targetSaved": "Target account saved.",
-      "targetError": "Could not save the target account."
+      "targetError": "Could not save the target account.",
+      "inviteHint": "You can only invite your friends."
     }
   },
   "accounts": {

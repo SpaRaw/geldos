@@ -5,7 +5,9 @@ import { toast } from "sonner";
 import { PendingButton } from "@/components/form/PendingButton";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { Account } from "@/features/accounts/api";
 import { useAccounts } from "@/features/accounts/queries";
+import { useSavingsGoals } from "@/features/savings/queries";
 import { useCurrentUser } from "@/features/identity/queries";
 import type { SharedAccount } from "@/features/shared-accounts/api";
 import { FriendPicker } from "@/features/shared-accounts/FriendPicker";
@@ -70,11 +72,14 @@ export function MembersSection({
         excludeIds={account.members.map((member) => member.id)}
         emptyMessage={t("sharedAccounts.settings.noInvitable")}
       />
+      <p className="text-xs text-muted-foreground">
+        {t("sharedAccounts.settings.inviteHint")}
+      </p>
       {selected.length > 0 ? (
         <PendingButton
           type="button"
           variant="outline"
-          className="h-11"
+          className="h-11 border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20"
           pending={invite.isPending}
           onClick={() => {
             void add();
@@ -87,6 +92,25 @@ export function MembersSection({
   );
 }
 
+/** Own active accounts minus savings-goal accounts (not valid targets). If goals fail to load, all accounts are offered. */
+function useTargetOptions(): {
+  readonly accounts: ReturnType<typeof useAccounts>;
+  readonly waiting: boolean;
+  readonly options: readonly Account[];
+} {
+  const accounts = useAccounts(false);
+  const goals = useSavingsGoals();
+  const goalIds = new Set(goals.data?.map((goal) => goal.account_id));
+
+  return {
+    accounts,
+    waiting: accounts.isPending || goals.isPending,
+    options: (accounts.data ?? []).filter(
+      (candidate) => !goalIds.has(candidate.id),
+    ),
+  };
+}
+
 export function TargetAccountSection({
   account,
   onDone,
@@ -96,11 +120,11 @@ export function TargetAccountSection({
 }): JSX.Element {
   const { t } = useTranslation();
   const me = useCurrentUser();
-  const accounts = useAccounts(false);
+  const { accounts, waiting, options } = useTargetOptions();
   const setTarget = useSetTargetAccount(account.id);
 
   const mine = account.members.find((member) => member.id === me.data?.id);
-  const main = accounts.data?.find((candidate) => candidate.is_main);
+  const main = options.find((candidate) => candidate.is_main);
   const current = mine?.target_account_id ?? main?.id;
 
   const choose = async (id: number, isMain: boolean): Promise<void> => {
@@ -122,7 +146,7 @@ export function TargetAccountSection({
       <p className="text-xs text-muted-foreground">
         {t("sharedAccounts.settings.targetHint")}
       </p>
-      {accounts.isPending ? <Skeleton className="h-11 w-full" /> : null}
+      {waiting ? <Skeleton className="h-11 w-full" /> : null}
       {accounts.isError ? (
         <div className="flex flex-col items-start gap-2">
           <p role="alert" className="text-sm text-destructive">
@@ -140,14 +164,15 @@ export function TargetAccountSection({
           </Button>
         </div>
       ) : null}
-      {accounts.isSuccess ? (
+      {accounts.isSuccess && !waiting ? (
         <div
           role="radiogroup"
           aria-labelledby="target-account-label"
           className="flex flex-wrap gap-2"
         >
-          {accounts.data.map((candidate) => (
+          {options.map((candidate) => (
             <RadioOption
+              variant="chip"
               key={candidate.id}
               name="target_account"
               label={candidate.name}

@@ -105,7 +105,8 @@ function SettingsForm({ account, onDone }: BodyProps): JSX.Element {
         />
         <PendingButton
           type="submit"
-          className="h-11"
+          variant="outline"
+          className="h-11 border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20"
           pending={update.isPending}
         >
           {t("sharedAccounts.settings.submit")}

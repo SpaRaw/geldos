@@ -6,6 +6,8 @@ interface RadioOptionProps {
   readonly hint?: string;
   readonly checked: boolean;
   readonly disabled?: boolean;
+  /** `card` for mode choices with a hint, `chip` for compact choices. */
+  readonly variant?: "card" | "chip";
   readonly onSelect: () => void;
 }
 
@@ -16,10 +18,17 @@ export function RadioOption({
   hint,
   checked,
   disabled = false,
+  variant = "card",
   onSelect,
 }: RadioOptionProps): JSX.Element {
   return (
-    <label className="relative flex min-h-11 flex-1 cursor-pointer flex-col justify-center rounded-lg border bg-card px-3 py-2 has-checked:border-brand-500 has-checked:bg-brand-900 has-focus-visible:ring-2 has-focus-visible:ring-ring has-disabled:cursor-not-allowed has-disabled:opacity-60">
+    <label
+      className={`relative flex cursor-pointer flex-col justify-center rounded-md border has-checked:border-primary has-checked:bg-primary/10 has-checked:text-primary has-focus-visible:ring-2 has-focus-visible:ring-ring has-disabled:cursor-not-allowed has-disabled:opacity-60 ${
+        variant === "chip"
+          ? "min-h-11 px-2.5 py-1.5"
+          : "min-h-11 flex-1 bg-card px-3 py-2"
+      }`}
+    >
       <input
         type="radio"
         name={name}

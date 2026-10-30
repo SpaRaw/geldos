@@ -21,7 +21,28 @@ function group(overrides: Record<string, unknown> = {}): unknown {
   };
 }
 
-function mockGroup(data: unknown = group()): void {
+const goalAccount = { ...cash, id: 5, name: "Urlaubsziel" };
+
+function mockGroup(
+  data: unknown = group(),
+  goalAccountIds: readonly number[] = [],
+): void {
+  server.use(
+    http.get("/api/v1/savings-goals", () =>
+      HttpResponse.json({
+        data: goalAccountIds.map((accountId) => ({
+          id: accountId,
+          account_id: accountId,
+          name: "Ziel",
+          target_cents: 1000,
+          monthly_rate_cents: 100,
+          ends_on: "2027-01-01",
+          current_cents: 0,
+          progress_bp: 0,
+        })),
+      }),
+    ),
+  );
   server.use(
     http.get("/api/v1/shared-accounts", () =>
       HttpResponse.json({ data: [data] }),
@@ -29,7 +50,7 @@ function mockGroup(data: unknown = group()): void {
     http.get("/api/v1/shared-accounts/10", () => HttpResponse.json({ data })),
     http.get("/api/v1/friends", () => HttpResponse.json({ data: [ben, cleo] })),
   );
-  mockAccounts([main, cash]);
+  mockAccounts([main, cash, goalAccount]);
 }
 
 async function openFromGear(): Promise<HTMLElement> {
@@ -214,6 +235,17 @@ describe("shared account settings sheet", () => {
     });
 
     expect(await screen.findByText("Zielkonto gespeichert.")).toBeVisible();
+  });
+
+  it("does not offer savings-goal accounts as target", async () => {
+    mockGroup(group(), [5]);
+    const sheet = await openFromGear();
+
+    await within(sheet).findByRole("radio", { name: /Bargeld/ });
+
+    expect(
+      within(sheet).queryByRole("radio", { name: /Urlaubsziel/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("preselects the stored target account", async () => {

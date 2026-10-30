@@ -255,8 +255,8 @@
         "automatic": "Automatisch"
       },
       "modeHints": {
-        "manual": "Ein Mitglied löst den Ausgleich aus.",
-        "automatic": "Berechnung zum Monatsende."
+        "manual": "Ein Mitglied löst den Ausgleich per Knopfdruck aus.",
+        "automatic": "Wird zum Monatsende berechnet, alle werden benachrichtigt."
       },
       "submit": "Einstellungen speichern",
       "saved": "Einstellungen gespeichert.",
@@ -266,9 +266,10 @@
       "inviteError": "Nicht alle Mitglieder konnten hinzugefügt werden.",
       "noInvitable": "Alle deine Freunde sind schon Mitglieder.",
       "target": "Zielkonto",
-      "targetHint": "Dein Anteil an dieser Gruppe wird hier gebucht.",
+      "targetHint": "Hier landen deine bezahlten Ausgaben und Ausgleichszahlungen aus dieser Gruppe.",
       "targetSaved": "Zielkonto gespeichert.",
-      "targetError": "Zielkonto konnte nicht gespeichert werden."
+      "targetError": "Zielkonto konnte nicht gespeichert werden.",
+      "inviteHint": "Einladen kannst du nur deine Freunde."
     }
   },
   "accounts": {
