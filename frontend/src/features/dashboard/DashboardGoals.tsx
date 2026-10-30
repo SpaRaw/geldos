@@ -28,7 +28,7 @@ function GoalCard({ goal }: { readonly goal: SavingsGoal }): JSX.Element {
     <li className="w-50 shrink-0 snap-start">
       <Link
         to="/accounts"
-        className="flex flex-col gap-2.5 rounded-md bg-card p-3.5 shadow-sm focus-visible:outline-2 focus-visible:outline-ring"
+        className="flex flex-col gap-2.5 rounded-md bg-card p-3.5 shadow-sm transition-colors hover:bg-ink-900 focus-visible:outline-2 focus-visible:outline-ring"
       >
         <div className="flex items-center justify-between">
           <PiggyBankIcon aria-hidden className="size-5 text-brand-300" />
