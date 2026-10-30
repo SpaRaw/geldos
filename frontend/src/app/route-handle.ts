@@ -6,6 +6,8 @@ export interface ShellRouteHandle {
   readonly titleKey: ParseKeys;
   /** Path the back caret links to. No caret when absent. */
   readonly back?: string;
+  /** Show the shared-account settings gear in the header (needs an `:id` route param). */
+  readonly sharedAccountSettings?: boolean;
 }
 
 /** Narrows the untyped `handle` of a matched route. */

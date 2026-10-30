@@ -20,6 +20,19 @@ export const createSharedAccountSchema = z.object({
     .min(1, message("sharedAccounts.create.membersRequired")),
 });
 
+export const updateSharedAccountSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, message("sharedAccounts.create.nameRequired"))
+    .max(NAME_MAX, message("sharedAccounts.create.nameTooLong")),
+  settlement_mode: z.enum(["manual", "automatic"]),
+});
+
+export type UpdateSharedAccountValues = z.infer<
+  typeof updateSharedAccountSchema
+>;
+
 export type CreateSharedAccountValues = z.infer<
   typeof createSharedAccountSchema
 >;
