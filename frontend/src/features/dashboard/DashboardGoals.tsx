@@ -16,8 +16,11 @@ const BP_PER_PERCENT = 100;
 function GoalCard({ goal }: { readonly goal: SavingsGoal }): JSX.Element {
   const { t, i18n } = useTranslation();
   const lang = toSupportedLanguage(i18n.resolvedLanguage);
-  const percent = Math.floor(goal.progress_bp / BP_PER_PERCENT);
-  const barPercent = Math.min(percent, FULL_PERCENT);
+  const percent = Math.min(
+    Math.floor(goal.progress_bp / BP_PER_PERCENT),
+    FULL_PERCENT,
+  );
+  const barPercent = percent;
   const date = new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(
     new Date(`${goal.ends_on}T00:00:00`),
   );
@@ -93,7 +96,11 @@ function GoalsBody(): JSX.Element {
     return (
       <div className="flex flex-col items-start gap-2 text-sm text-muted-foreground">
         <p>{t("dashboard.goals.empty")}</p>
-        <Button asChild variant="outline" className="min-h-11">
+        <Button
+          asChild
+          variant="outline"
+          className="min-h-11 border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20"
+        >
           <Link to="/accounts">{t("dashboard.goals.create")}</Link>
         </Button>
       </div>
@@ -117,7 +124,9 @@ export function DashboardGoals(): JSX.Element {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">{t("dashboard.goals.title")}</h2>
+      <h2 className="font-heading text-sm font-medium text-muted-foreground">
+        {t("dashboard.goals.title")}
+      </h2>
       <GoalsBody />
     </section>
   );

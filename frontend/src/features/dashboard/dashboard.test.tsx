@@ -52,7 +52,7 @@ describe("dashboard page", () => {
     ).toBeVisible();
   });
 
-  it("caps the bar at 100 % but prints the real percentage", async () => {
+  it("caps the bar at 100 % but caps the percentage tag too", async () => {
     mockGoals([{ ...goal, current_cents: 750000, progress_bp: 15000 }]);
     renderRoute("/");
 
@@ -60,7 +60,7 @@ describe("dashboard page", () => {
 
     expect(bar).toHaveAttribute("aria-valuenow", "100");
     expect(screen.getByTestId("goal-bar-fill")).toHaveStyle({ width: "100%" });
-    expect(screen.getByText("150 %")).toBeVisible();
+    expect(screen.getByText("100 %")).toBeVisible();
   });
 
   it("shows an empty state linking to accounts", async () => {
