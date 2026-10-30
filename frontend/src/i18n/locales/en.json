@@ -180,6 +180,21 @@
     "createError": "Could not create the category. Please try again.",
     "searchError": "Could not load categories. Please try again."
   },
+  "avatar": {
+    "title": "Profile picture",
+    "choose": "Choose image",
+    "upload": "Upload",
+    "cancel": "Cancel",
+    "remove": "Remove image",
+    "previewAlt": "Preview of the new profile picture",
+    "hint": "JPG, PNG or WebP, up to {{megabytes}} MB.",
+    "saved": "Profile picture saved.",
+    "removed": "Profile picture removed.",
+    "errors": {
+      "type": "Please choose a JPG, PNG or WebP image.",
+      "size": "The image must not be larger than {{megabytes}} MB."
+    }
+  },
   "profile": {
     "open": "Open profile",
     "title": "Profile"

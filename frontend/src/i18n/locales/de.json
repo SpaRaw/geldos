@@ -180,6 +180,21 @@
     "createError": "Kategorie konnte nicht angelegt werden. Bitte erneut versuchen.",
     "searchError": "Kategorien konnten nicht geladen werden. Bitte erneut versuchen."
   },
+  "avatar": {
+    "title": "Profilbild",
+    "choose": "Bild auswählen",
+    "upload": "Hochladen",
+    "cancel": "Abbrechen",
+    "remove": "Bild entfernen",
+    "previewAlt": "Vorschau des neuen Profilbilds",
+    "hint": "JPG, PNG oder WebP, höchstens {{megabytes}} MB.",
+    "saved": "Profilbild gespeichert.",
+    "removed": "Profilbild entfernt.",
+    "errors": {
+      "type": "Bitte ein Bild als JPG, PNG oder WebP wählen.",
+      "size": "Das Bild darf höchstens {{megabytes}} MB groß sein."
+    }
+  },
   "profile": {
     "open": "Profil öffnen",
     "title": "Profil"
