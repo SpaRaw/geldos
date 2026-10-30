@@ -77,6 +77,21 @@ function Chip({
   );
 }
 
+function searchStatus(
+  pending: boolean,
+  noMatch: boolean,
+  t: (
+    key:
+      "accounts.detail.categoriesLoading" | "accounts.detail.categoriesEmpty",
+  ) => string,
+): string {
+  if (pending) {
+    return t("accounts.detail.categoriesLoading");
+  }
+
+  return noMatch ? t("accounts.detail.categoriesEmpty") : "";
+}
+
 /**
  * Chip row fed by the debounced category search (the API lists at most 10 per request),
  * so any category is reachable by typing part of its name.
@@ -142,6 +157,13 @@ function CategoryChips({
           />
         ))}
       </div>
+      <p
+        role="status"
+        aria-live="polite"
+        className="text-xs text-muted-foreground"
+      >
+        {searchStatus(search.isPending, found.length === 0 && term !== "", t)}
+      </p>
       {search.isError ? (
         <p role="alert" className="text-sm">
           {t("accounts.detail.categoriesError")}

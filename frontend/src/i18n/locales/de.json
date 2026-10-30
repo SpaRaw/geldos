@@ -316,7 +316,9 @@
       "today": "Heute",
       "yesterday": "Gestern",
       "loadingMore": "Lädt weitere Transaktionen",
-      "categoriesError": "Kategorien konnten nicht geladen werden."
+      "categoriesError": "Kategorien konnten nicht geladen werden.",
+      "categoriesLoading": "Kategorien werden geladen",
+      "categoriesEmpty": "Keine Kategorie gefunden."
     }
   },
   "savings": {

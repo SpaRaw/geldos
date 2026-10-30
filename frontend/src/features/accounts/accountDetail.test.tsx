@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 
 import { cash, main, mockList } from "@/test/accounts";
 import { server } from "@/test/msw-server";
@@ -274,6 +274,36 @@ describe("account detail page", () => {
     expect(screen.getAllByText("-25,00", { exact: false })[1]).toHaveClass(
       "text-ink-300",
     );
+  });
+
+  it("shows a loading line while categories load", async () => {
+    mockTransactions([[tx({ id: 1 })]]);
+    server.use(
+      http.get("/api/v1/categories", async () => {
+        await delay(200);
+
+        return HttpResponse.json({ data: [] });
+      }),
+    );
+    renderRoute("/accounts/1");
+
+    expect(
+      await screen.findByText("Kategorien werden geladen"),
+    ).toBeInTheDocument();
+  });
+
+  it("says so when no category matches the search", async () => {
+    mockTransactions([[tx({ id: 1 })]]);
+    renderRoute("/accounts/1");
+
+    await userEvent.type(
+      await screen.findByLabelText("Kategorie suchen"),
+      "zzz",
+    );
+
+    expect(
+      await screen.findByText("Keine Kategorie gefunden."),
+    ).toBeInTheDocument();
   });
 
   it("shows when categories fail to load", async () => {

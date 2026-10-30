@@ -316,7 +316,9 @@
       "today": "Today",
       "yesterday": "Yesterday",
       "loadingMore": "Loading more transactions",
-      "categoriesError": "Categories could not be loaded."
+      "categoriesError": "Categories could not be loaded.",
+      "categoriesLoading": "Loading categories",
+      "categoriesEmpty": "No category found."
     }
   },
   "savings": {
