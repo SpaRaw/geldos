@@ -464,12 +464,12 @@ final class RecurringTransactionApiTest extends TestCase
     {
         $user = User::factory()->createOne();
         $rule = RecurringTransaction::factory()->for($user)->createOne();
-        $transaction = Transaction::factory()->for($user)->createOne();
+        $transaction = Transaction::factory()->for($user)->createOne(['recurring_transaction_id' => $rule->id]);
 
         $this->actingAs($user)->deleteJson("/api/v1/recurring-transactions/{$rule->id}")->assertNoContent();
 
         $this->assertDatabaseMissing('recurring_transactions', ['id' => $rule->id]);
-        $this->assertDatabaseHas('transactions', ['id' => $transaction->id]);
+        $this->assertDatabaseHas('transactions', ['id' => $transaction->id, 'recurring_transaction_id' => null]);
     }
 
     public function test_table_has_the_agreed_columns_and_list_index(): void

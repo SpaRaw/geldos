@@ -3,16 +3,10 @@ import { useForm, type Control, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
+import { BottomSheet } from "@/components/BottomSheet";
 import { PendingButton } from "@/components/form/PendingButton";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogFooter } from "@/components/ui/dialog";
 import {
   Form,
   FormControl,
@@ -54,15 +48,13 @@ export function EditRecurringDialog({
 }: EditRecurringDialogProps): JSX.Element {
   return (
     <Dialog open={rule !== null} onOpenChange={onClose}>
-      <DialogContent>
-        {rule === null ? null : (
-          <EditRecurringContent
-            rule={rule}
-            accountName={accountName}
-            onDone={onClose}
-          />
-        )}
-      </DialogContent>
+      {rule === null ? null : (
+        <EditRecurringContent
+          rule={rule}
+          accountName={accountName}
+          onDone={onClose}
+        />
+      )}
     </Dialog>
   );
 }
@@ -127,23 +119,33 @@ function EditRecurringContent({
 }): JSX.Element {
   const [confirmingEnd, setConfirmingEnd] = useState(false);
 
-  return confirmingEnd ? (
-    <EndRecurringConfirm
-      rule={rule}
-      onBack={() => {
-        setConfirmingEnd(false);
-      }}
-      onDone={onDone}
-    />
-  ) : (
-    <EditRecurringForm
-      rule={rule}
-      accountName={accountName}
-      onEnd={() => {
-        setConfirmingEnd(true);
-      }}
-      onDone={onDone}
-    />
+  const { t } = useTranslation();
+
+  return (
+    <BottomSheet
+      title={
+        confirmingEnd ? t("recurring.end.title") : t("recurring.edit.title")
+      }
+    >
+      {confirmingEnd ? (
+        <EndRecurringConfirm
+          rule={rule}
+          onBack={() => {
+            setConfirmingEnd(false);
+          }}
+          onDone={onDone}
+        />
+      ) : (
+        <EditRecurringForm
+          rule={rule}
+          accountName={accountName}
+          onEnd={() => {
+            setConfirmingEnd(true);
+          }}
+          onDone={onDone}
+        />
+      )}
+    </BottomSheet>
   );
 }
 
@@ -221,14 +223,9 @@ function EditRecurringForm({
 
   return (
     <>
-      <DialogHeader>
-        <DialogTitle>{t("recurring.edit.title")}</DialogTitle>
-        <DialogDescription>
-          {[title, accountName]
-            .filter((part) => part !== undefined)
-            .join(" · ")}
-        </DialogDescription>
-      </DialogHeader>
+      <p className="text-sm text-muted-foreground">
+        {[title, accountName].filter((part) => part !== undefined).join(" · ")}
+      </p>
       <Form {...form}>
         <form noValidate className="flex flex-col gap-4" onSubmit={submit}>
           <AmountField
@@ -292,14 +289,11 @@ function EndRecurringConfirm({
 
   return (
     <>
-      <DialogHeader>
-        <DialogTitle>{t("recurring.end.title")}</DialogTitle>
-        <DialogDescription>
-          {t("recurring.end.description", {
-            name: rule.description ?? rule.category.name,
-          })}
-        </DialogDescription>
-      </DialogHeader>
+      <p className="text-sm text-muted-foreground">
+        {t("recurring.end.description", {
+          name: rule.description ?? rule.category.name,
+        })}
+      </p>
       <DialogFooter>
         <Button variant="outline" className="min-h-11" onClick={onBack}>
           {t("recurring.end.cancel")}
