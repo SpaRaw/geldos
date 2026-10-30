@@ -2,9 +2,9 @@ import type { RouteObject } from "react-router";
 
 import { AppLayout } from "@/app/AppLayout";
 import { NotFoundPage } from "@/app/NotFoundPage";
-import { PlaceholderPage } from "@/app/PlaceholderPage";
 import { AccountDetailPage } from "@/features/accounts/AccountDetailPage";
 import { AccountsPage } from "@/features/accounts/AccountsPage";
+import { AddFriendPage } from "@/features/friendship/AddFriendPage";
 import { FriendLinkLandingPage } from "@/features/friendship/FriendLinkLandingPage";
 import { FriendsPage } from "@/features/friendship/FriendsPage";
 import { AuthLayout } from "@/features/identity/AuthLayout";
@@ -12,8 +12,8 @@ import { ForgotPasswordPage } from "@/features/identity/ForgotPasswordPage";
 import { ResetPasswordPage } from "@/features/identity/ResetPasswordPage";
 import { GuestOnly } from "@/features/identity/GuestOnly";
 import { LoginPage } from "@/features/identity/LoginPage";
-import { NotificationsPage } from "@/features/notifications/NotificationsPage";
 import { RegisterPage } from "@/features/identity/RegisterPage";
+import { DashboardPage } from "@/features/ledger/DashboardPage";
 import { SharedAccountDetailPage } from "@/features/shared-accounts/SharedAccountDetailPage";
 import { SharedAccountsPage } from "@/features/shared-accounts/SharedAccountsPage";
 import { RequireAuth } from "@/features/identity/RequireAuth";
@@ -62,7 +62,7 @@ export const routes: RouteObject[] = [
           {
             index: true,
             handle: { titleKey: "nav.overview" },
-            element: <PlaceholderPage titleKey="nav.overview" />,
+            element: <DashboardPage />,
           },
           {
             path: "accounts",
@@ -81,7 +81,11 @@ export const routes: RouteObject[] = [
           },
           {
             path: "shared/:id",
-            handle: { titleKey: "nav.shared", back: "/shared" },
+            handle: {
+              titleKey: "nav.shared",
+              back: "/shared",
+              sharedAccountSettings: true,
+            },
             element: <SharedAccountDetailPage />,
           },
           {
@@ -90,14 +94,14 @@ export const routes: RouteObject[] = [
             element: <FriendsPage />,
           },
           {
+            path: "friends/add",
+            handle: { titleKey: "friendship.add.title", back: "/friends" },
+            element: <AddFriendPage />,
+          },
+          {
             path: "f/:token",
             handle: { titleKey: "friendship.landing.title", back: "/friends" },
             element: <FriendLinkLandingPage />,
-          },
-          {
-            path: "notifications",
-            handle: { titleKey: "notifications.title" },
-            element: <NotificationsPage />,
           },
           {
             path: "*",

@@ -57,4 +57,32 @@ final class RecurrenceScheduleTest extends TestCase
 
         self::assertSame($expected, $due);
     }
+
+    /**
+     * @return iterable<string, array{RecurrenceInterval, string, string, string}>
+     */
+    public static function nextDates(): iterable
+    {
+        yield 'monthly later this month' => [RecurrenceInterval::Monthly, '2026-01-15', '2026-03-10', '2026-03-15'];
+
+        yield 'monthly today counts' => [RecurrenceInterval::Monthly, '2026-01-15', '2026-03-15', '2026-03-15'];
+
+        yield 'monthly after this month s day rolls over' => [RecurrenceInterval::Monthly, '2026-01-15', '2026-03-16', '2026-04-15'];
+
+        yield 'monthly 31st clamps' => [RecurrenceInterval::Monthly, '2026-01-31', '2026-02-01', '2026-02-28'];
+
+        yield 'yearly next year' => [RecurrenceInterval::Yearly, '2024-03-10', '2026-03-11', '2027-03-10'];
+
+        yield 'start in the future is the first date' => [RecurrenceInterval::Monthly, '2026-06-01', '2026-05-01', '2026-06-01'];
+    }
+
+    #[DataProvider('nextDates')]
+    public function test_next_booking_date_on_or_after_a_day(RecurrenceInterval $interval, string $start, string $from, string $expected): void
+    {
+        $schedule = new RecurrenceSchedule($interval, new DateTimeImmutable($start . ' 13:45:00'));
+
+        $next = $schedule->nextOnOrAfter(new DateTimeImmutable($from . ' 01:00:00'));
+
+        self::assertSame($expected, $next->format('Y-m-d'));
+    }
 }

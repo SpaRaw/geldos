@@ -75,7 +75,7 @@ final class LoginTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $this->getJson('/api/v1/user')
             ->assertOk()
-            ->assertExactJsonStructure(['id', 'username', 'email', 'email_verified_at'])
+            ->assertExactJsonStructure(['id', 'username', 'email', 'email_verified_at', 'avatar_url'])
             ->assertJsonPath('id', $user->id)
             ->assertJsonPath('email', $user->email)
             ->assertJsonMissingPath('password')

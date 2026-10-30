@@ -26,6 +26,12 @@ beforeEach(async () => {
       HttpResponse.json({ count: 0 }),
     ),
   );
+  // The accounts page lists recurring rules on every visit.
+  server.use(
+    http.get("/api/v1/recurring-transactions", () =>
+      HttpResponse.json({ data: [] }),
+    ),
+  );
   // jsdom has no matchMedia; sonner's "system" theme reads it.
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: false,

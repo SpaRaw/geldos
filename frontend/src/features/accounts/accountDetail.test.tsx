@@ -292,6 +292,18 @@ describe("account detail page", () => {
     ).toBeInTheDocument();
   });
 
+  it("says so when there are no categories at all", async () => {
+    mockTransactions([[tx({ id: 1 })]]);
+    server.use(
+      http.get("/api/v1/categories", () => HttpResponse.json({ data: [] })),
+    );
+    renderRoute("/accounts/1");
+
+    expect(
+      await screen.findByText("Keine Kategorie gefunden."),
+    ).toBeInTheDocument();
+  });
+
   it("says so when no category matches the search", async () => {
     mockTransactions([[tx({ id: 1 })]]);
     renderRoute("/accounts/1");

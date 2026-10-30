@@ -22,7 +22,7 @@ final class UserResource extends JsonResource
     public static $wrap = null;
 
     /**
-     * @return array{id: int, username: string, email: string, email_verified_at: string|null}
+     * @return array{id: int, username: string, email: string, email_verified_at: string|null, avatar_url: string|null}
      */
     #[Override]
     public function toArray(Request $request): array
@@ -32,6 +32,7 @@ final class UserResource extends JsonResource
             'username' => $this->resource->username,
             'email' => $this->resource->email,
             'email_verified_at' => $this->resource->email_verified_at?->toJSON(),
+            'avatar_url' => new AvatarResource($this->resource)->toArray($request)['avatar_url'],
         ];
     }
 }

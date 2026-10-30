@@ -1,24 +1,12 @@
-import { test as base, type APIRequestContext } from "@playwright/test";
+import { test as base } from "@playwright/test";
 
 import { linkIn, waitForMailText } from "./mailpit.ts";
-import { newCredentials, password, type Credentials } from "./session.ts";
-
-/** Sanctum SPA auth: prime the XSRF cookie, then echo it as header on state-changing calls. */
-async function csrfHeaders(
-  request: APIRequestContext,
-  origin: string,
-): Promise<Record<string, string>> {
-  await request.get("/sanctum/csrf-cookie");
-  const { cookies } = await request.storageState();
-  const token = cookies.find((cookie) => cookie.name === "XSRF-TOKEN")?.value;
-
-  return {
-    Accept: "application/json",
-    Origin: origin,
-    Referer: `${origin}/`,
-    "X-XSRF-TOKEN": decodeURIComponent(token ?? ""),
-  };
-}
+import {
+  csrfHeaders,
+  newCredentials,
+  password,
+  type Credentials,
+} from "./session.ts";
 
 interface Fixtures {
   /** Creates a verified user through the API only (register, mail from Mailpit, open link). */
