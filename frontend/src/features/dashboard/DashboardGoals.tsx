@@ -20,45 +20,64 @@ function GoalCard({ goal }: { readonly goal: SavingsGoal }): JSX.Element {
     Math.floor(goal.progress_bp / BP_PER_PERCENT),
     FULL_PERCENT,
   );
-  const barPercent = percent;
   const date = new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(
     new Date(`${goal.ends_on}T00:00:00`),
   );
 
   return (
-    <li className="flex w-50 shrink-0 snap-start flex-col gap-2 rounded-lg border bg-card p-3">
-      <div className="flex items-center justify-between">
-        <PiggyBankIcon aria-hidden className="size-5 text-brand-300" />
-        <span className="text-xs font-medium tabular-nums">{percent} %</span>
-      </div>
-      <span className="truncate font-medium">{goal.name}</span>
-      <span className="text-sm tabular-nums">
-        {t("dashboard.goals.amounts", {
-          current: formatCents(goal.current_cents, lang),
-          target: formatCents(goal.target_cents, lang),
-        })}
-      </span>
-      <div
-        role="progressbar"
-        aria-label={goal.name}
-        aria-valuemin={0}
-        aria-valuemax={FULL_PERCENT}
-        aria-valuenow={barPercent}
-        className="h-[3px] w-full overflow-hidden rounded-full bg-muted"
+    <li className="w-50 shrink-0 snap-start">
+      <Link
+        to="/accounts"
+        className="flex flex-col gap-2.5 rounded-md bg-card p-3.5 shadow-sm focus-visible:outline-2 focus-visible:outline-ring"
       >
+        <div className="flex items-center justify-between">
+          <PiggyBankIcon aria-hidden className="size-5 text-brand-300" />
+          <span className="rounded-md bg-brand-800 px-2.5 py-0.75 text-xs text-brand-100 tabular-nums">
+            {percent} %
+          </span>
+        </div>
+        <span className="truncate text-lg font-medium">{goal.name}</span>
+        <span className="text-sm tabular-nums">
+          {t("dashboard.goals.amounts", {
+            current: formatCents(goal.current_cents, lang),
+            target: formatCents(goal.target_cents, lang),
+          })}
+        </span>
         <div
-          data-testid="goal-bar-fill"
-          className="h-full bg-primary"
-          style={{ width: `${String(barPercent)}%` }}
-        />
-      </div>
-      <span className="text-xs text-muted-foreground">
-        {t("dashboard.goals.plan", {
-          rate: formatCents(goal.monthly_rate_cents, lang),
-          date,
-        })}
-      </span>
+          role="progressbar"
+          aria-label={goal.name}
+          aria-valuemin={0}
+          aria-valuemax={FULL_PERCENT}
+          aria-valuenow={percent}
+          className="h-0.75 w-full overflow-hidden rounded-full bg-ink-800"
+        >
+          <div
+            data-testid="goal-bar-fill"
+            className="h-full bg-primary"
+            style={{ width: `${String(percent)}%` }}
+          />
+        </div>
+        <span className="text-xs text-muted-foreground">
+          {t("dashboard.goals.plan", {
+            rate: formatCents(goal.monthly_rate_cents, lang),
+            date,
+          })}
+        </span>
+      </Link>
     </li>
+  );
+}
+
+/** Mirrors the row heights of `GoalCard` so loading does not shift the layout. */
+function GoalSkeleton(): JSX.Element {
+  return (
+    <div className="flex w-50 shrink-0 flex-col gap-2.5 rounded-md bg-card p-3.5 shadow-sm">
+      <Skeleton className="h-5.5 w-full motion-reduce:animate-none" />
+      <Skeleton className="h-7 w-full motion-reduce:animate-none" />
+      <Skeleton className="h-5 w-full motion-reduce:animate-none" />
+      <Skeleton className="h-0.75 w-full motion-reduce:animate-none" />
+      <Skeleton className="h-4 w-full motion-reduce:animate-none" />
+    </div>
   );
 }
 
@@ -73,8 +92,9 @@ function GoalsBody(): JSX.Element {
         aria-label={t("dashboard.goals.loading")}
         className="flex gap-3 overflow-hidden pb-2"
       >
-        <Skeleton className="h-32 w-50 shrink-0 motion-reduce:animate-none" />
-        <Skeleton className="h-32 w-50 shrink-0 motion-reduce:animate-none" />
+        <span className="sr-only">{t("dashboard.goals.loading")}</span>
+        <GoalSkeleton />
+        <GoalSkeleton />
       </div>
     );
   }
