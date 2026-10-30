@@ -38,7 +38,7 @@ describe("group transaction list", () => {
     expect(pizza).toHaveTextContent("Pizza");
     expect(pizza).toHaveTextContent("12.10.2026");
     expect(pizza).toHaveTextContent("20,00 €");
-    expect(pizza).toHaveTextContent("Bezahlt von Du");
+    expect(pizza).toHaveTextContent("Du hast bezahlt");
     expect(taxi).toHaveTextContent("Bezahlt von ben");
   });
 
