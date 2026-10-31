@@ -1,7 +1,14 @@
 import type { ParseKeys } from "i18next";
 import { z } from "zod";
 
-import type { BookingInput } from "@/features/ledger/api";
+import type {
+  CreateRecurringInput,
+  RecurrenceInterval,
+} from "@/features/accounts/recurringApi";
+import type {
+  BookingInput,
+  CreateTransactionInput,
+} from "@/features/ledger/api";
 import { i18n, type SupportedLanguage } from "@/i18n";
 import { amountCentsSchema } from "@/lib/money";
 
@@ -11,28 +18,65 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/u;
 
 export type FormType = "expense" | "income" | "transfer";
 
+/** What the quick-add form produces: a booking, a transfer or a recurring rule (repeat toggle on). */
+export type QuickAddBooking =
+  | BookingInput
+  | { readonly kind: "recurring"; readonly input: CreateRecurringInput };
+
 export interface TransactionInputValues {
   type: FormType;
   amount_cents: string;
+  /** The booking date; with `repeat` on it is the start of the rule. */
   booked_on: string;
   description: string;
   category_id: number | null;
   account_id: string;
   to_account_id: string;
+  /** Repeat toggle. Ignored for a transfer: rules exist for expenses and income only. */
+  repeat: boolean;
+  interval: RecurrenceInterval;
+  /** Empty means the rule has no end. */
+  end_on: string;
 }
+
+type RepeatValues = Pick<
+  TransactionInputValues,
+  "repeat" | "interval" | "end_on"
+>;
+
+/** Repeat toggle off, monthly, no end. Part of the default values of a fresh form. */
+export const repeatDefaults: RepeatValues = {
+  repeat: false,
+  interval: "monthly",
+  end_on: "",
+};
 
 function message(key: ParseKeys): { error: () => string } {
   return { error: () => i18n.t(key) };
 }
 
+/** The fields of the repeat toggle in the form schema. */
+const repeatShape = {
+  repeat: z.boolean(),
+  interval: z.enum(["monthly", "yearly"]),
+  end_on: z
+    .string()
+    .refine(
+      (value) => value === "" || DATE.test(value),
+      message("recurring.validation.endOnInvalid"),
+    ),
+};
+
 /**
- * Mirrors `CreateTransactionRequest` and `CreateTransferRequest`. The amount is typed in the UI language;
- * an empty description is left out. Expense and income need a category, a transfer needs a different target account.
+ * Mirrors `CreateTransactionRequest`, `CreateTransferRequest` and `CreateRecurringTransactionRequest`.
+ * The amount is typed in the UI language; an empty description is left out. Expense and income need a category,
+ * a transfer needs a different target account. With `repeat` on, an expense or income becomes a rule that starts on
+ * `booked_on`; whether the end lies before the start is left to the API (422 on `end_on`).
  * Amount issue messages from parsing are i18n keys (see `amountErrorKeys`).
  */
 export function transactionSchema(
   lang: SupportedLanguage,
-): z.ZodType<BookingInput, TransactionInputValues> {
+): z.ZodType<QuickAddBooking, TransactionInputValues> {
   return z
     .object({
       type: z.enum(["expense", "income", "transfer"]),
@@ -54,8 +98,9 @@ export function transactionSchema(
         .string()
         .min(1, message("ledger.validation.accountRequired")),
       to_account_id: z.string(),
+      ...repeatShape,
     })
-    .transform((values, context): BookingInput => {
+    .transform((values, context): QuickAddBooking => {
       const description =
         values.description === "" ? undefined : values.description;
       const accountId = Number(values.account_id);
@@ -94,16 +139,41 @@ export function transactionSchema(
         return z.NEVER;
       }
 
-      return {
-        kind: "transaction",
-        input: {
+      return bookingOrRule(
+        {
           account_id: accountId,
           type: values.type,
           amount_cents: values.amount_cents,
-          booked_on: values.booked_on,
           description,
           category_id: values.category_id,
         },
-      };
+        values,
+      );
     });
+}
+
+/** A single booking on `booked_on`, or (repeat on) a rule that starts then. */
+function bookingOrRule(
+  booking: Omit<CreateTransactionInput, "booked_on">,
+  when: Pick<
+    TransactionInputValues,
+    "booked_on" | "repeat" | "interval" | "end_on"
+  >,
+): QuickAddBooking {
+  if (!when.repeat) {
+    return {
+      kind: "transaction",
+      input: { ...booking, booked_on: when.booked_on },
+    };
+  }
+
+  return {
+    kind: "recurring",
+    input: {
+      ...booking,
+      interval: when.interval,
+      start_on: when.booked_on,
+      end_on: when.end_on === "" ? undefined : when.end_on,
+    },
+  };
 }

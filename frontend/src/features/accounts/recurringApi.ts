@@ -30,6 +30,18 @@ export interface RecurringChange {
   readonly end_on: string | null;
 }
 
+/** What quick add sends for a new rule (`CreateRecurringTransactionRequest`). Empty `description` and `end_on` are left out. */
+export interface CreateRecurringInput {
+  readonly account_id: number;
+  readonly type: Recurring["type"];
+  readonly amount_cents: number;
+  readonly description?: string | undefined;
+  readonly category_id: number;
+  readonly interval: RecurrenceInterval;
+  readonly start_on: string;
+  readonly end_on?: string | undefined;
+}
+
 const MAX_PER_PAGE = 100;
 
 export async function fetchRecurring(): Promise<Recurring[]> {
@@ -38,6 +50,15 @@ export async function fetchRecurring(): Promise<Recurring[]> {
   });
 
   return listSchema.parse(response.data).data;
+}
+
+export async function createRecurring(
+  input: CreateRecurringInput,
+): Promise<Recurring> {
+  await ensureCsrfCookie();
+  const response = await http.post<unknown>("/recurring-transactions", input);
+
+  return itemSchema.parse(response.data).data;
 }
 
 export async function updateRecurring(
