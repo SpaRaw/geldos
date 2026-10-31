@@ -125,9 +125,13 @@ final class SettlementApiTest extends TestCase
         [$a, $b, , $shared] = $this->trio();
         $this->book($shared, $a, 1_000, [$b->id => 1_000]);
         $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
-        SettlementPayment::query()->update(['confirmed_at' => now()]);
+        SettlementPayment::query()->update(['paid_at' => now(), 'confirmed_at' => now()]);
+        $this->book($shared, $a, 500, [$b->id => 500]);
 
-        $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
+        $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")
+            ->assertCreated()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.amount_cents', 500);
     }
 
     public function test_members_list_the_open_payments_with_paypal_urls(): void
