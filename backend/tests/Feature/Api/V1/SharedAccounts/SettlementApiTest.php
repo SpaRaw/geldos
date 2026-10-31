@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Api\V1\SharedAccounts;
 
 use App\Actions\SharedAccounts\ListSettlementPaymentsAction;
+use App\Actions\SharedAccounts\StoreSettlementAction;
 use App\Actions\SharedAccounts\TriggerSettlementAction;
 use App\Domain\Ledger\TransactionType;
 use App\Domain\SharedAccounts\SettlementMode;
@@ -24,6 +25,7 @@ use Tests\TestCase;
 
 #[CoversClass(TriggerSettlementController::class)]
 #[CoversClass(TriggerSettlementAction::class)]
+#[CoversClass(StoreSettlementAction::class)]
 #[CoversClass(ListSettlementPaymentsController::class)]
 #[CoversClass(ListSettlementPaymentsAction::class)]
 #[CoversClass(SettlementPaymentResource::class)]
