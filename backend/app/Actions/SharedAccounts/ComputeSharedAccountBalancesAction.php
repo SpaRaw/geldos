@@ -22,6 +22,9 @@ final readonly class ComputeSharedAccountBalancesAction
      * who still appear in booked transactions are listed too, so the nets add up
      * to zero. Keys are sorted by user id.
      *
+     * Confirmed settlement payments count (Requirements §8 assumption 5): the payer's net goes up and
+     * the recipient's net goes down by the amount. Paid but unconfirmed payments change nothing.
+     *
      * @throws UnbalancedLedger
      */
     public function handle(SharedAccount $sharedAccount): SharedAccountBalances
@@ -47,7 +50,22 @@ final readonly class ComputeSharedAccountBalancesAction
             ->selectRaw('shared_transaction_shares.user_id as user_id, SUM(CASE WHEN shared_transactions.type = ? THEN share_cents ELSE -share_cents END) as cents', [$income])
             ->get();
 
-        foreach ([...$paid, ...$owed] as $row) {
+        $confirmedPayments = DB::table('settlement_payments')
+            ->join('settlements', 'settlements.id', '=', 'settlement_payments.settlement_id')
+            ->where('settlements.shared_account_id', $sharedAccount->id)
+            ->whereNotNull('settlement_payments.confirmed_at');
+
+        $sent = (clone $confirmedPayments)
+            ->groupBy('settlement_payments.from_user_id')
+            ->selectRaw('settlement_payments.from_user_id as user_id, SUM(settlement_payments.amount_cents) as cents')
+            ->get();
+
+        $received = (clone $confirmedPayments)
+            ->groupBy('settlement_payments.to_user_id')
+            ->selectRaw('settlement_payments.to_user_id as user_id, -SUM(settlement_payments.amount_cents) as cents')
+            ->get();
+
+        foreach ([...$paid, ...$owed, ...$sent, ...$received] as $row) {
             $balance = new Fluent(get_object_vars($row));
             $userId = $balance->integer('user_id');
             $net[$userId] = ($net[$userId] ?? 0) + $balance->integer('cents');

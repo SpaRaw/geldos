@@ -12,4 +12,7 @@ return [
     'balance_not_settled' => 'You can only leave once your balance is 0 EUR.',
     'nothing_to_settle' => 'Nothing to settle: all balances are zero.',
     'open_settlement_payments' => 'Open payments exist. Confirm them before starting a new settlement.',
+    'payment_already_paid' => 'This payment is already marked as paid.',
+    'payment_not_paid' => 'The payer has not marked this payment as paid yet.',
+    'payment_already_confirmed' => 'This payment is already confirmed.',
 ];

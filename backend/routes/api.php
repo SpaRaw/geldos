@@ -60,6 +60,7 @@ use App\Http\Controllers\Api\V1\Savings\DeleteSavingsGoalController;
 use App\Http\Controllers\Api\V1\Savings\ListSavingsGoalsController;
 use App\Http\Controllers\Api\V1\Savings\ShowSavingsGoalController;
 use App\Http\Controllers\Api\V1\Savings\UpdateSavingsGoalController;
+use App\Http\Controllers\Api\V1\SharedAccounts\ConfirmSettlementPaymentController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\DeleteSharedTransactionController;
@@ -68,6 +69,7 @@ use App\Http\Controllers\Api\V1\SharedAccounts\LeaveSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSettlementPaymentsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedAccountsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedTransactionsController;
+use App\Http\Controllers\Api\V1\SharedAccounts\MarkSettlementPaymentPaidController;
 use App\Http\Controllers\Api\V1\SharedAccounts\SetTargetAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountBalancesController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountController;
@@ -244,6 +246,14 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereNumber('sharedAccount')
                 ->can('view', 'sharedAccount')
                 ->name('shared-accounts.settlement-payments.index');
+            Route::post('/settlement-payments/{settlementPayment}/paid', MarkSettlementPaymentPaidController::class)
+                ->whereNumber('settlementPayment')
+                ->can('markPaid', 'settlementPayment')
+                ->name('settlement-payments.paid');
+            Route::post('/settlement-payments/{settlementPayment}/confirm', ConfirmSettlementPaymentController::class)
+                ->whereNumber('settlementPayment')
+                ->can('confirm', 'settlementPayment')
+                ->name('settlement-payments.confirm');
             Route::get('/shared-accounts/{sharedAccount}/transactions', ListSharedTransactionsController::class)
                 ->whereNumber('sharedAccount')
                 ->can('view', 'sharedAccount')

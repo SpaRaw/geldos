@@ -21,6 +21,9 @@ use App\Domain\SharedAccounts\Exceptions\BalanceNotSettled;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\NothingToSettle;
 use App\Domain\SharedAccounts\Exceptions\OpenSettlementPayments;
+use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyConfirmed;
+use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyPaid;
+use App\Domain\SharedAccounts\Exceptions\SettlementPaymentNotPaid;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Exceptions\UnbalancedLedger;
 use App\Http\Middleware\EnsureEmailIsVerified;
@@ -117,6 +120,24 @@ return Application::configure(basePath: \dirname(__DIR__))
             OpenSettlementPayments::class,
             static fn(): ValidationException => ValidationException::withMessages([
                 'settlement' => Lang::string('shared_accounts.open_settlement_payments'),
+            ]),
+        );
+        $exceptions->map(
+            SettlementPaymentAlreadyPaid::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'payment' => Lang::string('shared_accounts.payment_already_paid'),
+            ]),
+        );
+        $exceptions->map(
+            SettlementPaymentNotPaid::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'payment' => Lang::string('shared_accounts.payment_not_paid'),
+            ]),
+        );
+        $exceptions->map(
+            SettlementPaymentAlreadyConfirmed::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'payment' => Lang::string('shared_accounts.payment_already_confirmed'),
             ]),
         );
         $exceptions->map(

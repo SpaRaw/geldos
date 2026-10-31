@@ -12,4 +12,7 @@ return [
     'balance_not_settled' => 'Du kannst erst austreten, wenn dein Saldo 0 € beträgt.',
     'nothing_to_settle' => 'Nichts auszugleichen: alle Salden sind null.',
     'open_settlement_payments' => 'Es gibt offene Zahlungen. Bestätige sie, bevor ein neuer Ausgleich startet.',
+    'payment_already_paid' => 'Diese Zahlung ist bereits als bezahlt markiert.',
+    'payment_not_paid' => 'Der Zahler hat diese Zahlung noch nicht als bezahlt markiert.',
+    'payment_already_confirmed' => 'Diese Zahlung ist bereits bestätigt.',
 ];
