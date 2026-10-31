@@ -16,8 +16,11 @@ use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 #[CoversClass(ShowCategoryStatsController::class)]
@@ -257,6 +260,48 @@ final class CategoryStatsApiTest extends TestCase
             ->assertJsonPath('data.expense.0.cents', 4_500);
     }
 
+    public function test_query_count_does_not_grow_with_the_number_of_categories(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $account = Account::query()->where('user_id', $me->id)->sole();
+        $this->bookInNewCategory($me, $account, $anna, $shared);
+        $withOneCategory = $this->countStatsQueries($me);
+
+        for ($added = 0; $added < 4; ++$added) {
+            $this->bookInNewCategory($me, $account, $anna, $shared);
+        }
+
+        self::assertGreaterThan(0, $withOneCategory);
+        self::assertSame($withOneCategory, $this->countStatsQueries($me));
+        $this->getJson('/api/v1/stats/categories' . self::RANGE)
+            ->assertJsonCount(5, 'data.income')
+            ->assertJsonCount(5, 'data.expense');
+    }
+
+    public function test_category_sums_match_the_dashboard_totals_of_the_same_month(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $account = Account::query()->where('user_id', $me->id)->sole();
+        $food = Category::factory()->createOne();
+        $salary = Category::factory()->createOne();
+        $this->book($me, $account, $food, 'expense', 1_999, '2026-05-02');
+        $this->book($me, $account, $salary, 'income', 250_001, '2026-05-01');
+        $this->createShared($anna, $shared, $anna, 5_001, [$me, $anna], '2026-05-04', $food);
+        $this->createShared($me, $shared, $me, 9_001, [$me, $anna], '2026-05-31', Category::factory()->createOne());
+        $this->createShared($me, $shared, $me, 7_001, [$me, $anna], '2026-05-15', $salary, 'income');
+
+        $stats = $this->actingAs($me)->getJson('/api/v1/stats/categories' . self::RANGE)->assertOk();
+        $income = $this->sumCents($stats, 'income');
+        $expense = $this->sumCents($stats, 'expense');
+
+        self::assertGreaterThan(0, $income);
+        self::assertGreaterThan(0, $expense);
+        $this->getJson('/api/v1/dashboard?month=2026-05')
+            ->assertOk()
+            ->assertJsonPath('data.income_cents', $income)
+            ->assertJsonPath('data.expense_cents', $expense);
+    }
+
     public function test_a_period_of_366_days_is_allowed(): void
     {
         $this->actingAs(User::factory()->createOne())
@@ -300,6 +345,47 @@ final class CategoryStatsApiTest extends TestCase
             ->getJson('/api/v1/stats/categories?from[]=2026-05-01&to[]=2026-05-31')
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['from', 'to']);
+    }
+
+    /**
+     * @param TestResponse<Response> $response
+     */
+    private function sumCents(TestResponse $response, string $side): int
+    {
+        $cents = $response->json("data.{$side}.*.cents");
+        self::assertIsArray($cents);
+
+        $total = 0;
+
+        foreach ($cents as $amount) {
+            self::assertIsInt($amount);
+            $total += $amount;
+        }
+
+        return $total;
+    }
+
+    private function countStatsQueries(User $user): int
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->actingAs($user)->getJson('/api/v1/stats/categories' . self::RANGE)->assertOk();
+        $queries = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        return $queries;
+    }
+
+    /**
+     * One private and one shared booking, income and expense each, in a fresh category.
+     */
+    private function bookInNewCategory(User $user, Account $account, User $other, SharedAccount $shared): void
+    {
+        $category = Category::factory()->createOne();
+        $this->book($user, $account, $category, 'income', 10_000, '2026-05-02');
+        $this->book($user, $account, $category, 'expense', 2_000, '2026-05-03');
+        $this->createShared($other, $shared, $other, 4_000, [$user, $other], '2026-05-04', $category);
+        $this->createShared($other, $shared, $other, 6_000, [$user, $other], '2026-05-05', $category, 'income');
     }
 
     private function book(User $user, Account $account, Category $category, string $type, int $cents, string $date): void
