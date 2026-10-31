@@ -32,6 +32,10 @@ beforeEach(async () => {
       HttpResponse.json({ data: [] }),
     ),
   );
+  // The shell reads the savings goals on every account page (quick-add context of the FAB).
+  server.use(
+    http.get("/api/v1/savings-goals", () => HttpResponse.json({ data: [] })),
+  );
   // jsdom has no matchMedia; sonner's "system" theme reads it.
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: false,

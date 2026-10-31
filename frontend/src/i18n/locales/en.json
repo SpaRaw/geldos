@@ -389,6 +389,9 @@
       "nameRequired": "Please enter a name.",
       "nameTooLong": "The name may have at most 50 characters."
     },
+    "transfer": {
+      "open": "Transfer"
+    },
     "tabs": {
       "accounts": "Accounts",
       "savings": "Savings"

@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query";
 
 import { accountsKey } from "@/features/accounts/queries";
+import { accountTransactionsKey } from "@/features/accounts/transactionsQueries";
 import {
   book,
   type BookingInput,
@@ -22,6 +23,7 @@ export function useBook(): UseMutationResult<Transaction, Error, BookingInput> {
     onSuccess: async () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: accountsKey }),
+        queryClient.invalidateQueries({ queryKey: accountTransactionsKey }),
         queryClient.invalidateQueries({ queryKey: dashboardKey }),
       ]),
   });

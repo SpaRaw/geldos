@@ -389,6 +389,9 @@
       "nameRequired": "Bitte einen Namen eingeben.",
       "nameTooLong": "Der Name darf höchstens 50 Zeichen haben."
     },
+    "transfer": {
+      "open": "Umbuchung"
+    },
     "tabs": {
       "accounts": "Konten",
       "savings": "Sparen"

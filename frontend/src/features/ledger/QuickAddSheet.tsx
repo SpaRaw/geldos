@@ -29,13 +29,14 @@ import {
   transactionSchema,
   type TransactionInputValues,
 } from "@/features/ledger/schemas";
-import { todayIso } from "@/features/savings/schemas";
 import { toSupportedLanguage } from "@/i18n";
 import { zodInputResolver } from "@/lib/forms/zodInputResolver";
 
 interface QuickAddSheetProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
+  /** Type and accounts the form starts with, e.g. Umbuchung from the accounts page. Read when the sheet opens. */
+  readonly preset?: QuickAddPreset | undefined;
 }
 
 const fields = [
@@ -55,10 +56,11 @@ const types = ["expense", "income", "transfer"] as const;
 const primaryOutline =
   "min-h-11 border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20 dark:bg-transparent dark:hover:bg-primary/10";
 
-/** Bottom sheet to book an income, expense or transfer from the dashboard. Its form unmounts on close, so every open starts with the defaults. */
+/** Bottom sheet to book an income, expense or transfer. Its form unmounts on close, so every open starts with the defaults (or the preset). */
 export function QuickAddSheet({
   open,
   onOpenChange,
+  preset,
 }: QuickAddSheetProps): JSX.Element {
   const { t } = useTranslation();
 
@@ -66,6 +68,7 @@ export function QuickAddSheet({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <BottomSheet title={t("ledger.quickAdd.title")}>
         <QuickAddForm
+          preset={preset}
           onDone={() => {
             onOpenChange(false);
           }}
@@ -75,7 +78,10 @@ export function QuickAddSheet({
   );
 }
 
-/** Selects the main account (else the first one) once the accounts are loaded, unless the user chose already. */
+/**
+ * Selects the main account (else the first one) once the accounts are loaded, unless one is chosen already.
+ * An account preset as transfer target (savings goal) is not taken as source.
+ */
 function useDefaultAccount(form: UseFormReturn<TransactionInputValues>): void {
   const accounts = useAccounts(false).data;
   const { getValues, setValue } = form;
@@ -84,8 +90,12 @@ function useDefaultAccount(form: UseFormReturn<TransactionInputValues>): void {
     if (accounts === undefined || getValues("account_id") !== "") {
       return;
     }
+    const target = getValues("to_account_id");
+    const candidates = accounts.filter(
+      (account) => String(account.id) !== target,
+    );
     const preferred =
-      accounts.find((account) => account.is_main) ?? accounts[0];
+      candidates.find((account) => account.is_main) ?? candidates[0];
     if (preferred !== undefined) {
       setValue("account_id", String(preferred.id));
     }
@@ -164,7 +174,10 @@ interface QuickAddFormState {
   readonly onSubmit: (input: TransactionInputValues) => Promise<void>;
 }
 
-function useQuickAddForm(onDone: () => void): QuickAddFormState {
+function useQuickAddForm(
+  onDone: () => void,
+  preset: QuickAddPreset | undefined,
+): QuickAddFormState {
   const { t, i18n } = useTranslation();
   const language = toSupportedLanguage(i18n.resolvedLanguage);
   const schema = useMemo(() => transactionSchema(language), [language]);
@@ -225,11 +238,13 @@ function useQuickAddForm(onDone: () => void): QuickAddFormState {
 
 function QuickAddForm({
   onDone,
+  preset,
 }: {
   readonly onDone: () => void;
+  readonly preset: QuickAddPreset | undefined;
 }): JSX.Element {
   const { t } = useTranslation();
-  const { form, onSubmit } = useQuickAddForm(onDone);
+  const { form, onSubmit } = useQuickAddForm(onDone, preset);
   const transfer = form.watch("type") === "transfer";
 
   return (
