@@ -312,7 +312,8 @@
     "leave": {
       "button": "Gruppe verlassen",
       "allowed": "Dein Saldo ist 0 € und keine Zahlung ist offen. Du kannst die Gruppe verlassen.",
-      "blockedBalance": "Dein Saldo beträgt {{amount}}. Du kannst die Gruppe erst verlassen, wenn er 0 € beträgt.",
+      "blockedOwe": "Verlassen geht erst bei einem Saldo von 0 €. (Du schuldest {{amount}})",
+      "blockedGet": "Verlassen geht erst bei einem Saldo von 0 €. (Du bekommst {{amount}})",
       "blockedPayment_one": "Du hast eine offene Ausgleichszahlung. Du kannst die Gruppe erst verlassen, wenn sie bestätigt ist.",
       "blockedPayment_other": "Du hast {{count}} offene Ausgleichszahlungen. Du kannst die Gruppe erst verlassen, wenn sie bestätigt sind.",
       "checkError": "Dein Saldo konnte nicht geprüft werden.",
@@ -320,7 +321,7 @@
       "confirmDescription": "Du verlässt {{name}}. Bereits gebuchte Ausgaben bleiben für die anderen erhalten.",
       "cancel": "Abbrechen",
       "submit": "Verlassen",
-      "success": "Du hast {{name}} verlassen."
+      "success": "Gruppe verlassen."
     },
     "settings": {
       "title": "Gruppeneinstellungen",

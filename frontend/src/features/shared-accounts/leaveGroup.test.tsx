@@ -92,18 +92,30 @@ async function openConfirmation(sheet: HTMLElement): Promise<HTMLElement> {
 }
 
 describe("leaving a group from the settings sheet", () => {
-  it("is disabled with the balance as visible reason while my net is not 0", async () => {
+  it("is disabled with what I owe as visible reason while my net is not 0", async () => {
     mockLeaveContext(owing);
     const { sheet } = await openSheet();
     const button = await findLeaveButton(sheet);
 
     expect(button).toBeDisabled();
     expect(button).toHaveAccessibleDescription(
-      "Dein Saldo beträgt -20,00 €. Du kannst die Gruppe erst verlassen, wenn er 0 € beträgt.",
+      "Verlassen geht erst bei einem Saldo von 0 €. (Du schuldest 20,00\u00a0€)",
     );
-    expect(
-      within(sheet).getByText(/Dein Saldo beträgt -20,00 €/),
-    ).toBeVisible();
+    expect(within(sheet).getByText(/\(Du schuldest 20,00 €\)/)).toBeVisible();
+  });
+
+  it("names what I get back when I am the creditor", async () => {
+    mockLeaveContext({
+      members: [
+        { user_id: 1, net_cents: 1500 },
+        { user_id: 2, net_cents: -1500 },
+      ],
+      debts: [{ from_user_id: 2, to_user_id: 1, cents: 1500 }],
+    });
+    const { sheet } = await openSheet();
+
+    expect(await findLeaveButton(sheet)).toBeDisabled();
+    expect(within(sheet).getByText(/\(Du bekommst 15,00 €\)/)).toBeVisible();
   });
 
   it("is disabled when I owe an open payment even though my net is 0", async () => {
@@ -161,7 +173,7 @@ describe("leaving a group from the settings sheet", () => {
       within(confirm).getByRole("button", { name: "Verlassen" }),
     );
 
-    expect(await screen.findByText("Du hast Urlaub verlassen.")).toBeVisible();
+    expect(await screen.findByText("Gruppe verlassen.")).toBeVisible();
     expect(leave.calls()).toBe(1);
 
     await waitFor(() => {
@@ -245,6 +257,33 @@ describe("leaving a group from the settings sheet", () => {
     expect(
       within(confirm).getByRole("button", { name: "Verlassen" }),
     ).toBeEnabled();
+  });
+
+  it("clears the server message when the confirmation is cancelled and opened again", async () => {
+    mockLeaveContext(settled);
+    mockLeave(() =>
+      HttpResponse.json(
+        { message: "x", errors: { membership: [NOT_ALLOWED] } },
+        { status: 422 },
+      ),
+    );
+    const { sheet } = await openSheet();
+    const confirm = await openConfirmation(sheet);
+
+    await userEvent.click(
+      within(confirm).getByRole("button", { name: "Verlassen" }),
+    );
+    await within(confirm).findByRole("alert");
+    await userEvent.click(
+      within(confirm).getByRole("button", { name: "Abbrechen" }),
+    );
+    await waitFor(() => {
+      expect(confirm).not.toBeInTheDocument();
+    });
+
+    const reopened = await openConfirmation(sheet);
+
+    expect(within(reopened).queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("shows a generic error when leaving fails without a validation message", async () => {

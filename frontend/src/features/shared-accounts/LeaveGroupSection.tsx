@@ -57,14 +57,16 @@ function LeaveReason({
   }
 
   if (block.kind === "balance") {
+    const amount = formatCents(
+      Math.abs(block.netCents),
+      toSupportedLanguage(i18n.resolvedLanguage),
+    );
+
     return (
       <>
-        {t("sharedAccounts.leave.blockedBalance", {
-          amount: formatCents(
-            block.netCents,
-            toSupportedLanguage(i18n.resolvedLanguage),
-          ),
-        })}
+        {block.netCents < 0
+          ? t("sharedAccounts.leave.blockedOwe", { amount })
+          : t("sharedAccounts.leave.blockedGet", { amount })}
       </>
     );
   }
@@ -95,7 +97,7 @@ function LeaveGroupControls({
       <Button
         type="button"
         variant="ghost"
-        className="min-h-11 self-start"
+        className="min-h-11 self-start text-ink-300"
         disabled={block !== null}
         aria-describedby={reasonId}
         onClick={() => {
@@ -105,7 +107,7 @@ function LeaveGroupControls({
         <SignOutIcon aria-hidden="true" />
         {t("sharedAccounts.leave.button")}
       </Button>
-      <p id={reasonId} className="text-xs text-muted-foreground">
+      <p id={reasonId} className="min-h-8 text-xs text-muted-foreground">
         <LeaveReason block={block} />
       </p>
       <LeaveGroupDialog
@@ -132,7 +134,7 @@ export function LeaveGroupSection({
   const payments = useOpenSettlementPayments(account.id);
 
   if (me.isPending || balances.isPending || payments.isPending) {
-    return <Skeleton className="h-11 w-full" />;
+    return <Skeleton className="h-20 w-full" />;
   }
 
   if (me.isError || me.data === null || balances.isError || payments.isError) {

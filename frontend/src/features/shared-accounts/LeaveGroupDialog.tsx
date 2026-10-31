@@ -34,6 +34,11 @@ export function LeaveGroupDialog({
   const leave = useLeaveSharedAccount(account.id);
   const [rejection, setRejection] = useState<string | null>(null);
 
+  const setOpen = (next: boolean): void => {
+    setRejection(null);
+    onOpenChange(next);
+  };
+
   const confirm = async (): Promise<void> => {
     setRejection(null);
 
@@ -51,18 +56,12 @@ export function LeaveGroupDialog({
       return;
     }
 
-    toast.success(t("sharedAccounts.leave.success", { name: account.name }));
+    toast.success(t("sharedAccounts.leave.success"));
     onLeft();
   };
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        setRejection(null);
-        onOpenChange(next);
-      }}
-    >
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("sharedAccounts.leave.confirmTitle")}</DialogTitle>
@@ -82,7 +81,7 @@ export function LeaveGroupDialog({
             variant="outline"
             className="min-h-11"
             onClick={() => {
-              onOpenChange(false);
+              setOpen(false);
             }}
           >
             {t("sharedAccounts.leave.cancel")}
