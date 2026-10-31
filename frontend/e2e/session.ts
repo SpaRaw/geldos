@@ -68,6 +68,21 @@ export async function logOut(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/login$/u);
 }
 
+/** Signs `request`'s cookie jar in as `user` through the API (Sanctum SPA login, no UI). */
+export async function signIn(
+  request: APIRequestContext,
+  origin: string,
+  user: Credentials,
+): Promise<void> {
+  const response = await request.post("/api/v1/auth/login", {
+    headers: await csrfHeaders(request, origin),
+    data: { email: user.email, password },
+  });
+  if (!response.ok()) {
+    throw new Error(`Login failed: ${String(response.status())}`);
+  }
+}
+
 /** Sanctum SPA auth: prime the XSRF cookie, then echo it as header on state-changing calls. */
 export async function csrfHeaders(
   request: APIRequestContext,

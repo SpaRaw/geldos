@@ -1,18 +1,30 @@
-import { test as base } from "@playwright/test";
+import { test as base, type Page } from "@playwright/test";
 
+import { makeFriends } from "./friends.ts";
 import { linkIn, waitForMailText } from "./mailpit.ts";
 import {
   csrfHeaders,
   newCredentials,
   password,
+  signIn,
   type Credentials,
 } from "./session.ts";
+
+/** A second, isolated browser session: own cookies and storage, same device settings as the test's page. */
+interface Session {
+  readonly page: Page;
+  readonly user: Credentials;
+}
 
 interface Fixtures {
   /** Creates a verified user through the API only (register, mail from Mailpit, open link). */
   readonly seedUser: () => Promise<Credentials>;
   /** Signs the page's browser context in as `user` through the API. Without argument it seeds a fresh verified user. */
   readonly loginAs: (user?: Credentials) => Promise<Credentials>;
+  /** Opens another browser context (a second person) signed in as `user`. Without argument it seeds a fresh verified user. */
+  readonly openSession: (user?: Credentials) => Promise<Session>;
+  /** Makes two seeded users friends through the API only. */
+  readonly makeFriends: (a: Credentials, b: Credentials) => Promise<void>;
 }
 
 export const test = base.extend<Fixtures>({
@@ -51,17 +63,37 @@ export const test = base.extend<Fixtures>({
 
     await provide(async (user) => {
       const credentials = user ?? (await seedUser());
-      const request = page.context().request;
-      const headers = await csrfHeaders(request, origin);
-      const response = await request.post("/api/v1/auth/login", {
-        headers,
-        data: { email: credentials.email, password },
-      });
-      if (!response.ok()) {
-        throw new Error(`Login failed: ${String(response.status())}`);
-      }
+      await signIn(page.context().request, origin, credentials);
 
       return credentials;
+    });
+  },
+
+  openSession: async ({ browser, seedUser, baseURL }, provide) => {
+    const origin = baseURL ?? "";
+    const opened: Page[] = [];
+
+    await provide(async (user) => {
+      const credentials = user ?? (await seedUser());
+      // The test runner applies the project's `use` options (device, locale) to this context as well.
+      const context = await browser.newContext();
+      await signIn(context.request, origin, credentials);
+      const page = await context.newPage();
+      opened.push(page);
+
+      return { page, user: credentials };
+    });
+
+    for (const page of opened) {
+      await page.context().close();
+    }
+  },
+
+  makeFriends: async ({ playwright, baseURL }, provide) => {
+    const origin = baseURL ?? "";
+
+    await provide(async (a, b) => {
+      await makeFriends({ playwright, origin }, a, b);
     });
   },
 });
