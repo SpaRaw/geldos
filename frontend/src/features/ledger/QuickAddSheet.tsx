@@ -18,19 +18,18 @@ import {
 } from "@/components/ui/form";
 import { AmountField } from "@/features/accounts/AmountField";
 import { useAccounts } from "@/features/accounts/queries";
+import { useCreateRecurring } from "@/features/accounts/recurringQueries";
 import { AccountChips } from "@/features/ledger/AccountChips";
 import { OptionGroup } from "@/features/ledger/OptionGroup";
-import {
-  quickAddDefaults,
-  type QuickAddPreset,
-} from "@/features/ledger/quickAddPreset";
+import { DateAndRepeatFields } from "@/features/ledger/RepeatFields";
+import { quickAddFailed } from "@/features/ledger/quickAddSubmitError";
 import { useBook } from "@/features/ledger/queries";
 import {
+  repeatDefaults,
   transactionSchema,
   type TransactionInputValues,
 } from "@/features/ledger/schemas";
 import { toSupportedLanguage } from "@/i18n";
-import { handleSubmitError } from "@/lib/forms/handleSubmitError";
 import { zodInputResolver } from "@/lib/forms/zodInputResolver";
 
 interface QuickAddSheetProps {
@@ -48,6 +47,8 @@ const fields = [
   "category_id",
   "account_id",
   "to_account_id",
+  "interval",
+  "end_on",
 ] as const;
 
 const types = ["expense", "income", "transfer"] as const;
@@ -181,9 +182,19 @@ function useQuickAddForm(
   const language = toSupportedLanguage(i18n.resolvedLanguage);
   const schema = useMemo(() => transactionSchema(language), [language]);
   const book = useBook();
+  const createRecurring = useCreateRecurring();
   const form = useForm<TransactionInputValues>({
     resolver: zodInputResolver(schema),
-    defaultValues: quickAddDefaults(preset),
+    defaultValues: {
+      type: "expense",
+      amount_cents: "",
+      booked_on: todayIso(),
+      description: "",
+      category_id: null,
+      account_id: "",
+      to_account_id: "",
+      ...repeatDefaults,
+    },
   });
   const { trigger, getFieldState, setFocus } = form;
   useDefaultAccount(form);
@@ -208,11 +219,17 @@ function useQuickAddForm(
     }
 
     try {
-      await book.mutateAsync(parsed.data);
-      toast.success(t("ledger.quickAdd.success"));
+      const booking = parsed.data;
+      if (booking.kind === "recurring") {
+        await createRecurring.mutateAsync(booking.input);
+        toast.success(t("recurring.create.success"));
+      } else {
+        await book.mutateAsync(booking);
+        toast.success(t("ledger.quickAdd.success"));
+      }
       onDone();
     } catch (error) {
-      handleSubmitError(error, form.setError, fields);
+      quickAddFailed(error, form.setError, fields);
     }
   };
 
@@ -271,12 +288,7 @@ function QuickAddForm({
           label={t("ledger.fields.description")}
           autoComplete="off"
         />
-        <TextField
-          control={form.control}
-          name="booked_on"
-          type="date"
-          label={t("ledger.fields.date")}
-        />
+        <DateAndRepeatFields form={form} />
         <AccountChips
           control={form.control}
           name="account_id"

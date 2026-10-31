@@ -531,7 +531,18 @@
     "fields": {
       "amount": "Amount",
       "interval": "Interval",
+      "startOn": "Start",
       "endOn": "End (optional)"
+    },
+    "repeat": {
+      "label": "Repeat automatically",
+      "hintMonthly": "Booked automatically on day {{day}} of every month.",
+      "hintMonthlyUntil": "Booked automatically on day {{day}} of every month until {{until}}.",
+      "hintYearly": "Booked automatically every year on {{date}}.",
+      "hintYearlyUntil": "Booked automatically every year on {{date}} until {{until}}."
+    },
+    "create": {
+      "success": "Recurring transaction created."
     },
     "edit": {
       "action": "Edit {{name}}",
