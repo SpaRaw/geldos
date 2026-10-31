@@ -11,6 +11,9 @@ import {
   typeAmount,
   type Recorded,
 } from "@/features/shared-accounts/expenseFixtures";
+import { accountsKey } from "@/features/accounts/queries";
+import { accountTransactionsKey } from "@/features/accounts/transactionsQueries";
+import { dashboardKey } from "@/features/ledger/queries";
 import { mockGroup } from "@/features/shared-accounts/groupFixtures";
 import { todayIso } from "@/features/savings/schemas";
 import { renderRoute } from "@/test/render";
@@ -51,6 +54,21 @@ describe("shared expense form", () => {
 
       expect(amount).toHaveAttribute("inputmode", "decimal");
       expect(amount).toHaveFocus();
+    });
+
+    it("orders the fields amount, description, category", async () => {
+      renderRoute("/shared/10");
+
+      const sheet = await openNewExpense();
+      await userEvent.tab();
+
+      expect(within(sheet).getByLabelText("Beschreibung")).toHaveFocus();
+
+      await userEvent.tab();
+
+      expect(
+        within(sheet).getByRole("combobox", { name: /^Kategorie/u }),
+      ).toHaveFocus();
     });
 
     it("ticks every member", async () => {
@@ -194,6 +212,28 @@ describe("shared expense form", () => {
     });
   });
 
+  describe("after saving", () => {
+    it("refreshes the group, the accounts, their transaction lists and the dashboard", async () => {
+      mockWrites([]);
+      const { queryClient } = renderRoute("/shared/10");
+      const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+
+      const sheet = await openNewExpense();
+      await typeAmount(sheet, "6");
+      await pickCategory(sheet);
+      await saveAndWait(sheet);
+
+      expect(invalidate).toHaveBeenCalledWith({
+        queryKey: ["shared-accounts"],
+      });
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: accountsKey });
+      expect(invalidate).toHaveBeenCalledWith({
+        queryKey: accountTransactionsKey,
+      });
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: dashboardKey });
+    });
+  });
+
   describe("payer", () => {
     it("books for another member and says the balance changes at settlement", async () => {
       const requests: Recorded[] = [];
@@ -258,6 +298,24 @@ describe("shared expense form", () => {
         await screen.findByText("Die Aufteilung ist ungültig."),
       ).toBeVisible();
       expect(within(sheet).getByLabelText("Betrag")).toHaveValue("99999999");
+      expect(screen.getByRole("dialog")).toBeVisible();
+    });
+
+    it("toasts a 422 on the type or the payer, which have no message slot", async () => {
+      mockWrites([], 422, {
+        type: ["Typ ungültig."],
+        paid_by: ["Zahler ungültig."],
+      });
+      renderRoute("/shared/10");
+
+      const sheet = await openNewExpense();
+      await typeAmount(sheet, "8");
+      await pickCategory(sheet);
+      await save(sheet);
+
+      expect(
+        await screen.findByText("Typ ungültig. Zahler ungültig."),
+      ).toBeVisible();
       expect(screen.getByRole("dialog")).toBeVisible();
     });
 

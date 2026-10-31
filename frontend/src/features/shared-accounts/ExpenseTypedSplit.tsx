@@ -81,8 +81,6 @@ interface RowProps {
   readonly row: SplitRow;
   readonly mode: SplitMode;
   readonly invalid: boolean;
-  /** Cents this member gets, when known. */
-  readonly shareCents: number | undefined;
   readonly onRow: (row: SplitRow) => void;
 }
 
@@ -92,11 +90,9 @@ function MemberValueRow({
   row,
   mode,
   invalid,
-  shareCents,
   onRow,
 }: RowProps): JSX.Element {
-  const { t, i18n } = useTranslation();
-  const lang = toSupportedLanguage(i18n.resolvedLanguage);
+  const { t } = useTranslation();
   const nameId = useId();
   const errorId = useId();
 
@@ -107,7 +103,7 @@ function MemberValueRow({
         <span id={nameId} className="min-w-0 flex-1 truncate text-sm">
           {name}
         </span>
-        <div className="flex w-28 flex-none flex-col items-end gap-0.5">
+        <div className="w-28 flex-none">
           <div className="relative w-full">
             <Input
               value={row.text}
@@ -129,11 +125,6 @@ function MemberValueRow({
               {mode === "percent" ? "%" : "€"}
             </span>
           </div>
-          {mode === "percent" && shareCents !== undefined ? (
-            <span className="text-xs text-muted-foreground tabular-nums">
-              {formatCents(shareCents, lang)}
-            </span>
-          ) : null}
         </div>
       </div>
       {invalid ? (
@@ -183,7 +174,6 @@ export function TypedSplit({
             row={rowOf(rows, member)}
             mode={mode}
             invalid={split.invalidUserIds.includes(member.id)}
-            shareCents={split.shares?.get(member.id)}
             onRow={onRow}
           />
         ))}

@@ -28,7 +28,8 @@ const optionClass: Record<
   },
   chips: {
     group: "flex flex-wrap gap-2",
-    option: "min-h-11 rounded-md border px-2.5 py-1.5 text-sm",
+    option:
+      "min-h-11 rounded-md border px-2.5 py-1.5 text-sm hover:bg-primary/10",
     active: "border-primary bg-primary/10 text-brand-300",
     idle: "border-border",
   },

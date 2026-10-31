@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-query";
 
 import { accountsKey } from "@/features/accounts/queries";
+import { accountTransactionsKey } from "@/features/accounts/transactionsQueries";
 import { dashboardKey } from "@/features/ledger/queries";
 import {
   createSharedAccount,
@@ -121,7 +122,7 @@ export function useSetTargetAccount(
 
 /**
  * A group booking changes the balances and the list, and it is mirrored into the members' target accounts,
- * so the account list and the dashboard refresh as well.
+ * so the account list, the account detail lists and the dashboard refresh as well.
  */
 function useBookingMutation<V, R>(
   action: (variables: V) => Promise<R>,
@@ -134,6 +135,7 @@ function useBookingMutation<V, R>(
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ["shared-accounts"] }),
         queryClient.invalidateQueries({ queryKey: accountsKey }),
+        queryClient.invalidateQueries({ queryKey: accountTransactionsKey }),
         queryClient.invalidateQueries({ queryKey: dashboardKey }),
       ]),
   });

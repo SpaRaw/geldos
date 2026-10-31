@@ -26,13 +26,12 @@ import { handleSubmitError } from "@/lib/forms/handleSubmitError";
 import { zodInputResolver } from "@/lib/forms/zodInputResolver";
 import { parseAmountToCents } from "@/lib/money";
 
+// Only fields with an input of their own: the type and payer chips have no message slot, so a 422 on them is toasted.
 const fields = [
-  "type",
   "amount_cents",
   "booked_on",
   "description",
   "category_id",
-  "paid_by",
 ] as const;
 
 export interface ExpenseFormOptions {

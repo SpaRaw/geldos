@@ -201,15 +201,15 @@ export function SharedExpenseForm(props: FormProps): JSX.Element {
           name="amount_cents"
           label={t("ledger.fields.amount")}
           placeholder={t("ledger.fields.amountPlaceholder")}
-          inputClassName="h-auto py-2 text-4xl placeholder:text-ink-400 md:text-4xl"
+          inputClassName="h-auto py-2 text-4xl font-medium placeholder:text-ink-400 md:text-4xl"
         />
-        <CategoryField form={form} transaction={transaction} />
         <TextField
           control={form.control}
           name="description"
           label={t("ledger.fields.description")}
           autoComplete="off"
         />
+        <CategoryField form={form} transaction={transaction} />
         <TextField
           control={form.control}
           name="booked_on"

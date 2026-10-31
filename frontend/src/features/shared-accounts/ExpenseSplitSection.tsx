@@ -74,7 +74,7 @@ function EqualSplit({
                 "flex min-h-11 items-center gap-2 rounded-md border px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 row.included
                   ? "border-primary bg-primary/10 text-brand-300"
-                  : "border-border",
+                  : "border-border hover:bg-primary/10",
               )}
             >
               <Icon aria-hidden="true" className="size-4" />

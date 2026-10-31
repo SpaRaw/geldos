@@ -62,6 +62,29 @@ describe("group transaction list", () => {
     expect(taxi).toHaveTextContent("nicht beteiligt");
   });
 
+  it("signs the amount: money in is + in the accent color, money out is -", async () => {
+    mockGroup({
+      pages: {
+        1: {
+          data: [
+            { ...tx("Gehalt", 1, [[1, 5000]]), type: "income" },
+            tx("Taxi", 2, [
+              [2, 3000],
+              [3, 3000],
+            ]),
+          ],
+          meta: { current_page: 1, last_page: 1 },
+        },
+      },
+    });
+    renderRoute("/shared/10");
+
+    const list = await screen.findByRole("list", { name: "Buchungen" });
+
+    expect(within(list).getByText("+50,00 €")).toHaveClass("text-brand-300");
+    expect(within(list).getByText("-60,00 €")).toHaveClass("text-foreground");
+  });
+
   it("falls back when a transaction has no description", async () => {
     mockGroup({
       pages: {

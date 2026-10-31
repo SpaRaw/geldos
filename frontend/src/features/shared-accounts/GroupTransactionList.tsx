@@ -7,10 +7,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { Member, SharedTransaction } from "@/features/shared-accounts/api";
 import { SharedExpenseSheet } from "@/features/shared-accounts/SharedExpenseSheet";
 import { useSharedTransactions } from "@/features/shared-accounts/queries";
-import { toSupportedLanguage } from "@/i18n";
+import { toSupportedLanguage, type SupportedLanguage } from "@/i18n";
 import { formatCents } from "@/lib/money";
+import { cn } from "@/lib/utils";
 
 const SKELETON_ROWS = 3;
+
+/** Same sign rule as the account lists: money in is `+`, money out is `-`, never color only. */
+function formatSigned(
+  transaction: SharedTransaction,
+  lang: SupportedLanguage,
+): string {
+  return transaction.type === "income"
+    ? `+${formatCents(transaction.amount_cents, lang)}`
+    : formatCents(-transaction.amount_cents, lang);
+}
 
 interface GroupTransactionListProps {
   readonly accountId: number;
@@ -68,8 +79,15 @@ function TransactionRow({
         </span>
       </div>
       <div className="flex flex-none flex-col items-end">
-        <span className="text-sm font-medium tabular-nums">
-          {formatCents(transaction.amount_cents, lang)}
+        <span
+          className={cn(
+            "text-sm font-medium tabular-nums",
+            transaction.type === "income"
+              ? "text-brand-300"
+              : "text-foreground",
+          )}
+        >
+          {formatSigned(transaction, lang)}
         </span>
         <span className="text-xs text-muted-foreground tabular-nums">
           {mine === undefined

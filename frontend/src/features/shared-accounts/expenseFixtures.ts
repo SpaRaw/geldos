@@ -36,10 +36,20 @@ export interface Recorded {
   readonly body: unknown;
 }
 
-/** Answers POST/PATCH/DELETE of a group transaction and records them. `failWith` answers every write with that status. */
+/** What a 422 carries unless a test names its own field errors. */
+const fieldErrors = {
+  amount_cents: ["Betrag zu hoch."],
+  "split.participants": ["Die Aufteilung ist ungültig."],
+};
+
+/**
+ * Answers POST/PATCH/DELETE of a group transaction and records them. `failWith` answers every write with that
+ * status; a 422 carries `errors`.
+ */
 export function mockWrites(
   requests: Recorded[],
   failWith: 422 | 500 | null = null,
+  errors: Record<string, string[]> = fieldErrors,
 ): void {
   const record = async (request: Request): Promise<void> => {
     const text = await request.text();
@@ -52,16 +62,7 @@ export function mockWrites(
   };
   const respond = (ok: Response): Response => {
     if (failWith === 422) {
-      return HttpResponse.json(
-        {
-          message: "x",
-          errors: {
-            amount_cents: ["Betrag zu hoch."],
-            "split.participants": ["Die Aufteilung ist ungültig."],
-          },
-        },
-        { status: 422 },
-      );
+      return HttpResponse.json({ message: "x", errors }, { status: 422 });
     }
 
     return failWith === 500 ? new HttpResponse(null, { status: 500 }) : ok;
