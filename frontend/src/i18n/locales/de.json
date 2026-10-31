@@ -390,10 +390,7 @@
       "nameTooLong": "Der Name darf höchstens 50 Zeichen haben."
     },
     "transfer": {
-      "open": "Umbuchen",
-      "title": "Umbuchen",
-      "submit": "Speichern",
-      "success": "Umbuchung gespeichert."
+      "open": "Umbuchung"
     },
     "tabs": {
       "accounts": "Konten",

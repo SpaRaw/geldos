@@ -390,10 +390,7 @@
       "nameTooLong": "The name may have at most 50 characters."
     },
     "transfer": {
-      "open": "Transfer",
-      "title": "Transfer",
-      "submit": "Save",
-      "success": "Transfer saved."
+      "open": "Transfer"
     },
     "tabs": {
       "accounts": "Accounts",

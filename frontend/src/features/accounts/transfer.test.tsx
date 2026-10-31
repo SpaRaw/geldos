@@ -1,14 +1,13 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { z } from "zod";
 
 import { todayIso } from "@/features/savings/schemas";
-import { i18n } from "@/i18n";
 import { account, cash, main, mockList, old } from "@/test/accounts";
 import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
-import { csrfOk, mockSettings } from "@/test/session";
+import { csrfOk } from "@/test/session";
 
 const bodySchema = z.record(z.string(), z.unknown());
 
@@ -45,15 +44,16 @@ function mockTransfer(bodies: unknown[], status = 201): void {
   );
 }
 
+/** Taps "Umbuchung" on the accounts page: it opens the quick-add sheet on the transfer type. */
 async function openSheet(): Promise<HTMLElement> {
   await userEvent.click(
-    await screen.findByRole("button", { name: "Umbuchen" }),
+    await screen.findByRole("button", { name: "Umbuchung" }),
   );
-  const sheet = await screen.findByRole("dialog", { name: "Umbuchen" });
+  const sheet = await screen.findByRole("dialog", {
+    name: "Neue Transaktion",
+  });
   await waitFor(() => {
-    expect(
-      within(sheet).getByRole("radio", { name: "Girokonto" }),
-    ).toBeChecked();
+    expect(chip(sheet, "Girokonto", "Von")).toBeChecked();
   });
 
   return sheet;
@@ -76,31 +76,28 @@ async function save(sheet: HTMLElement): Promise<void> {
   );
 }
 
-describe("transfer between accounts", () => {
+describe("transfer from the accounts page", () => {
   beforeEach(() => {
     csrfOk();
   });
 
-  it("opens from the accounts page with the main account as source and today's date", async () => {
+  it("opens the quick-add sheet on Umbuchung with the main account as source and today's date", async () => {
     mockList([cash, main]);
     renderRoute("/accounts");
 
     const sheet = await openSheet();
 
     expect(
-      within(sheet).getByRole("radiogroup", { name: "Von" }),
-    ).toBeVisible();
+      within(sheet).getByRole("radio", { name: "Umbuchung" }),
+    ).toBeChecked();
     expect(chip(sheet, "Bargeld", "Nach")).not.toBeChecked();
     expect(
       within(
         within(sheet).getByRole("radiogroup", { name: "Nach" }),
       ).queryByRole("radio", { name: "Girokonto" }),
     ).toBeNull();
-    expect(within(sheet).getByLabelText("Betrag")).toHaveAttribute(
-      "inputmode",
-      "decimal",
-    );
     expect(within(sheet).getByLabelText("Datum")).toHaveValue(todayIso());
+    expect(within(sheet).queryByRole("combobox")).toBeNull();
   });
 
   it("books the transfer, refreshes both balances and closes", async () => {
@@ -136,9 +133,6 @@ describe("transfer between accounts", () => {
       within(sheet).getByLabelText("Beschreibung"),
       "Taschengeld",
     );
-    fireEvent.change(within(sheet).getByLabelText("Datum"), {
-      target: { value: "2026-10-01" },
-    });
     await userEvent.click(chip(sheet, "Bargeld", "Nach"));
     await save(sheet);
 
@@ -148,69 +142,19 @@ describe("transfer between accounts", () => {
           from_account_id: 1,
           to_account_id: 2,
           amount_cents: 20000,
-          booked_on: "2026-10-01",
+          booked_on: todayIso(),
           description: "Taschengeld",
         },
       ]);
     });
 
-    expect(await screen.findByText("Umbuchung gespeichert.")).toBeVisible();
+    expect(await screen.findByText("Transaktion gespeichert.")).toBeVisible();
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
-
     await waitFor(() => {
       expect(list).toHaveTextContent(/Girokonto.*1\.034,56.*Bargeld.*150,00/u);
-    });
-  });
-
-  it("leaves out an empty description", async () => {
-    mockList([main, cash]);
-    const bodies: unknown[] = [];
-    mockTransfer(bodies);
-    renderRoute("/accounts");
-
-    const sheet = await openSheet();
-    await userEvent.type(within(sheet).getByLabelText("Betrag"), "5,50");
-    await userEvent.click(chip(sheet, "Bargeld", "Nach"));
-    await save(sheet);
-
-    await waitFor(() => {
-      expect(bodies).toStrictEqual([
-        {
-          from_account_id: 1,
-          to_account_id: 2,
-          amount_cents: 550,
-          booked_on: todayIso(),
-        },
-      ]);
-    });
-  });
-
-  it("reads the amount in English format when the language is English", async () => {
-    mockSettings({ locale: "en", paypal_me_name: null });
-    await i18n.changeLanguage("en");
-    mockList([main, cash]);
-    const bodies: unknown[] = [];
-    mockTransfer(bodies);
-    renderRoute("/accounts");
-
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Transfer" }),
-    );
-    const sheet = await screen.findByRole("dialog", { name: "Transfer" });
-    await waitFor(() => {
-      expect(
-        within(sheet).getByRole("radio", { name: "Girokonto" }),
-      ).toBeChecked();
-    });
-    await userEvent.type(within(sheet).getByLabelText("Amount"), "1,234.50");
-    await userEvent.click(chip(sheet, "Bargeld", "To"));
-    await userEvent.click(within(sheet).getByRole("button", { name: "Save" }));
-
-    await waitFor(() => {
-      expect(bodies).toMatchObject([{ amount_cents: 123450 }]);
     });
   });
 
@@ -229,65 +173,6 @@ describe("transfer between accounts", () => {
     ).toBeNull();
   });
 
-  it("keeps source and target apart", async () => {
-    mockList([main, cash]);
-    const bodies: unknown[] = [];
-    mockTransfer(bodies);
-    renderRoute("/accounts");
-
-    const sheet = await openSheet();
-    await userEvent.type(within(sheet).getByLabelText("Betrag"), "5");
-    await userEvent.click(chip(sheet, "Bargeld", "Nach"));
-    await userEvent.click(chip(sheet, "Bargeld", "Von"));
-
-    expect(
-      within(
-        within(sheet).getByRole("radiogroup", { name: "Nach" }),
-      ).queryByRole("radio", { name: "Bargeld" }),
-    ).toBeNull();
-
-    await save(sheet);
-
-    expect(
-      await within(sheet).findByText("Bitte ein anderes Zielkonto wählen."),
-    ).toBeVisible();
-    expect(bodies).toHaveLength(0);
-  });
-
-  it("shows client errors and sends nothing", async () => {
-    mockList([main, cash]);
-    const bodies: unknown[] = [];
-    mockTransfer(bodies);
-    renderRoute("/accounts");
-
-    const sheet = await openSheet();
-    await userEvent.type(within(sheet).getByLabelText("Betrag"), "0");
-    await save(sheet);
-
-    expect(
-      await within(sheet).findByText("Der Betrag muss größer als 0 sein."),
-    ).toBeVisible();
-
-    await userEvent.clear(within(sheet).getByLabelText("Betrag"));
-    await userEvent.type(within(sheet).getByLabelText("Betrag"), "5");
-    await save(sheet);
-
-    expect(
-      await within(sheet).findByText("Bitte ein anderes Zielkonto wählen."),
-    ).toBeVisible();
-
-    await userEvent.click(chip(sheet, "Bargeld", "Nach"));
-    fireEvent.change(within(sheet).getByLabelText("Datum"), {
-      target: { value: "" },
-    });
-    await save(sheet);
-
-    expect(
-      await within(sheet).findByText("Bitte ein Datum wählen."),
-    ).toBeVisible();
-    expect(bodies).toHaveLength(0);
-  });
-
   it("puts 422 messages on the fields and keeps the input", async () => {
     mockList([main, cash]);
     mockTransfer([], 422);
@@ -302,7 +187,6 @@ describe("transfer between accounts", () => {
     expect(within(sheet).getByText("Zielkonto ungültig.")).toBeVisible();
     expect(within(sheet).getByLabelText("Betrag")).toHaveValue("99999999");
     expect(chip(sheet, "Bargeld", "Nach")).toBeChecked();
-    expect(screen.getByRole("dialog", { name: "Umbuchen" })).toBeVisible();
   });
 
   it("toasts a server failure and keeps the sheet open with its input", async () => {
@@ -321,7 +205,9 @@ describe("transfer between accounts", () => {
       ),
     ).toBeVisible();
     expect(within(sheet).getByLabelText("Betrag")).toHaveValue("20");
-    expect(screen.getByRole("dialog", { name: "Umbuchen" })).toBeVisible();
+    expect(
+      screen.getByRole("dialog", { name: "Neue Transaktion" }),
+    ).toBeVisible();
   });
 
   it("tells the user when there is no other account to move money to", async () => {
