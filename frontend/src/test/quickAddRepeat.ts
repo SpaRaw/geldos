@@ -66,6 +66,7 @@ export function mockApi(status = 201): Calls {
               message: "x",
               errors: {
                 amount_cents: ["Betrag zu hoch."],
+                start_on: ["Bitte ein Startdatum wählen."],
                 end_on: ["Das Ende darf nicht vor dem Start liegen."],
                 category_id: ["Kategorie existiert nicht."],
               },

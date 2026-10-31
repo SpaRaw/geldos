@@ -22,6 +22,7 @@ import { useCreateRecurring } from "@/features/accounts/recurringQueries";
 import { AccountChips } from "@/features/ledger/AccountChips";
 import { OptionGroup } from "@/features/ledger/OptionGroup";
 import { DateAndRepeatFields } from "@/features/ledger/RepeatFields";
+import { quickAddFailed } from "@/features/ledger/quickAddSubmitError";
 import { useBook } from "@/features/ledger/queries";
 import {
   repeatDefaults,
@@ -30,7 +31,6 @@ import {
 } from "@/features/ledger/schemas";
 import { todayIso } from "@/features/savings/schemas";
 import { toSupportedLanguage } from "@/i18n";
-import { handleSubmitError } from "@/lib/forms/handleSubmitError";
 import { zodInputResolver } from "@/lib/forms/zodInputResolver";
 
 interface QuickAddSheetProps {
@@ -216,7 +216,7 @@ function useQuickAddForm(onDone: () => void): QuickAddFormState {
       }
       onDone();
     } catch (error) {
-      handleSubmitError(error, form.setError, fields);
+      quickAddFailed(error, form.setError, fields);
     }
   };
 

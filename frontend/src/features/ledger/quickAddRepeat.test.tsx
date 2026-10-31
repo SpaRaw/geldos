@@ -113,7 +113,7 @@ describe("quick-add repeat toggle", () => {
 
     expect(
       within(sheet).getByText(
-        "Wird am 5. jedes Monats automatisch gebucht, bis 31.12.2027.",
+        "Wird am 5. jedes Monats automatisch gebucht bis 31.12.2027.",
       ),
     ).toBeVisible();
 
@@ -123,7 +123,7 @@ describe("quick-add repeat toggle", () => {
 
     expect(
       within(sheet).getByText(
-        "Wird jedes Jahr am 5. Nov. automatisch gebucht, bis 31.12.2027.",
+        "Wird jedes Jahr am 5. Nov. automatisch gebucht bis 31.12.2027.",
       ),
     ).toBeVisible();
   });

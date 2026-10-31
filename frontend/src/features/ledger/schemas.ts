@@ -5,6 +5,7 @@ import type {
   CreateRecurringInput,
   RecurrenceInterval,
 } from "@/features/accounts/recurringApi";
+import { ISO_DATE } from "@/features/accounts/recurringDate";
 import type {
   BookingInput,
   CreateTransactionInput,
@@ -14,7 +15,6 @@ import { amountCentsSchema } from "@/lib/money";
 
 /** Mirrors `TransactionLimits::DESCRIPTION_MAX_LENGTH`. */
 const DESCRIPTION_MAX_LENGTH = 255;
-const DATE = /^\d{4}-\d{2}-\d{2}$/u;
 
 export type FormType = "expense" | "income" | "transfer";
 
@@ -59,19 +59,14 @@ function message(key: ParseKeys): { error: () => string } {
 const repeatShape = {
   repeat: z.boolean(),
   interval: z.enum(["monthly", "yearly"]),
-  end_on: z
-    .string()
-    .refine(
-      (value) => value === "" || DATE.test(value),
-      message("recurring.validation.endOnInvalid"),
-    ),
+  end_on: z.string(),
 };
 
 /**
  * Mirrors `CreateTransactionRequest`, `CreateTransferRequest` and `CreateRecurringTransactionRequest`.
  * The amount is typed in the UI language; an empty description is left out. Expense and income need a category,
  * a transfer needs a different target account. With `repeat` on, an expense or income becomes a rule that starts on
- * `booked_on`; whether the end lies before the start is left to the API (422 on `end_on`).
+ * `booked_on`; only then is the end date checked, and whether it lies before the start is left to the API (422 on `end_on`).
  * Amount issue messages from parsing are i18n keys (see `amountErrorKeys`).
  */
 export function transactionSchema(
@@ -85,7 +80,7 @@ export function transactionSchema(
       ),
       booked_on: z
         .string()
-        .regex(DATE, message("ledger.validation.dateRequired")),
+        .regex(ISO_DATE, message("ledger.validation.dateRequired")),
       description: z
         .string()
         .trim()
@@ -139,6 +134,16 @@ export function transactionSchema(
         return z.NEVER;
       }
 
+      if (values.repeat && !isValidEnd(values.end_on)) {
+        context.addIssue({
+          code: "custom",
+          path: ["end_on"],
+          message: i18n.t("recurring.validation.endOnInvalid"),
+        });
+
+        return z.NEVER;
+      }
+
       return bookingOrRule(
         {
           account_id: accountId,
@@ -150,6 +155,11 @@ export function transactionSchema(
         values,
       );
     });
+}
+
+/** An empty end date means "no end". */
+function isValidEnd(value: string): boolean {
+  return value === "" || ISO_DATE.test(value);
 }
 
 /** A single booking on `booked_on`, or (repeat on) a rule that starts then. */

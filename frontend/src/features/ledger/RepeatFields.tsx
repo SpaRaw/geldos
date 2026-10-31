@@ -1,6 +1,6 @@
 import { RepeatIcon } from "@phosphor-icons/react";
 import type { JSX } from "react";
-import { Controller, type UseFormReturn } from "react-hook-form";
+import type { UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { TextField } from "@/components/form/TextField";
@@ -9,6 +9,7 @@ import {
   FormField,
   FormItem,
   FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -60,7 +61,7 @@ export function DateAndRepeatFields({
             <FormItem className="flex flex-row items-center gap-3">
               <RepeatIcon
                 aria-hidden="true"
-                className="size-[18px] shrink-0 text-primary"
+                className="size-4.5 shrink-0 text-primary"
               />
               <FormLabel className="min-h-11 flex-1 cursor-pointer">
                 {t("recurring.repeat.label")}
@@ -101,24 +102,27 @@ function Schedule({ form }: { readonly form: Form }): JSX.Element {
 
   return (
     <div className="flex flex-col gap-3 pb-3">
-      <Controller
+      <FormField
         control={form.control}
         name="interval"
         render={({ field }) => (
-          <OptionGroup
-            label={t("recurring.fields.interval")}
-            variant="segmented"
-            options={intervals.map((interval) => ({
-              value: interval,
-              label: t(`recurring.option.${interval}`),
-            }))}
-            value={field.value}
-            onChange={(value) => {
-              field.onChange(
-                intervals.find((interval) => interval === value) ?? "monthly",
-              );
-            }}
-          />
+          <FormItem>
+            <OptionGroup
+              label={t("recurring.fields.interval")}
+              variant="segmented"
+              options={intervals.map((interval) => ({
+                value: interval,
+                label: t(`recurring.option.${interval}`),
+              }))}
+              value={field.value}
+              onChange={(value) => {
+                field.onChange(
+                  intervals.find((interval) => interval === value) ?? "monthly",
+                );
+              }}
+            />
+            <FormMessage />
+          </FormItem>
         )}
       />
       <div className="grid grid-cols-2 gap-2">

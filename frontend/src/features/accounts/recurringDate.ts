@@ -27,7 +27,8 @@ export function dayOfMonth(iso: string): number {
   return new Date(`${iso}T00:00:00Z`).getUTCDate();
 }
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
+/** A full ISO date (`2026-11-05`), as a date input holds it. */
+export const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 
 /** Whether a date input holds a full date (it is empty or partial while the user types or clears it). */
 export function isIsoDate(value: string): boolean {

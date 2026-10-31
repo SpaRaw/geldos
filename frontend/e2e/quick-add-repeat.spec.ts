@@ -62,4 +62,31 @@ test.describe("quick-add repeat toggle", () => {
     const list = page.getByRole("list", { name: "Wiederkehrende Buchungen" });
     await expect(list.getByText(description)).toBeVisible();
   });
+
+  // jsdom evaluates no Tailwind variants: this is the only check that the switch is drawn on (filled track, moved knob).
+  test("draws the switch on: filled track and the knob moved to the end", async ({
+    page,
+    loginAs,
+  }) => {
+    const transparent = "rgba(0, 0, 0, 0)";
+    await loginAs();
+    await page.goto("/");
+
+    await page.getByRole("button", { name: "Buchung erfassen" }).click();
+    const sheet = page.getByRole("dialog", { name: "Neue Transaktion" });
+    const toggle = sheet.getByRole("switch", {
+      name: "Automatisch wiederholen",
+    });
+    const knob = toggle.locator("[data-slot=switch-thumb]");
+    const off = await boxOf(knob);
+
+    await expect(toggle).toHaveCSS("background-color", transparent);
+
+    await toggle.click();
+
+    await expect(toggle).not.toHaveCSS("background-color", transparent);
+    await expect
+      .poll(async () => (await boxOf(knob)).x)
+      .toBeGreaterThan(off.x + 10);
+  });
 });

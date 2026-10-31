@@ -123,6 +123,9 @@ describe("quick-add repeat toggle, saving", () => {
       within(sheet).getByText("Das Ende darf nicht vor dem Start liegen."),
     ).toBeVisible();
     expect(within(sheet).getByText("Kategorie existiert nicht.")).toBeVisible();
+    expect(
+      within(sheet).getByText("Bitte ein Startdatum wählen."),
+    ).toBeVisible();
   });
 
   it("keeps the input, the toggle and the sheet after a 422", async () => {
