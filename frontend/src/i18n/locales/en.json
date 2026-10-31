@@ -364,6 +364,33 @@
     "tabs": {
       "accounts": "Accounts",
       "savings": "Savings"
+    },
+    "detail": {
+      "filters": "Filters",
+      "from": "From",
+      "to": "To",
+      "category": "Category",
+      "loading": "Loading transactions",
+      "loadError": "Transactions could not be loaded.",
+      "empty": "No transactions in this period.",
+      "loadMore": "Load more",
+      "kickerPrivate": "Private accounts",
+      "notFound": "Account not found.",
+      "transferTo": "Transfer to {{account}}",
+      "transferFrom": "Transfer from {{account}}",
+      "type": {
+        "income": "Income",
+        "expense": "Expense",
+        "transfer": "Transfer"
+      },
+      "categorySearch": "Search categories",
+      "all": "All",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "loadingMore": "Loading more transactions",
+      "categoriesError": "Categories could not be loaded.",
+      "categoriesLoading": "Loading categories",
+      "categoriesEmpty": "No category found."
     }
   },
   "ledger": {

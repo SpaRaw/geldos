@@ -2,6 +2,7 @@ import type { RouteObject } from "react-router";
 
 import { AppLayout } from "@/app/AppLayout";
 import { NotFoundPage } from "@/app/NotFoundPage";
+import { AccountDetailPage } from "@/features/accounts/AccountDetailPage";
 import { AccountsPage } from "@/features/accounts/AccountsPage";
 import { AddFriendPage } from "@/features/friendship/AddFriendPage";
 import { FriendLinkLandingPage } from "@/features/friendship/FriendLinkLandingPage";
@@ -67,6 +68,11 @@ export const routes: RouteObject[] = [
             path: "accounts",
             handle: { titleKey: "nav.accounts" },
             element: <AccountsPage />,
+          },
+          {
+            path: "accounts/:id",
+            handle: { titleKey: "nav.accounts", back: "/accounts" },
+            element: <AccountDetailPage />,
           },
           {
             path: "shared",

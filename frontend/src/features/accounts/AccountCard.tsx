@@ -1,6 +1,7 @@
 import { ArchiveIcon, ArchiveRestoreIcon, PencilIcon } from "lucide-react";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,12 @@ export function AccountCard({
         <CardContent className="flex items-center gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="truncate font-medium">{account.name}</span>
+              <Link
+                to={`/accounts/${String(account.id)}`}
+                className="inline-flex min-h-11 items-center truncate font-medium hover:underline"
+              >
+                {account.name}
+              </Link>
               {account.is_main ? <Badge>{t("accounts.main")}</Badge> : null}
               {archived ? (
                 <Badge variant="outline">{t("accounts.archivedBadge")}</Badge>
