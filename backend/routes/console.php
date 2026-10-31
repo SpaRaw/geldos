@@ -15,3 +15,7 @@ Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->
 
 // Shortly after Berlin midnight, so a new day's occurrences are booked on that day (TRA-05).
 Schedule::command('ledger:generate-recurring')->dailyAt('00:05')->timezone('Europe/Berlin')->withoutOverlapping(60);
+
+// After the recurring run of the same midnight, so the new month's settlement sees the freshly booked
+// transactions. Month-end settlement of automatic-mode shared accounts (GEM-08).
+Schedule::command('shared:auto-settle')->monthlyOn(1, '00:30')->timezone('Europe/Berlin')->withoutOverlapping(60);
