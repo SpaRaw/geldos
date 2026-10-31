@@ -1,4 +1,4 @@
-import { PlusIcon } from "lucide-react";
+import { ArrowsLeftRightIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -13,6 +13,8 @@ import { CreateAccountDialog } from "@/features/accounts/CreateAccountDialog";
 import { useAccounts, useUnarchiveAccount } from "@/features/accounts/queries";
 import { RecurringSection } from "@/features/accounts/RecurringSection";
 import { RenameAccountDialog } from "@/features/accounts/RenameAccountDialog";
+import { QuickAddSheet } from "@/features/ledger/QuickAddSheet";
+import type { QuickAddPreset } from "@/features/ledger/quickAddPreset";
 import { SavingsTab } from "@/features/savings/SavingsTab";
 import { toSupportedLanguage } from "@/i18n";
 import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
@@ -89,11 +91,43 @@ function ShowArchivedToggle({
   );
 }
 
+/** "Umbuchung" opens the quick-add sheet on the transfer type (design 2d). */
+const transferPreset: QuickAddPreset = { type: "transfer" };
+
+/** Page-level actions at the bottom of the tab: add an account, move money between accounts. */
+function AccountActions({
+  onCreate,
+  onTransfer,
+}: {
+  readonly onCreate: () => void;
+  readonly onTransfer: () => void;
+}): JSX.Element {
+  const { t } = useTranslation();
+
+  return (
+    <div className="flex gap-2">
+      <Button variant="outline" className="min-h-11 flex-1" onClick={onCreate}>
+        <PlusIcon aria-hidden />
+        {t("accounts.create.open")}
+      </Button>
+      <Button
+        variant="outline"
+        className="min-h-11 flex-1"
+        onClick={onTransfer}
+      >
+        <ArrowsLeftRightIcon aria-hidden />
+        {t("accounts.transfer.open")}
+      </Button>
+    </div>
+  );
+}
+
 export function AccountsPage(): JSX.Element {
   const { t } = useTranslation();
   useDocumentTitle(t("nav.accounts"), t("app.name"));
   const [showArchived, setShowArchived] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [transferring, setTransferring] = useState(false);
   const [renaming, setRenaming] = useState<Account | null>(null);
   const [archiving, setArchiving] = useState<Account | null>(null);
   const accounts = useAccounts(showArchived);
@@ -118,18 +152,6 @@ export function AccountsPage(): JSX.Element {
       </TabsList>
       <TabsContent value="accounts">
         <section className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-end gap-3">
-            <Button
-              className="min-h-11"
-              onClick={() => {
-                setCreating(true);
-              }}
-            >
-              <PlusIcon aria-hidden />
-              {t("accounts.create.open")}
-            </Button>
-          </div>
-
           <AccountsTotal
             accounts={accounts.data}
             pending={accounts.isPending}
@@ -148,7 +170,20 @@ export function AccountsPage(): JSX.Element {
           />
 
           <RecurringSection />
+          <AccountActions
+            onCreate={() => {
+              setCreating(true);
+            }}
+            onTransfer={() => {
+              setTransferring(true);
+            }}
+          />
           <CreateAccountDialog open={creating} onOpenChange={setCreating} />
+          <QuickAddSheet
+            open={transferring}
+            onOpenChange={setTransferring}
+            preset={transferPreset}
+          />
           <RenameAccountDialog
             account={renaming}
             onClose={() => {

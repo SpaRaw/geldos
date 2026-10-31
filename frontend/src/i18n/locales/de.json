@@ -434,6 +434,9 @@
       "nameRequired": "Bitte einen Namen eingeben.",
       "nameTooLong": "Der Name darf höchstens 50 Zeichen haben."
     },
+    "transfer": {
+      "open": "Umbuchung"
+    },
     "tabs": {
       "accounts": "Konten",
       "savings": "Sparen"
@@ -573,7 +576,18 @@
     "fields": {
       "amount": "Betrag",
       "interval": "Intervall",
+      "startOn": "Start",
       "endOn": "Ende (optional)"
+    },
+    "repeat": {
+      "label": "Automatisch wiederholen",
+      "hintMonthly": "Wird am {{day}}. jedes Monats automatisch gebucht.",
+      "hintMonthlyUntil": "Wird am {{day}}. jedes Monats automatisch gebucht bis {{until}}.",
+      "hintYearly": "Wird jedes Jahr am {{date}} automatisch gebucht.",
+      "hintYearlyUntil": "Wird jedes Jahr am {{date}} automatisch gebucht bis {{until}}."
+    },
+    "create": {
+      "success": "Wiederkehrende Buchung angelegt."
     },
     "edit": {
       "action": "{{name}} bearbeiten",

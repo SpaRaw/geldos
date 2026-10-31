@@ -6,7 +6,7 @@ import { Link, Outlet, useMatches } from "react-router";
 import { BottomNav, SideNav } from "@/app/MainNav";
 import { isShellRouteHandle, type ShellRouteHandle } from "@/app/route-handle";
 import { useVerifiedToast } from "@/features/identity/useVerifiedToast";
-import { QuickAddSheet } from "@/features/ledger/QuickAddSheet";
+import { ContextQuickAddSheet } from "@/features/ledger/ContextQuickAddSheet";
 import { VerifyEmailBanner } from "@/features/identity/VerifyEmailBanner";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { SharedAccountSettingsGear } from "@/features/shared-accounts/SettingsTriggers";
