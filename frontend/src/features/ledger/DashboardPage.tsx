@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccounts } from "@/features/accounts/queries";
+import { DashboardGoals } from "@/features/dashboard/DashboardGoals";
 import { toSupportedLanguage } from "@/i18n";
 import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 import { formatCents } from "@/lib/money";
@@ -38,7 +39,7 @@ function Balance(): JSX.Element {
   );
 }
 
-/** Dashboard at `/`: the balance of the active accounts. The quick-add `+` lives in the app shell nav. */
+/** Dashboard at `/`: the balance of the active accounts and savings goals. The quick-add `+` lives in the app shell nav. */
 export function DashboardPage(): JSX.Element {
   const { t } = useTranslation();
   useDocumentTitle(t("nav.overview"), t("app.name"));
@@ -53,6 +54,7 @@ export function DashboardPage(): JSX.Element {
           <Balance />
         </CardContent>
       </Card>
+      <DashboardGoals />
     </section>
   );
 }

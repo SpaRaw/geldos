@@ -33,6 +33,7 @@ describe("verification banner", () => {
     // The dashboard at "/" loads the accounts; an unmocked load would add a second alert.
     mockList([main]);
     server.use(
+      http.get("/api/v1/savings-goals", () => HttpResponse.json({ data: [] })),
       http.post(
         "/api/v1/auth/verification-notification",
         () =>

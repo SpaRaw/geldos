@@ -307,6 +307,17 @@
       "inviteHint": "You can only invite your friends."
     }
   },
+  "dashboard": {
+    "goals": {
+      "title": "Savings goals",
+      "loading": "Loading savings goals",
+      "loadError": "Could not load savings goals.",
+      "empty": "No savings goals yet. Create an account with a savings goal.",
+      "create": "Create account",
+      "amounts": "{{current}} / {{target}}",
+      "plan": "{{rate}} / month · until {{date}}"
+    }
+  },
   "accounts": {
     "title": "Accounts",
     "total": "Total (active accounts)",
