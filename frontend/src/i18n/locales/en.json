@@ -347,6 +347,51 @@
       "targetSaved": "Target account saved.",
       "targetError": "Could not save the target account.",
       "inviteHint": "You can only invite your friends."
+    },
+    "expense": {
+      "title": "New group transaction",
+      "editTitle": "Edit transaction",
+      "edit": "Edit transaction: {{name}}",
+      "submit": "Save",
+      "saved": "Transaction saved.",
+      "updated": "Transaction updated.",
+      "deleted": "Transaction deleted.",
+      "loadError": "Could not load the group.",
+      "paidBy": "Paid by",
+      "me": "Me",
+      "otherPaid": "{{name}} paid – your balance only changes when you settle up.",
+      "split": "Split",
+      "modes": {
+        "equal": "Equal",
+        "absolute": "Amounts",
+        "percent": "Percent"
+      },
+      "participants": "Participants",
+      "equalCount_one": "between {{count}} person",
+      "equalCount_other": "between {{count}} people",
+      "equalSummary_one": "between {{count}} person · {{amount}} each",
+      "equalSummary_other": "between {{count}} people · {{amount}} each",
+      "noParticipants": "Nobody included",
+      "equalHint": "Just for one person? Select only them.",
+      "amountList": "Amounts per person",
+      "percentList": "Shares per person",
+      "percentValue": "{{value}}%",
+      "sum": "Total {{sum}} / {{target}}",
+      "open": "{{amount}} left",
+      "over": "{{amount}} too much",
+      "matches": "Total matches",
+      "needTotal": "Enter the amount first.",
+      "invalidPercent": "Invalid share. Example: 33.33",
+      "needParticipants": "At least one person must be included.",
+      "needSum": "The amounts must add up to the total.",
+      "needPercent": "The shares must add up to 100 %.",
+      "delete": {
+        "action": "Delete",
+        "title": "Delete transaction?",
+        "description": "“{{name}}” is removed for all members. The balances change.",
+        "cancel": "Cancel",
+        "submit": "Delete"
+      }
     }
   },
   "dashboard": {
@@ -402,6 +447,9 @@
     "validation": {
       "nameRequired": "Please enter a name.",
       "nameTooLong": "The name may have at most 50 characters."
+    },
+    "transfer": {
+      "open": "Transfer"
     },
     "tabs": {
       "accounts": "Accounts",
@@ -542,7 +590,18 @@
     "fields": {
       "amount": "Amount",
       "interval": "Interval",
+      "startOn": "Start",
       "endOn": "End (optional)"
+    },
+    "repeat": {
+      "label": "Repeat automatically",
+      "hintMonthly": "Booked automatically on day {{day}} of every month.",
+      "hintMonthlyUntil": "Booked automatically on day {{day}} of every month until {{until}}.",
+      "hintYearly": "Booked automatically every year on {{date}}.",
+      "hintYearlyUntil": "Booked automatically every year on {{date}} until {{until}}."
+    },
+    "create": {
+      "success": "Recurring transaction created."
     },
     "edit": {
       "action": "Edit {{name}}",

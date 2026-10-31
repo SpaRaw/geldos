@@ -44,7 +44,7 @@ export function mockGroup(options: GroupMock = {}): void {
       }),
     ),
     http.get("/api/v1/shared-accounts/10/balances", () =>
-      HttpResponse.json(options.balances ?? owing),
+      HttpResponse.json({ data: options.balances ?? owing }),
     ),
     http.get("/api/v1/shared-accounts/10/settlement-payments", () =>
       HttpResponse.json({ data: options.openPayments ?? [] }),
@@ -57,23 +57,55 @@ export function mockGroup(options: GroupMock = {}): void {
   );
 }
 
-/** One transaction row. The id derives from the description so rows of one test never share a key. */
+export interface TxFixture {
+  id: number;
+  shared_account_id: number;
+  type: "expense" | "income";
+  amount_cents: number;
+  booked_on: string;
+  description: string | null;
+  category: { id: number; name: string };
+  paid_by: number;
+  created_by: number;
+  split: {
+    mode: "equal" | "absolute" | "percent";
+    shares: {
+      user_id: number;
+      share_cents: number;
+      input_value: number | null;
+    }[];
+  };
+  can_edit: boolean;
+  [key: string]: JsonBodyType;
+}
+
+/**
+ * One transaction row as the API returns it. The id derives from the description so rows of one test never
+ * share a key. `created_by` is the payer. Spread it to change a field, e.g. `{ ...tx(...), can_edit: true }`.
+ */
 export function tx(
   description: string | null,
   paidBy: number,
   shares: readonly [number, number][],
-): JsonBodyType {
+): TxFixture {
   return {
     id: description?.length ?? 0,
+    shared_account_id: 10,
+    type: "expense",
     amount_cents: shares.reduce((sum, [, cents]) => sum + cents, 0),
     booked_on: "2026-10-12",
     description,
+    category: { id: 7, name: "Lebensmittel" },
     paid_by: paidBy,
+    created_by: paidBy,
     split: {
+      mode: "equal",
       shares: shares.map(([user_id, share_cents]) => ({
         user_id,
         share_cents,
+        input_value: null,
       })),
     },
+    can_edit: false,
   };
 }

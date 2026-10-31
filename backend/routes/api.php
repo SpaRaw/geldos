@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Accounts\CreateAccountController;
 use App\Http\Controllers\Api\V1\Accounts\ListAccountsController;
 use App\Http\Controllers\Api\V1\Accounts\RenameAccountController;
 use App\Http\Controllers\Api\V1\Accounts\UnarchiveAccountController;
+use App\Http\Controllers\Api\V1\Dashboard\ShowCategoryStatsController;
 use App\Http\Controllers\Api\V1\Dashboard\ShowDashboardSummaryController;
 use App\Http\Controllers\Api\V1\Friendship\AcceptFriendRequestController;
 use App\Http\Controllers\Api\V1\Friendship\DeclineFriendRequestController;
@@ -195,6 +196,7 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
             });
 
             Route::get('/dashboard', ShowDashboardSummaryController::class)->name('dashboard.show');
+            Route::get('/stats/categories', ShowCategoryStatsController::class)->name('stats.categories');
             Route::get('/savings-goals', ListSavingsGoalsController::class)->name('savings-goals.index');
             Route::post('/savings-goals', CreateSavingsGoalController::class)->name('savings-goals.store');
             Route::get('/savings-goals/{savingsGoal}', ShowSavingsGoalController::class)

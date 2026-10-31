@@ -6,10 +6,11 @@ import { Link, Outlet, useMatches } from "react-router";
 import { BottomNav, SideNav } from "@/app/MainNav";
 import { isShellRouteHandle, type ShellRouteHandle } from "@/app/route-handle";
 import { useVerifiedToast } from "@/features/identity/useVerifiedToast";
-import { QuickAddSheet } from "@/features/ledger/QuickAddSheet";
+import { ContextQuickAddSheet } from "@/features/ledger/ContextQuickAddSheet";
 import { VerifyEmailBanner } from "@/features/identity/VerifyEmailBanner";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { SharedAccountSettingsGear } from "@/features/shared-accounts/SettingsTriggers";
+import { SharedExpenseSheet } from "@/features/shared-accounts/SharedExpenseSheet";
 import { ProfileSheet } from "@/features/settings/ProfileSheet";
 import { useServerLocale } from "@/features/settings/useServerLocale";
 
@@ -22,10 +23,20 @@ function useShellHandle(): ShellRouteHandle | undefined {
   return handles.at(-1);
 }
 
+/** On a group screen the `+` books a group expense: the id of that group, else `null`. */
+function useExpenseGroupId(
+  handle: ShellRouteHandle | undefined,
+): number | null {
+  const id = Number(useMatches().at(-1)?.params["id"]);
+
+  return handle?.sharedExpense === true && Number.isInteger(id) ? id : null;
+}
+
 /** Responsive shell: 52px header on top, side nav from `md`, bottom tab bar below `md`. */
 export function AppLayout(): JSX.Element {
   const { t } = useTranslation();
   const handle = useShellHandle();
+  const groupId = useExpenseGroupId(handle);
   const [adding, setAdding] = useState(false);
   const openAdd = (): void => {
     setAdding(true);
@@ -76,7 +87,16 @@ export function AppLayout(): JSX.Element {
         </main>
       </div>
       <BottomNav onAdd={openAdd} />
-      <QuickAddSheet open={adding} onOpenChange={setAdding} />
+      {groupId === null ? (
+        <QuickAddSheet open={adding} onOpenChange={setAdding} />
+      ) : (
+        <SharedExpenseSheet
+          accountId={groupId}
+          transaction={null}
+          open={adding}
+          onOpenChange={setAdding}
+        />
+      )}
     </div>
   );
 }

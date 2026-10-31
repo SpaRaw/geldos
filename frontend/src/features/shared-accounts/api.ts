@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import {
+  SPLIT_MODES,
+  type SplitMode,
+} from "@/features/shared-accounts/splitMath";
 import { http } from "@/lib/api/http";
 
 const memberSchema = z.object({
@@ -125,7 +129,8 @@ export async function fetchBalances(id: number): Promise<Balances> {
     `/shared-accounts/${String(id)}/balances`,
   );
 
-  return balancesSchema.parse(response.data);
+  // `SharedAccountBalancesResource` is a JsonResource, so the API wraps it in `data` like every other resource.
+  return z.object({ data: balancesSchema }).parse(response.data).data;
 }
 
 const openPaymentSchema = z.object({
@@ -152,12 +157,25 @@ export async function listOpenSettlementPayments(
 const sharedTransactionSchema = z.object({
   id: z.number(),
   amount_cents: z.number(),
+  type: z.enum(["expense", "income"]),
   booked_on: z.string(),
   description: z.string().nullable(),
+  category: z.object({ id: z.number(), name: z.string() }),
   paid_by: z.number(),
+  created_by: z.number(),
   split: z.object({
-    shares: z.array(z.object({ user_id: z.number(), share_cents: z.number() })),
+    mode: splitModeSchema,
+    shares: z.array(
+      z.object({
+        user_id: z.number(),
+        share_cents: z.number(),
+        /** Cents (absolute) or basis points (percent) as typed; `null` for an equal split. */
+        input_value: z.number().nullable(),
+      }),
+    ),
   }),
+  /** The server's verdict: only the member who booked the entry may change or delete it. */
+  can_edit: z.boolean(),
 });
 
 const transactionPageSchema = z.object({
@@ -178,4 +196,57 @@ export async function fetchSharedTransactions(
   );
 
   return transactionPageSchema.parse(response.data);
+}
+
+/** Body of `POST`/`PATCH .../transactions`. A percent value is a decimal text (`"33.33"`), an absolute one is cents. */
+export interface SharedTransactionInput {
+  readonly type: "expense" | "income";
+  readonly amount_cents: number;
+  readonly booked_on: string;
+  readonly description: string | null;
+  readonly category_id: number;
+  readonly paid_by: number;
+  readonly split: {
+    readonly mode: SplitMode;
+    readonly participants: readonly {
+      readonly user_id: number;
+      readonly value?: number | string;
+    }[];
+  };
+}
+
+const oneTransactionSchema = z.object({ data: sharedTransactionSchema });
+
+export async function createSharedTransaction(
+  accountId: number,
+  input: SharedTransactionInput,
+): Promise<SharedTransaction> {
+  const response = await http.post<unknown>(
+    `/shared-accounts/${String(accountId)}/transactions`,
+    input,
+  );
+
+  return oneTransactionSchema.parse(response.data).data;
+}
+
+export async function updateSharedTransaction(
+  accountId: number,
+  id: number,
+  input: SharedTransactionInput,
+): Promise<SharedTransaction> {
+  const response = await http.patch<unknown>(
+    `/shared-accounts/${String(accountId)}/transactions/${String(id)}`,
+    input,
+  );
+
+  return oneTransactionSchema.parse(response.data).data;
+}
+
+export async function deleteSharedTransaction(
+  accountId: number,
+  id: number,
+): Promise<void> {
+  await http.delete(
+    `/shared-accounts/${String(accountId)}/transactions/${String(id)}`,
+  );
 }

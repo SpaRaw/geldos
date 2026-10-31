@@ -8,6 +8,8 @@ export interface ShellRouteHandle {
   readonly back?: string;
   /** Show the shared-account settings gear in the header (needs an `:id` route param). */
   readonly sharedAccountSettings?: boolean;
+  /** The `+` books a group expense in the shared account of the `:id` route param instead of a personal entry. */
+  readonly sharedExpense?: boolean;
 }
 
 /** Narrows the untyped `handle` of a matched route. */

@@ -9,8 +9,13 @@ import {
   type UseQueryResult,
 } from "@tanstack/react-query";
 
+import { accountsKey } from "@/features/accounts/queries";
+import { accountTransactionsKey } from "@/features/accounts/transactionsQueries";
+import { dashboardKey } from "@/features/ledger/queries";
 import {
   createSharedAccount,
+  createSharedTransaction,
+  deleteSharedTransaction,
   fetchBalances,
   fetchSharedAccount,
   fetchSharedTransactions,
@@ -21,11 +26,14 @@ import {
   listSharedAccounts,
   setTargetAccount,
   updateSharedAccount,
+  updateSharedTransaction,
   type Balances,
   type CreateSharedAccountInput,
   type Member,
   type OpenSettlementPayment,
   type SharedAccount,
+  type SharedTransaction,
+  type SharedTransactionInput,
   type SharedTransactionPage,
   type UpdateSharedAccountInput,
 } from "@/features/shared-accounts/api";

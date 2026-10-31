@@ -347,6 +347,51 @@
       "targetSaved": "Zielkonto gespeichert.",
       "targetError": "Zielkonto konnte nicht gespeichert werden.",
       "inviteHint": "Einladen kannst du nur deine Freunde."
+    },
+    "expense": {
+      "title": "Neue Gruppenbuchung",
+      "editTitle": "Buchung bearbeiten",
+      "edit": "Buchung bearbeiten: {{name}}",
+      "submit": "Speichern",
+      "saved": "Buchung gespeichert.",
+      "updated": "Buchung aktualisiert.",
+      "deleted": "Buchung gelöscht.",
+      "loadError": "Die Gruppe konnte nicht geladen werden.",
+      "paidBy": "Bezahlt von",
+      "me": "Ich",
+      "otherPaid": "{{name}} hat bezahlt – dein Kontostand ändert sich erst beim Ausgleich.",
+      "split": "Aufteilung",
+      "modes": {
+        "equal": "Gleich",
+        "absolute": "Beträge",
+        "percent": "Prozent"
+      },
+      "participants": "Beteiligte",
+      "equalCount_one": "auf {{count}} Person",
+      "equalCount_other": "auf {{count}} Personen",
+      "equalSummary_one": "auf {{count}} Person · je {{amount}}",
+      "equalSummary_other": "auf {{count}} Personen · je {{amount}}",
+      "noParticipants": "Niemand beteiligt",
+      "equalHint": "Nur für eine Person? Dann nur sie auswählen.",
+      "amountList": "Beträge je Person",
+      "percentList": "Anteile je Person",
+      "percentValue": "{{value}} %",
+      "sum": "Summe {{sum}} / {{target}}",
+      "open": "noch {{amount}} offen",
+      "over": "{{amount}} zu viel",
+      "matches": "Summe passt",
+      "needTotal": "Gib zuerst den Betrag ein.",
+      "invalidPercent": "Ungültiger Anteil. Beispiel: 33,33",
+      "needParticipants": "Mindestens eine Person muss beteiligt sein.",
+      "needSum": "Die Beträge müssen den Gesamtbetrag ergeben.",
+      "needPercent": "Die Anteile müssen 100 % ergeben.",
+      "delete": {
+        "action": "Löschen",
+        "title": "Buchung löschen?",
+        "description": "„{{name}}“ wird für alle Mitglieder entfernt. Die Salden ändern sich.",
+        "cancel": "Abbrechen",
+        "submit": "Löschen"
+      }
     }
   },
   "dashboard": {
@@ -402,6 +447,9 @@
     "validation": {
       "nameRequired": "Bitte einen Namen eingeben.",
       "nameTooLong": "Der Name darf höchstens 50 Zeichen haben."
+    },
+    "transfer": {
+      "open": "Umbuchung"
     },
     "tabs": {
       "accounts": "Konten",
@@ -542,7 +590,18 @@
     "fields": {
       "amount": "Betrag",
       "interval": "Intervall",
+      "startOn": "Start",
       "endOn": "Ende (optional)"
+    },
+    "repeat": {
+      "label": "Automatisch wiederholen",
+      "hintMonthly": "Wird am {{day}}. jedes Monats automatisch gebucht.",
+      "hintMonthlyUntil": "Wird am {{day}}. jedes Monats automatisch gebucht bis {{until}}.",
+      "hintYearly": "Wird jedes Jahr am {{date}} automatisch gebucht.",
+      "hintYearlyUntil": "Wird jedes Jahr am {{date}} automatisch gebucht bis {{until}}."
+    },
+    "create": {
+      "success": "Wiederkehrende Buchung angelegt."
     },
     "edit": {
       "action": "{{name}} bearbeiten",
