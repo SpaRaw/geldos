@@ -98,6 +98,10 @@ export async function setTargetAccount(
   return z.object({ data: memberSchema }).parse(response.data).data;
 }
 
+export async function leaveSharedAccount(id: number): Promise<void> {
+  await http.delete(`/shared-accounts/${String(id)}/membership`);
+}
+
 /** The user's friends: the only people who can be invited to a shared account. */
 export async function listInvitableFriends(): Promise<readonly Member[]> {
   const response = await http.get<unknown>("/friends", {
@@ -129,9 +133,27 @@ export async function fetchBalances(id: number): Promise<Balances> {
   return z.object({ data: balancesSchema }).parse(response.data).data;
 }
 
-const splitModeSchema = z.enum(SPLIT_MODES);
+const openPaymentSchema = z.object({
+  id: z.number(),
+  from_user_id: z.number(),
+  to_user_id: z.number(),
+});
 
-/** Mirrors `SharedTransactionResource`. */
+export type OpenSettlementPayment = z.infer<typeof openPaymentSchema>;
+
+/** Unconfirmed settlement payments. A new settlement needs all of them confirmed, so one page holds them all. */
+export async function listOpenSettlementPayments(
+  id: number,
+): Promise<readonly OpenSettlementPayment[]> {
+  const response = await http.get<unknown>(
+    `/shared-accounts/${String(id)}/settlement-payments`,
+    { params: { per_page: MAX_PAGE_SIZE } },
+  );
+
+  return z.object({ data: z.array(openPaymentSchema) }).parse(response.data)
+    .data;
+}
+
 const sharedTransactionSchema = z.object({
   id: z.number(),
   amount_cents: z.number(),

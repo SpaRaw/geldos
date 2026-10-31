@@ -309,6 +309,20 @@
       "loadMore": "Load more",
       "loadingMore": "Loading ..."
     },
+    "leave": {
+      "button": "Leave group",
+      "allowed": "Your balance is €0 and no payment is open. You can leave the group.",
+      "blockedOwe": "You can leave once your balance is €0. (You owe {{amount}})",
+      "blockedGet": "You can leave once your balance is €0. (You get back {{amount}})",
+      "blockedPayment_one": "You have one open settlement payment. You can leave the group once it is confirmed.",
+      "blockedPayment_other": "You have {{count}} open settlement payments. You can leave the group once they are confirmed.",
+      "checkError": "Could not check your balance.",
+      "confirmTitle": "Leave group?",
+      "confirmDescription": "You are leaving {{name}}. Expenses already booked stay for the others.",
+      "cancel": "Cancel",
+      "submit": "Leave",
+      "success": "Left the group."
+    },
     "settings": {
       "title": "Group settings",
       "edit": "Settings of {{name}}",

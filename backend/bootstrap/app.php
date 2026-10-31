@@ -20,6 +20,7 @@ use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use App\Domain\SharedAccounts\Exceptions\BalanceNotSettled;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\NothingToSettle;
+use App\Domain\SharedAccounts\Exceptions\OpenPaymentsBlockLeave;
 use App\Domain\SharedAccounts\Exceptions\OpenSettlementPayments;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyConfirmed;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyPaid;
@@ -108,6 +109,12 @@ return Application::configure(basePath: \dirname(__DIR__))
             BalanceNotSettled::class,
             static fn(): ValidationException => ValidationException::withMessages([
                 'membership' => Lang::string('shared_accounts.balance_not_settled'),
+            ]),
+        );
+        $exceptions->map(
+            OpenPaymentsBlockLeave::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'membership' => Lang::string('shared_accounts.open_payments_block_leave'),
             ]),
         );
         $exceptions->map(

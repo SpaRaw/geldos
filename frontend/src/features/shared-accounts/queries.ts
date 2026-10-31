@@ -20,7 +20,9 @@ import {
   fetchSharedAccount,
   fetchSharedTransactions,
   inviteSharedAccountMember,
+  leaveSharedAccount,
   listInvitableFriends,
+  listOpenSettlementPayments,
   listSharedAccounts,
   setTargetAccount,
   updateSharedAccount,
@@ -28,6 +30,7 @@ import {
   type Balances,
   type CreateSharedAccountInput,
   type Member,
+  type OpenSettlementPayment,
   type SharedAccount,
   type SharedTransaction,
   type SharedTransactionInput,
@@ -66,6 +69,15 @@ export function useSharedBalances(id: number): UseQueryResult<Balances> {
   return useQuery({
     queryKey: ["shared-accounts", "balances", id],
     queryFn: async () => fetchBalances(id),
+  });
+}
+
+export function useOpenSettlementPayments(
+  id: number,
+): UseQueryResult<readonly OpenSettlementPayment[]> {
+  return useQuery({
+    queryKey: ["shared-accounts", "settlement-payments", id],
+    queryFn: async () => listOpenSettlementPayments(id),
   });
 }
 
@@ -121,58 +133,24 @@ export function useSetTargetAccount(
 }
 
 /**
- * A group booking changes the balances and the list, and it is mirrored into the members' target accounts,
- * so the account list, the account detail lists and the dashboard refresh as well.
+ * After leaving, the group's own queries only answer 403. They are marked stale without a refetch
+ * (the group screen is still mounted until the caller navigates away); the list refetches right away.
  */
-function useBookingMutation<V, R>(
-  action: (variables: V) => Promise<R>,
-): UseMutationResult<R, Error, V> {
+export function useLeaveSharedAccount(
+  id: number,
+): UseMutationResult<void, Error, void> {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: action,
-    onSuccess: async () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["shared-accounts"] }),
-        queryClient.invalidateQueries({ queryKey: accountsKey }),
-        queryClient.invalidateQueries({ queryKey: accountTransactionsKey }),
-        queryClient.invalidateQueries({ queryKey: dashboardKey }),
-      ]),
+    mutationFn: async () => leaveSharedAccount(id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["shared-accounts"],
+        refetchType: "none",
+      });
+      await queryClient.invalidateQueries({ queryKey: listKey });
+    },
   });
-}
-
-export function useCreateSharedTransaction(
-  accountId: number,
-): UseMutationResult<SharedTransaction, Error, SharedTransactionInput> {
-  return useBookingMutation(async (input: SharedTransactionInput) =>
-    createSharedTransaction(accountId, input),
-  );
-}
-
-export interface UpdateSharedTransactionVariables {
-  readonly id: number;
-  readonly input: SharedTransactionInput;
-}
-
-export function useUpdateSharedTransaction(
-  accountId: number,
-): UseMutationResult<
-  SharedTransaction,
-  Error,
-  UpdateSharedTransactionVariables
-> {
-  return useBookingMutation(
-    async ({ id, input }: UpdateSharedTransactionVariables) =>
-      updateSharedTransaction(accountId, id, input),
-  );
-}
-
-export function useDeleteSharedTransaction(
-  accountId: number,
-): UseMutationResult<void, Error, number> {
-  return useBookingMutation(async (id: number) =>
-    deleteSharedTransaction(accountId, id),
-  );
 }
 
 export function useCreateSharedAccount(): UseMutationResult<

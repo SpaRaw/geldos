@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 
+import { mockGroup as mockGroupScreen } from "@/features/shared-accounts/groupFixtures";
 import { cash, main, mockList as mockAccounts } from "@/test/accounts";
 import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
@@ -27,6 +28,7 @@ function mockGroup(
   data: unknown = group(),
   goalAccountIds: readonly number[] = [],
 ): void {
+  mockGroupScreen();
   server.use(
     http.get("/api/v1/savings-goals", () =>
       HttpResponse.json({
