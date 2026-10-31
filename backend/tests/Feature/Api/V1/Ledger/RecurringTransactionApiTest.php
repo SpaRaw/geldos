@@ -78,6 +78,9 @@ final class RecurringTransactionApiTest extends TestCase
         $response->assertExactJson(['data' => [
             'id' => $rule->id,
             'account_id' => $account->id,
+            'shared_account_id' => null,
+            'paid_by' => null,
+            'split' => null,
             'type' => 'expense',
             'amount_cents' => 80_000,
             'description' => 'Miete',
@@ -283,6 +286,9 @@ final class RecurringTransactionApiTest extends TestCase
             ->assertExactJson(['data' => [
                 'id' => $rule->id,
                 'account_id' => $rule->account_id,
+                'shared_account_id' => null,
+                'paid_by' => null,
+                'split' => null,
                 'type' => 'expense',
                 'amount_cents' => 5_000,
                 'description' => 'Miete',
@@ -341,6 +347,9 @@ final class RecurringTransactionApiTest extends TestCase
             ->assertExactJson(['data' => [
                 'id' => $rule->id,
                 'account_id' => $rule->account_id,
+                'shared_account_id' => null,
+                'paid_by' => null,
+                'split' => null,
                 'type' => 'income',
                 'amount_cents' => 6_000,
                 'description' => 'Bonus',

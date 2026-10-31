@@ -6,9 +6,11 @@ namespace Database\Factories;
 
 use App\Domain\Ledger\RecurrenceInterval;
 use App\Domain\Ledger\TransactionType;
+use App\Domain\SharedAccounts\Split;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\RecurringTransaction;
+use App\Models\SharedAccount;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Date;
@@ -18,6 +20,19 @@ use Illuminate\Support\Facades\Date;
  */
 final class RecurringTransactionFactory extends Factory
 {
+    /**
+     * A rule that books into a shared account instead of a private one.
+     */
+    public function forShared(SharedAccount $sharedAccount, User $payer, Split $split): self
+    {
+        return $this->state([
+            'account_id' => null,
+            'shared_account_id' => $sharedAccount->id,
+            'paid_by' => $payer->id,
+            ...RecurringTransaction::splitAttributes($split),
+        ]);
+    }
+
     /**
      * @return array<model-property<RecurringTransaction>, mixed>
      */

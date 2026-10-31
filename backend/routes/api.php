@@ -39,6 +39,7 @@ use App\Http\Controllers\Api\V1\Identity\TwoFactorChallengeController;
 use App\Http\Controllers\Api\V1\Identity\UploadAvatarController;
 use App\Http\Controllers\Api\V1\Identity\VerifyEmailController;
 use App\Http\Controllers\Api\V1\Ledger\CreateRecurringTransactionController;
+use App\Http\Controllers\Api\V1\Ledger\CreateSharedRecurringTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\CreateTransactionController;
 use App\Http\Controllers\Api\V1\Ledger\CreateTransferController;
 use App\Http\Controllers\Api\V1\Ledger\DeleteRecurringTransactionController;
@@ -251,6 +252,10 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereNumber('sharedAccount')
                 ->can('bookTransaction', 'sharedAccount')
                 ->name('shared-accounts.transactions.store');
+            Route::post('/shared-accounts/{sharedAccount}/recurring-transactions', CreateSharedRecurringTransactionController::class)
+                ->whereNumber('sharedAccount')
+                ->can('bookTransaction', 'sharedAccount')
+                ->name('shared-accounts.recurring-transactions.store');
             Route::patch('/shared-accounts/{sharedAccount}/transactions/{transaction}', UpdateSharedTransactionController::class)
                 ->whereNumber(['sharedAccount', 'transaction'])
                 ->scopeBindings()

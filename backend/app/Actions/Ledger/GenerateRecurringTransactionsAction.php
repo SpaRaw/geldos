@@ -26,6 +26,7 @@ final readonly class GenerateRecurringTransactionsAction
         $day = $today->toDateString();
 
         $rules = RecurringTransaction::query()
+            ->whereNotNull('account_id')
             ->whereDate('start_on', '<=', $day)
             ->whereHas('account', static function (Builder $query): void {
                 $query->whereNull('archived_at');
@@ -42,6 +43,12 @@ final readonly class GenerateRecurringTransactionsAction
 
     private function bookDueOccurrences(RecurringTransaction $rule, CarbonImmutable $today): int
     {
+        $account = $rule->account;
+
+        if ($account === null) {
+            return 0;
+        }
+
         $schedule = new RecurrenceSchedule($rule->interval, $rule->start_on);
         $limit = $rule->end_on !== null && $rule->end_on->lessThan($today) ? $rule->end_on : $today;
 
@@ -61,7 +68,7 @@ final readonly class GenerateRecurringTransactionsAction
             }
 
             try {
-                $transaction = $rule->account->transactions()->make([
+                $transaction = $account->transactions()->make([
                     'type' => $rule->type,
                     'amount_cents' => $rule->amount_cents,
                     'booked_on' => $bookedOn,
