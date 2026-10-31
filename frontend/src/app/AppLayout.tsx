@@ -88,7 +88,7 @@ export function AppLayout(): JSX.Element {
       </div>
       <BottomNav onAdd={openAdd} />
       {groupId === null ? (
-        <QuickAddSheet open={adding} onOpenChange={setAdding} />
+        <ContextQuickAddSheet open={adding} onOpenChange={setAdding} />
       ) : (
         <SharedExpenseSheet
           accountId={groupId}

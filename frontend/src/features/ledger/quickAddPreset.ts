@@ -1,6 +1,7 @@
-import type {
-  FormType,
-  TransactionInputValues,
+import {
+  repeatDefaults,
+  type FormType,
+  type TransactionInputValues,
 } from "@/features/ledger/schemas";
 import { todayIso } from "@/features/savings/schemas";
 
@@ -27,5 +28,6 @@ export function quickAddDefaults(
     category_id: null,
     account_id: idText(preset?.accountId),
     to_account_id: idText(preset?.toAccountId),
+    ...repeatDefaults,
   };
 }
