@@ -1,82 +1,49 @@
-import { expect, type APIRequestContext } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import { z } from "zod";
 
-import { csrfHeaders, password, type Credentials } from "./session.ts";
+import { csrfHeaders, type Credentials } from "./session.ts";
 
-const idSchema = z.object({ data: z.object({ id: z.number() }) });
-/** The friend link is `<origin>/f/<token>`. */
-const linkSchema = z.object({ url: z.string() });
-const userSchema = z.object({ id: z.number() });
+const friendsSchema = z.object({
+  data: z.array(z.object({ id: z.number(), username: z.string() })),
+});
+const groupSchema = z.object({ data: z.object({ id: z.number() }) });
 
-/** A request context (cookies of one user) and the origin the app is served from. */
-export interface Api {
-  readonly request: APIRequestContext;
+interface GroupOfTwo {
+  /** Request context signed in as the owner (for example `page.context().request`). */
+  readonly owner: APIRequestContext;
   readonly origin: string;
+  readonly name: string;
+  /** Already a friend of the owner. */
+  readonly friend: Credentials;
 }
 
-async function bodyOf(
-  path: string,
-  response: Awaited<ReturnType<APIRequestContext["get"]>>,
-): Promise<unknown> {
-  const text = await response.text();
-  expect(response.ok(), `${path}: ${text}`).toBe(true);
-  const body: unknown = text === "" ? null : JSON.parse(text);
-
-  return body;
-}
-
-/** Sanctum treats a request as part of the SPA session only when it names the app as origin. */
-async function get(api: Api, path: string): Promise<unknown> {
-  const response = await api.request.get(path, {
-    headers: {
-      Accept: "application/json",
-      Origin: api.origin,
-      Referer: `${api.origin}/`,
-    },
+/** Creates a shared account of the signed-in owner and their friend through the API. Returns its id. */
+export async function createGroup({
+  owner,
+  origin,
+  name,
+  friend,
+}: GroupOfTwo): Promise<number> {
+  const friends = await owner.get("/api/v1/friends", {
+    headers: await csrfHeaders(owner, origin),
   });
+  if (!friends.ok()) {
+    throw new Error(`Listing friends failed: ${String(friends.status())}`);
+  }
+  const member = friendsSchema
+    .parse(await friends.json())
+    .data.find((candidate) => candidate.username === friend.username);
+  if (member === undefined) {
+    throw new Error(`${friend.username} is not a friend of the owner`);
+  }
 
-  return bodyOf(path, response);
-}
-
-async function post(
-  api: Api,
-  path: string,
-  data?: Record<string, unknown>,
-): Promise<unknown> {
-  const response = await api.request.post(path, {
-    headers: await csrfHeaders(api.request, api.origin),
-    ...(data === undefined ? {} : { data }),
+  const created = await owner.post("/api/v1/shared-accounts", {
+    headers: await csrfHeaders(owner, origin),
+    data: { name, member_ids: [member.id] },
   });
+  if (!created.ok()) {
+    throw new Error(`Creating the group failed: ${String(created.status())}`);
+  }
 
-  return bodyOf(path, response);
-}
-
-/** Signs a request context in as `user` through the API (cookies stay in the context). */
-export async function signIn(api: Api, user: Credentials): Promise<void> {
-  await post(api, "/api/v1/auth/login", { email: user.email, password });
-}
-
-/**
- * Makes the signed-in `visitor` a friend of the signed-in `owner` (friend link, request, accept) and creates a
- * shared account of the two. Returns its id. Everything goes through the API, so the test starts on the group screen.
- */
-export async function createGroupOfTwo(
-  owner: Api,
-  visitor: Api,
-  name: string,
-): Promise<number> {
-  const { url } = linkSchema.parse(await get(owner, "/api/v1/friend-link"));
-  const token = new URL(url).pathname.split("/").at(-1);
-
-  const requested = await post(visitor, "/api/v1/friend-requests", { token });
-  const friendship = idSchema.parse(requested).data.id;
-  await post(owner, `/api/v1/friend-requests/${String(friendship)}/accept`);
-
-  const me = userSchema.parse(await get(visitor, "/api/v1/user"));
-  const created = await post(owner, "/api/v1/shared-accounts", {
-    name,
-    member_ids: [me.id],
-  });
-
-  return idSchema.parse(created).data.id;
+  return groupSchema.parse(await created.json()).data.id;
 }

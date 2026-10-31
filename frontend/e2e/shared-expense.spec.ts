@@ -1,34 +1,29 @@
 import { randomUUID } from "node:crypto";
 
 import { expect, test } from "./fixtures.ts";
-import { createGroupOfTwo, signIn } from "./groups.ts";
+import { createGroup } from "./groups.ts";
 
 test.describe("shared expense", () => {
   test("books a group expense with a typed split, shows balances, and only the booker can delete it", async ({
     page,
-    browser,
-    playwright,
     baseURL,
     loginAs,
-    seedUser,
+    openSession,
+    makeFriends,
   }) => {
-    const origin = baseURL ?? "";
     // Categories are global: a unique name keeps parallel projects from finding each other's category.
     const category = `E2E ${randomUUID().slice(0, 8)}`;
     const description = `Essen ${randomUUID().slice(0, 8)}`;
 
-    await loginAs();
-    const friend = await seedUser();
-    const friendRequest = await playwright.request.newContext({
-      baseURL: origin,
+    const owner = await loginAs();
+    const { page: friendPage, user: friend } = await openSession();
+    await makeFriends(owner, friend);
+    const groupId = await createGroup({
+      owner: page.context().request,
+      origin: baseURL ?? "",
+      name: `Trip ${randomUUID().slice(0, 6)}`,
+      friend,
     });
-    const friendApi = { request: friendRequest, origin };
-    await signIn(friendApi, friend);
-    const groupId = await createGroupOfTwo(
-      { request: page.context().request, origin },
-      friendApi,
-      `Trip ${randomUUID().slice(0, 6)}`,
-    );
 
     // Step 1: tap + on the group screen.
     await page.goto(`/shared/${String(groupId)}`);
@@ -71,11 +66,6 @@ test.describe("shared expense", () => {
     ).toBeVisible();
 
     // The other member sees the entry but cannot change it.
-    const friendContext = await browser.newContext({
-      baseURL: origin,
-      storageState: await friendRequest.storageState(),
-    });
-    const friendPage = await friendContext.newPage();
     await friendPage.goto(`/shared/${String(groupId)}`);
     const friendRow = friendPage
       .getByRole("list", { name: "Buchungen" })
@@ -98,8 +88,5 @@ test.describe("shared expense", () => {
 
     await expect(page.getByText("Buchung gelöscht.")).toBeVisible();
     await expect(row).toHaveCount(0);
-
-    await friendContext.close();
-    await friendRequest.dispose();
   });
 });
