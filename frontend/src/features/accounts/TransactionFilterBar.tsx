@@ -160,7 +160,7 @@ function CategoryChips({
       <p
         role="status"
         aria-live="polite"
-        className="text-xs text-muted-foreground"
+        className="min-h-4 text-xs text-muted-foreground"
       >
         {searchStatus(
           search.isPending,

@@ -76,8 +76,8 @@ export function AccountDetailPage(): JSX.Element {
         className="flex flex-col gap-4"
       >
         {/* Heights mirror the loaded header (16+32+40+16 text + 3x4 gap) and filter form. */}
-        <Skeleton className="h-[7.25rem] w-full motion-reduce:animate-none" />
-        <Skeleton className="h-[13.5rem] w-full motion-reduce:animate-none" />
+        <Skeleton className="h-29 w-full motion-reduce:animate-none" />
+        <Skeleton className="h-55 w-full motion-reduce:animate-none" />
         <Skeleton className="h-14 w-full motion-reduce:animate-none" />
       </div>
     );
