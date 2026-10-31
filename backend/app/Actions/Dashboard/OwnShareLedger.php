@@ -4,19 +4,21 @@ declare(strict_types=1);
 
 namespace App\Actions\Dashboard;
 
+use App\Domain\Dashboard\CategoryTotal;
 use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Exceptions\MoneyOverflow;
 use App\Domain\Shared\Money;
-use App\Models\Transaction;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Fluent;
 
 /**
- * VER-04 own-share view of a user's money for one month: private income and expenses plus the own
- * shares of shared transactions, by the month of the original booking. Transfers and the payer's mirror
- * rows (full amount, linked to a shared transaction) are left out, so shared money is counted once.
+ * VER-04 own-share view of a user's money: private income and expenses plus the own shares of shared
+ * transactions, by the day of the original booking. Transfers and the payer's mirror rows (full amount,
+ * linked to a shared transaction) are left out, so shared money is counted once. Settlement payments
+ * (refunds) are no transactions and never show up here.
  */
 final readonly class OwnShareLedger
 {
@@ -25,7 +27,7 @@ final readonly class OwnShareLedger
      */
     public function income(User $user, CarbonImmutable $month): Money
     {
-        return $this->total($user, $month, TransactionType::Income);
+        return $this->total($user, $month->startOfMonth(), $month->endOfMonth(), TransactionType::Income);
     }
 
     /**
@@ -33,34 +35,97 @@ final readonly class OwnShareLedger
      */
     public function expense(User $user, CarbonImmutable $month): Money
     {
-        return $this->total($user, $month, TransactionType::Expense);
+        return $this->total($user, $month->startOfMonth(), $month->endOfMonth(), TransactionType::Expense);
+    }
+
+    /**
+     * @throws MoneyOverflow
+     *
+     * @return list<CategoryTotal> unordered, one entry per category
+     */
+    public function incomeByCategory(User $user, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        return $this->byCategory($user, $from, $to, TransactionType::Income);
+    }
+
+    /**
+     * @throws MoneyOverflow
+     *
+     * @return list<CategoryTotal> unordered, one entry per category
+     */
+    public function expenseByCategory(User $user, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        return $this->byCategory($user, $from, $to, TransactionType::Expense);
     }
 
     /**
      * @throws MoneyOverflow
      */
-    private function total(User $user, CarbonImmutable $month, TransactionType $type): Money
+    private function total(User $user, CarbonImmutable $from, CarbonImmutable $to, TransactionType $type): Money
     {
-        $from = $month->startOfMonth()->toDateString();
-        $until = $month->startOfMonth()->addMonth()->toDateString();
-
-        $private = Transaction::query()
-            ->where('user_id', $user->id)
-            ->where('type', $type->value)
-            ->whereNull('shared_transaction_id')
-            ->where('booked_on', '>=', $from)
-            ->where('booked_on', '<', $until)
-            ->sum('amount_cents');
-
-        $shared = DB::table('shared_transaction_shares')
-            ->join('shared_transactions', 'shared_transactions.id', '=', 'shared_transaction_shares.shared_transaction_id')
-            ->where('shared_transaction_shares.user_id', $user->id)
-            ->where('shared_transactions.type', $type->value)
-            ->where('shared_transactions.booked_on', '>=', $from)
-            ->where('shared_transactions.booked_on', '<', $until)
-            ->sum('shared_transaction_shares.share_cents');
+        $private = $this->privateRows($user, $from, $to, $type)->sum('transactions.amount_cents');
+        $shared = $this->shareRows($user, $from, $to, $type)->sum('shared_transaction_shares.share_cents');
 
         return Money::ofCents(new Fluent(['cents' => $private])->integer('cents'))
             ->plus(Money::ofCents(new Fluent(['cents' => $shared])->integer('cents')));
+    }
+
+    /**
+     * @throws MoneyOverflow
+     *
+     * @return list<CategoryTotal>
+     */
+    private function byCategory(User $user, CarbonImmutable $from, CarbonImmutable $to, TransactionType $type): array
+    {
+        $private = $this->privateRows($user, $from, $to, $type)
+            ->join('categories', 'categories.id', '=', 'transactions.category_id')
+            ->selectRaw('categories.id as category_id, categories.name as category_name, SUM(transactions.amount_cents) as cents')
+            ->groupBy('categories.id', 'categories.name')
+            ->get();
+        $shared = $this->shareRows($user, $from, $to, $type)
+            ->join('categories', 'categories.id', '=', 'shared_transactions.category_id')
+            ->selectRaw('categories.id as category_id, categories.name as category_name, SUM(shared_transaction_shares.share_cents) as cents')
+            ->groupBy('categories.id', 'categories.name')
+            ->get();
+
+        $totals = [];
+
+        foreach ($private->concat($shared) as $row) {
+            $columns = new Fluent((array) $row);
+            $categoryId = $columns->integer('category_id');
+            $cents = Money::ofCents($columns->integer('cents'));
+
+            $totals[$categoryId] = new CategoryTotal(
+                $categoryId,
+                $columns->string('category_name')->toString(),
+                array_key_exists($categoryId, $totals) ? $totals[$categoryId]->total->plus($cents) : $cents,
+            );
+        }
+
+        return array_values($totals);
+    }
+
+    /**
+     * Both bounds are inclusive days. The upper bound is compared as "before the next day" because SQLite
+     * keeps a time part on dates, so `<= to` would drop the last day there.
+     */
+    private function privateRows(User $user, CarbonImmutable $from, CarbonImmutable $to, TransactionType $type): Builder
+    {
+        return DB::table('transactions')
+            ->where('transactions.user_id', $user->id)
+            ->where('transactions.type', $type->value)
+            ->whereNull('transactions.shared_transaction_id')
+            ->where('transactions.booked_on', '>=', $from->toDateString())
+            ->where('transactions.booked_on', '<', $to->addDay()->toDateString());
+    }
+
+    private function shareRows(User $user, CarbonImmutable $from, CarbonImmutable $to, TransactionType $type): Builder
+    {
+        return DB::table('shared_transaction_shares')
+            ->join('shared_transactions', 'shared_transactions.id', '=', 'shared_transaction_shares.shared_transaction_id')
+            ->where('shared_transaction_shares.user_id', $user->id)
+            ->where('shared_transactions.type', $type->value)
+            ->where('shared_transactions.booked_on', '>=', $from->toDateString())
+            ->where('shared_transactions.booked_on', '<', $to->addDay()->toDateString());
     }
 }
