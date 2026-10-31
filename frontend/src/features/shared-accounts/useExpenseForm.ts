@@ -1,0 +1,131 @@
+import { useEffect, useMemo, type SubmitEvent } from "react";
+import { useForm, useWatch, type UseFormReturn } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+
+import type {
+  SharedAccount,
+  SharedTransaction,
+} from "@/features/shared-accounts/api";
+import {
+  expenseSchema,
+  expenseValuesOf,
+  newExpenseValues,
+  type ExpenseInputValues,
+} from "@/features/shared-accounts/expenseSchema";
+import {
+  useCreateSharedTransaction,
+  useUpdateSharedTransaction,
+} from "@/features/shared-accounts/queries";
+import {
+  evaluateSplit,
+  type SplitEvaluation,
+} from "@/features/shared-accounts/splitMath";
+import { toSupportedLanguage, type SupportedLanguage } from "@/i18n";
+import { handleSubmitError } from "@/lib/forms/handleSubmitError";
+import { zodInputResolver } from "@/lib/forms/zodInputResolver";
+import { parseAmountToCents } from "@/lib/money";
+
+// Only fields with an input of their own: the type and payer chips have no message slot, so a 422 on them is toasted.
+const fields = [
+  "amount_cents",
+  "booked_on",
+  "description",
+  "category_id",
+] as const;
+
+export interface ExpenseFormOptions {
+  readonly account: SharedAccount;
+  readonly meId: number;
+  /** The entry to edit; `null` books a new one. */
+  readonly transaction: SharedTransaction | null;
+  readonly onDone: () => void;
+}
+
+export interface ExpenseForm {
+  readonly form: UseFormReturn<ExpenseInputValues>;
+  readonly split: SplitEvaluation;
+  readonly submit: (event: SubmitEvent<HTMLFormElement>) => void;
+}
+
+/** The live state of the split section: what is open and whether the entry may be saved. */
+function useSplit(
+  form: UseFormReturn<ExpenseInputValues>,
+  lang: SupportedLanguage,
+): SplitEvaluation {
+  const amount = useWatch({ control: form.control, name: "amount_cents" });
+  const mode = useWatch({ control: form.control, name: "mode" });
+  const rows = useWatch({ control: form.control, name: "shares" });
+  const total = parseAmountToCents(amount, lang);
+
+  return evaluateSplit({
+    mode,
+    totalCents: total !== null && total > 0 ? total : null,
+    rows,
+    lang,
+  });
+}
+
+/** Form state, validation and the create or update call of the shared expense sheet. */
+export function useExpenseForm({
+  account,
+  meId,
+  transaction,
+  onDone,
+}: ExpenseFormOptions): ExpenseForm {
+  const { t, i18n } = useTranslation();
+  const lang = toSupportedLanguage(i18n.resolvedLanguage);
+  const schema = useMemo(() => expenseSchema(lang), [lang]);
+  const create = useCreateSharedTransaction(account.id);
+  const update = useUpdateSharedTransaction(account.id);
+  const form = useForm<ExpenseInputValues>({
+    resolver: zodInputResolver(schema),
+    defaultValues:
+      transaction === null
+        ? newExpenseValues(account.members, meId)
+        : expenseValuesOf(transaction, account.members, lang),
+  });
+  const { setFocus, trigger, getFieldState } = form;
+  const split = useSplit(form, lang);
+
+  // The amount is the first thing to type on a new entry (no `autoFocus` prop: a11y lint).
+  useEffect(() => {
+    if (transaction === null) {
+      setFocus("amount_cents");
+    }
+  }, [transaction, setFocus]);
+
+  // A shown amount error was produced by the old language's schema: validate again with the new one.
+  useEffect(() => {
+    if (getFieldState("amount_cents").invalid) {
+      void trigger("amount_cents");
+    }
+  }, [schema, trigger, getFieldState]);
+
+  const onSubmit = async (input: ExpenseInputValues): Promise<void> => {
+    // The resolver validated `input`; parsing again yields the typed values.
+    const parsed = schema.safeParse(input);
+    if (!parsed.success) {
+      return;
+    }
+
+    try {
+      if (transaction === null) {
+        await create.mutateAsync(parsed.data);
+        toast.success(t("sharedAccounts.expense.saved"));
+      } else {
+        await update.mutateAsync({ id: transaction.id, input: parsed.data });
+        toast.success(t("sharedAccounts.expense.updated"));
+      }
+      onDone();
+    } catch (error) {
+      handleSubmitError(error, form.setError, fields);
+    }
+  };
+
+  return {
+    form,
+    split,
+    submit: (event) => void form.handleSubmit(onSubmit)(event),
+  };
+}

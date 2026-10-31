@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { BottomSheet } from "@/components/BottomSheet";
-import { CategoryCombobox } from "@/components/CategoryCombobox";
+import { CategoryControl } from "@/components/form/CategoryControl";
 import { PendingButton } from "@/components/form/PendingButton";
 import { TextField } from "@/components/form/TextField";
 import { Dialog } from "@/components/ui/dialog";
@@ -14,7 +14,6 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  useFormField,
 } from "@/components/ui/form";
 import { AmountField } from "@/features/accounts/AmountField";
 import { useAccounts } from "@/features/accounts/queries";
@@ -100,29 +99,6 @@ function useDefaultAccount(form: UseFormReturn<TransactionInputValues>): void {
       setValue("account_id", String(preferred.id));
     }
   }, [accounts, getValues, setValue]);
-}
-
-function CategoryControl({
-  value,
-  onChange,
-  onBlur,
-}: {
-  readonly value: number | null;
-  readonly onChange: (id: number | null) => void;
-  readonly onBlur: () => void;
-}): JSX.Element {
-  const { error, formItemId, formMessageId } = useFormField();
-
-  return (
-    <CategoryCombobox
-      id={formItemId}
-      value={value}
-      onChange={onChange}
-      onBlur={onBlur}
-      invalid={error !== undefined}
-      {...(error === undefined ? {} : { "aria-describedby": formMessageId })}
-    />
-  );
 }
 
 function CategoryField({

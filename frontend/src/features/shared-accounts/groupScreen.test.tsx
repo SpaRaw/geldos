@@ -181,7 +181,7 @@ describe("group screen", () => {
       http.get("/api/v1/shared-accounts/10/balances", () =>
         fail
           ? new HttpResponse(null, { status: 500 })
-          : HttpResponse.json(owing),
+          : HttpResponse.json({ data: owing }),
       ),
     );
     renderRoute("/shared/10");
