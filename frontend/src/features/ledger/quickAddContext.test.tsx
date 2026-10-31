@@ -7,6 +7,7 @@ import type { SavingsGoal } from "@/features/savings/api";
 import { savingsGoalsKey } from "@/features/savings/queries";
 import { cash, main, mockList, old } from "@/test/accounts";
 import { server } from "@/test/msw-server";
+import { stubBrowser } from "@/test/quickAddRepeat";
 import { renderRoute } from "@/test/render";
 import { csrfOk } from "@/test/session";
 
@@ -62,6 +63,7 @@ function checked(sheet: HTMLElement, group: string): HTMLElement[] {
 
 describe("quick-add context of the FAB", () => {
   beforeEach(() => {
+    stubBrowser();
     csrfOk();
   });
 

@@ -154,6 +154,9 @@ export async function listOpenSettlementPayments(
     .data;
 }
 
+const splitModeSchema = z.enum(SPLIT_MODES);
+
+/** Mirrors `SharedTransactionResource`. */
 const sharedTransactionSchema = z.object({
   id: z.number(),
   amount_cents: z.number(),

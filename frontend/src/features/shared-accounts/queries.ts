@@ -153,6 +153,61 @@ export function useLeaveSharedAccount(
   });
 }
 
+/**
+ * A group booking changes the balances and the list, and it is mirrored into the members' target accounts,
+ * so the account list, the account detail lists and the dashboard refresh as well.
+ */
+function useBookingMutation<V, R>(
+  action: (variables: V) => Promise<R>,
+): UseMutationResult<R, Error, V> {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: action,
+    onSuccess: async () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["shared-accounts"] }),
+        queryClient.invalidateQueries({ queryKey: accountsKey }),
+        queryClient.invalidateQueries({ queryKey: accountTransactionsKey }),
+        queryClient.invalidateQueries({ queryKey: dashboardKey }),
+      ]),
+  });
+}
+
+export function useCreateSharedTransaction(
+  accountId: number,
+): UseMutationResult<SharedTransaction, Error, SharedTransactionInput> {
+  return useBookingMutation(async (input: SharedTransactionInput) =>
+    createSharedTransaction(accountId, input),
+  );
+}
+
+export interface UpdateSharedTransactionVariables {
+  readonly id: number;
+  readonly input: SharedTransactionInput;
+}
+
+export function useUpdateSharedTransaction(
+  accountId: number,
+): UseMutationResult<
+  SharedTransaction,
+  Error,
+  UpdateSharedTransactionVariables
+> {
+  return useBookingMutation(
+    async ({ id, input }: UpdateSharedTransactionVariables) =>
+      updateSharedTransaction(accountId, id, input),
+  );
+}
+
+export function useDeleteSharedTransaction(
+  accountId: number,
+): UseMutationResult<void, Error, number> {
+  return useBookingMutation(async (id: number) =>
+    deleteSharedTransaction(accountId, id),
+  );
+}
+
 export function useCreateSharedAccount(): UseMutationResult<
   SharedAccount,
   Error,

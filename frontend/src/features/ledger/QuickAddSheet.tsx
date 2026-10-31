@@ -21,10 +21,13 @@ import { useCreateRecurring } from "@/features/accounts/recurringQueries";
 import { AccountChips } from "@/features/ledger/AccountChips";
 import { OptionGroup } from "@/features/ledger/OptionGroup";
 import { DateAndRepeatFields } from "@/features/ledger/RepeatFields";
+import {
+  quickAddDefaults,
+  type QuickAddPreset,
+} from "@/features/ledger/quickAddPreset";
 import { quickAddFailed } from "@/features/ledger/quickAddSubmitError";
 import { useBook } from "@/features/ledger/queries";
 import {
-  repeatDefaults,
   transactionSchema,
   type TransactionInputValues,
 } from "@/features/ledger/schemas";
@@ -161,16 +164,7 @@ function useQuickAddForm(
   const createRecurring = useCreateRecurring();
   const form = useForm<TransactionInputValues>({
     resolver: zodInputResolver(schema),
-    defaultValues: {
-      type: "expense",
-      amount_cents: "",
-      booked_on: todayIso(),
-      description: "",
-      category_id: null,
-      account_id: "",
-      to_account_id: "",
-      ...repeatDefaults,
-    },
+    defaultValues: quickAddDefaults(preset),
   });
   const { trigger, getFieldState, setFocus } = form;
   useDefaultAccount(form);
