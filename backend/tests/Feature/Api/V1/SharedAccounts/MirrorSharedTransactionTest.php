@@ -84,11 +84,10 @@ final class MirrorSharedTransactionTest extends TestCase
     /**
      * @throws MoneyOverflow
      */
-    public function test_changing_the_target_moves_existing_mirrors_of_that_member_only(): void
+    public function test_changing_the_target_leaves_existing_mirrors_and_only_new_ones_use_it(): void
     {
-        [$me, $anna, $shared] = $this->pair();
-        $mine = $this->createShared($me, $shared, $me, 1_000);
-        $annas = $this->createShared($me, $shared, $anna, 400);
+        [$me, , $shared] = $this->pair();
+        $old = $this->createShared($me, $shared, $me, 1_000);
         $target = Account::factory()->for($me)->createOne();
         $main = $me->accounts()->where('is_main', true)->firstOrFail();
         $mainBefore = $main->balance()->cents();
@@ -96,17 +95,15 @@ final class MirrorSharedTransactionTest extends TestCase
         $this->actingAs($me)
             ->patchJson("/api/v1/shared-accounts/{$shared->id}/membership", ['target_account_id' => $target->id])
             ->assertOk();
+        $new = $this->createShared($me, $shared, $me, 400);
 
-        $this->assertDatabaseHas('transactions', ['shared_transaction_id' => $mine, 'account_id' => $target->id]);
-        self::assertSame(-1_000, $target->balance()->cents() - $target->opening_balance_cents);
-        self::assertSame($mainBefore + 1_000, $main->balance()->cents());
-        self::assertSame(
-            $anna->accounts()->where('is_main', true)->firstOrFail()->id,
-            Transaction::query()->where('shared_transaction_id', $annas)->firstOrFail()->account_id,
-        );
+        $this->assertDatabaseHas('transactions', ['shared_transaction_id' => $old, 'account_id' => $main->id]);
+        $this->assertDatabaseHas('transactions', ['shared_transaction_id' => $new, 'account_id' => $target->id]);
+        self::assertSame($mainBefore, $main->balance()->cents());
+        self::assertSame(-400, $this->net($target));
     }
 
-    public function test_resetting_the_target_moves_mirrors_back_to_the_main_account(): void
+    public function test_resetting_the_target_leaves_existing_mirrors_where_they_are(): void
     {
         [$me, , $shared] = $this->pair();
         $target = Account::factory()->for($me)->createOne();
@@ -117,46 +114,6 @@ final class MirrorSharedTransactionTest extends TestCase
             ->patchJson("/api/v1/shared-accounts/{$shared->id}/membership", ['target_account_id' => null])
             ->assertOk();
 
-        $this->assertDatabaseHas('transactions', [
-            'shared_transaction_id' => $id,
-            'account_id' => $me->accounts()->where('is_main', true)->firstOrFail()->id,
-        ]);
-    }
-
-    public function test_a_failing_mirror_rolls_back_the_shared_update(): void
-    {
-        [$me, $anna, $shared] = $this->pair();
-        $id = $this->createShared($me, $shared, $me, 1_000);
-        $anna->accounts()->update(['is_main' => false]);
-
-        $this->actingAs($me)
-            ->patchJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$id}", [
-                'description' => 'Rent May',
-                'paid_by' => $anna->id,
-            ])
-            ->assertNotFound();
-
-        $this->assertDatabaseHas('shared_transactions', ['id' => $id, 'description' => 'Rent', 'paid_by' => $me->id]);
-        $this->assertDatabaseHas('transactions', ['shared_transaction_id' => $id, 'user_id' => $me->id, 'description' => 'Rent']);
-    }
-
-    public function test_a_failing_mirror_rolls_back_the_target_change(): void
-    {
-        [$me, , $shared] = $this->pair();
-        $target = Account::factory()->for($me)->createOne();
-        $shared->members()->updateExistingPivot($me->id, ['target_account_id' => $target->id]);
-        $id = $this->createShared($me, $shared, $me, 1_000);
-        $me->accounts()->where('is_main', true)->update(['is_main' => false]);
-
-        $this->actingAs($me)
-            ->patchJson("/api/v1/shared-accounts/{$shared->id}/membership", ['target_account_id' => null])
-            ->assertNotFound();
-
-        $this->assertDatabaseHas('shared_account_members', [
-            'shared_account_id' => $shared->id,
-            'user_id' => $me->id,
-            'target_account_id' => $target->id,
-        ]);
         $this->assertDatabaseHas('transactions', ['shared_transaction_id' => $id, 'account_id' => $target->id]);
     }
 
@@ -210,28 +167,161 @@ final class MirrorSharedTransactionTest extends TestCase
         self::assertSame(1, Transaction::query()->where('shared_transaction_id', $id)->count());
     }
 
-    public function test_payer_change_moves_the_mirror(): void
+    /**
+     * @throws MoneyOverflow
+     */
+    public function test_update_mirrors_type_amount_date_category_and_description(): void
     {
         [$me, $anna, $shared] = $this->pair();
         $id = $this->createShared($me, $shared, $me, 1_000);
+        $category = Category::factory()->createOne();
+
+        $this->actingAs($me)
+            ->patchJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$id}", [
+                'type' => 'income',
+                'amount_cents' => 2_500,
+                'booked_on' => '2026-06-01',
+                'category_id' => $category->id,
+                'description' => 'Refund',
+                'split' => ['mode' => 'equal', 'participants' => [['user_id' => $me->id], ['user_id' => $anna->id]]],
+            ])
+            ->assertOk();
+
+        self::assertSame(1, Transaction::query()->where('shared_transaction_id', $id)->count());
+        $this->assertDatabaseHas('transactions', [
+            'shared_transaction_id' => $id,
+            'user_id' => $me->id,
+            'type' => 'income',
+            'amount_cents' => 2_500,
+            'booked_on' => '2026-06-01 00:00:00',
+            'category_id' => $category->id,
+            'description' => 'Refund',
+        ]);
+        self::assertSame(2_500, $this->net($me->accounts()->where('is_main', true)->firstOrFail()));
+    }
+
+    /**
+     * @throws MoneyOverflow
+     */
+    public function test_payer_change_moves_the_mirror_to_the_new_payers_target_and_restores_the_old_balance(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $myTarget = Account::factory()->for($me)->createOne();
+        $annasTarget = Account::factory()->for($anna)->createOne();
+        $shared->members()->updateExistingPivot($me->id, ['target_account_id' => $myTarget->id]);
+        $shared->members()->updateExistingPivot($anna->id, ['target_account_id' => $annasTarget->id]);
+        $myBefore = $this->net($myTarget);
+        $annaBefore = $this->net($annasTarget);
+        $id = $this->createShared($me, $shared, $me, 1_000);
+        self::assertSame($myBefore - 1_000, $this->net($myTarget));
 
         $this->actingAs($me)
             ->patchJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$id}", ['paid_by' => $anna->id])
             ->assertOk();
 
         self::assertSame(1, Transaction::query()->where('shared_transaction_id', $id)->count());
-        $this->assertDatabaseHas('transactions', ['shared_transaction_id' => $id, 'user_id' => $anna->id]);
+        $this->assertDatabaseHas('transactions', [
+            'shared_transaction_id' => $id,
+            'user_id' => $anna->id,
+            'account_id' => $annasTarget->id,
+            'amount_cents' => 1_000,
+        ]);
+        self::assertSame($myBefore, $this->net($myTarget));
+        self::assertSame($annaBefore - 1_000, $this->net($annasTarget));
         self::assertSame(0, Transaction::query()->where('user_id', $me->id)->count());
     }
 
-    public function test_delete_removes_the_mirror(): void
+    /**
+     * @throws MoneyOverflow
+     */
+    public function test_editing_keeps_the_mirror_on_the_account_it_was_booked_to_after_a_target_change(): void
     {
         [$me, , $shared] = $this->pair();
+        $main = $me->accounts()->where('is_main', true)->firstOrFail();
+        $id = $this->createShared($me, $shared, $me, 1_000);
+        $target = Account::factory()->for($me)->createOne();
+        $shared->members()->updateExistingPivot($me->id, ['target_account_id' => $target->id]);
+
+        $this->actingAs($me)
+            ->patchJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$id}", ['description' => 'Rent May'])
+            ->assertOk();
+
+        $this->assertDatabaseHas('transactions', [
+            'shared_transaction_id' => $id,
+            'account_id' => $main->id,
+            'description' => 'Rent May',
+        ]);
+        self::assertSame(0, $this->net($target));
+    }
+
+    public function test_a_payer_change_back_after_a_target_change_uses_the_current_target(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $id = $this->createShared($me, $shared, $me, 1_000);
+        $target = Account::factory()->for($me)->createOne();
+        $shared->members()->updateExistingPivot($me->id, ['target_account_id' => $target->id]);
+
+        foreach ([$anna, $me] as $payer) {
+            $this->actingAs($me)
+                ->patchJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$id}", ['paid_by' => $payer->id])
+                ->assertOk();
+        }
+
+        $this->assertDatabaseHas('transactions', ['shared_transaction_id' => $id, 'user_id' => $me->id, 'account_id' => $target->id]);
+    }
+
+    public function test_a_failing_mirror_rolls_back_the_shared_update(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $id = $this->createShared($me, $shared, $me, 1_000);
+        $anna->accounts()->update(['is_main' => false]);
+
+        $this->actingAs($me)
+            ->patchJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$id}", [
+                'description' => 'Rent May',
+                'paid_by' => $anna->id,
+            ])
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('shared_transactions', ['id' => $id, 'description' => 'Rent', 'paid_by' => $me->id]);
+        $this->assertDatabaseHas('transactions', ['shared_transaction_id' => $id, 'user_id' => $me->id, 'description' => 'Rent']);
+    }
+
+    public function test_a_failing_mirror_rolls_back_the_shared_update_with_split(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $id = $this->createShared($me, $shared, $me, 1_000);
+        $anna->accounts()->update(['is_main' => false]);
+
+        $this->actingAs($me)
+            ->patchJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$id}", [
+                'amount_cents' => 3_000,
+                'paid_by' => $anna->id,
+                'split' => ['mode' => 'equal', 'participants' => [['user_id' => $me->id]]],
+            ])
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('shared_transactions', ['id' => $id, 'amount_cents' => 1_000, 'paid_by' => $me->id, 'split_mode' => 'equal']);
+        $this->assertDatabaseCount('shared_transaction_shares', 2);
+        $this->assertDatabaseHas('transactions', ['shared_transaction_id' => $id, 'user_id' => $me->id, 'amount_cents' => 1_000]);
+    }
+
+    /**
+     * @throws MoneyOverflow
+     */
+    public function test_delete_removes_the_mirror_and_restores_the_payers_balance(): void
+    {
+        [$me, , $shared] = $this->pair();
+        $main = $me->accounts()->where('is_main', true)->firstOrFail();
+        $kept = $this->createShared($me, $shared, $me, 400);
+        $before = $this->net($main);
         $id = $this->createShared($me, $shared, $me, 1_000);
 
         $this->actingAs($me)->deleteJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$id}")->assertNoContent();
 
-        $this->assertDatabaseCount('transactions', 0);
+        $this->assertDatabaseMissing('transactions', ['shared_transaction_id' => $id]);
+        $this->assertDatabaseHas('transactions', ['shared_transaction_id' => $kept]);
+        self::assertSame($before, $this->net($main));
     }
 
     public function test_the_mirror_is_read_only_in_the_private_account(): void
@@ -284,6 +374,16 @@ final class MirrorSharedTransactionTest extends TestCase
         }
 
         return [$me, $anna, $shared];
+    }
+
+    /**
+     * Movement on the account without its opening balance.
+     *
+     * @throws MoneyOverflow
+     */
+    private function net(Account $account): int
+    {
+        return $account->balance()->cents() - $account->opening_balance_cents;
     }
 
     private function countListQueries(User $user, Account $account): int

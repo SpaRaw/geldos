@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\SharedAccounts;
 
+use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
 use App\Models\Transaction;
 
@@ -15,17 +16,18 @@ final readonly class MirrorSharedTransactionAction
     public function __construct(private TargetAccountResolver $targetAccount) {}
 
     /**
-     * Creates the mirror or brings it in line with the shared transaction, moving it when the payer changed.
+     * Creates the mirror or brings it in line with the shared transaction. An existing mirror stays on the account it was
+     * booked to; only a new mirror or a changed payer resolves the payer's current target account (VER-05).
      */
     public function handle(SharedTransaction $sharedTransaction): Transaction
     {
         $payer = ($sharedTransaction->relationLoaded('payer') ? $sharedTransaction->payer : null)
             ?? $sharedTransaction->payer()->firstOrFail();
-        $sharedAccount = ($sharedTransaction->relationLoaded('sharedAccount') ? $sharedTransaction->sharedAccount : null)
-            ?? $sharedTransaction->sharedAccount()->firstOrFail();
-        $account = $this->targetAccount->handle($payer, $sharedAccount);
 
-        $mirror = Transaction::query()->where('shared_transaction_id', $sharedTransaction->id)->first() ?? new Transaction();
+        $mirror = Transaction::query()->where('shared_transaction_id', $sharedTransaction->id)->first();
+        $staysOnAccount = $mirror !== null && $mirror->user_id === $payer->id;
+        $mirror ??= new Transaction();
+
         $mirror->shared_transaction_id = $sharedTransaction->id;
         $mirror->fill([
             'type' => $sharedTransaction->type,
@@ -35,9 +37,19 @@ final readonly class MirrorSharedTransactionAction
             'category_id' => $sharedTransaction->category_id,
         ]);
         $mirror->user()->associate($payer);
-        $mirror->account()->associate($account);
+
+        if (! $staysOnAccount) {
+            $mirror->account()->associate($this->targetAccount->handle($payer, $this->sharedAccountOf($sharedTransaction)));
+        }
+
         $mirror->save();
 
         return $mirror;
+    }
+
+    private function sharedAccountOf(SharedTransaction $sharedTransaction): SharedAccount
+    {
+        return ($sharedTransaction->relationLoaded('sharedAccount') ? $sharedTransaction->sharedAccount : null)
+            ?? $sharedTransaction->sharedAccount()->firstOrFail();
     }
 }
