@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\SharedAccounts;
 
 use App\Actions\SharedAccounts\LeaveSharedAccountAction;
 use App\Domain\SharedAccounts\Exceptions\BalanceNotSettled;
+use App\Domain\SharedAccounts\Exceptions\OpenPaymentsBlockLeave;
 use App\Domain\SharedAccounts\Exceptions\UnbalancedLedger;
 use App\Models\SharedAccount;
 use App\Models\User;
@@ -18,6 +19,7 @@ final readonly class LeaveSharedAccountController
 
     /**
      * @throws BalanceNotSettled
+     * @throws OpenPaymentsBlockLeave
      * @throws UnbalancedLedger
      */
     public function __invoke(SharedAccount $sharedAccount, #[CurrentUser] User $user): Response

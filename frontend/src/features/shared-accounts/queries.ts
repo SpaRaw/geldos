@@ -15,13 +15,16 @@ import {
   fetchSharedAccount,
   fetchSharedTransactions,
   inviteSharedAccountMember,
+  leaveSharedAccount,
   listInvitableFriends,
+  listOpenSettlementPayments,
   listSharedAccounts,
   setTargetAccount,
   updateSharedAccount,
   type Balances,
   type CreateSharedAccountInput,
   type Member,
+  type OpenSettlementPayment,
   type SharedAccount,
   type SharedTransactionPage,
   type UpdateSharedAccountInput,
@@ -58,6 +61,15 @@ export function useSharedBalances(id: number): UseQueryResult<Balances> {
   return useQuery({
     queryKey: ["shared-accounts", "balances", id],
     queryFn: async () => fetchBalances(id),
+  });
+}
+
+export function useOpenSettlementPayments(
+  id: number,
+): UseQueryResult<readonly OpenSettlementPayment[]> {
+  return useQuery({
+    queryKey: ["shared-accounts", "settlement-payments", id],
+    queryFn: async () => listOpenSettlementPayments(id),
   });
 }
 
@@ -110,6 +122,27 @@ export function useSetTargetAccount(
   return useInvalidatingMutation(async (accountId: number | null) =>
     setTargetAccount(id, accountId),
   );
+}
+
+/**
+ * After leaving, the group's own queries only answer 403. They are marked stale without a refetch
+ * (the group screen is still mounted until the caller navigates away); the list refetches right away.
+ */
+export function useLeaveSharedAccount(
+  id: number,
+): UseMutationResult<void, Error, void> {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () => leaveSharedAccount(id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["shared-accounts"],
+        refetchType: "none",
+      });
+      await queryClient.invalidateQueries({ queryKey: listKey });
+    },
+  });
 }
 
 export function useCreateSharedAccount(): UseMutationResult<

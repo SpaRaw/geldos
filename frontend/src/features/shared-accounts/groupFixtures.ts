@@ -23,9 +23,11 @@ export interface GroupMock {
   readonly mode?: string;
   readonly balances?: JsonBodyType;
   readonly pages?: Record<number, JsonBodyType>;
+  /** Unconfirmed settlement payments; none by default. */
+  readonly openPayments?: readonly JsonBodyType[];
 }
 
-/** Answers the three group endpoints for shared account 10 (anna, ben, cleo). */
+/** Answers the group endpoints for shared account 10 (anna, ben, cleo). */
 export function mockGroup(options: GroupMock = {}): void {
   const pages: Record<number, JsonBodyType> = options.pages ?? {
     1: { data: [], meta: { current_page: 1, last_page: 1 } },
@@ -43,6 +45,9 @@ export function mockGroup(options: GroupMock = {}): void {
     ),
     http.get("/api/v1/shared-accounts/10/balances", () =>
       HttpResponse.json(options.balances ?? owing),
+    ),
+    http.get("/api/v1/shared-accounts/10/settlement-payments", () =>
+      HttpResponse.json({ data: options.openPayments ?? [] }),
     ),
     http.get("/api/v1/shared-accounts/10/transactions", ({ request }) => {
       const page = Number(new URL(request.url).searchParams.get("page") ?? "1");

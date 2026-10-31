@@ -12,6 +12,7 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SharedAccount } from "@/features/shared-accounts/api";
+import { LeaveGroupSection } from "@/features/shared-accounts/LeaveGroupSection";
 import {
   useSharedAccount,
   useUpdateSharedAccount,
@@ -154,6 +155,7 @@ function SettingsBody({
       <SettingsForm account={account.data} onDone={onDone} />
       <MembersSection account={account.data} onDone={onDone} />
       <TargetAccountSection account={account.data} onDone={onDone} />
+      <LeaveGroupSection account={account.data} onDone={onDone} />
     </>
   );
 }
@@ -164,7 +166,7 @@ interface SharedAccountSettingsSheetProps {
   readonly trigger: ReactNode;
 }
 
-/** Group settings (GEM-08, VER-05): name, settlement mode, invite friends, own target account. */
+/** Group settings (GEM-08, VER-05, GEM-09): name, settlement mode, invite friends, own target account, leave. */
 export function SharedAccountSettingsSheet({
   accountId,
   trigger,
