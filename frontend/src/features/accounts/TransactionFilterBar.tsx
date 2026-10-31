@@ -136,7 +136,7 @@ function CategoryChips({
       <div
         role="group"
         aria-label={t("accounts.detail.category")}
-        className="-mx-4 flex gap-2 overflow-x-auto px-4"
+        className="-mx-4 -my-1 flex gap-2 overflow-x-auto px-4 py-1"
       >
         <Chip
           active={filters.categoryId === null}
