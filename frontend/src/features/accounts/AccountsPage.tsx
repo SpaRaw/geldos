@@ -1,3 +1,4 @@
+import { ArrowsLeftRightIcon } from "@phosphor-icons/react";
 import { PlusIcon } from "lucide-react";
 import { useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,6 +14,7 @@ import { CreateAccountDialog } from "@/features/accounts/CreateAccountDialog";
 import { useAccounts, useUnarchiveAccount } from "@/features/accounts/queries";
 import { RecurringSection } from "@/features/accounts/RecurringSection";
 import { RenameAccountDialog } from "@/features/accounts/RenameAccountDialog";
+import { TransferSheet } from "@/features/accounts/TransferSheet";
 import { SavingsTab } from "@/features/savings/SavingsTab";
 import { toSupportedLanguage } from "@/i18n";
 import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
@@ -89,11 +91,36 @@ function ShowArchivedToggle({
   );
 }
 
+/** Page-level actions: move money between accounts, add an account. */
+function AccountActions({
+  onCreate,
+  onTransfer,
+}: {
+  readonly onCreate: () => void;
+  readonly onTransfer: () => void;
+}): JSX.Element {
+  const { t } = useTranslation();
+
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-3">
+      <Button variant="outline" className="min-h-11" onClick={onTransfer}>
+        <ArrowsLeftRightIcon aria-hidden />
+        {t("accounts.transfer.open")}
+      </Button>
+      <Button className="min-h-11" onClick={onCreate}>
+        <PlusIcon aria-hidden />
+        {t("accounts.create.open")}
+      </Button>
+    </div>
+  );
+}
+
 export function AccountsPage(): JSX.Element {
   const { t } = useTranslation();
   useDocumentTitle(t("nav.accounts"), t("app.name"));
   const [showArchived, setShowArchived] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [transferring, setTransferring] = useState(false);
   const [renaming, setRenaming] = useState<Account | null>(null);
   const [archiving, setArchiving] = useState<Account | null>(null);
   const accounts = useAccounts(showArchived);
@@ -118,17 +145,14 @@ export function AccountsPage(): JSX.Element {
       </TabsList>
       <TabsContent value="accounts">
         <section className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-end gap-3">
-            <Button
-              className="min-h-11"
-              onClick={() => {
-                setCreating(true);
-              }}
-            >
-              <PlusIcon aria-hidden />
-              {t("accounts.create.open")}
-            </Button>
-          </div>
+          <AccountActions
+            onCreate={() => {
+              setCreating(true);
+            }}
+            onTransfer={() => {
+              setTransferring(true);
+            }}
+          />
 
           <AccountsTotal
             accounts={accounts.data}
@@ -149,6 +173,7 @@ export function AccountsPage(): JSX.Element {
 
           <RecurringSection />
           <CreateAccountDialog open={creating} onOpenChange={setCreating} />
+          <TransferSheet open={transferring} onOpenChange={setTransferring} />
           <RenameAccountDialog
             account={renaming}
             onClose={() => {

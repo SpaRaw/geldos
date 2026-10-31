@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { BottomSheet } from "@/components/BottomSheet";
 import { CategoryCombobox } from "@/components/CategoryCombobox";
-import { PendingButton } from "@/components/form/PendingButton";
+import { SheetSubmitFooter } from "@/components/form/SheetSubmitFooter";
 import { TextField } from "@/components/form/TextField";
 import { Dialog } from "@/components/ui/dialog";
 import {
@@ -46,9 +46,6 @@ const fields = [
 ] as const;
 
 const types = ["expense", "income", "transfer"] as const;
-
-const primaryOutline =
-  "min-h-11 border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20 dark:bg-transparent dark:hover:bg-primary/10";
 
 /** Bottom sheet to book an income, expense or transfer from the dashboard. Its form unmounts on close, so every open starts with the defaults. */
 export function QuickAddSheet({
@@ -133,24 +130,6 @@ function CategoryField({
         </FormItem>
       )}
     />
-  );
-}
-
-/** Save button pinned to the bottom of the scrolling sheet. */
-function SubmitFooter({ pending }: { readonly pending: boolean }): JSX.Element {
-  const { t } = useTranslation();
-
-  return (
-    <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-col bg-card px-4 pt-2 pb-4">
-      <PendingButton
-        type="submit"
-        variant="outline"
-        className={primaryOutline}
-        pending={pending}
-      >
-        {t("ledger.quickAdd.submit")}
-      </PendingButton>
-    </div>
   );
 }
 
@@ -279,7 +258,9 @@ function QuickAddForm({
             exclude={form.watch("account_id")}
           />
         ) : null}
-        <SubmitFooter pending={form.formState.isSubmitting} />
+        <SheetSubmitFooter pending={form.formState.isSubmitting}>
+          {t("ledger.quickAdd.submit")}
+        </SheetSubmitFooter>
       </form>
     </Form>
   );
