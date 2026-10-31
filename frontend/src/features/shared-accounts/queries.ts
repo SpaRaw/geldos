@@ -1,22 +1,29 @@
 import {
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
+  type InfiniteData,
+  type UseInfiniteQueryResult,
   type UseMutationResult,
   type UseQueryResult,
 } from "@tanstack/react-query";
 
 import {
   createSharedAccount,
+  fetchBalances,
   fetchSharedAccount,
+  fetchSharedTransactions,
   inviteSharedAccountMember,
   listInvitableFriends,
   listSharedAccounts,
   setTargetAccount,
   updateSharedAccount,
+  type Balances,
   type CreateSharedAccountInput,
   type Member,
   type SharedAccount,
+  type SharedTransactionPage,
   type UpdateSharedAccountInput,
 } from "@/features/shared-accounts/api";
 
@@ -44,6 +51,27 @@ export function useInvitableFriends(): UseQueryResult<readonly Member[]> {
   return useQuery({
     queryKey: friendsKey,
     queryFn: listInvitableFriends,
+  });
+}
+
+export function useSharedBalances(id: number): UseQueryResult<Balances> {
+  return useQuery({
+    queryKey: ["shared-accounts", "balances", id],
+    queryFn: async () => fetchBalances(id),
+  });
+}
+
+export function useSharedTransactions(
+  id: number,
+): UseInfiniteQueryResult<InfiniteData<SharedTransactionPage, number>> {
+  return useInfiniteQuery({
+    queryKey: ["shared-accounts", "transactions", id],
+    queryFn: async ({ pageParam }) => fetchSharedTransactions(id, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last) =>
+      last.meta.current_page < last.meta.last_page
+        ? last.meta.current_page + 1
+        : undefined,
   });
 }
 

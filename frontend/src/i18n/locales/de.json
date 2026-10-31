@@ -271,15 +271,39 @@
       "friendsError": "Freunde konnten nicht geladen werden."
     },
     "detail": {
-      "members": "Mitglieder",
       "notFound": "Gemeinschaftskonto nicht gefunden.",
       "error": "Gemeinschaftskonto konnte nicht geladen werden.",
-      "back": "Zurück zu Gemeinschaftskonten"
+      "back": "Zurück zu Gemeinschaftskonten",
+      "members": "Mitglieder"
     },
-    "tabs": {
-      "transactions": "Buchungen",
-      "balances": "Salden",
-      "settings": "Einstellungen"
+    "group": {
+      "modeManual": "Manueller Ausgleich",
+      "modeAutomatic": "Automatisch am {{date}}",
+      "membersLabel": "Mitglieder",
+      "gets": "bekommt {{amount}}",
+      "getsYou": "bekommst {{amount}}",
+      "owes": "schuldet {{amount}}",
+      "owesYou": "schuldest {{amount}}",
+      "even": "ausgeglichen",
+      "youOwe": "Du schuldest {{name}} {{amount}}",
+      "owesYouLine": "{{name}} schuldet dir {{amount}}",
+      "transfers_one": "{{count}} Überweisung gleicht alles aus.",
+      "transfers_other": "{{count}} Überweisungen gleichen alles aus.",
+      "allSettled": "Alles ausgeglichen",
+      "balancesError": "Salden konnten nicht geladen werden.",
+      "transactionsTitle": "Buchungen",
+      "empty": "Noch keine Buchungen.",
+      "transactionsError": "Buchungen konnten nicht geladen werden.",
+      "paidBy": "{{name}} hat bezahlt",
+      "paidByFormer": "Ein ehemaliges Mitglied hat bezahlt",
+      "paidByYou": "Du hast bezahlt",
+      "people_one": "{{count}} Person",
+      "people_other": "{{count}} Personen",
+      "myShare": "Dein Anteil {{amount}}",
+      "notInvolved": "nicht beteiligt",
+      "noDescription": "Ohne Beschreibung",
+      "loadMore": "Mehr laden",
+      "loadingMore": "Lädt ..."
     },
     "settings": {
       "title": "Gruppeneinstellungen",

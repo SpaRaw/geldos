@@ -1,0 +1,156 @@
+import { ReceiptIcon } from "@phosphor-icons/react";
+import type { JSX } from "react";
+import { useTranslation } from "react-i18next";
+
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { Member, SharedTransaction } from "@/features/shared-accounts/api";
+import { useSharedTransactions } from "@/features/shared-accounts/queries";
+import { toSupportedLanguage } from "@/i18n";
+import { formatCents } from "@/lib/money";
+
+const SKELETON_ROWS = 3;
+
+interface GroupTransactionListProps {
+  readonly accountId: number;
+  readonly members: readonly Member[];
+  readonly meId: number;
+}
+
+interface RowProps {
+  readonly transaction: SharedTransaction;
+  readonly members: readonly Member[];
+  readonly meId: number;
+}
+
+function TransactionRow({ transaction, members, meId }: RowProps): JSX.Element {
+  const { t, i18n } = useTranslation();
+  const lang = toSupportedLanguage(i18n.resolvedLanguage);
+  const payer = members.find((member) => member.id === transaction.paid_by);
+  const others =
+    payer === undefined
+      ? t("sharedAccounts.group.paidByFormer")
+      : t("sharedAccounts.group.paidBy", { name: payer.username });
+  const paidBy =
+    transaction.paid_by === meId ? t("sharedAccounts.group.paidByYou") : others;
+  const mine = transaction.split.shares.find((share) => share.user_id === meId);
+  const date = new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: "medium",
+  }).format(new Date(`${transaction.booked_on}T00:00:00`));
+
+  return (
+    <li className="flex min-h-14 items-center gap-3 py-2 rule-fade">
+      <span
+        aria-hidden="true"
+        className="grid size-9 flex-none place-items-center rounded-md bg-card"
+      >
+        <ReceiptIcon className="size-5" />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-sm font-medium">
+          {transaction.description ?? t("sharedAccounts.group.noDescription")}
+        </span>
+        <span className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+          <span>{paidBy}</span>
+          <span>
+            {t("sharedAccounts.group.people", {
+              count: transaction.split.shares.length,
+            })}
+          </span>
+          <span>{date}</span>
+        </span>
+      </div>
+      <div className="flex flex-none flex-col items-end">
+        <span className="text-sm font-medium tabular-nums">
+          {formatCents(transaction.amount_cents, lang)}
+        </span>
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {mine === undefined
+            ? t("sharedAccounts.group.notInvolved")
+            : t("sharedAccounts.group.myShare", {
+                amount: formatCents(mine.share_cents, lang),
+              })}
+        </span>
+      </div>
+    </li>
+  );
+}
+
+/** Read-only, paged list of the group's transactions. Editing own rows is #59. */
+export function GroupTransactionList({
+  accountId,
+  members,
+  meId,
+}: GroupTransactionListProps): JSX.Element {
+  const { t } = useTranslation();
+  const query = useSharedTransactions(accountId);
+
+  if (query.isPending) {
+    return (
+      <div className="flex flex-col gap-2">
+        {Array.from({ length: SKELETON_ROWS }, (_, index) => (
+          <Skeleton key={index} className="h-14 w-full" />
+        ))}
+      </div>
+    );
+  }
+
+  if (query.isError) {
+    return (
+      <div className="flex flex-col items-start gap-2">
+        <p role="alert">{t("sharedAccounts.group.transactionsError")}</p>
+        <Button
+          variant="outline"
+          className="h-11"
+          onClick={() => {
+            void query.refetch();
+          }}
+        >
+          {t("common.retry")}
+        </Button>
+      </div>
+    );
+  }
+
+  const rows = query.data.pages.flatMap((page) => page.data);
+
+  if (rows.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t("sharedAccounts.group.empty")}
+      </p>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <ul
+        aria-label={t("sharedAccounts.group.transactionsTitle")}
+        className="flex flex-col gap-2"
+      >
+        {rows.map((transaction) => (
+          <TransactionRow
+            key={transaction.id}
+            transaction={transaction}
+            members={members}
+            meId={meId}
+          />
+        ))}
+      </ul>
+      {query.hasNextPage ? (
+        <Button
+          variant="outline"
+          className="h-11"
+          disabled={query.isFetchingNextPage}
+          onClick={() => {
+            void query.fetchNextPage();
+          }}
+        >
+          {query.isFetchingNextPage
+            ? t("sharedAccounts.group.loadingMore")
+            : t("sharedAccounts.group.loadMore")}
+        </Button>
+      ) : null}
+    </div>
+  );
+}

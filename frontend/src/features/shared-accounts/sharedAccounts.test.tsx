@@ -13,9 +13,21 @@ const anna = { id: 1, username: "anna" };
 const trip = {
   id: 10,
   name: "Urlaub",
-  settlement_mode: "per_transaction",
+  settlement_mode: "manual",
   members: [anna, ben],
 };
+
+const groupDataHandlers = [
+  http.get("/api/v1/shared-accounts/10/balances", () =>
+    HttpResponse.json({ members: [], debts: [] }),
+  ),
+  http.get("/api/v1/shared-accounts/10/transactions", () =>
+    HttpResponse.json({
+      data: [],
+      meta: { current_page: 1, last_page: 1 },
+    }),
+  ),
+];
 
 function mockFriends(): void {
   server.use(
@@ -270,38 +282,19 @@ describe("shared account detail", () => {
     mockSession();
   });
 
-  it("shows name, members and the three tabs", async () => {
+  it("shows the group name and settlement mode", async () => {
     server.use(
       http.get("/api/v1/shared-accounts/10", () =>
         HttpResponse.json({ data: trip }),
       ),
+      ...groupDataHandlers,
     );
     renderRoute("/shared/10");
 
     expect(
       await screen.findByRole("heading", { name: "Urlaub" }),
     ).toBeVisible();
-    expect(screen.getByText("anna")).toBeVisible();
-    expect(screen.getByText("ben")).toBeVisible();
-  });
-
-  it("switches between the three tab slots", async () => {
-    server.use(
-      http.get("/api/v1/shared-accounts/10", () =>
-        HttpResponse.json({ data: trip }),
-      ),
-    );
-    renderRoute("/shared/10");
-
-    expect(await screen.findByRole("tab", { name: "Buchungen" })).toBeVisible();
-    expect(screen.getByRole("tab", { name: "Salden" })).toBeVisible();
-
-    await userEvent.click(screen.getByRole("tab", { name: "Einstellungen" }));
-
-    expect(
-      screen.getByRole("tab", { name: "Einstellungen", selected: true }),
-    ).toBeVisible();
-    expect(screen.getByRole("tabpanel")).toBeInTheDocument();
+    expect(screen.getByText("Manueller Ausgleich")).toBeVisible();
   });
 
   it("shows not found on 404", async () => {
@@ -324,6 +317,7 @@ describe("shared account detail", () => {
       http.get("/api/v1/shared-accounts/10", () =>
         HttpResponse.json({ data: trip }),
       ),
+      ...groupDataHandlers,
     );
     const { router } = renderRoute("/shared");
 
