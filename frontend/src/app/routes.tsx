@@ -85,6 +85,7 @@ export const routes: RouteObject[] = [
               titleKey: "nav.shared",
               back: "/shared",
               sharedAccountSettings: true,
+              sharedExpense: true,
             },
             element: <SharedAccountDetailPage />,
           },

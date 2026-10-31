@@ -1,10 +1,11 @@
-import { ReceiptIcon } from "@phosphor-icons/react";
-import type { JSX } from "react";
+import { PencilSimpleIcon, ReceiptIcon } from "@phosphor-icons/react";
+import { useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Member, SharedTransaction } from "@/features/shared-accounts/api";
+import { SharedExpenseSheet } from "@/features/shared-accounts/SharedExpenseSheet";
 import { useSharedTransactions } from "@/features/shared-accounts/queries";
 import { toSupportedLanguage } from "@/i18n";
 import { formatCents } from "@/lib/money";
@@ -21,9 +22,15 @@ interface RowProps {
   readonly transaction: SharedTransaction;
   readonly members: readonly Member[];
   readonly meId: number;
+  readonly onEdit: (transaction: SharedTransaction) => void;
 }
 
-function TransactionRow({ transaction, members, meId }: RowProps): JSX.Element {
+function TransactionRow({
+  transaction,
+  members,
+  meId,
+  onEdit,
+}: RowProps): JSX.Element {
   const { t, i18n } = useTranslation();
   const lang = toSupportedLanguage(i18n.resolvedLanguage);
   const payer = members.find((member) => member.id === transaction.paid_by);
@@ -72,11 +79,91 @@ function TransactionRow({ transaction, members, meId }: RowProps): JSX.Element {
               })}
         </span>
       </div>
+      {transaction.can_edit ? (
+        <Button
+          variant="ghost"
+          className="min-h-11 min-w-11 flex-none"
+          aria-label={t("sharedAccounts.expense.edit", {
+            name:
+              transaction.description ??
+              t("sharedAccounts.group.noDescription"),
+          })}
+          onClick={() => {
+            onEdit(transaction);
+          }}
+        >
+          <PencilSimpleIcon aria-hidden="true" className="size-5" />
+        </Button>
+      ) : null}
     </li>
   );
 }
 
-/** Read-only, paged list of the group's transactions. Editing own rows is #59. */
+interface RowsProps extends GroupTransactionListProps {
+  readonly rows: readonly SharedTransaction[];
+  readonly hasNextPage: boolean;
+  readonly isFetchingNextPage: boolean;
+  readonly onLoadMore: () => void;
+}
+
+/** The rows, "load more" and the edit sheet of the row being changed (own entries only: the server says so). */
+function TransactionRows({
+  accountId,
+  members,
+  meId,
+  rows,
+  hasNextPage,
+  isFetchingNextPage,
+  onLoadMore,
+}: RowsProps): JSX.Element {
+  const { t } = useTranslation();
+  const [editing, setEditing] = useState<SharedTransaction | null>(null);
+
+  return (
+    <div className="flex flex-col gap-2">
+      <ul
+        aria-label={t("sharedAccounts.group.transactionsTitle")}
+        className="flex flex-col gap-2"
+      >
+        {rows.map((transaction) => (
+          <TransactionRow
+            key={transaction.id}
+            transaction={transaction}
+            members={members}
+            meId={meId}
+            onEdit={setEditing}
+          />
+        ))}
+      </ul>
+      {hasNextPage ? (
+        <Button
+          variant="outline"
+          className="h-11"
+          disabled={isFetchingNextPage}
+          onClick={onLoadMore}
+        >
+          {isFetchingNextPage
+            ? t("sharedAccounts.group.loadingMore")
+            : t("sharedAccounts.group.loadMore")}
+        </Button>
+      ) : null}
+      {editing === null ? null : (
+        <SharedExpenseSheet
+          accountId={accountId}
+          transaction={editing}
+          open
+          onOpenChange={(open) => {
+            if (!open) {
+              setEditing(null);
+            }
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Paged list of the group's transactions. The member who booked an entry can edit and delete it. */
 export function GroupTransactionList({
   accountId,
   members,
@@ -123,34 +210,16 @@ export function GroupTransactionList({
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <ul
-        aria-label={t("sharedAccounts.group.transactionsTitle")}
-        className="flex flex-col gap-2"
-      >
-        {rows.map((transaction) => (
-          <TransactionRow
-            key={transaction.id}
-            transaction={transaction}
-            members={members}
-            meId={meId}
-          />
-        ))}
-      </ul>
-      {query.hasNextPage ? (
-        <Button
-          variant="outline"
-          className="h-11"
-          disabled={query.isFetchingNextPage}
-          onClick={() => {
-            void query.fetchNextPage();
-          }}
-        >
-          {query.isFetchingNextPage
-            ? t("sharedAccounts.group.loadingMore")
-            : t("sharedAccounts.group.loadMore")}
-        </Button>
-      ) : null}
-    </div>
+    <TransactionRows
+      accountId={accountId}
+      members={members}
+      meId={meId}
+      rows={rows}
+      hasNextPage={query.hasNextPage}
+      isFetchingNextPage={query.isFetchingNextPage}
+      onLoadMore={() => {
+        void query.fetchNextPage();
+      }}
+    />
   );
 }
