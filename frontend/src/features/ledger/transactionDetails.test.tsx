@@ -49,6 +49,15 @@ describe("read-only transaction", () => {
     expect(within(sheet).getByText("Girokonto")).toBeVisible();
   });
 
+  it("sets the amount in tabular figures", async () => {
+    const sheet = await openReadOnly(mirror);
+
+    expect(within(sheet).getByText("12,00", { exact: false })).toHaveClass(
+      "font-medium",
+      "tabular-nums",
+    );
+  });
+
   it("has neither form nor actions", async () => {
     const sheet = await openReadOnly(mirror);
 

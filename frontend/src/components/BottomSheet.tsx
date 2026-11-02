@@ -15,6 +15,8 @@ interface BottomSheetProps {
   /** Accessible name of the sheet. Shown as the sheet heading. */
   readonly title: string;
   readonly children: ReactNode;
+  /** Runs before Esc closes the sheet; `event.preventDefault()` keeps it open. */
+  readonly onEscapeKeyDown?: (event: KeyboardEvent) => void;
 }
 
 /**
@@ -24,6 +26,7 @@ interface BottomSheetProps {
 export function BottomSheet({
   title,
   children,
+  onEscapeKeyDown,
 }: BottomSheetProps): JSX.Element {
   const { t } = useTranslation();
 
@@ -32,6 +35,7 @@ export function BottomSheet({
       <DialogOverlay />
       <DialogPrimitive.Content
         aria-describedby={undefined}
+        {...(onEscapeKeyDown === undefined ? {} : { onEscapeKeyDown })}
         className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[90svh] w-full max-w-md flex-col rounded-t-lg bg-card pb-safe shadow-lg outline-none data-open:animate-in data-open:slide-in-from-bottom data-closed:animate-out data-closed:slide-out-to-bottom"
       >
         <div

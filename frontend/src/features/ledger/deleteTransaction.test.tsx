@@ -117,4 +117,60 @@ describe("delete own transaction", () => {
       within(confirm).getByRole("button", { name: "Löschen" }),
     ).toBeEnabled();
   });
+
+  it("focuses Abbrechen when the confirmation opens", async () => {
+    mockLedger([rewe]);
+    renderRoute("/accounts/1");
+
+    const confirm = await askToDelete(await openRow(/Rewe/u));
+
+    expect(
+      within(confirm).getByRole("button", { name: "Abbrechen" }),
+    ).toHaveFocus();
+  });
+
+  it("gives focus back to Löschen when cancelling the confirmation", async () => {
+    mockLedger([rewe]);
+    renderRoute("/accounts/1");
+
+    const confirm = await askToDelete(await openRow(/Rewe/u));
+    await userEvent.click(
+      within(confirm).getByRole("button", { name: "Abbrechen" }),
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "Löschen" }),
+    ).toHaveFocus();
+  });
+
+  it("steps back to the form on Esc and keeps the typed values", async () => {
+    const calls = mockLedger([rewe]);
+    renderRoute("/accounts/1");
+
+    const sheet = await openRow(/Rewe/u);
+    await retype(within(sheet).getByLabelText("Betrag"), "42");
+    await askToDelete(sheet);
+    await userEvent.keyboard("{Escape}");
+
+    const back = await screen.findByRole("dialog", {
+      name: "Transaktion bearbeiten",
+    });
+
+    expect(within(back).getByLabelText("Betrag")).toHaveValue("42");
+    expect(calls.deletes).toHaveLength(0);
+  });
+
+  it("keeps focus on the list, not the page, after the row is gone", async () => {
+    mockLedger([rewe, lohn]);
+    renderRoute("/accounts/1");
+
+    await confirmDelete(await askToDelete(await openRow(/Rewe/u)));
+    await sheetClosed();
+
+    await waitFor(() => {
+      expect(screen.queryByText("Rewe")).not.toBeInTheDocument();
+    });
+
+    expect(document.body).not.toHaveFocus();
+  });
 });

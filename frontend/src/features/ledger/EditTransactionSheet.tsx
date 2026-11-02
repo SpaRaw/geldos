@@ -9,10 +9,13 @@ import { DeleteTransactionConfirm } from "@/features/ledger/DeleteTransactionCon
 import { EditTransactionForm } from "@/features/ledger/EditTransactionForm";
 import { TransactionDetails } from "@/features/ledger/TransactionDetails";
 
+/** How the sheet ended: the entry is gone after a delete, so the caller cannot return focus to its row. */
+export type SheetOutcome = "closed" | "deleted";
+
 interface EditTransactionSheetProps {
   readonly transaction: AccountTransaction;
   readonly accounts: readonly Account[];
-  readonly onClose: () => void;
+  readonly onClose: (outcome: SheetOutcome) => void;
 }
 
 function EditBody({
@@ -34,7 +37,9 @@ function EditBody({
         onDelete={() => {
           onConfirming(true);
         }}
-        onDone={onClose}
+        onDone={() => {
+          onClose("closed");
+        }}
       />
       {confirming ? (
         <DeleteTransactionConfirm
@@ -42,7 +47,9 @@ function EditBody({
           onBack={() => {
             onConfirming(false);
           }}
-          onDone={onClose}
+          onDone={() => {
+            onClose("deleted");
+          }}
         />
       ) : null}
     </>
@@ -70,11 +77,20 @@ export function EditTransactionSheet({
       open
       onOpenChange={(open) => {
         if (!open) {
-          onClose();
+          onClose("closed");
         }
       }}
     >
-      <BottomSheet title={title}>
+      <BottomSheet
+        title={title}
+        onEscapeKeyDown={(event) => {
+          // Esc on the confirmation steps back to the form instead of dropping what was typed.
+          if (confirming) {
+            event.preventDefault();
+            setConfirming(false);
+          }
+        }}
+      >
         {transaction.can_edit ? (
           <EditBody
             transaction={transaction}

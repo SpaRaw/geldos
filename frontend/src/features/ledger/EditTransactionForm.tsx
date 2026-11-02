@@ -1,4 +1,11 @@
-import { useMemo, type JSX, type SubmitEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  type JSX,
+  type RefObject,
+  type SubmitEvent,
+} from "react";
 import {
   Controller,
   useForm,
@@ -158,9 +165,11 @@ function CategoryField({
 /** Delete and save pinned to the bottom of the scrolling sheet. */
 function EditFooter({
   pending,
+  deleteRef,
   onDelete,
 }: {
   readonly pending: boolean;
+  readonly deleteRef: RefObject<HTMLButtonElement | null>;
   readonly onDelete: () => void;
 }): JSX.Element {
   const { t } = useTranslation();
@@ -168,9 +177,10 @@ function EditFooter({
   return (
     <div className="sticky bottom-0 -mx-4 -mb-4 flex gap-2 bg-card px-4 pt-2 pb-4">
       <Button
+        ref={deleteRef}
         type="button"
         variant="outline"
-        className="min-h-11 flex-1 text-destructive"
+        className="min-h-11 flex-1 text-destructive hover:text-destructive"
         onClick={onDelete}
       >
         {t("ledger.edit.delete.action")}
@@ -198,6 +208,16 @@ export function EditTransactionForm({
   const { t } = useTranslation();
   const { form, submit } = useEditForm(transaction, onDone);
   const transfer = transaction.type === "transfer";
+  const deleteRef = useRef<HTMLButtonElement>(null);
+  const wasHiddenRef = useRef(hidden);
+
+  // Back from the delete confirmation: focus returns to the button that opened it.
+  useEffect(() => {
+    if (wasHiddenRef.current && !hidden) {
+      deleteRef.current?.focus();
+    }
+    wasHiddenRef.current = hidden;
+  }, [hidden]);
 
   return (
     <Form {...form}>
@@ -233,7 +253,11 @@ export function EditTransactionForm({
           label={t("ledger.fields.date")}
         />
         <DetailList rows={accountRows(transaction, accounts, t)} />
-        <EditFooter pending={form.formState.isSubmitting} onDelete={onDelete} />
+        <EditFooter
+          pending={form.formState.isSubmitting}
+          deleteRef={deleteRef}
+          onDelete={onDelete}
+        />
       </form>
     </Form>
   );

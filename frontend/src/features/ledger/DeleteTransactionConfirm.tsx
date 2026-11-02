@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import { useEffect, useRef, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -22,6 +22,12 @@ export function DeleteTransactionConfirm({
 }: DeleteTransactionConfirmProps): JSX.Element {
   const { t } = useTranslation();
   const remove = useDeleteTransaction();
+  const backRef = useRef<HTMLButtonElement>(null);
+
+  // The form (and the "Löschen" that was tapped) is hidden now: keep focus in the sheet, on the safe choice.
+  useEffect(() => {
+    backRef.current?.focus();
+  }, []);
 
   const confirm = async (): Promise<void> => {
     try {
@@ -35,7 +41,7 @@ export function DeleteTransactionConfirm({
 
   return (
     <>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm break-words text-muted-foreground">
         {t("ledger.edit.delete.description", {
           name:
             transaction.description ??
@@ -43,7 +49,12 @@ export function DeleteTransactionConfirm({
         })}
       </p>
       <DialogFooter>
-        <Button variant="outline" className="min-h-11" onClick={onBack}>
+        <Button
+          ref={backRef}
+          variant="outline"
+          className="min-h-11"
+          onClick={onBack}
+        >
           {t("ledger.edit.delete.cancel")}
         </Button>
         <PendingButton

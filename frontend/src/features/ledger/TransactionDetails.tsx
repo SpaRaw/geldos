@@ -7,6 +7,7 @@ import type { AccountTransaction } from "@/features/accounts/transactionsApi";
 import { accountRows, type DetailRow } from "@/features/ledger/accountRows";
 import { toSupportedLanguage } from "@/i18n";
 import { formatCents } from "@/lib/money";
+import { cn } from "@/lib/utils";
 
 /** Label and value pairs as a description list. */
 export function DetailList({
@@ -19,7 +20,14 @@ export function DetailList({
       {rows.map((row) => (
         <div key={row.label} className="flex flex-col gap-0.5">
           <dt className="text-xs text-muted-foreground">{row.label}</dt>
-          <dd className="text-base break-words">{row.value}</dd>
+          <dd
+            className={cn(
+              "text-base break-words",
+              row.numeric === true && "font-medium tabular-nums",
+            )}
+          >
+            {row.value}
+          </dd>
         </div>
       ))}
     </dl>
@@ -51,6 +59,7 @@ export function TransactionDetails({
     {
       label: t("ledger.fields.amount"),
       value: formatCents(transaction.amount_cents, lang),
+      numeric: true,
     },
     {
       label: t("ledger.fields.date"),

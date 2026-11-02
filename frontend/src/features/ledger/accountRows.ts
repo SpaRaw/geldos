@@ -7,6 +7,8 @@ import type { AccountTransaction } from "@/features/accounts/transactionsApi";
 export interface DetailRow {
   readonly label: string;
   readonly value: string;
+  /** Money or a count: set in tabular figures. */
+  readonly numeric?: boolean;
 }
 
 type Translate = (key: ParseKeys) => string;
