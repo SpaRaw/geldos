@@ -62,7 +62,7 @@ describe("dashboard free money", () => {
     expect(months).toStrictEqual(["2026-10"]);
     expect(screen.getByText("Freies Geld · Oktober")).toBeVisible();
     expect(screen.getByText(/frei von 3\.000,00\s€/u)).toBeVisible();
-    // 2.675,00 of 3.000,00 is 89.1 %, shown rounded down.
+    // 2.675,00 of 3.000,00 is 89.2 %.
     expect(screen.getByText("89 %")).toBeVisible();
   });
 
@@ -107,16 +107,16 @@ describe("dashboard free money", () => {
   });
 
   it("shows what is left per day, rounded down to whole cents, for the rest of the current month", async () => {
-    mockDashboard();
+    // 267.503 cents over 4 days (28th to 31st) = 66.875,75 cents, shown as 66.875.
+    mockDashboard(() => ({ ...october, free_cents: 267503 }));
     renderRoute("/");
 
-    // 267.500 cents over 4 days (28th to 31st) = 66.875 cents.
     expect(
       await screen.findByText(/noch 4 Tage · ≈ 668,75\s€ pro Tag/u),
     ).toBeVisible();
   });
 
-  it("rounds the per-day amount down and counts a single day in the singular", async () => {
+  it("counts a single day in the singular", async () => {
     vi.setSystemTime(new Date("2026-10-31T10:00:00Z"));
     mockDashboard(() => ({ ...october, free_cents: 100 }));
     renderRoute("/");
@@ -134,6 +134,17 @@ describe("dashboard free money", () => {
     expect(
       await screen.findByText(/noch 31 Tage · ≈ 0,00\s€ pro Tag/u),
     ).toBeVisible();
+  });
+
+  it("announces the loaded free money to screen readers", async () => {
+    mockDashboard();
+    renderRoute("/");
+
+    const announcement = await screen.findByText(
+      /^Freies Geld Oktober 2026: 2\.675,00\s€$/u,
+    );
+
+    expect(announcement).toHaveAttribute("role", "status");
   });
 
   it("uses the Berlin calendar for the default month", async () => {

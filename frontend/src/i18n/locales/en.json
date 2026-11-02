@@ -407,6 +407,7 @@
       "savings": "Savings rates",
       "prevMonth": "Previous month",
       "nextMonth": "Next month",
+      "announce": "Free to spend {{month}}: {{amount}}",
       "loading": "Loading free money",
       "loadError": "Could not load free money."
     },

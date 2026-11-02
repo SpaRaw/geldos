@@ -407,6 +407,7 @@
       "savings": "Sparraten",
       "prevMonth": "Vorheriger Monat",
       "nextMonth": "Nächster Monat",
+      "announce": "Freies Geld {{month}}: {{amount}}",
       "loading": "Freies Geld wird geladen",
       "loadError": "Freies Geld konnte nicht geladen werden."
     },

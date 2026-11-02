@@ -1,8 +1,8 @@
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Card, CardContent } from "@/components/ui/card";
 import type { DashboardSummary } from "@/features/dashboard/api";
+import { FreeCardFrame } from "@/features/dashboard/FreeCardFrame";
 import { FreeRing } from "@/features/dashboard/FreeRing";
 import {
   freePercent,
@@ -38,52 +38,50 @@ export function FreeMoneyCard({
   ] as const;
 
   return (
-    <Card className="surface-lit">
-      <CardContent className="flex flex-col gap-4">
-        {/* Wraps under the ring when the column beside it cannot hold the amount (basis-[min-content] = widest unbreakable text). */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <FreeRing percent={freePercent(free, summary.income_cents)} />
-          <div className="grow basis-[min-content]">
-            <p className="text-xs tracking-widest text-primary uppercase">
-              {t("dashboard.free.kicker", { month: monthName(month, lang) })}
-            </p>
-            <p
-              data-testid="dashboard-free"
-              className="my-1 font-heading text-3xl font-medium tracking-tight tabular-nums"
-            >
-              {formatCents(free, lang)}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {free < 0
-                ? t("dashboard.free.overdrawn")
-                : t("dashboard.free.ofIncome", {
-                    income: formatCents(summary.income_cents, lang),
-                  })}
-            </p>
-            {days !== null && free > 0 ? (
-              <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
-                {t("dashboard.free.daysLeft", {
-                  count: days,
-                  perDay: formatCents(perDayCents(free, days), lang),
+    <FreeCardFrame>
+      {/* Wraps under the ring when the column beside it cannot hold the amount (basis-[min-content] = widest unbreakable text). */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <FreeRing percent={freePercent(free, summary.income_cents)} />
+        <div className="grow basis-[min-content]">
+          <p className="text-xs tracking-widest text-brand-300 uppercase">
+            {t("dashboard.free.kicker", { month: monthName(month, lang) })}
+          </p>
+          <p
+            data-testid="dashboard-free"
+            className="my-1 font-heading text-3xl font-medium tracking-tight tabular-nums"
+          >
+            {formatCents(free, lang)}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {free < 0
+              ? t("dashboard.free.overdrawn")
+              : t("dashboard.free.ofIncome", {
+                  income: formatCents(summary.income_cents, lang),
                 })}
-              </p>
-            ) : null}
-          </div>
+          </p>
+          {days !== null && free > 0 ? (
+            <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
+              {t("dashboard.free.daysLeft", {
+                count: days,
+                perDay: formatCents(perDayCents(free, days), lang),
+              })}
+            </p>
+          ) : null}
         </div>
-        <div aria-hidden className="h-px rule-fade" />
-        <dl className="grid grid-cols-3 gap-2">
-          {breakdown.map((row) => (
-            <div key={row.key} className="flex min-w-0 flex-col gap-0.5">
-              <dt className="text-xs text-muted-foreground">
-                {t(`dashboard.free.${row.key}`)}
-              </dt>
-              <dd className="text-sm font-medium wrap-anywhere tabular-nums">
-                {formatCents(row.cents, lang)}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </CardContent>
-    </Card>
+      </div>
+      <div aria-hidden className="h-px rule-fade" />
+      <dl className="grid grid-cols-3 gap-2">
+        {breakdown.map((row) => (
+          <div key={row.key} className="flex min-w-0 flex-col gap-0.5">
+            <dt className="text-xs text-muted-foreground">
+              {t(`dashboard.free.${row.key}`)}
+            </dt>
+            <dd className="text-sm font-medium wrap-anywhere tabular-nums">
+              {formatCents(row.cents, lang)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </FreeCardFrame>
   );
 }

@@ -1,41 +1,30 @@
+import type { UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import type { DashboardSummary } from "@/features/dashboard/api";
 import { FreeMoneyCard } from "@/features/dashboard/FreeMoneyCard";
-import { currentMonthKey } from "@/features/dashboard/month";
+import { FreeSkeleton } from "@/features/dashboard/FreeSkeleton";
+import { currentMonthKey, monthLabel } from "@/features/dashboard/month";
 import { MonthSwitcher } from "@/features/dashboard/MonthSwitcher";
 import { useDashboardSummary } from "@/features/dashboard/queries";
-
-/** Mirrors the layout of `FreeMoneyCard` so loading does not shift the page. */
-function FreeSkeleton(): JSX.Element {
-  return (
-    <Card>
-      <CardContent className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <Skeleton className="size-31 shrink-0 rounded-full motion-reduce:animate-none" />
-          <div className="flex min-w-38 grow basis-[min-content] flex-col gap-2">
-            <Skeleton className="h-4 w-2/3 motion-reduce:animate-none" />
-            <Skeleton className="h-9 w-full motion-reduce:animate-none" />
-            <Skeleton className="h-4 w-1/2 motion-reduce:animate-none" />
-          </div>
-        </div>
-        <Skeleton className="h-10 w-full motion-reduce:animate-none" />
-      </CardContent>
-    </Card>
-  );
-}
+import { toSupportedLanguage } from "@/i18n";
+import { formatCents } from "@/lib/money";
 
 interface FreeBodyProps {
   readonly month: string;
   readonly now: Date;
 }
 
-function FreeBody({ month, now }: FreeBodyProps): JSX.Element {
+function FreeContent({
+  summary,
+  month,
+  now,
+}: FreeBodyProps & {
+  readonly summary: UseQueryResult<DashboardSummary>;
+}): JSX.Element {
   const { t } = useTranslation();
-  const summary = useDashboardSummary(month);
 
   if (summary.isPending) {
     return (
@@ -61,6 +50,27 @@ function FreeBody({ month, now }: FreeBodyProps): JSX.Element {
   }
 
   return <FreeMoneyCard summary={summary.data} month={month} now={now} />;
+}
+
+function FreeBody({ month, now }: FreeBodyProps): JSX.Element {
+  const { t, i18n } = useTranslation();
+  const lang = toSupportedLanguage(i18n.resolvedLanguage);
+  const summary = useDashboardSummary(month);
+
+  return (
+    <>
+      {/* Stays mounted while the card is swapped for the skeleton, so a screen reader announces the new amount. */}
+      <p role="status" className="sr-only">
+        {summary.data === undefined
+          ? ""
+          : t("dashboard.free.announce", {
+              month: monthLabel(month, lang),
+              amount: formatCents(summary.data.free_cents, lang),
+            })}
+      </p>
+      <FreeContent summary={summary} month={month} now={now} />
+    </>
+  );
 }
 
 /** Top of the overview: how much can I still spend this month? With a month switcher (DAS-01). */

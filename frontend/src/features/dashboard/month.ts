@@ -84,7 +84,7 @@ export function remainingDays(key: string, now: Date): number | null {
   return lastDay - today.day + 1;
 }
 
-/** Share of the income that is still free, as a whole percent (rounded down) clamped to 0..100. */
+/** Share of the income that is still free, as a whole percent (rounded to the nearest) clamped to 0..100. */
 export function freePercent(freeCents: number, incomeCents: number): number {
   if (incomeCents <= 0 || freeCents <= 0) {
     return 0;
@@ -93,7 +93,7 @@ export function freePercent(freeCents: number, incomeCents: number): number {
     return PERCENT;
   }
 
-  return Math.floor((freeCents * PERCENT) / incomeCents);
+  return Math.round((freeCents * PERCENT) / incomeCents);
 }
 
 /** `freeCents` split over `days` (at least 1) in whole cents, rounded down. For positive `freeCents`. */
