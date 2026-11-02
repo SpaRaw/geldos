@@ -510,6 +510,24 @@
       "submit": "Save",
       "success": "Transaction saved."
     },
+    "edit": {
+      "title": "Edit transaction",
+      "submit": "Save",
+      "success": "Transaction updated.",
+      "delete": {
+        "action": "Delete",
+        "title": "Delete transaction?",
+        "description": "\"{{name}}\" will be deleted. The account balance changes.",
+        "cancel": "Cancel",
+        "submit": "Delete",
+        "success": "Transaction deleted."
+      }
+    },
+    "detail": {
+      "title": "Transaction",
+      "shared": "This entry comes from a shared account. Change it there.",
+      "locked": "You cannot edit this entry."
+    },
     "validation": {
       "amountPositive": "The amount must be greater than 0.",
       "dateRequired": "Please choose a date.",

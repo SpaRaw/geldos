@@ -5,31 +5,11 @@ import { delay, http, HttpResponse } from "msw";
 import { cash, main, mockList } from "@/test/accounts";
 import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
+import { txRow, type TxRow } from "@/test/transactions";
 
-interface Tx {
-  id: number;
-  account_id: number;
-  counter_account_id: number | null;
-  type: "income" | "expense" | "transfer";
-  amount_cents: number;
-  booked_on: string;
-  description: string | null;
-  category: { id: number; name: string } | null;
-  direction: "in" | "out";
-}
-
-function tx(overrides: Partial<Tx> & { id: number }): Tx {
-  return {
-    account_id: 1,
-    counter_account_id: null,
-    type: "expense",
-    amount_cents: 2500,
-    booked_on: "2026-05-15",
-    description: null,
-    category: null,
-    direction: "out",
-    ...overrides,
-  };
+/** A row of somebody else's account page: tappable, but not editable. */
+function tx(overrides: Partial<TxRow> & { id: number }): TxRow {
+  return txRow({ can_edit: false, ...overrides });
 }
 
 const categories = Array.from({ length: 12 }, (_unused, index) => ({
@@ -38,7 +18,7 @@ const categories = Array.from({ length: 12 }, (_unused, index) => ({
 }));
 
 /** Serves `pages` in order, one per request; records every query string. */
-function mockTransactions(pages: Tx[][]): string[] {
+function mockTransactions(pages: TxRow[][]): string[] {
   const queries: string[] = [];
   server.use(
     http.get("/api/v1/accounts/:id/transactions", ({ request }) => {

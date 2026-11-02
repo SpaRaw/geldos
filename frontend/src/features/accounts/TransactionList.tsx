@@ -5,7 +5,7 @@ import {
 } from "@phosphor-icons/react";
 import type { UseInfiniteQueryResult } from "@tanstack/react-query";
 import type { ParseKeys } from "i18next";
-import type { JSX } from "react";
+import { useEffect, useRef, useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { Account } from "@/features/accounts/api";
 import { dayKey, shiftDay } from "@/features/accounts/period";
 import type { AccountTransaction } from "@/features/accounts/transactionsApi";
+import { EditTransactionSheet } from "@/features/ledger/EditTransactionSheet";
 import { toSupportedLanguage, type SupportedLanguage } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { formatCents } from "@/lib/money";
@@ -21,6 +22,12 @@ interface TransactionListProps {
   readonly transactions: UseInfiniteQueryResult<AccountTransaction[]>;
   readonly accounts: readonly Account[];
 }
+
+/** Called with the tapped transaction and its row button (focus returns there when the sheet closes). */
+type SelectTransaction = (
+  transaction: AccountTransaction,
+  opener: HTMLElement,
+) => void;
 
 type Translate = (key: ParseKeys, options?: Record<string, string>) => string;
 
@@ -108,9 +115,11 @@ function RowIcon({
 function TransactionRow({
   transaction,
   accounts,
+  onSelect,
 }: {
   readonly transaction: AccountTransaction;
   readonly accounts: readonly Account[];
+  readonly onSelect: SelectTransaction;
 }): JSX.Element {
   const { t, i18n } = useTranslation();
   const lang = toSupportedLanguage(i18n.resolvedLanguage);
@@ -124,27 +133,37 @@ function TransactionRow({
     accounts.find((candidate) => candidate.id === counterId)?.name ?? "";
   const { title, subtitle } = rowText(transaction, counter, t);
 
+  // The whole row is the touch target: an own row opens the edit form, any other one its details.
   return (
-    <li className="flex min-h-14 items-center gap-3 py-2 rule-fade">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-card text-muted-foreground">
-        <RowIcon transaction={transaction} />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-medium">{title}</span>
-        {subtitle === null ? null : (
-          <span className="truncate text-xs text-muted-foreground">
-            {subtitle}
-          </span>
-        )}
-      </div>
-      <span
-        className={cn(
-          "shrink-0 font-medium tabular-nums",
-          amountClass(transaction),
-        )}
+    <li className="rule-fade">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        className="flex min-h-14 w-full items-center gap-3 rounded-md py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        onClick={(event) => {
+          onSelect(transaction, event.currentTarget);
+        }}
       >
-        {formatSigned(cents, lang)}
-      </span>
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-card text-muted-foreground">
+          <RowIcon transaction={transaction} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-sm font-medium">{title}</span>
+          {subtitle === null ? null : (
+            <span className="truncate text-xs text-muted-foreground">
+              {subtitle}
+            </span>
+          )}
+        </span>
+        <span
+          className={cn(
+            "shrink-0 font-medium tabular-nums",
+            amountClass(transaction),
+          )}
+        >
+          {formatSigned(cents, lang)}
+        </span>
+      </button>
     </li>
   );
 }
@@ -203,10 +222,13 @@ function LoadMore({
 }
 
 /** Date-grouped rows, or the loading, error or empty state that stands in for them. */
-export function TransactionList({
+function TransactionRows({
   transactions,
   accounts,
-}: TransactionListProps): JSX.Element {
+  onSelect,
+}: TransactionListProps & {
+  readonly onSelect: SelectTransaction;
+}): JSX.Element {
   const { t, i18n } = useTranslation();
   const lang = toSupportedLanguage(i18n.resolvedLanguage);
 
@@ -266,6 +288,7 @@ export function TransactionList({
                 key={transaction.id}
                 transaction={transaction}
                 accounts={accounts}
+                onSelect={onSelect}
               />
             ))}
           </ul>
@@ -273,5 +296,46 @@ export function TransactionList({
       ))}
       <LoadMore transactions={transactions} />
     </div>
+  );
+}
+
+/**
+ * The rows plus the sheet of the tapped one (TRA-03). The sheet lives outside the list states, so a failed
+ * background refresh never unmounts it and drops what the user typed.
+ */
+export function TransactionList({
+  transactions,
+  accounts,
+}: TransactionListProps): JSX.Element {
+  const [selected, setSelected] = useState<AccountTransaction | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  // Radix has no trigger to give focus back to, so the row that opened the sheet gets it.
+  useEffect(() => {
+    if (selected === null) {
+      openerRef.current?.focus();
+    }
+  }, [selected]);
+
+  return (
+    <>
+      <TransactionRows
+        transactions={transactions}
+        accounts={accounts}
+        onSelect={(transaction, element) => {
+          openerRef.current = element;
+          setSelected(transaction);
+        }}
+      />
+      {selected === null ? null : (
+        <EditTransactionSheet
+          transaction={selected}
+          accounts={accounts}
+          onClose={() => {
+            setSelected(null);
+          }}
+        />
+      )}
+    </>
   );
 }

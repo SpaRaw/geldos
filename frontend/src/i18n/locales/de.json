@@ -510,6 +510,24 @@
       "submit": "Speichern",
       "success": "Transaktion gespeichert."
     },
+    "edit": {
+      "title": "Transaktion bearbeiten",
+      "submit": "Speichern",
+      "success": "Transaktion aktualisiert.",
+      "delete": {
+        "action": "Löschen",
+        "title": "Transaktion löschen?",
+        "description": "„{{name}}“ wird gelöscht. Der Kontostand ändert sich.",
+        "cancel": "Abbrechen",
+        "submit": "Löschen",
+        "success": "Transaktion gelöscht."
+      }
+    },
+    "detail": {
+      "title": "Transaktion",
+      "shared": "Diese Buchung stammt aus einem gemeinsamen Konto. Ändere sie dort.",
+      "locked": "Diese Buchung kannst du nicht bearbeiten."
+    },
     "validation": {
       "amountPositive": "Der Betrag muss größer als 0 sein.",
       "dateRequired": "Bitte ein Datum wählen.",

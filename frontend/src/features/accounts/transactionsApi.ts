@@ -7,11 +7,15 @@ const transactionSchema = z.object({
   id: z.number(),
   account_id: z.number(),
   counter_account_id: z.number().nullable(),
+  /** Set on the mirror of a shared-account entry (VER-06). */
+  shared_account_id: z.number().nullable(),
   type: z.enum(["income", "expense", "transfer"]),
   amount_cents: z.number(),
   booked_on: z.string(),
   description: z.string().nullable(),
   category: z.object({ id: z.number(), name: z.string() }).nullable(),
+  /** The server decides: only the creator may edit, and never a shared-account mirror. */
+  can_edit: z.boolean(),
   direction: z.enum(["in", "out"]),
 });
 
