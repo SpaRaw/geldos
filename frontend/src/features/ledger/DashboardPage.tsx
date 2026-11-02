@@ -1,59 +1,18 @@
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useAccounts } from "@/features/accounts/queries";
+import { DashboardFree } from "@/features/dashboard/DashboardFree";
 import { DashboardGoals } from "@/features/dashboard/DashboardGoals";
-import { toSupportedLanguage } from "@/i18n";
 import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
-import { formatCents } from "@/lib/money";
 
-function Balance(): JSX.Element {
-  const { t, i18n } = useTranslation();
-  const language = toSupportedLanguage(i18n.resolvedLanguage);
-  const accounts = useAccounts(false);
-
-  if (accounts.isError) {
-    return (
-      <p role="alert" className="text-sm text-destructive">
-        {t("ledger.dashboard.loadError")}
-      </p>
-    );
-  }
-  if (accounts.data === undefined) {
-    return <Skeleton className="h-9 w-40" />;
-  }
-  const total = accounts.data.reduce(
-    (sum, account) => sum + account.balance_cents,
-    0,
-  );
-
-  return (
-    <span
-      data-testid="dashboard-balance"
-      className="font-heading text-3xl font-medium tabular-nums"
-    >
-      {formatCents(total, language)}
-    </span>
-  );
-}
-
-/** Dashboard at `/`: the balance of the active accounts and savings goals. The quick-add `+` lives in the app shell nav. */
+/** Dashboard at `/`: the free money of a month (DAS-01) and the savings goals. The quick-add `+` lives in the app shell nav. */
 export function DashboardPage(): JSX.Element {
   const { t } = useTranslation();
   useDocumentTitle(t("nav.overview"), t("app.name"));
 
   return (
     <section className="flex flex-col gap-4">
-      <Card>
-        <CardContent className="flex flex-col gap-1">
-          <span className="text-sm text-muted-foreground">
-            {t("ledger.dashboard.balance")}
-          </span>
-          <Balance />
-        </CardContent>
-      </Card>
+      <DashboardFree />
       <DashboardGoals />
     </section>
   );

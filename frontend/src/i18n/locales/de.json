@@ -395,6 +395,21 @@
     }
   },
   "dashboard": {
+    "free": {
+      "kicker": "Freies Geld · {{month}}",
+      "ring": "Freies Geld",
+      "ofIncome": "frei von {{income}}",
+      "overdrawn": "überzogen",
+      "daysLeft_one": "noch {{count}} Tag · ≈ {{perDay}} pro Tag",
+      "daysLeft_other": "noch {{count}} Tage · ≈ {{perDay}} pro Tag",
+      "income": "Einnahmen",
+      "expense": "Ausgaben",
+      "savings": "Sparraten",
+      "prevMonth": "Vorheriger Monat",
+      "nextMonth": "Nächster Monat",
+      "loading": "Freies Geld wird geladen",
+      "loadError": "Freies Geld konnte nicht geladen werden."
+    },
     "goals": {
       "title": "Sparziele",
       "loading": "Sparziele werden geladen",
@@ -484,10 +499,6 @@
     }
   },
   "ledger": {
-    "dashboard": {
-      "balance": "Gesamtsaldo (aktive Konten)",
-      "loadError": "Konten konnten nicht geladen werden."
-    },
     "add": "Buchung erfassen",
     "types": {
       "expense": "Ausgabe",

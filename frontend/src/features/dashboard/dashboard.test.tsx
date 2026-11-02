@@ -46,7 +46,9 @@ describe("dashboard page", () => {
 
     expect(bar).toHaveAttribute("aria-valuenow", "0");
     expect(screen.getByTestId("goal-bar-fill")).toHaveStyle({ width: "0%" });
-    expect(screen.getByText("0 %")).toBeVisible();
+    expect(
+      within(screen.getByRole("list", { name: "Sparziele" })).getByText("0 %"),
+    ).toBeVisible();
     expect(
       screen.getByRole("heading", { name: "Sparziele", level: 2 }),
     ).toBeVisible();
@@ -60,7 +62,11 @@ describe("dashboard page", () => {
 
     expect(bar).toHaveAttribute("aria-valuenow", "100");
     expect(screen.getByTestId("goal-bar-fill")).toHaveStyle({ width: "100%" });
-    expect(screen.getByText("100 %")).toBeVisible();
+    expect(
+      within(screen.getByRole("list", { name: "Sparziele" })).getByText(
+        "100 %",
+      ),
+    ).toBeVisible();
   });
 
   it("shows an empty state linking to accounts", async () => {
