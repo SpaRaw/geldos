@@ -109,3 +109,36 @@ export function tx(
     can_edit: false,
   };
 }
+
+export interface PaymentFixture {
+  id: number;
+  from_user_id: number;
+  to_user_id: number;
+  amount_cents: number;
+  paid_at: string | null;
+  confirmed_at: string | null;
+  paypal_me_url: string | null;
+  [key: string]: JsonBodyType;
+}
+
+/** One settlement payment `[from, to]` as the API returns it (open: not paid, not confirmed). */
+export function settlementPayment(
+  route: readonly [number, number],
+  cents: number,
+  overrides: Partial<
+    Pick<PaymentFixture, "paid_at" | "confirmed_at" | "paypal_me_url">
+  > = {},
+): PaymentFixture {
+  const [fromUserId, toUserId] = route;
+
+  return {
+    id: fromUserId * 10 + toUserId,
+    from_user_id: fromUserId,
+    to_user_id: toUserId,
+    amount_cents: cents,
+    paid_at: null,
+    confirmed_at: null,
+    paypal_me_url: null,
+    ...overrides,
+  };
+}
