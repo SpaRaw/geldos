@@ -96,7 +96,7 @@ describe("settlement sheet start", () => {
     expect(await paymentRow(sheet, "Du → ben")).toBeVisible();
   });
 
-  it("offers no settlement button when everything is settled", async () => {
+  it("disables the settlement button when everything is settled", async () => {
     mockSettlement();
     server.use(
       http.get("/api/v1/shared-accounts/10/balances", () =>
@@ -108,7 +108,7 @@ describe("settlement sheet start", () => {
     renderRoute("/shared/10");
 
     expect(await screen.findByText("Alles ausgeglichen")).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Ausgleichen" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Ausgleichen" })).toBeDisabled();
   });
 });
 

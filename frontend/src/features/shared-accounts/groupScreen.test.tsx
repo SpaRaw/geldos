@@ -171,7 +171,7 @@ describe("group screen", () => {
 
     expect(await screen.findByText("Alles ausgeglichen")).toBeVisible();
     expect(screen.queryByText(/Überweisung/)).toBeNull();
-    expect(screen.queryByRole("button", { name: /Ausgleichen/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Ausgleichen" })).toBeDisabled();
   });
 
   it("retries the balances after an error", async () => {

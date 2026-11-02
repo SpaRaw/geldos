@@ -43,6 +43,20 @@ describe("settlement payer", () => {
     expect(await screen.findByText("Als bezahlt markiert.")).toBeVisible();
   });
 
+  it("moves the focus to the new status after marking as paid", async () => {
+    mockSettlement({ open: [iPay] });
+    const sheet = await openSheet();
+    const mine = await paymentRow(sheet, "Du → ben");
+
+    await userEvent.click(
+      within(mine).getByRole("button", { name: "Als bezahlt markieren" }),
+    );
+
+    await waitFor(() => {
+      expect(within(mine).getByText("Wartet auf Bestätigung")).toHaveFocus();
+    });
+  });
+
   it("refetches payments, balances and the group after marking as paid", async () => {
     const api = mockSettlement({ open: [iPay] });
     const sheet = await openSheet();
@@ -125,7 +139,7 @@ describe("settlement recipient", () => {
     ).toBeEnabled();
   });
 
-  it("confirms the receipt and drops the payment from the sheet", async () => {
+  it("confirms the receipt and drops the payment from the open transfers", async () => {
     const api = mockSettlement({ open: [paidToMe] });
     const sheet = await openSheet();
     const paid = await paymentRow(sheet, "ben → Du");
@@ -135,13 +149,36 @@ describe("settlement recipient", () => {
     );
 
     await waitFor(() => {
-      expect(within(sheet).queryByText("ben → Du")).toBeNull();
+      expect(
+        within(sheet).queryByRole("list", { name: "Überweisungen" }),
+      ).toBeNull();
     });
 
     expect(api.confirmed()).toBe(1);
     expect(api.triggers()).toBe(0);
     expect(within(sheet).getByText("Alles ausgeglichen")).toBeVisible();
     expect(await screen.findByText("Erhalt bestätigt.")).toBeVisible();
+  });
+
+  it("keeps a confirmed transfer as a done line under the open ones", async () => {
+    mockSettlement({
+      open: [paidToMe, settlementPayment([3, 1], 500, { paid_at: PAID_AT })],
+    });
+    const sheet = await openSheet();
+
+    await userEvent.click(
+      within(await paymentRow(sheet, "ben → Du")).getByRole("button", {
+        name: "Erhalt bestätigen",
+      }),
+    );
+
+    const done = await within(sheet).findByRole("list", { name: "Bestätigt" });
+    const open = within(sheet).getByRole("list", { name: "Überweisungen" });
+
+    expect(within(done).getByText("ben → Du")).toBeVisible();
+    expect(done).toHaveTextContent("7,00 €");
+    expect(within(open).queryByText("ben → Du")).toBeNull();
+    expect(within(open).getByText("cleo → Du")).toBeVisible();
   });
 
   it("refetches payments, balances and the group after the confirmation", async () => {

@@ -93,7 +93,10 @@ export function useMarkPaymentPaid(): UseMutationResult<
   return usePaymentStep(markPaymentPaid);
 }
 
-/** The confirmed payment counts in the balances and lands in the recipient's target account. */
+/**
+ * The confirmed payment counts in the balances. The account, transaction and dashboard queries refresh as well, so
+ * a booking into the recipient's target account (a later ticket) shows up without a change here.
+ */
 export function useConfirmPayment(): UseMutationResult<
   SettlementPayment,
   Error,

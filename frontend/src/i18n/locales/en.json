@@ -327,6 +327,7 @@
       "button": "Settle up",
       "title": "Settle up · {{name}}",
       "listLabel": "Transfers",
+      "doneLabel": "Confirmed",
       "you": "You",
       "route": "{{from}} → {{to}}",
       "statusOpen": "Open",

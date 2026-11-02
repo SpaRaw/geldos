@@ -327,6 +327,7 @@
       "button": "Ausgleichen",
       "title": "Ausgleich · {{name}}",
       "listLabel": "Überweisungen",
+      "doneLabel": "Bestätigt",
       "you": "Du",
       "route": "{{from}} → {{to}}",
       "statusOpen": "Offen",

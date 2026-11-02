@@ -59,6 +59,7 @@ export function GroupBalanceCard({
     <Button
       type="button"
       variant="outline"
+      disabled={settled}
       className="h-11 w-full border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20"
     >
       {t("sharedAccounts.settlement.button")}
@@ -84,12 +85,7 @@ export function GroupBalanceCard({
             </p>
           </>
         )}
-        {/* Mounted even when settled: the last confirmation settles the group while the sheet is still open. */}
-        <SettlementSheet
-          account={account}
-          meId={meId}
-          trigger={settled ? null : settleButton}
-        />
+        <SettlementSheet account={account} meId={meId} trigger={settleButton} />
       </CardContent>
     </Card>
   );

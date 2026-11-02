@@ -1,5 +1,5 @@
 import { ArrowRightIcon, PaypalLogoIcon } from "@phosphor-icons/react";
-import type { JSX } from "react";
+import { useRef, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -12,6 +12,7 @@ import {
   useConfirmPayment,
   useMarkPaymentPaid,
 } from "@/features/shared-accounts/settlementQueries";
+import { useMemberName } from "@/features/shared-accounts/useMemberName";
 import { toSupportedLanguage } from "@/i18n";
 import { formatCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -53,13 +54,23 @@ interface ActionProps {
   readonly describedBy: string;
 }
 
-function MarkPaidButton({ paymentId, describedBy }: ActionProps): JSX.Element {
+interface MarkPaidButtonProps extends ActionProps {
+  /** The button is gone once the payment is paid, so the row takes the focus over. */
+  readonly onMarked: () => void;
+}
+
+function MarkPaidButton({
+  paymentId,
+  describedBy,
+  onMarked,
+}: MarkPaidButtonProps): JSX.Element {
   const { t } = useTranslation();
   const markPaid = useMarkPaymentPaid();
 
   const onClick = async (): Promise<void> => {
     try {
       await markPaid.mutateAsync(paymentId);
+      onMarked();
       toast.success(t("sharedAccounts.settlement.markedPaidToast"));
     } catch (error) {
       toast.error(validationMessage(error) ?? t("errors.generic"));
@@ -85,19 +96,21 @@ function MarkPaidButton({ paymentId, describedBy }: ActionProps): JSX.Element {
 interface ConfirmButtonProps extends ActionProps {
   /** The payer has not marked the payment as paid yet. */
   readonly waiting: boolean;
+  readonly onConfirmed: (payment: SettlementPayment) => void;
 }
 
 function ConfirmButton({
   paymentId,
   describedBy,
   waiting,
+  onConfirmed,
 }: ConfirmButtonProps): JSX.Element {
   const { t } = useTranslation();
   const confirm = useConfirmPayment();
 
   const onClick = async (): Promise<void> => {
     try {
-      await confirm.mutateAsync(paymentId);
+      onConfirmed(await confirm.mutateAsync(paymentId));
       toast.success(t("sharedAccounts.settlement.confirmedToast"));
     } catch (error) {
       toast.error(validationMessage(error) ?? t("errors.generic"));
@@ -143,10 +156,31 @@ function PayPalLink({ url }: PayPalLinkProps): JSX.Element {
   );
 }
 
+/** Me in the accent tint, everybody else neutral. */
+function PersonAvatar({
+  name,
+  me,
+}: {
+  readonly name: string;
+  readonly me: boolean;
+}): JSX.Element {
+  return (
+    <Avatar
+      name={name}
+      className={cn(
+        "size-8 text-sm",
+        !me && "border-ink-700 bg-ink-800 text-foreground",
+      )}
+    />
+  );
+}
+
 interface SettlementPaymentRowProps {
   readonly payment: SettlementPayment;
   readonly members: readonly Member[];
   readonly meId: number;
+  /** Called with the confirmed payment, which then leaves the open list. */
+  readonly onConfirmed: (payment: SettlementPayment) => void;
 }
 
 /** One transfer of the settlement. Only transfers that involve me carry actions (GEM-06). */
@@ -154,24 +188,14 @@ export function SettlementPaymentRow({
   payment,
   members,
   meId,
+  onConfirmed,
 }: SettlementPaymentRowProps): JSX.Element {
   const { t, i18n } = useTranslation();
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const nameOf = useMemberName(members, meId);
   const iPay = payment.from_user_id === meId;
   const iReceive = payment.to_user_id === meId;
   const statusId = `settlement-payment-${String(payment.id)}-status`;
-  const nameOf = (id: number): string =>
-    id === meId
-      ? t("sharedAccounts.settlement.you")
-      : (members.find((member) => member.id === id)?.username ?? "");
-  const avatarOf = (id: number): JSX.Element => (
-    <Avatar
-      name={nameOf(id)}
-      className={cn(
-        "size-8 text-sm",
-        id !== meId && "border-ink-700 bg-ink-800 text-foreground",
-      )}
-    />
-  );
 
   return (
     <li
@@ -181,9 +205,9 @@ export function SettlementPaymentRow({
       )}
     >
       <div className="flex items-center gap-2.5">
-        {avatarOf(payment.from_user_id)}
+        <PersonAvatar name={nameOf(payment.from_user_id)} me={iPay} />
         <ArrowRightIcon aria-hidden="true" className="shrink-0 text-primary" />
-        {avatarOf(payment.to_user_id)}
+        <PersonAvatar name={nameOf(payment.to_user_id)} me={iReceive} />
         <div className="min-w-0 flex-1">
           <p className="text-sm break-words">
             {t("sharedAccounts.settlement.route", {
@@ -191,7 +215,12 @@ export function SettlementPaymentRow({
               to: nameOf(payment.to_user_id),
             })}
           </p>
-          <p id={statusId} className="text-xs text-muted-foreground">
+          <p
+            ref={statusRef}
+            id={statusId}
+            tabIndex={-1}
+            className="text-xs text-muted-foreground outline-none"
+          >
             {t(statusKey(payment, iPay, iReceive))}
           </p>
         </div>
@@ -207,7 +236,13 @@ export function SettlementPaymentRow({
       ) : null}
       {iPay && payment.paid_at === null ? (
         <div className="flex flex-wrap gap-2">
-          <MarkPaidButton paymentId={payment.id} describedBy={statusId} />
+          <MarkPaidButton
+            paymentId={payment.id}
+            describedBy={statusId}
+            onMarked={() => {
+              statusRef.current?.focus();
+            }}
+          />
         </div>
       ) : null}
       {iReceive ? (
@@ -216,6 +251,7 @@ export function SettlementPaymentRow({
             paymentId={payment.id}
             describedBy={statusId}
             waiting={payment.paid_at === null}
+            onConfirmed={onConfirmed}
           />
         </div>
       ) : null}

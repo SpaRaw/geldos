@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SharedAccount } from "@/features/shared-accounts/api";
+import { SettlementDoneList } from "@/features/shared-accounts/SettlementDoneList";
 import { SettlementPaymentRow } from "@/features/shared-accounts/SettlementPaymentRow";
+import type { SettlementPayment } from "@/features/shared-accounts/settlementApi";
 import { validationMessage } from "@/features/shared-accounts/settlementMessages";
 import {
   useOpenSettlementPayments,
@@ -48,6 +50,8 @@ function StartFailure({ error, retry }: StartFailureProps): JSX.Element {
 function SettlementBody({ account, meId, start }: BodyProps): JSX.Element {
   const { t } = useTranslation();
   const payments = useOpenSettlementPayments(account.id);
+  // The body lives as long as the sheet is open, so these lines last one visit.
+  const [done, setDone] = useState<readonly SettlementPayment[]>([]);
 
   if (start.isError) {
     return (
@@ -79,19 +83,29 @@ function SettlementBody({ account, meId, start }: BodyProps): JSX.Element {
               count: payments.data.length,
             })}
       </p>
-      <ul
-        aria-label={t("sharedAccounts.settlement.listLabel")}
-        className="flex flex-col gap-3"
-      >
-        {payments.data.map((payment) => (
-          <SettlementPaymentRow
-            key={payment.id}
-            payment={payment}
-            members={account.members}
-            meId={meId}
-          />
-        ))}
-      </ul>
+      {payments.data.length === 0 ? null : (
+        <ul
+          aria-label={t("sharedAccounts.settlement.listLabel")}
+          className="flex flex-col gap-3"
+        >
+          {payments.data.map((payment) => (
+            <SettlementPaymentRow
+              key={payment.id}
+              payment={payment}
+              members={account.members}
+              meId={meId}
+              onConfirmed={(confirmed) => {
+                setDone((lines) => [...lines, confirmed]);
+              }}
+            />
+          ))}
+        </ul>
+      )}
+      <SettlementDoneList
+        payments={done}
+        members={account.members}
+        meId={meId}
+      />
     </>
   );
 }
@@ -99,7 +113,7 @@ function SettlementBody({ account, meId, start }: BodyProps): JSX.Element {
 interface SettlementSheetProps {
   readonly account: SharedAccount;
   readonly meId: number;
-  /** The button that opens the sheet (rendered through `DialogTrigger asChild`). `null`: nothing to settle, no way in. */
+  /** The button that opens the sheet (rendered through `DialogTrigger asChild`). */
   readonly trigger: ReactNode;
 }
 
@@ -126,9 +140,7 @@ export function SettlementSheet({
         }
       }}
     >
-      {trigger === null ? null : (
-        <DialogTrigger asChild>{trigger}</DialogTrigger>
-      )}
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
       <BottomSheet
         title={t("sharedAccounts.settlement.title", { name: account.name })}
       >
