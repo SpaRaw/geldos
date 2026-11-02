@@ -16,4 +16,5 @@ return [
     'payment_already_paid' => 'Diese Zahlung ist bereits als bezahlt markiert.',
     'payment_not_paid' => 'Der Zahler hat diese Zahlung noch nicht als bezahlt markiert.',
     'payment_already_confirmed' => 'Diese Zahlung ist bereits bestätigt.',
+    'settlement_description' => 'Ausgleich :name',
 ];

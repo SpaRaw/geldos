@@ -16,4 +16,5 @@ return [
     'payment_already_paid' => 'This payment is already marked as paid.',
     'payment_not_paid' => 'The payer has not marked this payment as paid yet.',
     'payment_already_confirmed' => 'This payment is already confirmed.',
+    'settlement_description' => 'Settlement :name',
 ];

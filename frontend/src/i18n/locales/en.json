@@ -468,6 +468,7 @@
       "notFound": "Account not found.",
       "transferTo": "Transfer to {{account}}",
       "transferFrom": "Transfer from {{account}}",
+      "refund": "Refund",
       "type": {
         "income": "Income",
         "expense": "Expense",
