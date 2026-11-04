@@ -14,6 +14,17 @@ describe(enhanceContrast, () => {
     expect([...pixels]).toStrictEqual([0, 0, 0, 255, 255, 255, 255, 128]);
   });
 
+  it("handles a full-size photo without exceeding the call stack", () => {
+    const pixels = new Uint8ClampedArray(2000 * 1500 * 4).fill(200);
+    pixels.set([10, 10, 10, 255], 0);
+
+    enhanceContrast(pixels);
+
+    expect([...pixels.subarray(0, 8)]).toStrictEqual([
+      0, 0, 0, 255, 255, 255, 255, 200,
+    ]);
+  });
+
   it("leaves a flat image unchanged instead of dividing by zero", () => {
     const pixels = new Uint8ClampedArray([90, 90, 90, 255, 90, 90, 90, 255]);
 

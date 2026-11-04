@@ -12,17 +12,22 @@ const WHITE = 255;
  * Faded thermal paper reads much better this way. Alpha stays as it is.
  */
 export function enhanceContrast(pixels: Uint8ClampedArray): void {
-  const luma: number[] = [];
-  for (let index = 0; index < pixels.length; index += CHANNELS) {
-    luma.push(
+  // A photo has millions of pixels: loops and a typed array, no spread into Math.min/max.
+  const luma = new Float32Array(pixels.length / CHANNELS);
+  let darkest = Infinity;
+  let brightest = -Infinity;
+  for (let pixel = 0; pixel < luma.length; pixel += 1) {
+    const index = pixel * CHANNELS;
+    const value =
       RED * (pixels[index] ?? 0) +
-        GREEN * (pixels[index + 1] ?? 0) +
-        BLUE * (pixels[index + 2] ?? 0),
-    );
+      GREEN * (pixels[index + 1] ?? 0) +
+      BLUE * (pixels[index + 2] ?? 0);
+    luma[pixel] = value;
+    darkest = Math.min(darkest, value);
+    brightest = Math.max(brightest, value);
   }
-  const darkest = Math.min(...luma);
-  const range = Math.max(...luma) - darkest;
-  if (range === 0) {
+  const range = brightest - darkest;
+  if (range <= 0) {
     return;
   }
 
