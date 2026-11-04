@@ -641,5 +641,24 @@
       "amountPositive": "Der Betrag muss größer als 0 sein.",
       "endOnInvalid": "Bitte ein gültiges Datum wählen."
     }
+  },
+  "receipt": {
+    "scan": "Kassenzettel scannen",
+    "title": "Kassenzettel scannen",
+    "private": "Das Bild wird auf deinem Gerät gelesen und nicht hochgeladen.",
+    "cameraPreview": "Kameravorschau",
+    "cameraStarting": "Kamera startet …",
+    "cameraUnavailable": "Kamera nicht verfügbar. Wähle ein Bild aus.",
+    "takePhoto": "Foto aufnehmen",
+    "chooseImage": "Bild auswählen",
+    "reading": "Kassenzettel wird gelesen …",
+    "failed": "Der Kassenzettel konnte nicht gelesen werden.",
+    "preview": "Gescannter Kassenzettel",
+    "check": "Prüfe die erkannten Werte vor dem Speichern.",
+    "notRecognized": {
+      "amount": "Betrag nicht erkannt – bitte eintragen.",
+      "description": "Händler nicht erkannt – bitte eintragen.",
+      "date": "Datum nicht erkannt – heute eingesetzt."
+    }
   }
 }

@@ -1,13 +1,16 @@
-import type { JSX } from "react";
+import { useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ReceiptScanButton } from "@/components/receipt/ReceiptScanButton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccounts } from "@/features/accounts/queries";
 import { DashboardGoals } from "@/features/dashboard/DashboardGoals";
+import { QuickAddSheet } from "@/features/ledger/QuickAddSheet";
 import { toSupportedLanguage } from "@/i18n";
 import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 import { formatCents } from "@/lib/money";
+import type { ReceiptScan } from "@/lib/receipt/scan";
 
 function Balance(): JSX.Element {
   const { t, i18n } = useTranslation();
@@ -39,6 +42,26 @@ function Balance(): JSX.Element {
   );
 }
 
+/** OCR-05: scan a receipt straight from the dashboard; the quick-add sheet opens with the read values. */
+function ScanReceipt(): JSX.Element {
+  const [scan, setScan] = useState<ReceiptScan | null>(null);
+
+  return (
+    <>
+      <ReceiptScanButton onScanned={setScan} />
+      <QuickAddSheet
+        open={scan !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setScan(null);
+          }
+        }}
+        preset={scan === null ? undefined : { type: "expense", scan }}
+      />
+    </>
+  );
+}
+
 /** Dashboard at `/`: the balance of the active accounts and savings goals. The quick-add `+` lives in the app shell nav. */
 export function DashboardPage(): JSX.Element {
   const { t } = useTranslation();
@@ -54,6 +77,7 @@ export function DashboardPage(): JSX.Element {
           <Balance />
         </CardContent>
       </Card>
+      <ScanReceipt />
       <DashboardGoals />
     </section>
   );

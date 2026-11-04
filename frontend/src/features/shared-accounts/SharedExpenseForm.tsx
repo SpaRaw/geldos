@@ -1,10 +1,12 @@
-import type { JSX } from "react";
-import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
+import { useState, type JSX } from "react";
+import { Controller, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { CategoryControl } from "@/components/form/CategoryControl";
 import { PendingButton } from "@/components/form/PendingButton";
 import { TextField } from "@/components/form/TextField";
+import { ReceiptPreview, ScanHint } from "@/components/receipt/ReceiptReview";
+import { ReceiptScanButton } from "@/components/receipt/ReceiptScanButton";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -15,16 +17,17 @@ import {
 } from "@/components/ui/form";
 import { AmountField } from "@/features/accounts/AmountField";
 import { OptionGroup } from "@/features/ledger/OptionGroup";
-import type {
-  SharedAccount,
-  SharedTransaction,
-} from "@/features/shared-accounts/api";
+import { receiptValues } from "@/features/ledger/receiptValues";
+import type { SharedTransaction } from "@/features/shared-accounts/api";
+import { PayerField } from "@/features/shared-accounts/ExpensePayerField";
 import { ExpenseSplitSection } from "@/features/shared-accounts/ExpenseSplitSection";
 import type { ExpenseInputValues } from "@/features/shared-accounts/expenseSchema";
 import {
   useExpenseForm,
   type ExpenseFormOptions,
 } from "@/features/shared-accounts/useExpenseForm";
+import { toSupportedLanguage } from "@/i18n";
+import type { ReceiptScan } from "@/lib/receipt/scan";
 
 const types = ["expense", "income"] as const;
 
@@ -71,112 +74,6 @@ function TypeField({
         />
       )}
     />
-  );
-}
-
-const OPEN = "open";
-
-/** What the payer chips hold: a member id, or "open" while nobody has claimed the expense yet. */
-function payerValue(payer: number | null): string {
-  return payer === null ? OPEN : String(payer);
-}
-
-function PayerHint({
-  payer,
-  account,
-  meId,
-}: {
-  readonly payer: number | null;
-  readonly account: SharedAccount;
-  readonly meId: number;
-}): JSX.Element | null {
-  const { t } = useTranslation();
-
-  if (payer === null) {
-    return (
-      <p className="text-xs text-muted-foreground">
-        {t("sharedAccounts.expense.openPayerHint")}
-      </p>
-    );
-  }
-
-  const other = account.members.find(
-    (member) => member.id === payer && member.id !== meId,
-  );
-
-  return other === undefined ? null : (
-    <p className="text-xs text-muted-foreground">
-      {t("sharedAccounts.expense.otherPaid", { name: other.username })}
-    </p>
-  );
-}
-
-/**
- * Who paid. An expense may leave the payer open for a member to claim later (GEM-10). Once claimed, the payer
- * is fixed: the claimer gives the claim back instead (GEM-13).
- */
-function PayerField({
-  form,
-  account,
-  meId,
-  claimed,
-}: FieldProps & {
-  readonly account: SharedAccount;
-  readonly meId: number;
-  readonly claimed: boolean;
-}): JSX.Element {
-  const { t } = useTranslation();
-  const payer = useWatch({ control: form.control, name: "paid_by" });
-  const type = useWatch({ control: form.control, name: "type" });
-
-  if (claimed) {
-    return (
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium">
-          {t("sharedAccounts.expense.paidBy")}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {t("sharedAccounts.expense.claimedByYou")}
-        </p>
-      </div>
-    );
-  }
-
-  const members = account.members.map((member) => ({
-    value: String(member.id),
-    label:
-      member.id === meId ? t("sharedAccounts.expense.me") : member.username,
-  }));
-
-  return (
-    <div className="flex flex-col gap-2">
-      <Controller
-        control={form.control}
-        name="paid_by"
-        render={({ field }) => (
-          <OptionGroup
-            label={t("sharedAccounts.expense.paidBy")}
-            variant="chips"
-            options={
-              type === "expense"
-                ? [
-                    ...members,
-                    {
-                      value: OPEN,
-                      label: t("sharedAccounts.expense.openPayer"),
-                    },
-                  ]
-                : members
-            }
-            value={payerValue(field.value)}
-            onChange={(value) => {
-              field.onChange(value === OPEN ? null : Number(value));
-            }}
-          />
-        )}
-      />
-      <PayerHint payer={payer} account={account} meId={meId} />
-    </div>
   );
 }
 
@@ -249,11 +146,38 @@ function FormFooter({
   );
 }
 
+/** OCR-05: a new group expense can start from a scanned receipt. Its values replace what the form holds. */
+function ScanReceipt({
+  form,
+  onScanned,
+}: FieldProps & {
+  readonly onScanned: (scan: ReceiptScan) => void;
+}): JSX.Element {
+  const { i18n } = useTranslation();
+
+  return (
+    <ReceiptScanButton
+      onScanned={(scan) => {
+        const values = receiptValues(
+          scan,
+          toSupportedLanguage(i18n.resolvedLanguage),
+        );
+        form.setValue("type", "expense");
+        form.setValue("amount_cents", values.amount_cents);
+        form.setValue("description", values.description);
+        form.setValue("booked_on", values.booked_on);
+        onScanned(scan);
+      }}
+    />
+  );
+}
+
 /** Book (or change) a group expense: amount, category, payer and the split between the members. */
 export function SharedExpenseForm(props: FormProps): JSX.Element {
   const { t } = useTranslation();
   const { account, meId, transaction, onDelete, hidden } = props;
   const { form, split, submit } = useExpenseForm(props);
+  const [scan, setScan] = useState<ReceiptScan | null>(null);
 
   return (
     <Form {...form}>
@@ -263,6 +187,10 @@ export function SharedExpenseForm(props: FormProps): JSX.Element {
         className="flex flex-col gap-4"
         onSubmit={submit}
       >
+        {transaction === null ? (
+          <ScanReceipt form={form} onScanned={setScan} />
+        ) : null}
+        <ReceiptPreview scan={scan} />
         <TypeField form={form} meId={meId} />
         <AmountField
           control={form.control}
@@ -271,12 +199,14 @@ export function SharedExpenseForm(props: FormProps): JSX.Element {
           placeholder={t("ledger.fields.amountPlaceholder")}
           inputClassName="h-auto py-2 text-4xl font-medium placeholder:text-ink-400 md:text-4xl"
         />
+        <ScanHint scan={scan} field="totalCents" />
         <TextField
           control={form.control}
           name="description"
           label={t("ledger.fields.description")}
           autoComplete="off"
         />
+        <ScanHint scan={scan} field="merchant" />
         <CategoryField form={form} transaction={transaction} />
         <TextField
           control={form.control}
@@ -284,6 +214,7 @@ export function SharedExpenseForm(props: FormProps): JSX.Element {
           type="date"
           label={t("ledger.fields.date")}
         />
+        <ScanHint scan={scan} field="bookedOn" />
         <PayerField
           form={form}
           account={account}

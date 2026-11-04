@@ -641,5 +641,24 @@
       "amountPositive": "The amount must be greater than 0.",
       "endOnInvalid": "Please choose a valid date."
     }
+  },
+  "receipt": {
+    "scan": "Scan receipt",
+    "title": "Scan receipt",
+    "private": "The image is read on your device and never uploaded.",
+    "cameraPreview": "Camera preview",
+    "cameraStarting": "Starting camera …",
+    "cameraUnavailable": "Camera not available. Choose an image instead.",
+    "takePhoto": "Take photo",
+    "chooseImage": "Choose image",
+    "reading": "Reading receipt …",
+    "failed": "The receipt could not be read.",
+    "preview": "Scanned receipt",
+    "check": "Check the recognized values before saving.",
+    "notRecognized": {
+      "amount": "Amount not recognized – please enter it.",
+      "description": "Merchant not recognized – please enter it.",
+      "date": "Date not recognized – today was set."
+    }
   }
 }
