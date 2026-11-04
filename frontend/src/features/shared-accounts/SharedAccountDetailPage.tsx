@@ -115,6 +115,7 @@ function BalancesSection({ account, meId }: GroupBodyProps): JSX.Element {
         members={account.members}
         balances={balances.data}
         meId={meId}
+        mode={account.settlement_mode}
       />
     </>
   );

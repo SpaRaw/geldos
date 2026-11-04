@@ -26,6 +26,9 @@
       "settlement_calculated": "Ein Ausgleich wurde berechnet.",
       "payment_marked_paid": "Eine Zahlung wurde als bezahlt markiert.",
       "payment_confirmed": "Eine Zahlung wurde bestätigt.",
+      "transaction_open": "Neuer Eintrag ohne Zahler. Hast du bezahlt?",
+      "transaction_claimed": "Ein Eintrag ohne Zahler wurde übernommen.",
+      "claim_released": "Ein übernommener Eintrag ist wieder ohne Zahler.",
       "unknown": "Neue Benachrichtigung"
     }
   },
@@ -307,7 +310,21 @@
       "notInvolved": "nicht beteiligt",
       "noDescription": "Ohne Beschreibung",
       "loadMore": "Mehr laden",
-      "loadingMore": "Lädt ..."
+      "loadingMore": "Lädt ...",
+      "payerOpen": "Zahler offen",
+      "recordedBy": "erfasst von {{name}}",
+      "recordedByYou": "von dir erfasst",
+      "recordedByFormer": "von einem ehemaligen Mitglied erfasst",
+      "claim": "Ich habe bezahlt",
+      "claimFor": "Ich habe {{name}} bezahlt",
+      "claimed": "Eintrag übernommen.",
+      "release": "Zurückgeben",
+      "releaseFor": "{{name}} zurückgeben",
+      "released": "Eintrag zurückgegeben.",
+      "openEntriesManual_one": "{{count}} Eintrag ohne Zahler zählt noch nicht. Ein Ausgleich ist erst möglich, wenn er übernommen ist.",
+      "openEntriesManual_other": "{{count}} Einträge ohne Zahler zählen noch nicht. Ein Ausgleich ist erst möglich, wenn alle übernommen sind.",
+      "openEntriesAutomatic_one": "{{count}} Eintrag ohne Zahler zählt noch nicht. Der automatische Ausgleich lässt ihn aus.",
+      "openEntriesAutomatic_other": "{{count}} Einträge ohne Zahler zählen noch nicht. Der automatische Ausgleich lässt sie aus."
     },
     "leave": {
       "button": "Gruppe verlassen",
@@ -391,7 +408,10 @@
         "description": "„{{name}}“ wird für alle Mitglieder entfernt. Die Salden ändern sich.",
         "cancel": "Abbrechen",
         "submit": "Löschen"
-      }
+      },
+      "openPayer": "Offen",
+      "openPayerHint": "Noch kein Zahler. Die Buchung zählt erst, wenn ein Mitglied sie übernimmt.",
+      "claimedByYou": "Du hast diesen Eintrag übernommen. Gib ihn zurück, um den Zahler zu ändern."
     }
   },
   "dashboard": {

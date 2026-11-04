@@ -2,7 +2,11 @@ import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Card, CardContent } from "@/components/ui/card";
-import type { Balances, Member } from "@/features/shared-accounts/api";
+import type {
+  Balances,
+  Member,
+  SharedAccount,
+} from "@/features/shared-accounts/api";
 import { toSupportedLanguage } from "@/i18n";
 import { formatCents } from "@/lib/money";
 
@@ -10,6 +14,36 @@ interface GroupBalanceCardProps {
   readonly members: readonly Member[];
   readonly balances: Balances;
   readonly meId: number;
+  readonly mode: SharedAccount["settlement_mode"];
+}
+
+/**
+ * GEM-11, GEM-14: open entries are not in the balances. A manual settlement waits for them, the automatic one
+ * leaves them out.
+ */
+function OpenEntriesNote({
+  count,
+  mode,
+}: {
+  readonly count: number;
+  readonly mode: SharedAccount["settlement_mode"];
+}): JSX.Element | null {
+  const { t } = useTranslation();
+
+  if (count === 0) {
+    return null;
+  }
+
+  return (
+    <p className="text-sm text-muted-foreground">
+      {t(
+        mode === "manual"
+          ? "sharedAccounts.group.openEntriesManual"
+          : "sharedAccounts.group.openEntriesAutomatic",
+        { count },
+      )}
+    </p>
+  );
 }
 
 /** My side of the minimized transfers (#53), plus how many transfers settle the whole group. */
@@ -17,6 +51,7 @@ export function GroupBalanceCard({
   members,
   balances,
   meId,
+  mode,
 }: GroupBalanceCardProps): JSX.Element {
   const { t, i18n } = useTranslation();
   const lang = toSupportedLanguage(i18n.resolvedLanguage);
@@ -71,6 +106,7 @@ export function GroupBalanceCard({
             </p>
           </>
         )}
+        <OpenEntriesNote count={balances.open_entry_count} mode={mode} />
       </CardContent>
     </Card>
   );
