@@ -11,6 +11,8 @@ use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Split;
 use App\Models\SharedTransaction;
+use App\Models\User;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\DatabaseManager;
 
 final readonly class UpdateSharedTransactionAction
@@ -20,6 +22,7 @@ final readonly class UpdateSharedTransactionAction
         private ReplaceSharesAction $replaceShares,
         private MirrorSharedTransactionAction $mirror,
         private LockSharedAccount $lock,
+        private Gate $gate,
     ) {}
 
     /**
@@ -30,10 +33,10 @@ final readonly class UpdateSharedTransactionAction
      * @throws ClaimedPayerIsFixed
      * @throws OpenPayerNeedsExpense
      */
-    public function handle(SharedTransaction $sharedTransaction, array $changes): SharedTransaction
+    public function handle(User $editor, SharedTransaction $sharedTransaction, array $changes): SharedTransaction
     {
-        return $this->database->transaction(function () use ($sharedTransaction, $changes): SharedTransaction {
-            $this->lock->handle($sharedTransaction->shared_account_id);
+        return $this->database->transaction(function () use ($editor, $sharedTransaction, $changes): SharedTransaction {
+            $this->lockAndAuthorize($editor, $sharedTransaction);
 
             $this->apply($sharedTransaction, $changes);
             $this->mirror->handle($sharedTransaction);
@@ -52,10 +55,10 @@ final readonly class UpdateSharedTransactionAction
      * @throws OpenPayerNeedsExpense
      * @throws SplitSumMismatch
      */
-    public function handleWithSplit(SharedTransaction $sharedTransaction, array $changes, Split $split): SharedTransaction
+    public function handleWithSplit(User $editor, SharedTransaction $sharedTransaction, array $changes, Split $split): SharedTransaction
     {
-        return $this->database->transaction(function () use ($sharedTransaction, $changes, $split): SharedTransaction {
-            $this->lock->handle($sharedTransaction->shared_account_id);
+        return $this->database->transaction(function () use ($editor, $sharedTransaction, $changes, $split): SharedTransaction {
+            $this->lockAndAuthorize($editor, $sharedTransaction);
 
             $sharedTransaction->split_mode = $split->mode;
             $this->apply($sharedTransaction, $changes);
@@ -65,6 +68,17 @@ final readonly class UpdateSharedTransactionAction
 
             return $sharedTransaction->load(['category', 'shares']);
         });
+    }
+
+    /**
+     * The caller authorized `$editor` before the lock. A claim can move the rights in between (GEM-13), so the entry
+     * is read again under the lock and authorized once more.
+     */
+    private function lockAndAuthorize(User $editor, SharedTransaction $sharedTransaction): void
+    {
+        $this->lock->handle($sharedTransaction->shared_account_id);
+        $sharedTransaction->refresh();
+        $this->gate->forUser($editor)->authorize('update', $sharedTransaction);
     }
 
     /**

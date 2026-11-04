@@ -8,6 +8,7 @@ use App\Actions\Dashboard\OwnShareLedger;
 use App\Actions\SharedAccounts\ClaimSharedTransactionAction;
 use App\Actions\SharedAccounts\ComputeSharedAccountBalancesAction;
 use App\Actions\SharedAccounts\CreateSharedTransactionAction;
+use App\Actions\SharedAccounts\DeleteSharedTransactionAction;
 use App\Actions\SharedAccounts\LeaveSharedAccountAction;
 use App\Actions\SharedAccounts\MirrorSharedTransactionAction;
 use App\Actions\SharedAccounts\ReleaseSharedTransactionClaimAction;
@@ -37,6 +38,7 @@ use App\Notifications\SharedTransactionClaimReleased;
 use App\Notifications\SharedTransactionNotice;
 use App\Notifications\SharedTransactionOpened;
 use App\Policies\SharedTransactionPolicy;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Date;
@@ -50,6 +52,7 @@ use Tests\TestCase;
  */
 #[CoversClass(CreateSharedTransactionAction::class)]
 #[CoversClass(UpdateSharedTransactionAction::class)]
+#[CoversClass(DeleteSharedTransactionAction::class)]
 #[CoversClass(ClaimSharedTransactionAction::class)]
 #[CoversClass(ReleaseSharedTransactionClaimAction::class)]
 #[CoversClass(ClaimSharedTransactionController::class)]
@@ -313,6 +316,44 @@ final class OpenPayerTest extends TestCase
 
         $this->actingAs($anna)->deleteJson($this->entryUrl($shared, $entry))->assertNoContent();
         self::assertSame(0, Transaction::query()->count());
+    }
+
+    /**
+     * @throws ClaimedPayerIsFixed
+     * @throws OpenPayerNeedsExpense
+     */
+    public function test_a_claim_between_authorization_and_update_wins(): void
+    {
+        [$me, $anna, , $shared] = $this->trio();
+        $entry = $this->bookOpen($me, $anna, $shared);
+        $authorizedBeforeTheClaim = SharedTransaction::query()->findOrFail($entry->id);
+        $this->actingAs($anna)->postJson($this->claimUrl($shared, $entry))->assertOk();
+
+        try {
+            $this->app->make(UpdateSharedTransactionAction::class)
+                ->handle($me, $authorizedBeforeTheClaim, ['paid_by' => $me->id, 'description' => 'x']);
+            self::fail('The creator lost the edit rights with the claim.');
+        } catch (AuthorizationException) {
+            $entry->refresh();
+            self::assertSame([$anna->id, 'Groceries'], [$entry->paid_by, $entry->description]);
+            self::assertSame($anna->id, Transaction::query()->sole()->user_id);
+        }
+    }
+
+    public function test_a_claim_between_authorization_and_delete_wins(): void
+    {
+        [$me, $anna, , $shared] = $this->trio();
+        $entry = $this->bookOpen($me, $anna, $shared);
+        $authorizedBeforeTheClaim = SharedTransaction::query()->findOrFail($entry->id);
+        $this->actingAs($anna)->postJson($this->claimUrl($shared, $entry))->assertOk();
+
+        try {
+            $this->app->make(DeleteSharedTransactionAction::class)->handle($me, $authorizedBeforeTheClaim);
+            self::fail('The creator lost the delete right with the claim.');
+        } catch (AuthorizationException) {
+            $this->assertDatabaseHas('shared_transactions', ['id' => $entry->id]);
+            self::assertSame(1, Transaction::query()->count());
+        }
     }
 
     public function test_the_claimer_cannot_change_the_payer(): void

@@ -14,6 +14,8 @@ use App\Http\Requests\Api\V1\SharedAccounts\UpdateSharedTransactionRequest;
 use App\Http\Resources\Api\V1\SharedAccounts\SharedTransactionResource;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 
 final readonly class UpdateSharedTransactionController
 {
@@ -25,15 +27,15 @@ final readonly class UpdateSharedTransactionController
      * @throws OpenPayerNeedsExpense
      * @throws SplitSumMismatch
      */
-    public function __invoke(UpdateSharedTransactionRequest $request, SharedAccount $sharedAccount, SharedTransaction $transaction): SharedTransactionResource
+    public function __invoke(UpdateSharedTransactionRequest $request, SharedAccount $sharedAccount, SharedTransaction $transaction, #[CurrentUser] User $user): SharedTransactionResource
     {
         $changes = $request->validated();
         unset($changes['split']);
 
         return new SharedTransactionResource(
             $request->has('split')
-                ? $this->updateSharedTransaction->handleWithSplit($transaction, $changes, SplitInput::from($request))
-                : $this->updateSharedTransaction->handle($transaction, $changes),
+                ? $this->updateSharedTransaction->handleWithSplit($user, $transaction, $changes, SplitInput::from($request))
+                : $this->updateSharedTransaction->handle($user, $transaction, $changes),
         );
     }
 }
