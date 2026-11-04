@@ -2,10 +2,29 @@ import { fileURLToPath, URL } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { VitePWA } from "vite-plugin-pwa";
+import { VitePWA, type VitePWAOptions } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
+import { ocrAssets } from "./vite/ocrAssets.ts";
+
 const backendUrl = process.env["GELDOS_BACKEND_URL"] ?? "http://localhost:8000";
+
+const workbox: Partial<VitePWAOptions["workbox"]> = {
+  navigateFallback: "/spa/index.html",
+  navigateFallbackDenylist: [/^\/api\//u, /^\/sanctum\//u],
+  // OCR works offline from the first start (OCR-01): engine and language data are precached (~8 MB).
+  // Only the plain core for devices without SIMD is cached on first use instead.
+  globPatterns: ["**/*.{js,css,html,svg,png,webp,woff2}", "ocr/*.gz"],
+  globIgnores: ["**/node_modules/**/*", "ocr/tesseract-core-lstm.wasm.js"],
+  maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+  runtimeCaching: [
+    {
+      urlPattern: /\/ocr\/tesseract-core-lstm\.wasm\.js$/u,
+      handler: "CacheFirst",
+      options: { cacheName: "ocr-fallback" },
+    },
+  ],
+};
 
 // The production build is served by Laravel from backend/public/spa (same origin as the API, see Requirements §2).
 export default defineConfig(({ command }) => ({
@@ -13,6 +32,7 @@ export default defineConfig(({ command }) => ({
   plugins: [
     react(),
     tailwindcss(),
+    ocrAssets(),
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: false,
@@ -30,11 +50,7 @@ export default defineConfig(({ command }) => ({
         theme_color: "#0f172a",
         background_color: "#ffffff",
       },
-      workbox: {
-        navigateFallback: "/spa/index.html",
-        navigateFallbackDenylist: [/^\/api\//u, /^\/sanctum\//u],
-        globPatterns: ["**/*.{js,css,html,svg,png,webp,woff2}"],
-      },
+      workbox,
     }),
   ],
   resolve: {
