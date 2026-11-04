@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\SharedAccounts;
 
 use App\Actions\SharedAccounts\TriggerSettlementAction;
 use App\Domain\SharedAccounts\Exceptions\NothingToSettle;
+use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockSettlement;
 use App\Domain\SharedAccounts\Exceptions\OpenSettlementPayments;
 use App\Domain\SharedAccounts\Exceptions\UnbalancedLedger;
 use App\Http\Resources\Api\V1\SharedAccounts\SettlementPaymentResource;
@@ -21,6 +22,7 @@ final readonly class TriggerSettlementController
 
     /**
      * @throws NothingToSettle
+     * @throws OpenEntriesBlockSettlement
      * @throws OpenSettlementPayments
      * @throws UnbalancedLedger
      */

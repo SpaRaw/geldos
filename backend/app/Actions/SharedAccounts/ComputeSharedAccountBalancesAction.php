@@ -22,6 +22,8 @@ final readonly class ComputeSharedAccountBalancesAction
      * who still appear in booked transactions are listed too, so the nets add up
      * to zero. Keys are sorted by user id.
      *
+     * Entries with an open payer count nowhere until a member claims them (GEM-11); only their number is reported.
+     *
      * Confirmed settlement payments count (Requirements §8 assumption 5): the payer's net goes up and
      * the recipient's net goes down by the amount. Paid but unconfirmed payments change nothing.
      *
@@ -39,6 +41,7 @@ final readonly class ComputeSharedAccountBalancesAction
 
         $paid = DB::table('shared_transactions')
             ->where('shared_account_id', $sharedAccount->id)
+            ->whereNotNull('paid_by')
             ->groupBy('paid_by')
             ->selectRaw('paid_by as user_id, SUM(CASE WHEN type = ? THEN -amount_cents ELSE amount_cents END) as cents', [$income])
             ->get();
@@ -46,6 +49,7 @@ final readonly class ComputeSharedAccountBalancesAction
         $owed = DB::table('shared_transaction_shares')
             ->join('shared_transactions', 'shared_transactions.id', '=', 'shared_transaction_shares.shared_transaction_id')
             ->where('shared_transactions.shared_account_id', $sharedAccount->id)
+            ->whereNotNull('shared_transactions.paid_by')
             ->groupBy('shared_transaction_shares.user_id')
             ->selectRaw('shared_transaction_shares.user_id as user_id, SUM(CASE WHEN shared_transactions.type = ? THEN share_cents ELSE -share_cents END) as cents', [$income])
             ->get();
@@ -73,6 +77,11 @@ final readonly class ComputeSharedAccountBalancesAction
 
         ksort($net);
 
-        return new SharedAccountBalances($net, $this->settlementMinimizer->minimize($net));
+        $openEntryCount = DB::table('shared_transactions')
+            ->where('shared_account_id', $sharedAccount->id)
+            ->whereNull('paid_by')
+            ->count();
+
+        return new SharedAccountBalances($net, $this->settlementMinimizer->minimize($net), $openEntryCount);
     }
 }

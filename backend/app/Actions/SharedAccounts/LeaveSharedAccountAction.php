@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Actions\SharedAccounts;
 
 use App\Domain\SharedAccounts\Exceptions\BalanceNotSettled;
+use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockLeave;
 use App\Domain\SharedAccounts\Exceptions\OpenPaymentsBlockLeave;
 use App\Domain\SharedAccounts\Exceptions\UnbalancedLedger;
 use App\Models\SettlementPayment;
 use App\Models\SharedAccount;
+use App\Models\SharedTransaction;
 use App\Models\User;
 use Illuminate\Database\DatabaseManager;
 
@@ -23,8 +25,10 @@ final readonly class LeaveSharedAccountAction
     /**
      * GEM-09: only the membership row goes. Booked transactions and shares keep the user reference.
      * Leaving needs a zero net and no unconfirmed settlement payment of this group, as payer or recipient.
+     * A share in an open entry blocks it too, because a later claim would give the former member a balance (GEM-15).
      *
      * @throws BalanceNotSettled
+     * @throws OpenEntriesBlockLeave
      * @throws OpenPaymentsBlockLeave
      * @throws UnbalancedLedger
      */
@@ -43,8 +47,21 @@ final readonly class LeaveSharedAccountAction
                 throw OpenPaymentsBlockLeave::create();
             }
 
+            if ($this->hasShareInOpenEntry($member, $sharedAccount)) {
+                throw OpenEntriesBlockLeave::create();
+            }
+
             $sharedAccount->members()->detach($member->id);
         });
+    }
+
+    private function hasShareInOpenEntry(User $member, SharedAccount $sharedAccount): bool
+    {
+        return SharedTransaction::query()
+            ->where('shared_account_id', $sharedAccount->id)
+            ->whereNull('paid_by')
+            ->whereHas('shares', static fn($query) => $query->where('user_id', $member->id))
+            ->exists();
     }
 
     private function hasOpenPayment(User $member, SharedAccount $sharedAccount): bool

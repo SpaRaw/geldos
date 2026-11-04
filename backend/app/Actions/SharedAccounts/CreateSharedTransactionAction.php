@@ -7,6 +7,7 @@ namespace App\Actions\SharedAccounts;
 use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Money;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
+use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Split;
 use App\Models\RecurringTransaction;
@@ -14,6 +15,8 @@ use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
 use App\Models\User;
 use App\Notifications\SharedTransactionAdded;
+use App\Notifications\SharedTransactionNotice;
+use App\Notifications\SharedTransactionOpened;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -45,17 +48,40 @@ final readonly class CreateSharedTransactionAction
         int $categoryId,
         Split $split,
     ): SharedTransaction {
-        $draft = $sharedAccount->transactions()->make([
-            'type' => $type,
-            'amount_cents' => $amount->cents(),
-            'booked_on' => $bookedOn,
-            'description' => $description === '' ? null : $description,
-            'category_id' => $categoryId,
-            'paid_by' => $paidBy,
-            'split_mode' => $split->mode,
-        ]);
+        $draft = $this->draft($sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split);
+        $draft->paid_by = $paidBy;
 
         return $this->persist($draft, $creator, $sharedAccount, $split);
+    }
+
+    /**
+     * GEM-10: books an expense whose payer is open. It counts nowhere until a member claims it.
+     * Participants must be members of the account; the caller validates that.
+     *
+     * @throws InvalidSplit
+     * @throws OpenPayerNeedsExpense
+     * @throws SplitSumMismatch
+     */
+    public function handleOpen(
+        User $creator,
+        SharedAccount $sharedAccount,
+        TransactionType $type,
+        Money $amount,
+        CarbonImmutable $bookedOn,
+        string $description,
+        int $categoryId,
+        Split $split,
+    ): SharedTransaction {
+        if ($type !== TransactionType::Expense) {
+            throw OpenPayerNeedsExpense::create();
+        }
+
+        return $this->persist(
+            $this->draft($sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split),
+            $creator,
+            $sharedAccount,
+            $split,
+        );
     }
 
     /**
@@ -85,6 +111,25 @@ final readonly class CreateSharedTransactionAction
         return $this->persist($draft, $rule->user ?? $rule->user()->firstOrFail(), $sharedAccount, $split);
     }
 
+    private function draft(
+        SharedAccount $sharedAccount,
+        TransactionType $type,
+        Money $amount,
+        CarbonImmutable $bookedOn,
+        string $description,
+        int $categoryId,
+        Split $split,
+    ): SharedTransaction {
+        return $sharedAccount->transactions()->make([
+            'type' => $type,
+            'amount_cents' => $amount->cents(),
+            'booked_on' => $bookedOn,
+            'description' => $description === '' ? null : $description,
+            'category_id' => $categoryId,
+            'split_mode' => $split->mode,
+        ]);
+    }
+
     /**
      * @throws InvalidSplit
      * @throws SplitSumMismatch
@@ -109,8 +154,30 @@ final readonly class CreateSharedTransactionAction
         return $created;
     }
 
+    /**
+     * NOT-01: everyone concerned hears about a new entry. An open entry concerns every member, since any of them may
+     * have paid it.
+     */
     private function notifyAffectedMembers(User $creator, SharedAccount $sharedAccount, SharedTransaction $sharedTransaction): void
     {
+        $members = $sharedAccount->loadMissing('members')->members;
+        $notice = new SharedTransactionNotice(
+            $sharedAccount->id,
+            $sharedTransaction->id,
+            $sharedAccount->name,
+            $creator->username,
+            $sharedTransaction->amount_cents,
+        );
+
+        if ($sharedTransaction->paid_by === null) {
+            Notification::send(
+                $members->reject(static fn(User $member): bool => $member->id === $creator->id)->values(),
+                new SharedTransactionOpened($notice),
+            );
+
+            return;
+        }
+
         $affectedIds = $sharedTransaction->shares
             ->pluck('user_id')
             ->push($sharedTransaction->paid_by)
@@ -119,14 +186,8 @@ final readonly class CreateSharedTransactionAction
             ->values();
 
         Notification::send(
-            $sharedAccount->loadMissing('members')->members->whereIn('id', $affectedIds->all())->values(),
-            new SharedTransactionAdded(
-                $sharedAccount->id,
-                $sharedTransaction->id,
-                $sharedAccount->name,
-                $creator->username,
-                $sharedTransaction->amount_cents,
-            ),
+            $members->whereIn('id', $affectedIds->all())->values(),
+            new SharedTransactionAdded($notice),
         );
     }
 }

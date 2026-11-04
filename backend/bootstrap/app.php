@@ -18,10 +18,15 @@ use App\Domain\Identity\Exceptions\UnreadableAvatarImage;
 use App\Domain\Ledger\Exceptions\AccountIsArchived;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use App\Domain\SharedAccounts\Exceptions\BalanceNotSettled;
+use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\NothingToSettle;
+use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockLeave;
+use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockSettlement;
+use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
 use App\Domain\SharedAccounts\Exceptions\OpenPaymentsBlockLeave;
 use App\Domain\SharedAccounts\Exceptions\OpenSettlementPayments;
+use App\Domain\SharedAccounts\Exceptions\PayerAlreadySet;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyConfirmed;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyPaid;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentNotPaid;
@@ -145,6 +150,36 @@ return Application::configure(basePath: \dirname(__DIR__))
             SettlementPaymentAlreadyConfirmed::class,
             static fn(): ValidationException => ValidationException::withMessages([
                 'payment' => Lang::string('shared_accounts.payment_already_confirmed'),
+            ]),
+        );
+        $exceptions->map(
+            PayerAlreadySet::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'claim' => Lang::string('shared_accounts.payer_already_set'),
+            ]),
+        );
+        $exceptions->map(
+            ClaimedPayerIsFixed::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'paid_by' => Lang::string('shared_accounts.claimed_payer_is_fixed'),
+            ]),
+        );
+        $exceptions->map(
+            OpenPayerNeedsExpense::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'paid_by' => Lang::string('shared_accounts.open_payer_needs_expense'),
+            ]),
+        );
+        $exceptions->map(
+            OpenEntriesBlockSettlement::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'settlement' => Lang::string('shared_accounts.open_entries_block_settlement'),
+            ]),
+        );
+        $exceptions->map(
+            OpenEntriesBlockLeave::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'membership' => Lang::string('shared_accounts.open_entries_block_leave'),
             ]),
         );
         $exceptions->map(
