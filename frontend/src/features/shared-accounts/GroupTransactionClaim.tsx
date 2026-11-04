@@ -41,7 +41,7 @@ export function ClaimButton({
   return (
     <Button
       variant="outline"
-      className="mt-1 min-h-11 self-start"
+      className="mt-1 min-h-11 self-start border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20 dark:bg-transparent dark:hover:bg-primary/10"
       aria-label={t(
         releasing
           ? "sharedAccounts.group.releaseFor"

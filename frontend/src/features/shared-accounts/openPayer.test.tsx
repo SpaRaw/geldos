@@ -161,7 +161,7 @@ describe("shared expense with an open payer", () => {
       expect(row).toHaveTextContent("Zahler offen");
       expect(row).toHaveTextContent("erfasst von ben");
       expect(
-        within(list).getByRole("button", { name: "Ich habe Kiosk bezahlt" }),
+        within(list).getByRole("button", { name: "Ich habe bezahlt: Kiosk" }),
       ).toBeVisible();
     });
 
@@ -172,7 +172,7 @@ describe("shared expense with an open payer", () => {
       renderRoute("/shared/10");
 
       await userEvent.click(
-        await screen.findByRole("button", { name: "Ich habe Kiosk bezahlt" }),
+        await screen.findByRole("button", { name: "Ich habe bezahlt: Kiosk" }),
       );
 
       expect(await screen.findByText("Eintrag übernommen.")).toBeVisible();
@@ -191,7 +191,7 @@ describe("shared expense with an open payer", () => {
       renderRoute("/shared/10");
 
       await userEvent.click(
-        await screen.findByRole("button", { name: "Ich habe Kiosk bezahlt" }),
+        await screen.findByRole("button", { name: "Ich habe bezahlt: Kiosk" }),
       );
 
       expect(
@@ -205,7 +205,7 @@ describe("shared expense with an open payer", () => {
       renderRoute("/shared/10");
 
       await userEvent.click(
-        await screen.findByRole("button", { name: "Ich habe Kiosk bezahlt" }),
+        await screen.findByRole("button", { name: "Ich habe bezahlt: Kiosk" }),
       );
 
       expect(
@@ -228,7 +228,7 @@ describe("shared expense with an open payer", () => {
       );
 
       await userEvent.click(
-        within(list).getByRole("button", { name: "Bäcker zurückgeben" }),
+        within(list).getByRole("button", { name: "Zurückgeben: Bäcker" }),
       );
 
       expect(await screen.findByText("Eintrag zurückgegeben.")).toBeVisible();

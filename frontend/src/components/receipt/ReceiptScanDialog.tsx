@@ -12,6 +12,10 @@ import { cn } from "@/lib/utils";
 
 type Phase = "capture" | "reading" | "failed";
 
+/** Nocturne primary action: outlined, never filled. */
+const primaryOutline =
+  "min-h-11 border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20 dark:bg-transparent dark:hover:bg-primary/10";
+
 interface ReceiptScanDialogProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
@@ -48,7 +52,8 @@ function Capture({
       ) : null}
       <Button
         type="button"
-        className="min-h-11"
+        variant="outline"
+        className={primaryOutline}
         disabled={status !== "ready"}
         onClick={() => {
           const video = videoRef.current;
