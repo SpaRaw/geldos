@@ -24,6 +24,13 @@ function mockGoals(goals: SavingsGoal[]): void {
 }
 
 describe("dashboard page", () => {
+  beforeEach(() => {
+    // The balance card reads the accounts; unmocked, it fails and adds a second alert.
+    server.use(
+      http.get("/api/v1/accounts", () => HttpResponse.json({ data: [] })),
+    );
+  });
+
   it("shows the savings goal card with values and progress", async () => {
     mockGoals([goal]);
     renderRoute("/");
