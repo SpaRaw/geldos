@@ -25,21 +25,23 @@ async function openProfile(): Promise<HTMLElement> {
 
 /** Stateful user + avatar endpoints, like the server. */
 function mockAvatarApi(initial: string | null = null): {
-  uploads: File[];
+  uploads: string[];
   removed: () => number;
 } {
   let url = initial;
   let removals = 0;
-  const uploads: File[] = [];
+  const uploads: string[] = [];
   server.use(
     http.get("/api/v1/user", () =>
       HttpResponse.json({ ...testUser, avatar_url: url }),
     ),
     http.post("/api/v1/profile/avatar", async ({ request }) => {
-      const form = await request.formData();
-      const file = form.get("avatar");
-      if (file !== null && typeof file !== "string") {
-        uploads.push(file);
+      // Newer Node 24 releases (seen on 24.22) fail request.formData() on a body built from a jsdom File,
+      // so read the file name of the "avatar" part from the raw body.
+      const body = await request.text();
+      const filename = /name="avatar"; filename="([^"]+)"/u.exec(body)?.[1];
+      if (filename !== undefined) {
+        uploads.push(filename);
       }
       url = "/api/v1/users/1/avatar?v=abc";
 
@@ -135,7 +137,7 @@ describe("profile picture", () => {
       expect(api.uploads).toHaveLength(1);
     });
 
-    expect(api.uploads[0]?.name).toBe("me.png");
+    expect(api.uploads[0]).toBe("me.png");
     expect(
       await within(sheet).findByRole("button", { name: "Bild entfernen" }),
     ).toBeInTheDocument();

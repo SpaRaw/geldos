@@ -53,11 +53,19 @@ final class SharedTransactionsTableTest extends TestCase
 
     public function test_migration_is_reversible(): void
     {
-        Artisan::call('migrate:rollback', ['--path' => 'database/migrations/2026_10_26_090000_create_shared_transactions_table.php']);
+        // Later migrations depend on these tables, so they roll back too; Laravel runs them newest first.
+        // MySQL refuses to drop a table that a foreign key still references, and its DDL is not transactional.
+        Artisan::call('migrate:rollback', ['--path' => [
+            'database/migrations/2026_10_26_090000_create_shared_transactions_table.php',
+            'database/migrations/2026_10_26_095950_add_shared_transaction_id_to_transactions_table.php',
+            'database/migrations/2026_10_30_100000_add_shared_target_to_recurring_transactions_table.php',
+        ]]);
         self::assertFalse(Schema::hasTable('shared_transactions'));
         self::assertFalse(Schema::hasTable('shared_transaction_shares'));
 
         Artisan::call('migrate');
         self::assertTrue(Schema::hasTable('shared_transaction_shares'));
+        self::assertTrue(Schema::hasColumn('transactions', 'shared_transaction_id'));
+        self::assertTrue(Schema::hasColumn('shared_transactions', 'recurring_transaction_id'));
     }
 }
