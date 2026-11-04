@@ -32,9 +32,7 @@ export function MonthSwitcher({
       >
         <CaretLeftIcon aria-hidden className="size-5" />
       </Button>
-      <span aria-live="polite" className="text-sm font-medium">
-        {monthLabel(month, lang)}
-      </span>
+      <span className="text-sm font-medium">{monthLabel(month, lang)}</span>
       <Button
         variant="ghost"
         className="size-11 text-primary"

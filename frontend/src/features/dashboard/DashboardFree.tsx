@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import type { DashboardSummary } from "@/features/dashboard/api";
 import { FreeMoneyCard } from "@/features/dashboard/FreeMoneyCard";
 import { FreeSkeleton } from "@/features/dashboard/FreeSkeleton";
-import { currentMonthKey, monthLabel } from "@/features/dashboard/month";
+import {
+  currentMonthKey,
+  monthLabel,
+  remainingDays,
+} from "@/features/dashboard/month";
 import { MonthSwitcher } from "@/features/dashboard/MonthSwitcher";
 import { useDashboardSummary } from "@/features/dashboard/queries";
 import { toSupportedLanguage } from "@/i18n";
@@ -30,7 +34,7 @@ function FreeContent({
     return (
       <div role="status" aria-label={t("dashboard.free.loading")}>
         <span className="sr-only">{t("dashboard.free.loading")}</span>
-        <FreeSkeleton />
+        <FreeSkeleton daysLine={remainingDays(month, now) !== null} />
       </div>
     );
   }

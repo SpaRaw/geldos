@@ -107,7 +107,7 @@ describe("dashboard free money", () => {
   });
 
   it("shows what is left per day, rounded down to whole cents, for the rest of the current month", async () => {
-    // 267.503 cents over 4 days (28th to 31st) = 66.875,75 cents, shown as 66.875.
+    // 267.503 cents over 4 days (28th to 31st) = 66.875,75 cents: shown as 66.875 cents = 668,75 EUR.
     mockDashboard(() => ({ ...october, free_cents: 267503 }));
     renderRoute("/");
 
@@ -145,6 +145,16 @@ describe("dashboard free money", () => {
     );
 
     expect(announcement).toHaveAttribute("role", "status");
+  });
+
+  it("leaves the announcement of a month change to the status region", async () => {
+    mockDashboard();
+    renderRoute("/");
+
+    // Two live regions would read the new month twice; the status region names month and amount.
+    expect(await screen.findByText("Oktober 2026")).not.toHaveAttribute(
+      "aria-live",
+    );
   });
 
   it("uses the Berlin calendar for the default month", async () => {
