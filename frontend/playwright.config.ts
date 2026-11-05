@@ -10,6 +10,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCi,
   retries: 0,
+  // The CI runner has 2 vCPUs, so Playwright's default (half the cores) is 1 worker. The tests mostly
+  // wait on the browser and the API, so 2 workers fit; the server already serves parallel workers.
+  ...(isCi ? { workers: 2 } : {}),
   reporter: isCi ? [["github"], ["html", { open: "never" }]] : [["line"]],
   use: {
     baseURL,
