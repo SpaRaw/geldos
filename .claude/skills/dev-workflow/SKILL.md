@@ -32,6 +32,7 @@ Work in your own worktree. **One ticket = one feature branch.** Never put two ti
    - Run `git fetch origin && git rebase origin/main`. Rebase changed code? Run `./task check` again.
    - `git push -u origin HEAD`
    - `gh issue edit <n> --add-label status:review --remove-label status:in-progress`
+   - Branch pushes run no CI (Actions minutes are capped); CI runs once the PR exists. Your `./task check` is the gate. Cannot run part of it locally (e.g. Docker down)? Trigger CI on the branch once: `gh workflow run ci.yml --ref <branch>`, then `gh run watch <id> --exit-status`, and say so in the report.
 8. **Report** (max 12 lines):
    ```
    Branch: feat/<n>-<slug> @ <short sha>
@@ -43,8 +44,8 @@ Work in your own worktree. **One ticket = one feature branch.** Never put two ti
    Risks: ... | none
    ```
 
-## Fix round (review findings via message)
-- Fix every blocking finding on the **same branch**. Add a regression test where behavior changed.
+## Fix round (review findings or red PR CI, via message)
+- Fix every blocking finding on the **same branch**. Red CI: reproduce the failing job locally first (`./task be-test`, `./task fe-test`, `./task e2e`), so you do not push guesses at CI. Add a regression test where behavior changed.
 - Run `./task check`, then push new commits (no force push needed).
 - Comment on the ticket: `gh issue comment <n> --body "fixed: 1 ..., 2 ..."`.
 - Report again with the new SHA.

@@ -9,4 +9,4 @@ Closes #<issue-number>
 - [ ] `./task check` green (pint, phpstan max, tsc, eslint, prettier, tests, coverage ≥ 90 %, build)
 - [ ] i18n keys DE + EN
 - [ ] Review gates GO on the ticket: code · security · api/ui
-- [ ] CI green on the branch
+- [ ] CI green on this PR (CI runs on the PR, not on branch pushes)
