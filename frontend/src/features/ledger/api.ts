@@ -64,3 +64,41 @@ export async function book(booking: BookingInput): Promise<Transaction> {
     ? createTransfer(booking.input)
     : createTransaction(booking.input);
 }
+
+/** The fields every change sends. `description: null` clears it. */
+interface UpdateFields {
+  readonly amount_cents: number;
+  readonly booked_on: string;
+  readonly description: string | null;
+}
+
+/** Mirrors `TransactionRules::forUpdate` for an income or expense. */
+export interface UpdateTransactionFields extends UpdateFields {
+  readonly type: TransactionType;
+  readonly category_id: number;
+}
+
+/** A transfer keeps its type and has no category: `forUpdate` rejects both fields. */
+export type UpdateTransferFields = UpdateFields;
+
+export interface TransactionChange {
+  readonly id: number;
+  readonly fields: UpdateTransactionFields | UpdateTransferFields;
+}
+
+export async function updateTransaction(
+  change: TransactionChange,
+): Promise<Transaction> {
+  await ensureCsrfCookie();
+  const response = await http.patch<unknown>(
+    `/transactions/${String(change.id)}`,
+    change.fields,
+  );
+
+  return itemSchema.parse(response.data).data;
+}
+
+export async function deleteTransaction(id: number): Promise<void> {
+  await ensureCsrfCookie();
+  await http.delete(`/transactions/${String(id)}`);
+}

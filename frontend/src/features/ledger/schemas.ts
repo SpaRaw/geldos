@@ -62,6 +62,34 @@ const repeatShape = {
   end_on: z.string(),
 };
 
+/** Typed in the UI language, at least 1 cent. Booking and editing a transaction share the rule. */
+export function amountField(
+  lang: SupportedLanguage,
+): z.ZodPipe<
+  z.ZodPipe<z.ZodString, z.ZodTransform<number, string>>,
+  z.ZodNumber
+> {
+  return amountCentsSchema(lang).pipe(
+    z.number().min(1, message("ledger.validation.amountPositive")),
+  );
+}
+
+/** A `Y-m-d` date. */
+export function dateField(): z.ZodString {
+  return z.string().regex(ISO_DATE, message("ledger.validation.dateRequired"));
+}
+
+/** Trimmed text of at most 255 characters; empty is allowed. */
+export function descriptionField(): z.ZodString {
+  return z
+    .string()
+    .trim()
+    .max(
+      DESCRIPTION_MAX_LENGTH,
+      message("ledger.validation.descriptionTooLong"),
+    );
+}
+
 /**
  * Mirrors `CreateTransactionRequest`, `CreateTransferRequest` and `CreateRecurringTransactionRequest`.
  * The amount is typed in the UI language; an empty description is left out. Expense and income need a category,
@@ -75,19 +103,9 @@ export function transactionSchema(
   return z
     .object({
       type: z.enum(["expense", "income", "transfer"]),
-      amount_cents: amountCentsSchema(lang).pipe(
-        z.number().min(1, message("ledger.validation.amountPositive")),
-      ),
-      booked_on: z
-        .string()
-        .regex(ISO_DATE, message("ledger.validation.dateRequired")),
-      description: z
-        .string()
-        .trim()
-        .max(
-          DESCRIPTION_MAX_LENGTH,
-          message("ledger.validation.descriptionTooLong"),
-        ),
+      amount_cents: amountField(lang),
+      booked_on: dateField(),
+      description: descriptionField(),
       category_id: z.number().nullable(),
       account_id: z
         .string()

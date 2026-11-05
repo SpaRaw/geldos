@@ -1,12 +1,5 @@
-import {
-  ArrowDownIcon,
-  ArrowsLeftRightIcon,
-  ArrowUDownLeftIcon,
-  ArrowUpIcon,
-} from "@phosphor-icons/react";
 import type { UseInfiniteQueryResult } from "@tanstack/react-query";
-import type { ParseKeys } from "i18next";
-import type { JSX } from "react";
+import { useEffect, useRef, useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -14,28 +7,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { Account } from "@/features/accounts/api";
 import { dayKey, shiftDay } from "@/features/accounts/period";
 import type { AccountTransaction } from "@/features/accounts/transactionsApi";
+import {
+  TransactionRow,
+  type SelectTransaction,
+  type Translate,
+} from "@/features/accounts/TransactionRow";
+import { EditTransactionSheet } from "@/features/ledger/EditTransactionSheet";
 import { toSupportedLanguage, type SupportedLanguage } from "@/i18n";
-import { cn } from "@/lib/utils";
-import { formatCents } from "@/lib/money";
 
 interface TransactionListProps {
   readonly transactions: UseInfiniteQueryResult<AccountTransaction[]>;
   readonly accounts: readonly Account[];
-}
-
-type Translate = (key: ParseKeys, options?: Record<string, string>) => string;
-
-/** Money in is positive, money out negative. Transfers follow their direction. */
-function signedCents(transaction: AccountTransaction): number {
-  const incoming =
-    transaction.type === "income" ||
-    (transaction.type === "transfer" && transaction.direction === "in");
-
-  return incoming ? transaction.amount_cents : -transaction.amount_cents;
-}
-
-function formatSigned(cents: number, lang: SupportedLanguage): string {
-  return cents > 0 ? `+${formatCents(cents, lang)}` : formatCents(cents, lang);
 }
 
 /** Groups keep the API order (booked_on desc). */
@@ -55,108 +37,6 @@ function groupByDate(
   }
 
   return groups;
-}
-
-/**
- * Transfer rows name the counter account and direction, refunds carry their tag where the category
- * would be; others show description and category.
- */
-function rowText(
-  transaction: AccountTransaction,
-  counter: string,
-  t: Translate,
-): { title: string; subtitle: string | null } {
-  if (transaction.type === "transfer") {
-    const key =
-      transaction.direction === "in"
-        ? "accounts.detail.transferFrom"
-        : "accounts.detail.transferTo";
-
-    return {
-      title: t(key, { account: counter }),
-      subtitle: transaction.description,
-    };
-  }
-
-  return {
-    title:
-      transaction.description ?? t(`accounts.detail.type.${transaction.type}`),
-    subtitle: transaction.is_refund
-      ? t("accounts.detail.refund")
-      : (transaction.category?.name ?? null),
-  };
-}
-
-function amountClass(transaction: AccountTransaction): string {
-  if (transaction.type === "transfer") {
-    return "text-ink-300";
-  }
-
-  return transaction.type === "income" ? "text-brand-300" : "text-foreground";
-}
-
-function RowIcon({
-  transaction,
-}: {
-  readonly transaction: AccountTransaction;
-}): JSX.Element {
-  if (transaction.is_refund) {
-    return <ArrowUDownLeftIcon aria-hidden />;
-  }
-
-  if (transaction.type === "transfer") {
-    return <ArrowsLeftRightIcon aria-hidden />;
-  }
-
-  return transaction.type === "income" ? (
-    <ArrowDownIcon aria-hidden />
-  ) : (
-    <ArrowUpIcon aria-hidden />
-  );
-}
-
-function TransactionRow({
-  transaction,
-  accounts,
-}: {
-  readonly transaction: AccountTransaction;
-  readonly accounts: readonly Account[];
-}): JSX.Element {
-  const { t, i18n } = useTranslation();
-  const lang = toSupportedLanguage(i18n.resolvedLanguage);
-  const cents = signedCents(transaction);
-  // An incoming transfer is booked on the sender, so the viewed account is its counter account.
-  const counterId =
-    transaction.direction === "in"
-      ? transaction.account_id
-      : transaction.counter_account_id;
-  const counter =
-    accounts.find((candidate) => candidate.id === counterId)?.name ?? "";
-  const { title, subtitle } = rowText(transaction, counter, t);
-
-  return (
-    <li className="flex min-h-14 items-center gap-3 py-2 rule-fade">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-card text-muted-foreground">
-        <RowIcon transaction={transaction} />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-medium">{title}</span>
-        {subtitle === null ? null : (
-          <span className="truncate text-xs text-muted-foreground">
-            {subtitle}
-          </span>
-        )}
-      </div>
-      <span
-        className={cn(
-          "shrink-0 font-medium tabular-nums",
-          amountClass(transaction),
-        )}
-      >
-        {formatSigned(cents, lang)}
-      </span>
-    </li>
-  );
 }
 
 /** Heute / Gestern, else a short weekday date such as `Mi., 22. Okt.`. */
@@ -213,10 +93,13 @@ function LoadMore({
 }
 
 /** Date-grouped rows, or the loading, error or empty state that stands in for them. */
-export function TransactionList({
+function TransactionRows({
   transactions,
   accounts,
-}: TransactionListProps): JSX.Element {
+  onSelect,
+}: TransactionListProps & {
+  readonly onSelect: SelectTransaction;
+}): JSX.Element {
   const { t, i18n } = useTranslation();
   const lang = toSupportedLanguage(i18n.resolvedLanguage);
 
@@ -276,6 +159,7 @@ export function TransactionList({
                 key={transaction.id}
                 transaction={transaction}
                 accounts={accounts}
+                onSelect={onSelect}
               />
             ))}
           </ul>
@@ -283,5 +167,57 @@ export function TransactionList({
       ))}
       <LoadMore transactions={transactions} />
     </div>
+  );
+}
+
+/**
+ * The rows plus the sheet of the tapped one (TRA-03). The sheet lives outside the list states, so a failed
+ * background refresh never unmounts it and drops what the user typed.
+ */
+export function TransactionList({
+  transactions,
+  accounts,
+}: TransactionListProps): JSX.Element {
+  const [selected, setSelected] = useState<AccountTransaction | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const deletedRef = useRef(false);
+
+  // Radix has no trigger to give focus back to, so the row that opened the sheet gets it.
+  // After a delete that row is gone (or about to go): the list takes focus, so it never falls back to the page.
+  useEffect(() => {
+    const opener = openerRef.current;
+    if (selected !== null || opener === null) {
+      return;
+    }
+    const target =
+      deletedRef.current || !opener.isConnected ? listRef.current : opener;
+    deletedRef.current = false;
+    target?.focus();
+  }, [selected]);
+
+  return (
+    <>
+      <div ref={listRef} tabIndex={-1} className="outline-none">
+        <TransactionRows
+          transactions={transactions}
+          accounts={accounts}
+          onSelect={(transaction, element) => {
+            openerRef.current = element;
+            setSelected(transaction);
+          }}
+        />
+      </div>
+      {selected === null ? null : (
+        <EditTransactionSheet
+          transaction={selected}
+          accounts={accounts}
+          onClose={(outcome) => {
+            deletedRef.current = outcome === "deleted";
+            setSelected(null);
+          }}
+        />
+      )}
+    </>
   );
 }

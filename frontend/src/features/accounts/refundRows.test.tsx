@@ -6,29 +6,28 @@ import { cash, main, mockList } from "@/test/accounts";
 import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
 import { mockSettings } from "@/test/session";
+import { txRow } from "@/test/transactions";
 
-const refund = {
+/** A settlement refund arrives as a mirror, so it is not editable. */
+const refund = txRow({
   id: 1,
-  account_id: 1,
-  counter_account_id: null,
   type: "income",
   amount_cents: 6000,
-  booked_on: "2026-05-15",
   description: "Ausgleich Urlaub",
-  category: null,
   is_refund: true,
+  can_edit: false,
   direction: "in",
-};
+});
 
-const salary = {
-  ...refund,
+const salary = txRow({
   id: 2,
+  type: "income",
   amount_cents: 100000,
   booked_on: "2026-05-10",
   description: "Lohn",
   category: { id: 3, name: "Gehalt" },
-  is_refund: false,
-};
+  direction: "in",
+});
 
 describe("refund rows on the account detail page", () => {
   beforeEach(() => {
