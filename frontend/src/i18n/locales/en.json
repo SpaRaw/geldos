@@ -77,6 +77,21 @@
       "open": "Add friend",
       "title": "Add friend",
       "intro": "Show the QR code to a friend or share the link. You confirm the request afterwards.",
+      "tabs": {
+        "label": "Add friend",
+        "myCode": "My code",
+        "scan": "Scan"
+      },
+      "scan": {
+        "label": "Camera",
+        "viewfinder": "Camera view for scanning",
+        "hint": "Point the camera at your friend's QR code. They confirm your request afterwards.",
+        "starting": "Starting camera …",
+        "denied": "No camera access. Allow the camera in your browser settings, or show your code under \"My code\" instead.",
+        "noCamera": "No camera found on this device. Show your code under \"My code\" instead.",
+        "insecure": "The camera only works over HTTPS and in browsers that support it. Show your code under \"My code\" instead.",
+        "failed": "The camera could not be started. Try again or show your code under \"My code\"."
+      },
       "qrAlt": "QR code for your friend link",
       "qrError": "The QR code could not be created.",
       "loadError": "Your link could not be loaded.",
