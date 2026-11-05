@@ -120,7 +120,9 @@ final class AppServiceProvider extends ServiceProvider
      */
     private function guardProductionOrigins(): void
     {
-        if (! $this->app->isProduction()) {
+        // Web requests only. Console runs serve no SPA, and builds run artisan without .env (composer's
+        // package:discover), where APP_ENV defaults to production and FRONTEND_URL to http://localhost.
+        if (! $this->app->isProduction() || $this->app->runningInConsole()) {
             return;
         }
 

@@ -7,8 +7,6 @@ namespace Tests\Feature\Config;
 use App\Providers\AppServiceProvider;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
-use RuntimeException;
 use Tests\TestCase;
 
 /**
@@ -156,70 +154,24 @@ final class FrontendOriginConfigTest extends TestCase
         }
     }
 
-    public function test_production_boot_passes_with_a_split_origin_on_one_cookie_domain(): void
-    {
-        $this->bootProduction('https://api.sparaw.de', 'https://app.sparaw.de', '.sparaw.de');
-
-        $this->expectNotToPerformAssertions();
-    }
-
-    public function test_production_boot_passes_with_one_https_origin_and_no_cookie_domain(): void
-    {
-        $this->bootProduction('https://geldos.sparaw.de', 'https://geldos.sparaw.de', '');
-
-        $this->expectNotToPerformAssertions();
-    }
-
     /**
-     * @return array<string, array{string, string, string, string}>
+     * Builds run artisan without .env (composer's package:discover, so APP_ENV defaults to production and
+     * FRONTEND_URL to http://localhost). Console commands serve no SPA, so the origin check is for web requests.
      */
-    public static function brokenProductionOrigins(): array
-    {
-        return [
-            'plain http frontend' => ['https://api.sparaw.de', 'http://app.sparaw.de', '.sparaw.de', 'FRONTEND_URL must use https'],
-            'split hosts without cookie domain' => ['https://api.sparaw.de', 'https://app.sparaw.de', '', 'SESSION_DOMAIN'],
-            'cookie domain of the api only' => ['https://api.sparaw.de', 'https://app.sparaw.de', 'api.sparaw.de', 'SESSION_DOMAIN'],
-            'frontend url with a path' => ['https://api.sparaw.de', 'https://sparaw.de/app', '.sparaw.de', 'FRONTEND_URL'],
-        ];
-    }
-
-    #[DataProvider('brokenProductionOrigins')]
-    public function test_production_boot_fails_when_the_spa_cannot_use_the_api(
-        string $appUrl,
-        string $frontendUrl,
-        string $cookieDomain,
-        string $message,
-    ): void {
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage($message);
-
-        $this->bootProduction($appUrl, $frontendUrl, $cookieDomain);
-    }
-
-    public function test_non_production_boot_allows_a_plain_http_frontend(): void
-    {
-        config(['app.url' => 'http://localhost:8000', 'app.frontend_url' => 'http://localhost:5173', 'session.domain' => null]);
-
-        new AppServiceProvider($this->app)->boot();
-
-        $this->expectNotToPerformAssertions();
-    }
-
-    /**
-     * @param string $cookieDomain SESSION_DOMAIN; empty for host-only cookies.
-     */
-    private function bootProduction(string $appUrl, string $frontendUrl, string $cookieDomain): void
+    public function test_a_production_console_boot_without_env_skips_the_origin_check(): void
     {
         $this->app['env'] = 'production';
         config([
             'session.secure' => true,
             'session.encrypt' => true,
-            'session.domain' => $cookieDomain === '' ? null : $cookieDomain,
-            'app.url' => $appUrl,
-            'app.frontend_url' => $frontendUrl,
+            'session.domain' => null,
+            'app.url' => 'http://localhost',
+            'app.frontend_url' => 'http://localhost',
         ]);
 
         new AppServiceProvider($this->app)->boot();
+
+        self::assertTrue($this->app->runningInConsole());
     }
 
     /**

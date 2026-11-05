@@ -29,7 +29,7 @@ Both hosts are the same *site*, so the `SameSite=Lax` session cookie still trave
 
    Plus `APP_KEY`, DB and SMTP values. `SANCTUM_STATEFUL_DOMAINS` is not needed: the `FRONTEND_URL` host is always stateful (`config/sanctum.php`).
 
-   In production the API refuses to boot (every request 500, reason in `storage/logs/laravel.log`) when the session cookie is not secure and encrypted, `FRONTEND_URL` is not a bare `https://` origin, or `SESSION_DOMAIN` does not cover both hosts (`AppServiceProvider`).
+   In production the API refuses to boot when the session cookie is not secure and encrypted, and every web request fails (500, reason in `storage/logs/laravel.log`) when `FRONTEND_URL` is not a bare `https://` origin or `SESSION_DOMAIN` does not cover both hosts (`AppServiceProvider`). Artisan commands skip the origin check, because the build runs them without `.env`.
 
    `SESSION_DOMAIN=.sparaw.de` sends the (encrypted, `HttpOnly`) session cookie to every `*.sparaw.de` host. Run only trusted apps on other `sparaw.de` subdomains.
 
