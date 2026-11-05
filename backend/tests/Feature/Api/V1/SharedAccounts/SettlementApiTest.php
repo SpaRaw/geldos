@@ -18,8 +18,10 @@ use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
 use App\Models\SharedTransactionShare;
 use App\Models\User;
+use App\Notifications\SettlementCalculated;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
 
@@ -62,6 +64,41 @@ final class SettlementApiTest extends TestCase
         self::assertSame($shared->id, $settlement->shared_account_id);
         self::assertSame($b->id, $settlement->triggered_by);
         self::assertSame(2, SettlementPayment::query()->where('settlement_id', $settlement->id)->count());
+    }
+
+    public function test_a_manual_run_notifies_the_other_members_once(): void
+    {
+        [$a, $b, $c, $shared] = $this->trio();
+        $this->book($shared, $a, 9_000, [$a->id => 3_000, $b->id => 3_000, $c->id => 3_000]);
+        Notification::fake();
+
+        $this->actingAs($b)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
+
+        foreach ([$a, $c] as $member) {
+            Notification::assertSentToTimes($member, SettlementCalculated::class, 1);
+            Notification::assertSentTo(
+                $member,
+                SettlementCalculated::class,
+                static fn(SettlementCalculated $n): bool => $n->type() === 'settlement_calculated'
+                    && $n->toArray($member) === ['shared_account_id' => $shared->id, 'name' => $shared->name],
+            );
+        }
+        Notification::assertNotSentTo($b, SettlementCalculated::class);
+        Notification::assertCount(2);
+    }
+
+    public function test_a_rejected_manual_run_notifies_nobody(): void
+    {
+        [$a, $b, , $shared] = $this->trio();
+        $this->book($shared, $a, 1_000, [$b->id => 1_000]);
+        Notification::fake();
+
+        $this->actingAs(User::factory()->createOne())->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertForbidden();
+        $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
+        Notification::fake();
+        $this->actingAs($b)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertUnprocessable();
+
+        Notification::assertNothingSent();
     }
 
     public function test_the_trigger_works_in_both_settlement_modes(): void

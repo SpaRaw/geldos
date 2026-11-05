@@ -7,6 +7,7 @@ namespace App\Actions\SharedAccounts;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyConfirmed;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentNotPaid;
 use App\Models\SettlementPayment;
+use App\Notifications\PaymentConfirmed;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\DatabaseManager;
 
@@ -29,7 +30,7 @@ final readonly class ConfirmSettlementPaymentAction
      */
     public function handle(SettlementPayment $settlementPayment): SettlementPayment
     {
-        return $this->database->transaction(function () use ($settlementPayment): SettlementPayment {
+        $confirmed = $this->database->transaction(function () use ($settlementPayment): SettlementPayment {
             $payment = SettlementPayment::query()
                 ->with(['payer', 'recipient', 'settlement.sharedAccount'])
                 ->whereKey($settlementPayment->id)
@@ -52,5 +53,11 @@ final readonly class ConfirmSettlementPaymentAction
 
             return $payment;
         });
+
+        $this->database->connection()->afterCommit(static fn() => $confirmed->payer->notify(
+            new PaymentConfirmed($confirmed->settlement->shared_account_id, $confirmed->amount_cents, $confirmed->recipient->username),
+        ));
+
+        return $confirmed;
     }
 }
