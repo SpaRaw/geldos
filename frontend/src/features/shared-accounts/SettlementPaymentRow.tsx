@@ -219,7 +219,7 @@ export function SettlementPaymentRow({
             ref={statusRef}
             id={statusId}
             tabIndex={-1}
-            className="text-xs text-muted-foreground outline-none"
+            className="rounded-md text-xs text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t(statusKey(payment, iPay, iReceive))}
           </p>

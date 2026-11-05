@@ -36,7 +36,7 @@ export function SettlementDoneList({
       ref={listRef}
       tabIndex={-1}
       aria-label={t("sharedAccounts.settlement.doneLabel")}
-      className="flex flex-col gap-2 outline-none"
+      className="flex flex-col gap-2 rounded-md focus-visible:ring-2 focus-visible:ring-ring"
     >
       {payments.map((payment) => (
         <li

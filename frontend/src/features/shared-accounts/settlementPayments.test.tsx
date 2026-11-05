@@ -55,6 +55,17 @@ describe("settlement payer", () => {
     await waitFor(() => {
       expect(within(mine).getByText("Wartet auf Bestätigung")).toHaveFocus();
     });
+    const status = within(mine).getByText("Wartet auf Bestätigung");
+
+    expect(status).toHaveClass(
+      "focus-visible:ring-2",
+      "focus-visible:ring-ring",
+    );
+    expect(status).not.toHaveClass("outline-none");
+
+    await waitFor(() => {
+      expect(status).toHaveFocus();
+    });
   });
 
   it("refetches payments, balances and the group after marking as paid", async () => {
@@ -196,6 +207,9 @@ describe("settlement recipient", () => {
     await waitFor(() => {
       expect(done).toHaveFocus();
     });
+
+    expect(done).toHaveClass("focus-visible:ring-2", "focus-visible:ring-ring");
+    expect(done).not.toHaveClass("outline-none");
   });
 
   it("refetches payments, balances and the group after the confirmation", async () => {
