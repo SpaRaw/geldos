@@ -16,4 +16,10 @@ return [
     'payment_already_paid' => 'Diese Zahlung ist bereits als bezahlt markiert.',
     'payment_not_paid' => 'Der Zahler hat diese Zahlung noch nicht als bezahlt markiert.',
     'payment_already_confirmed' => 'Diese Zahlung ist bereits bestätigt.',
+    'settlement_description' => 'Ausgleich :name',
+    'payer_already_set' => 'Dieser Eintrag hat bereits einen Zahler.',
+    'claimed_payer_is_fixed' => 'Der Zahler eines übernommenen Eintrags bleibt fest. Gib den Eintrag zurück, um ihn freizugeben.',
+    'open_payer_needs_expense' => 'Nur eine einmalige Ausgabe kann ohne Zahler gebucht werden.',
+    'open_entries_block_settlement' => 'Es gibt Einträge ohne Zahler. Sie müssen erst übernommen werden, bevor ein Ausgleich startet.',
+    'open_entries_block_leave' => 'Du bist an einem Eintrag ohne Zahler beteiligt. Du kannst erst austreten, wenn er übernommen ist.',
 ];

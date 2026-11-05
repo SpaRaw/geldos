@@ -13,6 +13,7 @@ import { accountsKey } from "@/features/accounts/queries";
 import { accountTransactionsKey } from "@/features/accounts/transactionsQueries";
 import { dashboardKey } from "@/features/ledger/queries";
 import {
+  claimSharedTransaction,
   createSharedAccount,
   createSharedTransaction,
   deleteSharedTransaction,
@@ -23,6 +24,7 @@ import {
   leaveSharedAccount,
   listInvitableFriends,
   listSharedAccounts,
+  releaseSharedTransactionClaim,
   setTargetAccount,
   updateSharedAccount,
   updateSharedTransaction,
@@ -186,6 +188,22 @@ export function useUpdateSharedTransaction(
   return useBookingMutation(
     async ({ id, input }: UpdateSharedTransactionVariables) =>
       updateSharedTransaction(accountId, id, input),
+  );
+}
+
+export function useClaimSharedTransaction(
+  accountId: number,
+): UseMutationResult<SharedTransaction, Error, number> {
+  return useBookingMutation(async (id: number) =>
+    claimSharedTransaction(accountId, id),
+  );
+}
+
+export function useReleaseSharedTransactionClaim(
+  accountId: number,
+): UseMutationResult<SharedTransaction, Error, number> {
+  return useBookingMutation(async (id: number) =>
+    releaseSharedTransactionClaim(accountId, id),
   );
 }
 

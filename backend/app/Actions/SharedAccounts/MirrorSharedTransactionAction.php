@@ -18,9 +18,16 @@ final readonly class MirrorSharedTransactionAction
     /**
      * Creates the mirror or brings it in line with the shared transaction. An existing mirror stays on the account it was
      * booked to; only a new mirror or a changed payer resolves the payer's current target account (VER-05).
+     * While the payer is open nobody has paid yet, so there is no mirror (GEM-11): an existing one is removed.
      */
-    public function handle(SharedTransaction $sharedTransaction): Transaction
+    public function handle(SharedTransaction $sharedTransaction): void
     {
+        if ($sharedTransaction->paid_by === null) {
+            Transaction::query()->where('shared_transaction_id', $sharedTransaction->id)->delete();
+
+            return;
+        }
+
         $payer = ($sharedTransaction->relationLoaded('payer') ? $sharedTransaction->payer : null)
             ?? $sharedTransaction->payer()->firstOrFail();
 
@@ -43,8 +50,6 @@ final readonly class MirrorSharedTransactionAction
         }
 
         $mirror->save();
-
-        return $mirror;
     }
 
     private function sharedAccountOf(SharedTransaction $sharedTransaction): SharedAccount

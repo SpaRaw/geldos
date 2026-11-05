@@ -120,6 +120,8 @@ const balancesSchema = z.object({
       cents: z.number(),
     }),
   ),
+  /** Entries whose payer is still open. They are not part of the nets until claimed (GEM-11). */
+  open_entry_count: z.number(),
 });
 
 export type Balances = z.infer<typeof balancesSchema>;
@@ -143,7 +145,10 @@ const sharedTransactionSchema = z.object({
   booked_on: z.string(),
   description: z.string().nullable(),
   category: z.object({ id: z.number(), name: z.string() }),
-  paid_by: z.number(),
+  /** `null` while the payer is open: nobody has claimed the expense yet (GEM-10). */
+  paid_by: z.number().nullable(),
+  /** A member claimed the open entry; the payer is then fixed and the claimer edits it (GEM-12, GEM-13). */
+  claimed: z.boolean(),
   created_by: z.number(),
   split: z.object({
     mode: splitModeSchema,
@@ -156,8 +161,12 @@ const sharedTransactionSchema = z.object({
       }),
     ),
   }),
-  /** The server's verdict: only the member who booked the entry may change or delete it. */
+  /** The server's verdict: only the member who booked (or claimed) the entry may change or delete it. */
   can_edit: z.boolean(),
+  /** Every member may claim an entry whose payer is open. */
+  can_claim: z.boolean(),
+  /** Only the claimer gives a claim back. */
+  can_release: z.boolean(),
 });
 
 const transactionPageSchema = z.object({
@@ -187,7 +196,8 @@ export interface SharedTransactionInput {
   readonly booked_on: string;
   readonly description: string | null;
   readonly category_id: number;
-  readonly paid_by: number;
+  /** `null` books an expense with an open payer. */
+  readonly paid_by: number | null;
   readonly split: {
     readonly mode: SplitMode;
     readonly participants: readonly {
@@ -231,4 +241,28 @@ export async function deleteSharedTransaction(
   await http.delete(
     `/shared-accounts/${String(accountId)}/transactions/${String(id)}`,
   );
+}
+
+/** GEM-12: "I paid": the signed-in member becomes the payer of an open entry. */
+export async function claimSharedTransaction(
+  accountId: number,
+  id: number,
+): Promise<SharedTransaction> {
+  const response = await http.post<unknown>(
+    `/shared-accounts/${String(accountId)}/transactions/${String(id)}/claim`,
+  );
+
+  return oneTransactionSchema.parse(response.data).data;
+}
+
+/** GEM-12: the claimer gives the claim back, so the payer is open again. */
+export async function releaseSharedTransactionClaim(
+  accountId: number,
+  id: number,
+): Promise<SharedTransaction> {
+  const response = await http.delete<unknown>(
+    `/shared-accounts/${String(accountId)}/transactions/${String(id)}/claim`,
+  );
+
+  return oneTransactionSchema.parse(response.data).data;
 }

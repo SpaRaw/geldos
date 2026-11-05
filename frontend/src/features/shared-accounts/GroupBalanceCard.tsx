@@ -14,6 +14,35 @@ interface GroupBalanceCardProps {
   readonly meId: number;
 }
 
+/**
+ * GEM-11, GEM-14: open entries are not in the balances. A manual settlement waits for them, the automatic one
+ * leaves them out.
+ */
+function OpenEntriesNote({
+  count,
+  mode,
+}: {
+  readonly count: number;
+  readonly mode: SharedAccount["settlement_mode"];
+}): JSX.Element | null {
+  const { t } = useTranslation();
+
+  if (count === 0) {
+    return null;
+  }
+
+  return (
+    <p className="text-sm text-muted-foreground">
+      {t(
+        mode === "manual"
+          ? "sharedAccounts.group.openEntriesManual"
+          : "sharedAccounts.group.openEntriesAutomatic",
+        { count },
+      )}
+    </p>
+  );
+}
+
 /** My side of the minimized transfers (#53), how many transfers settle the whole group, and the way to settle. */
 export function GroupBalanceCard({
   account,
@@ -85,6 +114,10 @@ export function GroupBalanceCard({
             </p>
           </>
         )}
+        <OpenEntriesNote
+          count={balances.open_entry_count}
+          mode={account.settlement_mode}
+        />
         <SettlementSheet account={account} meId={meId} trigger={settleButton} />
       </CardContent>
     </Card>

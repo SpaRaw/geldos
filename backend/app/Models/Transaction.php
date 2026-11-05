@@ -24,6 +24,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $counter_account_id
  * @property int|null $recurring_transaction_id
  * @property int|null $shared_transaction_id
+ * @property int|null $settlement_payment_id set on the rows a confirmed settlement payment books into the private accounts
+ * @property bool $is_refund
  * @property-read SharedTransaction|null $sharedTransaction
  * @property-read Category|null $category
  * @property CarbonImmutable $created_at
@@ -34,6 +36,15 @@ final class Transaction extends Model
 {
     /** @use HasFactory<TransactionFactory> */
     use HasFactory;
+
+    /**
+     * Mirrors the column default so a freshly created model matches the stored row.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_refund' => false,
+    ];
 
     /**
      * @return BelongsTo<User, $this>
@@ -76,6 +87,7 @@ final class Transaction extends Model
             'type' => TransactionType::class,
             'amount_cents' => 'integer',
             'booked_on' => 'immutable_date',
+            'is_refund' => 'boolean',
         ];
     }
 }

@@ -19,7 +19,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property int $shared_account_id
  * @property int $created_by
- * @property int $paid_by
+ * @property int|null $paid_by null while the payer is open (GEM-10)
+ * @property CarbonImmutable|null $claimed_at set when a member claimed the open entry (GEM-12)
  * @property TransactionType $type
  * @property int $amount_cents
  * @property CarbonImmutable $booked_on
@@ -87,6 +88,7 @@ final class SharedTransaction extends Model
             'type' => TransactionType::class,
             'amount_cents' => 'integer',
             'booked_on' => 'immutable_date',
+            'claimed_at' => 'immutable_datetime',
             'split_mode' => SplitMode::class,
         ];
     }

@@ -1,25 +1,23 @@
-import { useEffect, useMemo, type JSX } from "react";
-import { Controller, useForm, type UseFormReturn } from "react-hook-form";
+import { useEffect, useMemo, useState, type JSX } from "react";
+import { useForm, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { BottomSheet } from "@/components/BottomSheet";
-import { CategoryControl } from "@/components/form/CategoryControl";
-import { PendingButton } from "@/components/form/PendingButton";
 import { TextField } from "@/components/form/TextField";
+import { ReceiptPreview, ScanHint } from "@/components/receipt/ReceiptReview";
+import { ReceiptScanButton } from "@/components/receipt/ReceiptScanButton";
 import { Dialog } from "@/components/ui/dialog";
-import {
-  Form,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Form } from "@/components/ui/form";
 import { AmountField } from "@/features/accounts/AmountField";
 import { useAccounts } from "@/features/accounts/queries";
 import { useCreateRecurring } from "@/features/accounts/recurringQueries";
 import { AccountChips } from "@/features/ledger/AccountChips";
-import { OptionGroup } from "@/features/ledger/OptionGroup";
+import {
+  CategoryField,
+  SubmitFooter,
+  TypeField,
+} from "@/features/ledger/QuickAddFields";
 import { DateAndRepeatFields } from "@/features/ledger/RepeatFields";
 import {
   quickAddDefaults,
@@ -27,12 +25,14 @@ import {
 } from "@/features/ledger/quickAddPreset";
 import { quickAddFailed } from "@/features/ledger/quickAddSubmitError";
 import { useBook } from "@/features/ledger/queries";
+import { receiptValues } from "@/features/ledger/receiptValues";
 import {
   transactionSchema,
   type TransactionInputValues,
 } from "@/features/ledger/schemas";
-import { toSupportedLanguage } from "@/i18n";
+import { toSupportedLanguage, type SupportedLanguage } from "@/i18n";
 import { zodInputResolver } from "@/lib/forms/zodInputResolver";
+import type { ReceiptScan } from "@/lib/receipt/scan";
 
 interface QuickAddSheetProps {
   readonly open: boolean;
@@ -52,11 +52,6 @@ const fields = [
   "interval",
   "end_on",
 ] as const;
-
-const types = ["expense", "income", "transfer"] as const;
-
-const primaryOutline =
-  "min-h-11 border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20 dark:bg-transparent dark:hover:bg-primary/10";
 
 /** Bottom sheet to book an income, expense or transfer. Its form unmounts on close, so every open starts with the defaults (or the preset). */
 export function QuickAddSheet({
@@ -104,52 +99,22 @@ function useDefaultAccount(form: UseFormReturn<TransactionInputValues>): void {
   }, [accounts, getValues, setValue]);
 }
 
-function CategoryField({
-  form,
-}: {
-  readonly form: UseFormReturn<TransactionInputValues>;
-}): JSX.Element {
-  const { t } = useTranslation();
-
-  return (
-    <FormField
-      control={form.control}
-      name="category_id"
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>{t("ledger.fields.category")}</FormLabel>
-          <CategoryControl
-            value={field.value}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-          />
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-}
-
-/** Save button pinned to the bottom of the scrolling sheet. */
-function SubmitFooter({ pending }: { readonly pending: boolean }): JSX.Element {
-  const { t } = useTranslation();
-
-  return (
-    <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-col bg-card px-4 pt-2 pb-4">
-      <PendingButton
-        type="submit"
-        variant="outline"
-        className={primaryOutline}
-        pending={pending}
-      >
-        {t("ledger.quickAdd.submit")}
-      </PendingButton>
-    </div>
-  );
+/** A scanned receipt is an expense: its values replace what the form holds (OCR-04: the user checks them next). */
+function applyScan(
+  form: UseFormReturn<TransactionInputValues>,
+  scan: ReceiptScan,
+  lang: SupportedLanguage,
+): void {
+  const values = receiptValues(scan, lang);
+  form.setValue("type", "expense");
+  form.setValue("amount_cents", values.amount_cents);
+  form.setValue("description", values.description);
+  form.setValue("booked_on", values.booked_on);
 }
 
 interface QuickAddFormState {
   readonly form: UseFormReturn<TransactionInputValues>;
+  readonly language: SupportedLanguage;
   readonly onSubmit: (input: TransactionInputValues) => Promise<void>;
 }
 
@@ -164,7 +129,7 @@ function useQuickAddForm(
   const createRecurring = useCreateRecurring();
   const form = useForm<TransactionInputValues>({
     resolver: zodInputResolver(schema),
-    defaultValues: quickAddDefaults(preset),
+    defaultValues: quickAddDefaults(preset, language),
   });
   const { trigger, getFieldState, setFocus } = form;
   useDefaultAccount(form);
@@ -203,7 +168,7 @@ function useQuickAddForm(
     }
   };
 
-  return { form, onSubmit };
+  return { form, language, onSubmit };
 }
 
 function QuickAddForm({
@@ -214,7 +179,8 @@ function QuickAddForm({
   readonly preset: QuickAddPreset | undefined;
 }): JSX.Element {
   const { t } = useTranslation();
-  const { form, onSubmit } = useQuickAddForm(onDone, preset);
+  const { form, language, onSubmit } = useQuickAddForm(onDone, preset);
+  const [scan, setScan] = useState<ReceiptScan | null>(preset?.scan ?? null);
   const transfer = form.watch("type") === "transfer";
 
   return (
@@ -224,26 +190,14 @@ function QuickAddForm({
         className="flex flex-col gap-4"
         onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
       >
-        <Controller
-          control={form.control}
-          name="type"
-          render={({ field }) => (
-            <OptionGroup
-              label={t("ledger.fields.type")}
-              variant="segmented"
-              options={types.map((type) => ({
-                value: type,
-                label: t(`ledger.types.${type}`),
-              }))}
-              value={field.value}
-              onChange={(value) => {
-                field.onChange(
-                  types.find((type) => type === value) ?? "expense",
-                );
-              }}
-            />
-          )}
+        <ReceiptScanButton
+          onScanned={(next) => {
+            setScan(next);
+            applyScan(form, next, language);
+          }}
         />
+        <ReceiptPreview scan={scan} />
+        <TypeField form={form} />
         <AmountField
           control={form.control}
           name="amount_cents"
@@ -251,6 +205,7 @@ function QuickAddForm({
           placeholder={t("ledger.fields.amountPlaceholder")}
           inputClassName="h-auto py-2 text-4xl placeholder:text-ink-400 md:text-4xl"
         />
+        <ScanHint scan={scan} field="totalCents" />
         {transfer ? null : <CategoryField form={form} />}
         <TextField
           control={form.control}
@@ -258,7 +213,9 @@ function QuickAddForm({
           label={t("ledger.fields.description")}
           autoComplete="off"
         />
+        <ScanHint scan={scan} field="merchant" />
         <DateAndRepeatFields form={form} />
+        <ScanHint scan={scan} field="bookedOn" />
         <AccountChips
           control={form.control}
           name="account_id"

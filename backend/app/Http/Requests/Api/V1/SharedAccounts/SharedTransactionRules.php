@@ -18,7 +18,7 @@ final readonly class SharedTransactionRules
     {
         return [
             ...TransactionRules::forCreate(),
-            ...self::payerAndSplit($sharedAccountId, $splitMode),
+            ...self::payerAndSplit($sharedAccountId, $splitMode, payerMayBeOpen: true),
             'split' => ['required', 'array'],
         ];
     }
@@ -32,20 +32,22 @@ final readonly class SharedTransactionRules
     {
         return [
             ...TransactionRules::forUpdate(),
-            ...self::payerAndSplit($sharedAccountId, $splitMode),
+            ...self::payerAndSplit($sharedAccountId, $splitMode, payerMayBeOpen: true),
             'split' => ['required_with:amount_cents', 'array', 'min:1'],
         ];
     }
 
     /**
+     * `paid_by: null` books a one-off entry with an open payer (GEM-10); recurring rules always need a payer.
+     *
      * @return array<string, list<mixed>>
      */
-    public static function payerAndSplit(int $sharedAccountId, mixed $splitMode): array
+    public static function payerAndSplit(int $sharedAccountId, mixed $splitMode, bool $payerMayBeOpen = false): array
     {
         $member = Rule::exists('shared_account_members', 'user_id')->where('shared_account_id', $sharedAccountId);
 
         return [
-            'paid_by' => ['sometimes', 'bail', 'integer:strict', $member],
+            'paid_by' => ['sometimes', ...($payerMayBeOpen ? ['nullable'] : []), 'bail', 'integer:strict', $member],
             'split.mode' => ['bail', 'required_with:split', Rule::enum(SplitMode::class)],
             'split.participants' => ['bail', 'required_with:split', 'array', 'min:1', 'max:' . (SharedAccountLimits::MAX_INVITEES + 1)],
             'split.participants.*.user_id' => ['bail', 'required', 'integer:strict', 'distinct', $member],

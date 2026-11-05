@@ -254,6 +254,7 @@ final class ListAccountTransactionsTest extends TestCase
             'booked_on' => '2026-03-05',
             'description' => 'Rent',
             'category' => ['id' => $category->id, 'name' => 'Miete'],
+            'is_refund' => false,
             'can_edit' => true,
             'created_at' => $transaction->created_at->toJSON(),
             'direction' => 'out',

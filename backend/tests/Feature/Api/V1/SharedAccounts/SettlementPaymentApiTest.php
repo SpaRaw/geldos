@@ -13,6 +13,7 @@ use App\Domain\SharedAccounts\Exceptions\SettlementPaymentNotPaid;
 use App\Http\Controllers\Api\V1\SharedAccounts\ConfirmSettlementPaymentController;
 use App\Http\Controllers\Api\V1\SharedAccounts\MarkSettlementPaymentPaidController;
 use App\Http\Resources\Api\V1\SharedAccounts\SettlementPaymentResource;
+use App\Models\Account;
 use App\Models\SettlementPayment;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
@@ -189,6 +190,7 @@ final class SettlementPaymentApiTest extends TestCase
                 'debts' => [
                     ['from_user_id' => $c->id, 'to_user_id' => $a->id, 'cents' => 3_000],
                 ],
+                'open_entry_count' => 0,
             ]]);
     }
 
@@ -230,6 +232,7 @@ final class SettlementPaymentApiTest extends TestCase
                     ['user_id' => $c->id, 'net_cents' => 0],
                 ],
                 'debts' => [],
+                'open_entry_count' => 0,
             ]]);
 
         $this->book($shared, $b, 600, [$a->id => 200, $b->id => 200, $c->id => 200]);
@@ -297,6 +300,7 @@ final class SettlementPaymentApiTest extends TestCase
         $shared = SharedAccount::factory()->createOne();
 
         foreach ([$a, $b, $c] as $member) {
+            Account::factory()->main()->for($member)->createOne();
             $shared->members()->attach($member->id, ['joined_at' => now()]);
         }
 
