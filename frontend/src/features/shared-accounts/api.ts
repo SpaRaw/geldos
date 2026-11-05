@@ -135,27 +135,6 @@ export async function fetchBalances(id: number): Promise<Balances> {
   return z.object({ data: balancesSchema }).parse(response.data).data;
 }
 
-const openPaymentSchema = z.object({
-  id: z.number(),
-  from_user_id: z.number(),
-  to_user_id: z.number(),
-});
-
-export type OpenSettlementPayment = z.infer<typeof openPaymentSchema>;
-
-/** Unconfirmed settlement payments. A new settlement needs all of them confirmed, so one page holds them all. */
-export async function listOpenSettlementPayments(
-  id: number,
-): Promise<readonly OpenSettlementPayment[]> {
-  const response = await http.get<unknown>(
-    `/shared-accounts/${String(id)}/settlement-payments`,
-    { params: { per_page: MAX_PAGE_SIZE } },
-  );
-
-  return z.object({ data: z.array(openPaymentSchema) }).parse(response.data)
-    .data;
-}
-
 const splitModeSchema = z.enum(SPLIT_MODES);
 
 /** Mirrors `SharedTransactionResource`. */

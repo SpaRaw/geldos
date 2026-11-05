@@ -16,6 +16,7 @@ const transactionSchema = z.object({
   category: z.object({ id: z.number(), name: z.string() }).nullable(),
   /** The server decides: only the creator may edit, and never a shared-account mirror. */
   can_edit: z.boolean(),
+  is_refund: z.boolean(),
   direction: z.enum(["in", "out"]),
 });
 

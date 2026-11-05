@@ -6,16 +6,11 @@ import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentUser } from "@/features/identity/queries";
-import type {
-  Balances,
-  OpenSettlementPayment,
-  SharedAccount,
-} from "@/features/shared-accounts/api";
+import type { Balances, SharedAccount } from "@/features/shared-accounts/api";
 import { LeaveGroupDialog } from "@/features/shared-accounts/LeaveGroupDialog";
-import {
-  useOpenSettlementPayments,
-  useSharedBalances,
-} from "@/features/shared-accounts/queries";
+import { useSharedBalances } from "@/features/shared-accounts/queries";
+import type { SettlementPayment } from "@/features/shared-accounts/settlementApi";
+import { useOpenSettlementPayments } from "@/features/shared-accounts/settlementQueries";
 import { toSupportedLanguage } from "@/i18n";
 import { formatCents } from "@/lib/money";
 
@@ -29,7 +24,7 @@ type LeaveBlock =
 function findLeaveBlock(
   meId: number,
   balances: Balances,
-  payments: readonly OpenSettlementPayment[],
+  payments: readonly SettlementPayment[],
 ): LeaveBlock | null {
   const netCents =
     balances.members.find((member) => member.user_id === meId)?.net_cents ?? 0;

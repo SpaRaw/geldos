@@ -17,6 +17,7 @@ export interface TxRow {
   booked_on: string;
   description: string | null;
   category: { id: number; name: string } | null;
+  is_refund: boolean;
   can_edit: boolean;
   created_at: string;
   direction: "in" | "out";
@@ -36,6 +37,7 @@ export function txRow(overrides: Partial<TxRow> & { id: number }): TxRow {
     booked_on: "2026-05-15",
     description: null,
     category: null,
+    is_refund: false,
     can_edit: true,
     created_at: "2026-05-15T08:00:00Z",
     direction: "out",

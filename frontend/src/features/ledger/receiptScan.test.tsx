@@ -256,7 +256,7 @@ describe("receipt scan", () => {
   it("opens a prefilled quick add from the dashboard scan button", async () => {
     vi.mocked(scanReceipt).mockResolvedValue(rewe);
     renderRoute("/");
-    await screen.findByTestId("dashboard-balance");
+    await screen.findByTestId("dashboard-free");
 
     await chooseImage(await openScanner(document.body));
     const sheet = await screen.findByRole("dialog", {
