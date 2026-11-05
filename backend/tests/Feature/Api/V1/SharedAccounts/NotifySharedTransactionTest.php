@@ -11,6 +11,7 @@ use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
 use App\Models\User;
 use App\Notifications\SharedTransactionAdded;
+use App\Notifications\SharedTransactionNotice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
@@ -20,6 +21,7 @@ use Tests\TestCase;
 
 #[CoversClass(CreateSharedTransactionAction::class)]
 #[CoversClass(SharedTransactionAdded::class)]
+#[CoversClass(SharedTransactionNotice::class)]
 final class NotifySharedTransactionTest extends TestCase
 {
     use RefreshDatabase;

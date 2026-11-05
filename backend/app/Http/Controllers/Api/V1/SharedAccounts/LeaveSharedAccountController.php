@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\SharedAccounts;
 
 use App\Actions\SharedAccounts\LeaveSharedAccountAction;
 use App\Domain\SharedAccounts\Exceptions\BalanceNotSettled;
+use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockLeave;
 use App\Domain\SharedAccounts\Exceptions\OpenPaymentsBlockLeave;
 use App\Domain\SharedAccounts\Exceptions\UnbalancedLedger;
 use App\Models\SharedAccount;
@@ -19,6 +20,7 @@ final readonly class LeaveSharedAccountController
 
     /**
      * @throws BalanceNotSettled
+     * @throws OpenEntriesBlockLeave
      * @throws OpenPaymentsBlockLeave
      * @throws UnbalancedLedger
      */

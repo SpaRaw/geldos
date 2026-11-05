@@ -1,6 +1,7 @@
 import {
   ArrowDownIcon,
   ArrowsLeftRightIcon,
+  ArrowUDownLeftIcon,
   ArrowUpIcon,
 } from "@phosphor-icons/react";
 import type { UseInfiniteQueryResult } from "@tanstack/react-query";
@@ -56,7 +57,10 @@ function groupByDate(
   return groups;
 }
 
-/** Transfer rows name the counter account and direction; others show description and category. */
+/**
+ * Transfer rows name the counter account and direction, refunds carry their tag where the category
+ * would be; others show description and category.
+ */
 function rowText(
   transaction: AccountTransaction,
   counter: string,
@@ -77,7 +81,9 @@ function rowText(
   return {
     title:
       transaction.description ?? t(`accounts.detail.type.${transaction.type}`),
-    subtitle: transaction.category?.name ?? null,
+    subtitle: transaction.is_refund
+      ? t("accounts.detail.refund")
+      : (transaction.category?.name ?? null),
   };
 }
 
@@ -94,6 +100,10 @@ function RowIcon({
 }: {
   readonly transaction: AccountTransaction;
 }): JSX.Element {
+  if (transaction.is_refund) {
+    return <ArrowUDownLeftIcon aria-hidden />;
+  }
+
   if (transaction.type === "transfer") {
     return <ArrowsLeftRightIcon aria-hidden />;
   }

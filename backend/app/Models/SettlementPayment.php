@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $amount_cents
  * @property CarbonImmutable|null $paid_at
  * @property CarbonImmutable|null $confirmed_at
+ * @property-read User $payer
  * @property-read User $recipient
  * @property-read Settlement $settlement
  */
@@ -31,6 +32,14 @@ final class SettlementPayment extends Model
     public function settlement(): BelongsTo
     {
         return $this->belongsTo(Settlement::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function payer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'from_user_id');
     }
 
     /**

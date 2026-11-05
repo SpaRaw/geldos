@@ -31,7 +31,8 @@ export interface ExpenseInputValues {
   booked_on: string;
   description: string;
   category_id: number | null;
-  paid_by: number;
+  /** `null`: the payer is open (GEM-10). */
+  paid_by: number | null;
   mode: SplitMode;
   shares: SplitRow[];
 }
@@ -101,7 +102,7 @@ export function expenseSchema(
           message("ledger.validation.descriptionTooLong"),
         ),
       category_id: z.number().nullable(),
-      paid_by: z.number(),
+      paid_by: z.number().nullable(),
       mode: z.enum(SPLIT_MODES),
       shares: z.array(
         z.object({

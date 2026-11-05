@@ -17,8 +17,9 @@ use Illuminate\Support\Fluent;
 /**
  * VER-04 own-share view of a user's money: private income and expenses plus the own shares of shared
  * transactions, by the day of the original booking. Transfers and the payer's mirror rows (full amount,
- * linked to a shared transaction) are left out, so shared money is counted once. Settlement payments
- * (refunds) are no transactions and never show up here.
+ * linked to a shared transaction) are left out, so shared money is counted once. The rows a confirmed
+ * settlement payment books into the private accounts (the payer's expense and the recipient's refund) are
+ * left out too: they move money between members, the own share was counted with the shared transaction.
  */
 final readonly class OwnShareLedger
 {
@@ -115,6 +116,7 @@ final readonly class OwnShareLedger
             ->where('transactions.user_id', $user->id)
             ->where('transactions.type', $type->value)
             ->whereNull('transactions.shared_transaction_id')
+            ->whereNull('transactions.settlement_payment_id')
             ->where('transactions.booked_on', '>=', $from->toDateString())
             ->where('transactions.booked_on', '<', $to->addDay()->toDateString());
     }
@@ -124,6 +126,7 @@ final readonly class OwnShareLedger
         return DB::table('shared_transaction_shares')
             ->join('shared_transactions', 'shared_transactions.id', '=', 'shared_transaction_shares.shared_transaction_id')
             ->where('shared_transaction_shares.user_id', $user->id)
+            ->whereNotNull('shared_transactions.paid_by')
             ->where('shared_transactions.type', $type->value)
             ->where('shared_transactions.booked_on', '>=', $from->toDateString())
             ->where('shared_transactions.booked_on', '<', $to->addDay()->toDateString());

@@ -1,6 +1,6 @@
 # Geldos – Anforderungen
 
-Stand: 2026-10-18. Die Verweise `(R…)` beziehen sich auf die Nummern der ursprünglichen Anforderungsliste.
+Stand: 2026-11-04. Die Verweise `(R…)` beziehen sich auf die Nummern der ursprünglichen Anforderungsliste.
 
 ## 1. Ziel & Rahmen
 
@@ -34,6 +34,8 @@ Stand: 2026-10-18. Die Verweise `(R…)` beziehen sich auf die Nummern der urspr
 | **Anteil** | Der Teil einer Gemeinschaftstransaktion, der auf ein Mitglied entfällt. |
 | **Ausgleich** | Berechnung und Begleichung der Schulden in einem Gemeinschaftskonto (früher „Abrechnung“, R18/R19). |
 | **Ausgleichszahlung** | Eine konkrete Zahlung „A zahlt B x €“, die beim Ausgleich entsteht. |
+| **Offener Eintrag** | Ausgabe in einem Gemeinschaftskonto, deren Zahler noch nicht feststeht („anonymer“ Eintrag, GEM-10). |
+| **Übernehmen** | Ein Mitglied erklärt sich zum Zahler eines offenen Eintrags („claimen“, GEM-12). |
 | **Umbuchung** | Geldbewegung zwischen zwei eigenen Privatkonten. Zählt nicht als Einnahme oder Ausgabe. |
 | **Monatsbericht** | PDF-Übersicht zum Monatsende (früher „Abrechnung“, R31–R35). |
 
@@ -89,6 +91,15 @@ Stand: 2026-10-18. Die Verweise `(R…)` beziehen sich auf die Nummern der urspr
   - *Automatisch:* Der Ausgleich wird zum Monatsende berechnet und die Mitglieder werden benachrichtigt.
 - **GEM-09** Ein Mitglied kann das Gemeinschaftskonto nur verlassen, wenn sein Saldo 0 € beträgt.
 
+**Offene Einträge (Zahler offen, #236)**
+
+- **GEM-10** Eine einmalige Ausgabe kann mit Zahler „offen“ erfasst werden. Betrag, Datum, Kategorie, Beschreibung und Aufteilung werden wie sonst erfasst. Nicht möglich für Einnahmen und wiederkehrende Transaktionen.
+- **GEM-11** Solange der Zahler offen ist, zählt der Eintrag nirgends: nicht in den Salden (GEM-05), nicht im Ausgleich, keine Spiegelung ins Privatkonto (VER-01), nicht in den Auswertungen (VER-04, DAS-01, DAS-03). Die Liste zeigt „Zahler offen“ und wer den Eintrag erfasst hat.
+- **GEM-12** Jedes Mitglied kann einen offenen Eintrag übernehmen („Ich habe bezahlt“). Der erste gewinnt. Der Übernehmende wird Zahler, ab dann zählt der Eintrag wie jede Ausgabe (Spiegelung ins Zielkonto des Übernehmenden, ursprüngliches Datum). Er kann die Übernahme zurückgeben; der Eintrag ist dann wieder offen und die Spiegelung entfällt.
+- **GEM-13** Rechte: Vor der Übernahme bearbeitet und löscht nur der Ersteller. Er kann einen Zahler eintragen (der Eintrag wird normal) oder eine eigene Ausgabe wieder auf „offen“ stellen. Nach der Übernahme bearbeitet und löscht nur der Übernehmende, alles außer dem Zahler.
+- **GEM-14** Ein manueller Ausgleich ist gesperrt, solange offene Einträge existieren. Der automatische Ausgleich zum Monatsende lässt sie aus; nach der Übernahme fließen sie in den nächsten Ausgleich ein.
+- **GEM-15** Wer an einem offenen Eintrag beteiligt ist, kann das Gemeinschaftskonto nicht verlassen (ergänzt GEM-09).
+
 ### 4.6 Gemeinschaftskonto ↔ Privatkonto (R21)
 
 Alle Ausgaben und Einnahmen aus Gemeinschaftskonten erscheinen im Privatkonto. Es gelten zwei Sichten:
@@ -124,7 +135,7 @@ Alle Ausgaben und Einnahmen aus Gemeinschaftskonten erscheinen im Privatkonto. E
 
 ### 4.9 Benachrichtigungen (MVP: nur In-App)
 
-- **NOT-01** In der App gibt es eine Liste mit Benachrichtigungen zu folgenden Ereignissen: Freundschaftsanfrage, Einladung in ein Gemeinschaftskonto, neue Transaktion, die mich betrifft, Ausgleich berechnet, Zahlung als bezahlt markiert, Zahlung bestätigt.
+- **NOT-01** In der App gibt es eine Liste mit Benachrichtigungen zu folgenden Ereignissen: Freundschaftsanfrage, Einladung in ein Gemeinschaftskonto, neue Transaktion, die mich betrifft, Ausgleich berechnet, Zahlung als bezahlt markiert, Zahlung bestätigt. Für offene Einträge (GEM-10, GEM-12): neuer offener Eintrag (an alle Mitglieder außer dem Ersteller), Eintrag übernommen (an Ersteller und Beteiligte außer dem Übernehmenden), Übernahme zurückgegeben (an den Ersteller, außer er gibt selbst zurück).
 
 ### 4.10 Oberfläche & Bedienung
 
@@ -140,10 +151,12 @@ Alle Ausgaben und Einnahmen aus Gemeinschaftskonten erscheinen im Privatkonto. E
 
 ### 5.1 OCR für Kassenzettel (R12–R14)
 
-- **OCR-01** Die OCR läuft **lokal auf dem Gerät im Browser** (z. B. Tesseract.js). Das Bild verlässt das Gerät nicht, und die Erkennung funktioniert auch offline.
-- **OCR-02** Das Bild kommt entweder von der Kamera oder aus einer hochgeladenen Bilddatei. (R13)
-- **OCR-03** Erkannt werden Händlername (wird zur Beschreibung), Datum und Gesamtbetrag. (R14)
-- **OCR-04** Der Nutzer prüft und korrigiert die erkannten Werte, bevor er speichert.
+- **OCR-01** Die OCR läuft **lokal auf dem Gerät im Browser** (Tesseract.js). Das Bild verlässt das Gerät nicht, und die Erkennung funktioniert auch offline. Engine und Sprachdaten (Deutsch und Englisch) liefert die App selbst aus (kein CDN); der Service Worker cached sie bei der Installation vorab.
+- **OCR-02** Das Bild kommt entweder von der Kamera oder aus einer hochgeladenen Bilddatei. (R13) Der Scan-Dialog zeigt eine Live-Kameraansicht (Rückkamera, am Desktop die Webcam) mit „Foto aufnehmen“ und daneben „Bild auswählen“. Ohne Kamera oder ohne Kamerarecht bleibt „Bild auswählen“.
+- **OCR-03** Erkannt werden Händlername (wird zur Beschreibung), Datum und Gesamtbetrag. (R14) Kassenzettel auf Deutsch und Englisch. Eine Kategorie wird nicht vorgeschlagen.
+- **OCR-04** Der Nutzer prüft und korrigiert die erkannten Werte, bevor er speichert. Das Bild wird dabei als Vorschau angezeigt. Nicht erkannte Werte: Betrag und Beschreibung bleiben leer, das Datum ist heute; am Feld steht ein Hinweis.
+- **OCR-05** Einstieg: im Quick-Add, beim Erfassen einer Ausgabe im Gemeinschaftskonto und über einen eigenen Scan-Button im Dashboard (öffnet danach das Quick-Add vorausgefüllt).
+- **OCR-06** Das Bild wird automatisch aufbereitet (Verkleinern, Graustufen, Kontrast). Es wird weder gespeichert noch hochgeladen.
 
 ### 5.2 Offline & Synchronisation (R28, R29)
 

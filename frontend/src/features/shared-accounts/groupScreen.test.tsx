@@ -72,6 +72,7 @@ describe("group screen", () => {
           { user_id: 3, net_cents: 0 },
         ],
         debts: [{ from_user_id: 1, to_user_id: 2, cents: 2000 }],
+        open_entry_count: 0,
       },
     });
     renderRoute("/shared/10");
@@ -93,6 +94,7 @@ describe("group screen", () => {
           { user_id: 3, net_cents: 0 },
         ],
         debts: [{ from_user_id: 2, to_user_id: 1, cents: 1000 }],
+        open_entry_count: 0,
       },
     });
     renderRoute("/shared/10");
@@ -127,6 +129,7 @@ describe("group screen", () => {
           { from_user_id: 2, to_user_id: 1, cents: 1000 },
           { from_user_id: 2, to_user_id: 3, cents: 500 },
         ],
+        open_entry_count: 0,
       },
     });
     renderRoute("/shared/10");
@@ -147,6 +150,7 @@ describe("group screen", () => {
           { user_id: 3, net_cents: 0 },
         ],
         debts: [{ from_user_id: 1, to_user_id: 2, cents: 100 }],
+        open_entry_count: 0,
       },
     });
     renderRoute("/shared/10");
@@ -165,6 +169,7 @@ describe("group screen", () => {
           { user_id: 3, net_cents: 0 },
         ],
         debts: [],
+        open_entry_count: 0,
       },
     });
     renderRoute("/shared/10");

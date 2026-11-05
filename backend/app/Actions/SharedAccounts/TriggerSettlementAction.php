@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Actions\SharedAccounts;
 
 use App\Domain\SharedAccounts\Exceptions\NothingToSettle;
+use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockSettlement;
 use App\Domain\SharedAccounts\Exceptions\OpenSettlementPayments;
 use App\Domain\SharedAccounts\Exceptions\UnbalancedLedger;
 use App\Models\Settlement;
 use App\Models\SettlementPayment;
 use App\Models\SharedAccount;
+use App\Models\SharedTransaction;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -18,9 +20,11 @@ final readonly class TriggerSettlementAction
     public function __construct(private StoreSettlementAction $storeSettlement) {}
 
     /**
-     * A member starts the settlement by hand.
+     * A member starts the settlement by hand. Every open entry must be claimed first (GEM-14); the automatic run
+     * settles without them instead.
      *
      * @throws NothingToSettle
+     * @throws OpenEntriesBlockSettlement
      * @throws OpenSettlementPayments
      * @throws UnbalancedLedger
      *
@@ -28,6 +32,10 @@ final readonly class TriggerSettlementAction
      */
     public function handle(SharedAccount $sharedAccount, User $trigger): Collection
     {
+        if (SharedTransaction::query()->where('shared_account_id', $sharedAccount->id)->whereNull('paid_by')->exists()) {
+            throw OpenEntriesBlockSettlement::create();
+        }
+
         $settlement = new Settlement();
         $settlement->triggered_by = $trigger->id;
 
