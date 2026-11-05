@@ -19,8 +19,11 @@ use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
 use App\Models\SharedTransactionShare;
 use App\Models\User;
+use App\Notifications\PaymentConfirmed;
+use App\Notifications\PaymentMarkedPaid;
 use App\Policies\SettlementPaymentPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
 
@@ -66,6 +69,70 @@ final class SettlementPaymentApiTest extends TestCase
         $stored = SettlementPayment::query()->findOrFail($payment->id);
         self::assertSame('2026-10-31 12:00:00', $stored->paid_at?->format('Y-m-d H:i:s'));
         self::assertNull($stored->confirmed_at);
+    }
+
+    public function test_marking_paid_notifies_only_the_recipient(): void
+    {
+        [$a, $b, $c, $shared] = $this->trio();
+        $payment = $this->openPayment($shared, $a, $b, 1_500);
+        Notification::fake();
+
+        $this->actingAs($b)->postJson("/api/v1/settlement-payments/{$payment->id}/paid")->assertOk();
+
+        Notification::assertSentTo(
+            $a,
+            PaymentMarkedPaid::class,
+            static fn(PaymentMarkedPaid $n): bool => $n->type() === 'payment_marked_paid'
+                && $n->toArray($a) === ['shared_account_id' => $shared->id, 'cents' => 1_500, 'by' => $b->username],
+        );
+        Notification::assertNotSentTo([$b, $c], PaymentMarkedPaid::class);
+        Notification::assertCount(1);
+    }
+
+    public function test_rejected_mark_paid_requests_notify_nobody(): void
+    {
+        [$a, $b, , $shared] = $this->trio();
+        $payment = $this->openPayment($shared, $a, $b, 1_500);
+        $this->actingAs($b)->postJson("/api/v1/settlement-payments/{$payment->id}/paid")->assertOk();
+        Notification::fake();
+
+        $this->actingAs($a)->postJson("/api/v1/settlement-payments/{$payment->id}/paid")->assertForbidden();
+        $this->actingAs($b)->postJson("/api/v1/settlement-payments/{$payment->id}/paid")->assertUnprocessable();
+
+        Notification::assertNothingSent();
+    }
+
+    public function test_confirming_notifies_only_the_payer(): void
+    {
+        [$a, $b, $c, $shared] = $this->trio();
+        $payment = $this->openPayment($shared, $a, $b, 1_500);
+        $this->actingAs($b)->postJson("/api/v1/settlement-payments/{$payment->id}/paid")->assertOk();
+        Notification::fake();
+
+        $this->actingAs($a)->postJson("/api/v1/settlement-payments/{$payment->id}/confirm")->assertOk();
+
+        Notification::assertSentTo(
+            $b,
+            PaymentConfirmed::class,
+            static fn(PaymentConfirmed $n): bool => $n->type() === 'payment_confirmed'
+                && $n->toArray($b) === ['shared_account_id' => $shared->id, 'cents' => 1_500, 'by' => $a->username],
+        );
+        Notification::assertNotSentTo([$a, $c], PaymentConfirmed::class);
+        Notification::assertCount(1);
+    }
+
+    public function test_rejected_confirm_requests_notify_nobody(): void
+    {
+        [$a, $b, , $shared] = $this->trio();
+        $payment = $this->openPayment($shared, $a, $b, 1_500);
+        Notification::fake();
+
+        $this->actingAs($a)->postJson("/api/v1/settlement-payments/{$payment->id}/confirm")->assertUnprocessable();
+        $this->actingAs($b)->postJson("/api/v1/settlement-payments/{$payment->id}/paid")->assertOk();
+        Notification::fake();
+        $this->actingAs($b)->postJson("/api/v1/settlement-payments/{$payment->id}/confirm")->assertForbidden();
+
+        Notification::assertNothingSent();
     }
 
     public function test_only_the_payer_may_mark_a_payment_as_paid(): void

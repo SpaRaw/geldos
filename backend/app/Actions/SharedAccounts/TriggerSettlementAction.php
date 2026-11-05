@@ -13,11 +13,17 @@ use App\Models\SettlementPayment;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
 use App\Models\User;
+use App\Notifications\SettlementCalculated;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Notification;
 
 final readonly class TriggerSettlementAction
 {
-    public function __construct(private StoreSettlementAction $storeSettlement) {}
+    public function __construct(
+        private DatabaseManager $database,
+        private StoreSettlementAction $storeSettlement,
+    ) {}
 
     /**
      * A member starts the settlement by hand. Every open entry must be claimed first (GEM-14); the automatic run
@@ -39,6 +45,13 @@ final readonly class TriggerSettlementAction
         $settlement = new Settlement();
         $settlement->triggered_by = $trigger->id;
 
-        return $this->storeSettlement->handle($sharedAccount, $settlement);
+        $payments = $this->storeSettlement->handle($sharedAccount, $settlement);
+
+        $this->database->connection()->afterCommit(static fn() => Notification::send(
+            $sharedAccount->members()->whereKeyNot($trigger->id)->get(),
+            new SettlementCalculated($sharedAccount->id, $sharedAccount->name),
+        ));
+
+        return $payments;
     }
 }

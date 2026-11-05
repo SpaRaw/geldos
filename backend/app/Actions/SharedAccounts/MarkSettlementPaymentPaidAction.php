@@ -6,6 +6,7 @@ namespace App\Actions\SharedAccounts;
 
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyPaid;
 use App\Models\SettlementPayment;
+use App\Notifications\PaymentMarkedPaid;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\DatabaseManager;
 
@@ -23,9 +24,9 @@ final readonly class MarkSettlementPaymentPaidAction
      */
     public function handle(SettlementPayment $settlementPayment): SettlementPayment
     {
-        return $this->database->transaction(static function () use ($settlementPayment): SettlementPayment {
+        $paid = $this->database->transaction(static function () use ($settlementPayment): SettlementPayment {
             $payment = SettlementPayment::query()
-                ->with('recipient')
+                ->with(['payer', 'recipient', 'settlement'])
                 ->whereKey($settlementPayment->id)
                 ->lockForUpdate()
                 ->sole();
@@ -39,5 +40,11 @@ final readonly class MarkSettlementPaymentPaidAction
 
             return $payment;
         });
+
+        $this->database->connection()->afterCommit(static fn() => $paid->recipient->notify(
+            new PaymentMarkedPaid($paid->settlement->shared_account_id, $paid->amount_cents, $paid->payer->username),
+        ));
+
+        return $paid;
     }
 }
