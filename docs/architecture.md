@@ -67,6 +67,6 @@ Not affected: password reset answers `202` for known and unknown emails (no enum
 
 ## Testing
 
-- Backend: PHPUnit. `tests/Unit` (domain, no DB), `tests/Feature` (HTTP + DB, `RefreshDatabase`, in-memory SQLite; CI also runs MySQL 8.4). Every test class needs `#[CoversClass]`. Coverage gate 90 %.
+- Backend: PHPUnit. `tests/Unit` (domain, no DB), `tests/Feature` (HTTP + DB, `RefreshDatabase`, in-memory SQLite locally; CI runs the suite on MySQL 8.4). Every test class needs `#[CoversClass]`. Coverage gate 90 %.
 - Frontend: Vitest + Testing Library + MSW. Query by role/label. Coverage gate 90 %.
 - E2E: Playwright (`frontend/e2e`), mobile + desktop projects, against Laravel + the built SPA. Only critical journeys.

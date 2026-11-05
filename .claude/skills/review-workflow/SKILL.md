@@ -21,7 +21,7 @@ Read-only. Never edit, commit or push. Talk caveman. You get: issue `<n>`, branc
    - The feature is wired in and reachable.
    - No escape hatches: `@phpstan-ignore`, `eslint-disable`, `@ts-expect-error`, unsafe `as`, `!`, skipped tests, lowered thresholds.
    - One ticket per branch. No unrelated changes.
-   - CI for the branch head: `gh run list --branch <b> --limit 1 --json status,conclusion,headSha`. Failing CI means CHANGES. Pending means note it; the orchestrator waits.
+   - CI: branch pushes run no CI (it runs on the PR, after the gates). Rely on the dev's `./task check` report; a report without `./task check` green means CHANGES.
 4. **Verdict**:
    - **CHANGES** only for real defects: bug, missing AC/test, security hole, rule violation, broken layering.
    - Style nits do not block. List them as `optional`.

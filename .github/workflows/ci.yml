@@ -1,12 +1,32 @@
 name: CI
 
-# Every push runs CI, so ticket branches are verified before their PR exists. PRs show the same runs (same SHA).
+# Actions minutes are capped (GitHub Free, private repo), so CI runs where it decides something:
+# - on the PR: tests GitHub's merge of the branch into main. Plain branch pushes run nothing.
+# - on main after a merge, unless the PR already tested that exact tree (see bin/ci-changes).
+# - on demand: `gh workflow run ci.yml --ref <branch>`.
+# Only the jobs for the changed areas run (bin/ci-changes). Docs and agent config never run CI.
 on:
+  pull_request:
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - ".claude/**"
+      - "graphify-out/**"
+      - ".github/ISSUE_TEMPLATE/**"
   push:
-    branches: ["**"]
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - ".claude/**"
+      - "graphify-out/**"
+      - ".github/ISSUE_TEMPLATE/**"
+  workflow_dispatch:
 
+# A new push to a PR cancels its older run. On main every commit has its own group: a run there only
+# tests its own push range (bin/ci-changes), so cancelling it would leave that merge untested.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 permissions:
@@ -16,26 +36,27 @@ env:
   GELDOS_PHP: native
 
 jobs:
-  backend:
-    name: Backend (pint, phpstan max, phpunit + coverage)
+  changes:
+    name: Changed areas
     runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.areas.outputs.backend }}
+      frontend: ${{ steps.areas.outputs.frontend }}
+      e2e: ${{ steps.areas.outputs.e2e }}
     steps:
       - uses: actions/checkout@v5
-      - uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.5"
-          extensions: mbstring, intl, gd, zip, bcmath, exif, pcntl, pdo_sqlite, pdo_mysql
-          coverage: pcov
-          tools: composer:v2
-      - uses: ramsey/composer-install@v3
-        with:
-          working-directory: backend
-      - run: cp .env.example .env && php artisan key:generate --no-interaction
-        working-directory: backend
-      - run: ./task be-check
+          fetch-depth: 0
+          persist-credentials: false
+      - id: areas
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: bin/ci-changes
 
-  backend-mysql:
-    name: Backend tests on MySQL 8.4
+  backend:
+    name: Backend (pint, phpstan max, phpunit + coverage on MySQL 8.4)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     services:
       mysql:
@@ -56,24 +77,36 @@ jobs:
       DB_PASSWORD: root
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
-          extensions: mbstring, intl, gd, zip, bcmath, exif, pcntl, pdo_mysql
-          coverage: none
+          extensions: mbstring, intl, gd, zip, bcmath, exif, pcntl, pdo_sqlite, pdo_mysql
+          coverage: pcov
           tools: composer:v2
       - uses: ramsey/composer-install@v3
         with:
           working-directory: backend
+      # PHPStan's result cache: only files changed since the cached run are analysed again.
+      - uses: actions/cache@v6
+        with:
+          path: backend/.phpstan-cache
+          key: phpstan-${{ hashFiles('backend/composer.lock', 'backend/phpstan.neon') }}-${{ github.sha }}
+          restore-keys: phpstan-${{ hashFiles('backend/composer.lock', 'backend/phpstan.neon') }}-
       - run: cp .env.example .env && php artisan key:generate --no-interaction
         working-directory: backend
-      - run: ./task be-test
+      - run: ./task be-check
 
   frontend:
     name: Frontend (tsc, eslint, prettier, vitest + coverage, build)
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -85,10 +118,14 @@ jobs:
 
   e2e:
     name: E2E (Playwright, mobile + desktop)
-    needs: [backend, frontend]
+    needs: [changes, backend, frontend]
+    # Runs after the unit jobs pass, also when one of them was skipped because its area did not change.
+    if: ${{ !cancelled() && needs.changes.outputs.e2e == 'true' && !contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
@@ -105,8 +142,25 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: npm ci --no-audit --no-fund
         working-directory: frontend
+      - id: playwright
+        run: echo "version=$(node -p 'require("./package-lock.json").packages["node_modules/playwright-core"].version')" >>"$GITHUB_OUTPUT"
+        working-directory: frontend
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      # Headless runs only need the headless shell. The runner image already has its libraries; `--with-deps`
+      # spent up to 4.5 min on apt for CJK/Thai fonts the app never shows, so apt runs only if a library is missing.
+      - name: Install Chromium headless shell
+        working-directory: frontend
+        run: |
+          npx playwright install --only-shell chromium
+          shell="$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)"
+          if ldd "$shell" | grep -q 'not found'; then
+            npx playwright install-deps chromium
+          fi
       - run: ./task e2e
       - uses: actions/upload-artifact@v4
         if: failure()

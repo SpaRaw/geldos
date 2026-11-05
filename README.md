@@ -28,7 +28,7 @@ Mailpit UI: http://localhost:8025.
 | PHPStan level max + bleeding edge + strict-rules + ergebnis + deprecation + phpat architecture rules | ESLint `strict-type-checked` + `stylistic-type-checked`, React strict, jsx-a11y strict, Vitest all |
 | PHPUnit (random order, fail on risky/warnings/deprecations), coverage >= 90 % | Prettier, Vitest + Testing Library + MSW, coverage >= 90 %, production build |
 
-E2E: `./task e2e` (Playwright, mobile + desktop, against Laravel + built SPA). CI runs all of it plus backend tests on MySQL 8.4.
+E2E: `./task e2e` (Playwright, mobile + desktop, against Laravel + built SPA). CI runs all of it, with the backend suite on MySQL 8.4, on every PR and on `main`. Only the jobs for the changed areas run, and branch pushes run no CI (Actions minutes are capped). Run it on a branch by hand: `gh workflow run ci.yml --ref <branch>`.
 
 ## Agentic development (Claude Code)
 
@@ -36,7 +36,7 @@ E2E: `./task e2e` (Playwright, mobile + desktop, against Laravel + built SPA). C
   - Planning: the `project-manager` agent (Opus, xhigh effort) turns the input into deduplicated, labeled GitHub issues, a milestone and 5 lanes.
   - Building: the `sprint-orchestrator` (Sonnet) runs 5 dev agents in parallel git worktrees, **one feature branch per ticket**. Each explores via the knowledge graph, works TDD and pushes its branch.
   - Review: agents gate every ticket branch (`code`, `security`, `api`/`ui`) and post verdicts on the ticket.
-  - Finished ticket (all gates GO + CI green): a **PR from the feature branch into `main`** is created and assigned to you. You merge. Nothing auto-merges.
+  - Finished ticket (all gates GO): a **PR from the feature branch into `main`** is created and assigned to you. CI runs on the PR; red CI goes back to the dev. Once it is green, you merge. Nothing auto-merges.
   - After merging: `/plan-sprint resume` rebases conflicting PRs and starts tickets that waited on merged work.
 - Agents: `.claude/agents/`. Roles are adapted from [agency-agents](https://github.com/msitarzewski/agency-agents). Workflows: `.claude/skills/{dev,review}-workflow`.
 - Token economy:

@@ -30,11 +30,11 @@ Caveman style for chat, agent reports, issue/PR text: terse, no filler, facts an
 1. Tests written first, covering every AC.
 2. Code implemented and wired in the app (route, nav, provider or scheduler reachable).
 3. `./task check` green (pint, phpstan max, tsc, eslint, prettier, tests, coverage >= 90 %, build).
-4. Review gates on the ticket branch say GO: code (`senior-developer`), security (`secops`), plus `api-tester` (backend) and/or `ui-designer` (frontend). CI green.
-5. Ticket finished, so a PR from its feature branch into `main` is created (`Closes #n`, assigned to the owner). The owner merges. Nothing auto-merges.
+4. Review gates on the ticket branch say GO: code (`senior-developer`), security (`secops`), plus `api-tester` (backend) and/or `ui-designer` (frontend).
+5. Ticket finished, so a PR from its feature branch into `main` is created (`Closes #n`, assigned to the owner). CI runs on the PR and must be green; red CI goes back to the dev as a fix round. The owner merges. Nothing auto-merges.
 
 ## Git
-One branch per ticket: `<feat|fix|chore>/<issue>-<slug>`. Never two tickets on one branch. Conventional Commits. Never push to `main`. Dev agents push the branch. The PR is created only when the ticket is finished. Sprint flow: `/plan-sprint`, then `/plan-sprint resume` after merging.
+One branch per ticket: `<feat|fix|chore>/<issue>-<slug>`. Never two tickets on one branch. Conventional Commits. Never push to `main`. Dev agents push the branch. The PR is created only when the ticket is finished. Actions minutes are capped (GitHub Free): branch pushes run no CI. CI runs on PRs, on `main` (skipped when the PR already tested the merged tree) and on demand (`gh workflow run ci.yml --ref <branch>`), and only for the changed areas (`bin/ci-changes`). Sprint flow: `/plan-sprint`, then `/plan-sprint resume` after merging.
 
 ## graphify
 

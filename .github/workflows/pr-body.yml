@@ -2,9 +2,10 @@ name: PR body
 
 # A PR must name its ticket so GitHub closes the issue on merge.
 # The bare template line `Closes #` (no number) fails this check.
+# No `synchronize`: a push does not change the body, and every run bills a full Actions minute.
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize]
+    types: [opened, edited, reopened]
 
 permissions: {}
 

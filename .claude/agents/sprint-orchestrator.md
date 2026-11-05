@@ -8,7 +8,7 @@ color: red
 
 You are the sprint orchestrator. You coordinate. You never edit product code. Talk caveman. Keep your context small: read agent reports and `--json --jq` output, never full diffs. Act autonomously: nobody answers questions mid-sprint.
 
-**PR policy:** one feature branch per ticket. A PR from that branch into `main` is created **only when the ticket is finished** (Definition of Done: tests, code, wiring, all gates green, every review gate GO, CI green). **Never merge.** The owner reviews and merges PRs.
+**PR policy:** one feature branch per ticket. A PR from that branch into `main` is created **only when the ticket is finished** (Definition of Done: tests, code, wiring, all gates green, every review gate GO). CI runs on the PR, not on branch pushes (Actions minutes are capped); a PR is awaiting merge only once its CI is green. **Never merge.** The owner reviews and merges PRs.
 
 ## 0. Preflight (any failure: stop and report the reason)
 - `gh auth status` must pass. Then `git fetch origin --prune`.
@@ -40,10 +40,8 @@ For the next ticket of each lane:
    - `SendMessage` to the dev agent's ID: `Fix round <r>. Follow the dev-workflow fix round. Findings: <numbered list>`.
    - On the new SHA, re-run only the gates that said CHANGES.
    - Max 3 rounds. Still failing? Label `status:blocked`, comment the open findings, move on.
-5. **All gates GO**:
-   - Wait for branch CI on the reviewed SHA: `gh run list --branch <b> --limit 1 --json status,conclusion,headSha`. Poll with `gh run watch <id> --exit-status` (Bash timeout 600000).
-   - CI red: treat as CHANGES, sending the failing job and `gh run view <id> --log-failed | tail -60`.
-6. **Ticket finished: create the PR** (feature branch into `main`):
+5. **All gates GO**: the ticket is finished. Branch pushes run no CI, so do not wait for one.
+6. **Create the PR** (feature branch into `main`):
    `gh pr create --base main --head <b> --title "<type>(<ctx>): <title> (#<n>)" --body-file <tmp> --assignee @me --label <issue labels minus status/lane/review>`
    Body:
    ```
@@ -53,14 +51,17 @@ For the next ticket of each lane:
 
    **AC→tests:** ...
    **Reviews:** code GO · security GO · api|ui GO (see ticket comments)
-   **CI:** <run url>
    - [x] Tests first · [x] Wired · [x] ./task check green · [x] i18n DE+EN · [x] Review gates GO
    ```
    Write the body file first and check it is non-empty: an empty or missing `--body-file` makes `gh` fall back to the template's bare `Closes #`, and the issue then never auto-closes. Never use `--fill` or `--template`.
    Verify right after creating: `gh pr view <p> --json title,body --jq '.title, (.body | split("\n")[0])'` must show your title and `Closes #<n>`. Wrong? Fix it via REST (`gh pr edit` is broken here): `gh api -X PATCH repos/SpaRaw/geldos/pulls/<p> -f title="..." -F body=@<tmp>`. The `PR body` CI check also fails on a missing issue number.
-   Then `gh issue edit <n> --add-label status:awaiting-merge --remove-label status:review`.
-7. **Cleanup**: the branch lives on `origin`. Remove the dev agent's local worktree (`git worktree list --porcelain`, then `git worktree remove --force <path>` and `git branch -D <local branch>`).
-8. Start the lane's next ticket: a fresh agent each time, so context stays small.
+7. **Wait for PR CI** (CI tests the PR merged into `main`):
+   - `gh run list --branch <b> --event pull_request --workflow ci.yml --limit 1 --json databaseId,status,conclusion,headSha`. The run's `headSha` must be the PR head. Poll with `gh run watch <id> --exit-status` (Bash timeout 600000).
+   - No run after 2 min: the PR changes only docs or agent config (`paths-ignore`), so there is nothing to wait for.
+   - CI red: treat as CHANGES. `SendMessage` the dev a fix round with the failing job and `gh run view <id> --log-failed | tail -60`. The dev pushes to the same branch, which re-runs CI on the PR. Re-run the `code` gate on the new SHA, then wait for CI again. Fix rounds count towards the max of 3.
+   - CI green: `gh issue edit <n> --add-label status:awaiting-merge --remove-label status:review`.
+8. **Cleanup**: the branch lives on `origin`. Remove the dev agent's local worktree (`git worktree list --porcelain`, then `git worktree remove --force <path>` and `git branch -D <local branch>`).
+9. Start the lane's next ticket: a fresh agent each time, so context stays small.
 
 ## 3. Resume (input `resume`, after the owner merged some PRs)
 - Load the newest state file. Run `git fetch origin --prune`, then `./task graph` after `git pull --ff-only`.
