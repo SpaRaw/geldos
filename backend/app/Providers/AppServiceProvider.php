@@ -6,7 +6,7 @@ namespace App\Providers;
 
 use App\Domain\Friendship\FriendQrSigner;
 use App\Domain\Friendship\FriendTokenHasher;
-use App\Http\Controllers\SpaController;
+use App\Http\FrontendOrigin;
 use App\Http\RateLimiting\LoginRateLimit;
 use App\Notifications\PasswordResetLink;
 use Carbon\CarbonImmutable;
@@ -24,19 +24,18 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use InvalidArgumentException;
 use LogicException;
 use Override;
 use RuntimeException;
+
+use function is_string;
 
 final class AppServiceProvider extends ServiceProvider
 {
     #[Override]
     public function register(): void
     {
-        $this->app->when(SpaController::class)
-            ->needs('$indexPath')
-            ->giveConfig('geldos.spa_index');
-
         $this->app->singleton(
             FriendTokenHasher::class,
             static fn(Application $app): FriendTokenHasher => FriendTokenHasher::fromAppKey(
@@ -73,6 +72,7 @@ final class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->guardProductionSession();
+        $this->guardProductionOrigins();
 
         Date::use(CarbonImmutable::class);
         Model::shouldBeStrict(! $this->app->isProduction());
@@ -111,6 +111,39 @@ final class AppServiceProvider extends ServiceProvider
                     "Insecure production config: {$key} must be true. Set SESSION_SECURE_COOKIE=true and SESSION_ENCRYPT=true (see docs/deploy.md).",
                 );
             }
+        }
+    }
+
+    /**
+     * The SPA (FRONTEND_URL) runs on its own host. In production it must use https, and it must be able to read
+     * the API's XSRF-TOKEN cookie, so split hosts need a common SESSION_DOMAIN. docs/deploy.md lists the values.
+     */
+    private function guardProductionOrigins(): void
+    {
+        if (! $this->app->isProduction()) {
+            return;
+        }
+
+        $config = $this->app->make(Config::class);
+        $apiUrl = $config->string('app.url');
+
+        try {
+            $frontend = FrontendOrigin::fromUrl($config->string('app.frontend_url'));
+        } catch (InvalidArgumentException $exception) {
+            throw new RuntimeException("Invalid production config: {$exception->getMessage()}", previous: $exception);
+        }
+
+        if (! $frontend->secure) {
+            throw new RuntimeException('Insecure production config: FRONTEND_URL must use https (see docs/deploy.md).');
+        }
+
+        $cookieDomain = $config->get('session.domain');
+
+        if (! $frontend->sharesCookiesWith($apiUrl, is_string($cookieDomain) ? $cookieDomain : '')) {
+            throw new RuntimeException(
+                "Invalid production config: the SPA ({$frontend->origin}) cannot read the cookies of the API ({$apiUrl}). "
+                . 'Set SESSION_DOMAIN to their common parent domain, e.g. .sparaw.de (see docs/deploy.md).',
+            );
         }
     }
 

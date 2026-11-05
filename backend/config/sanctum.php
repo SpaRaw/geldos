@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\FrontendOrigin;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Laravel\Sanctum\Http\Middleware\AuthenticateSession;
@@ -17,14 +18,19 @@ return [
     | authentication cookies. Typically, these should include your local
     | and production domains which access your API via a frontend SPA.
     |
+    | The SPA host (FRONTEND_URL, e.g. app.sparaw.de) is always appended, so
+    | production needs no SANCTUM_STATEFUL_DOMAINS.
+    |
     */
 
-    'stateful' => explode(',', (string) env('SANCTUM_STATEFUL_DOMAINS', sprintf(
-        '%s%s',
-        'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
-        Sanctum::currentApplicationUrlWithPort(),
-        // Sanctum::currentRequestHost(),
-    ))),
+    'stateful' => [
+        ...explode(',', (string) env('SANCTUM_STATEFUL_DOMAINS', sprintf(
+            '%s%s',
+            'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
+            Sanctum::currentApplicationUrlWithPort(),
+        ))),
+        FrontendOrigin::fromUrl((string) env('FRONTEND_URL', env('APP_URL', 'http://localhost')))->statefulDomain,
+    ],
 
     /*
     |--------------------------------------------------------------------------

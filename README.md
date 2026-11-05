@@ -4,7 +4,7 @@ Private finance PWA: virtual accounts, budget, shared expenses with friends. Req
 
 ## Stack
 
-Laravel 13 / PHP 8.5 REST API (`backend/`) · React 19 + TypeScript + shadcn/ui PWA (`frontend/`) · MySQL 8.4 · Sanctum SPA cookie auth. The SPA build is served by Laravel from `backend/public/spa`.
+Laravel 13 / PHP 8.5 REST API (`backend/`) · React 19 + TypeScript + shadcn/ui PWA (`frontend/`) · MySQL 8.4 · Sanctum SPA cookie auth. The SPA is a static build on `app.sparaw.de`, the API runs on `api.sparaw.de` (see `docs/deploy.md`).
 
 ## Requirements
 
@@ -28,7 +28,7 @@ Mailpit UI: http://localhost:8025.
 | PHPStan level max + bleeding edge + strict-rules + ergebnis + deprecation + phpat architecture rules | ESLint `strict-type-checked` + `stylistic-type-checked`, React strict, jsx-a11y strict, Vitest all |
 | PHPUnit (random order, fail on risky/warnings/deprecations), coverage >= 90 % | Prettier, Vitest + Testing Library + MSW, coverage >= 90 %, production build |
 
-E2E: `./task e2e` (Playwright, mobile + desktop, against Laravel + built SPA). CI runs all of it, with the backend suite on MySQL 8.4, on every PR and on `main`. Only the jobs for the changed areas run, and branch pushes run no CI (Actions minutes are capped). Run it on a branch by hand: `gh workflow run ci.yml --ref <branch>`.
+E2E: `./task e2e` (Playwright, mobile + desktop, built SPA and Laravel API on separate origins). CI runs all of it, with the backend suite on MySQL 8.4, on every PR and on `main`. Only the jobs for the changed areas run, and branch pushes run no CI (Actions minutes are capped). Run it on a branch by hand: `gh workflow run ci.yml --ref <branch>`.
 
 ## Agentic development (Claude Code)
 

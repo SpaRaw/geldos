@@ -45,6 +45,7 @@ final class CurrentUserTest extends TestCase
 
     public function test_avatar_url_points_to_the_avatar_endpoint_when_a_picture_is_set(): void
     {
+        config()->set('app.url', 'https://api.geldos.example');
         $user = User::factory()->createOne(['avatar_path' => 'avatars/abc.webp']);
 
         $url = $this->actingAs($user)->getJson('/api/v1/user')
@@ -52,7 +53,7 @@ final class CurrentUserTest extends TestCase
             ->json('avatar_url');
 
         self::assertIsString($url);
-        self::assertStringStartsWith("/api/v1/users/{$user->id}/avatar?v=", $url);
+        self::assertStringStartsWith("https://api.geldos.example/api/v1/users/{$user->id}/avatar?v=", $url);
     }
 
     public function test_unverified_users_have_no_verification_timestamp(): void

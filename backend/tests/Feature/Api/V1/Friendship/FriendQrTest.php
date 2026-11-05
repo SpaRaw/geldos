@@ -48,7 +48,7 @@ final class FriendQrTest extends TestCase
     public function test_the_qr_has_the_friend_link_with_expiry_and_code(): void
     {
         Date::setTestNow('2026-10-26 12:00:00');
-        config()->set('app.url', 'https://geldos.example');
+        config()->set(['app.url' => 'https://api.geldos.example', 'app.frontend_url' => 'https://geldos.example']);
         $owner = User::factory()->createOne();
 
         $response = $this->actingAs($owner)->getJson('/api/v1/friend-link/qr')->assertOk();

@@ -1,7 +1,7 @@
 # Geldos
 
 Private finance PWA. Spec: `Requirements.md` (German; IDs like AUTH-01). Architecture: `docs/architecture.md`.
-Stack: Laravel 13 / PHP 8.5 API in `backend/`, React 19 + TS + shadcn/ui PWA in `frontend/`, MySQL. SPA build is served by Laravel (same origin).
+Stack: Laravel 13 / PHP 8.5 API in `backend/`, React 19 + TS + shadcn/ui PWA in `frontend/`, MySQL. Split origin: SPA static on `app.sparaw.de`, API on `api.sparaw.de` (`docs/deploy.md`).
 
 ## Talk
 Caveman style for chat, agent reports, issue/PR text: terse, no filler, facts and code verbatim (`.claude/skills/caveman/SKILL.md`). Code, code comments and docs: normal clear English.

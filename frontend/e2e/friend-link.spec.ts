@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures.ts";
 import { password } from "./session.ts";
+import { api } from "./origins.ts";
 
 test.describe("friend link landing", () => {
   test("a signed-in visitor sends a request that the owner accepts", async ({
@@ -21,7 +22,7 @@ test.describe("friend link landing", () => {
       ownerPage.getByRole("heading", { level: 1, name: "Übersicht" }),
     ).toBeVisible();
 
-    const link = await ownerPage.request.get("/api/v1/friend-link", {
+    const link = await ownerPage.request.get(api("/api/v1/friend-link"), {
       headers: {
         Accept: "application/json",
         Origin: origin,

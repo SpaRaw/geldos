@@ -59,9 +59,10 @@ final class EmailVerificationTest extends TestCase
 
     public function test_valid_link_verifies_without_a_session(): void
     {
+        config()->set('app.frontend_url', 'https://app.geldos.example/');
         $user = User::factory()->unverified()->createOne();
 
-        $this->get($this->link($user))->assertStatus(302)->assertRedirect('/?verified=1');
+        $this->get($this->link($user))->assertStatus(302)->assertRedirect('https://app.geldos.example/?verified=1');
 
         self::assertNotNull($user->refresh()->email_verified_at);
         $this->assertGuest();
@@ -70,9 +71,10 @@ final class EmailVerificationTest extends TestCase
     public function test_already_verified_user_is_redirected_unchanged(): void
     {
         $verifiedAt = now()->subDay()->startOfSecond();
+        config()->set('app.frontend_url', 'https://app.geldos.example');
         $user = User::factory()->createOne(['email_verified_at' => $verifiedAt]);
 
-        $this->get($this->link($user))->assertRedirect('/?verified=1');
+        $this->get($this->link($user))->assertRedirect('https://app.geldos.example/?verified=1');
 
         self::assertTrue($user->refresh()->email_verified_at?->equalTo($verifiedAt) ?? false);
     }

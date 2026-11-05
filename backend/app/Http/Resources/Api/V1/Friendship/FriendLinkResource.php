@@ -31,7 +31,7 @@ final class FriendLinkResource extends JsonResource
 
         return [
             'token' => $token,
-            'url' => mb_rtrim(config()->string('app.url'), '/') . '/f/' . $token,
+            'url' => mb_rtrim(config()->string('app.frontend_url'), '/') . '/f/' . $token,
         ];
     }
 }
