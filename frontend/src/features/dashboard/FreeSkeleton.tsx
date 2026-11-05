@@ -33,8 +33,8 @@ export function FreeSkeleton({ daysLine }: FreeSkeletonProps): JSX.Element {
       <div className={freeLayout.breakdown}>
         {[0, 1, 2].map((column) => (
           <div key={column} className={freeLayout.breakdownItem}>
-            <Skeleton className={`h-4 w-1/3 min-[360px]:w-3/4 ${PULSE}`} />
-            <Skeleton className={`h-5 w-1/3 min-[360px]:w-full ${PULSE}`} />
+            <Skeleton className={`h-4 w-1/3 min-[400px]:w-3/4 ${PULSE}`} />
+            <Skeleton className={`h-5 w-1/3 min-[400px]:w-full ${PULSE}`} />
           </div>
         ))}
       </div>
