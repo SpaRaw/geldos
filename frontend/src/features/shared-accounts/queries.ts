@@ -23,7 +23,6 @@ import {
   inviteSharedAccountMember,
   leaveSharedAccount,
   listInvitableFriends,
-  listOpenSettlementPayments,
   listSharedAccounts,
   releaseSharedTransactionClaim,
   setTargetAccount,
@@ -32,7 +31,6 @@ import {
   type Balances,
   type CreateSharedAccountInput,
   type Member,
-  type OpenSettlementPayment,
   type SharedAccount,
   type SharedTransaction,
   type SharedTransactionInput,
@@ -71,15 +69,6 @@ export function useSharedBalances(id: number): UseQueryResult<Balances> {
   return useQuery({
     queryKey: ["shared-accounts", "balances", id],
     queryFn: async () => fetchBalances(id),
-  });
-}
-
-export function useOpenSettlementPayments(
-  id: number,
-): UseQueryResult<readonly OpenSettlementPayment[]> {
-  return useQuery({
-    queryKey: ["shared-accounts", "settlement-payments", id],
-    queryFn: async () => listOpenSettlementPayments(id),
   });
 }
 

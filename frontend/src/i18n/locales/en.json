@@ -340,6 +340,25 @@
       "submit": "Leave",
       "success": "Left the group."
     },
+    "settlement": {
+      "button": "Settle up",
+      "title": "Settle up · {{name}}",
+      "listLabel": "Transfers",
+      "doneLabel": "Confirmed",
+      "you": "You",
+      "route": "{{from}} → {{to}}",
+      "statusOpen": "Open",
+      "statusWaitingForConfirmation": "Waiting for confirmation",
+      "statusWaitingForPayment": "Waiting for payment",
+      "statusMarkedPaid": "Marked as paid",
+      "statusBetweenOthers": "between other members",
+      "markPaid": "Mark as paid",
+      "confirm": "Confirm receipt",
+      "markedPaidToast": "Marked as paid.",
+      "confirmedToast": "Receipt confirmed.",
+      "newTab": "(opens in a new tab)",
+      "loadError": "The settlement could not be loaded."
+    },
     "settings": {
       "title": "Group settings",
       "edit": "Settings of {{name}}",

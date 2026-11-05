@@ -340,6 +340,25 @@
       "submit": "Verlassen",
       "success": "Gruppe verlassen."
     },
+    "settlement": {
+      "button": "Ausgleichen",
+      "title": "Ausgleich · {{name}}",
+      "listLabel": "Überweisungen",
+      "doneLabel": "Bestätigt",
+      "you": "Du",
+      "route": "{{from}} → {{to}}",
+      "statusOpen": "Offen",
+      "statusWaitingForConfirmation": "Wartet auf Bestätigung",
+      "statusWaitingForPayment": "Wartet auf Zahlung",
+      "statusMarkedPaid": "Als bezahlt markiert",
+      "statusBetweenOthers": "zwischen anderen Mitgliedern",
+      "markPaid": "Als bezahlt markieren",
+      "confirm": "Erhalt bestätigen",
+      "markedPaidToast": "Als bezahlt markiert.",
+      "confirmedToast": "Erhalt bestätigt.",
+      "newTab": "(öffnet in neuem Tab)",
+      "loadError": "Ausgleich konnte nicht geladen werden."
+    },
     "settings": {
       "title": "Gruppeneinstellungen",
       "edit": "Einstellungen von {{name}}",

@@ -112,10 +112,9 @@ function BalancesSection({ account, meId }: GroupBodyProps): JSX.Element {
         meId={meId}
       />
       <GroupBalanceCard
-        members={account.members}
+        account={account}
         balances={balances.data}
         meId={meId}
-        mode={account.settlement_mode}
       />
     </>
   );
