@@ -83,6 +83,7 @@
         "scan": "Scan"
       },
       "scan": {
+        "label": "Camera",
         "viewfinder": "Camera view for scanning",
         "hint": "Point the camera at your friend's QR code. They confirm your request afterwards.",
         "starting": "Starting camera …",

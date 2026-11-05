@@ -1,13 +1,15 @@
+import { CameraIcon } from "@phosphor-icons/react";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useQrScan } from "@/features/friendship/scan/useQrScan";
 
+const CORNER = "absolute size-6 border-primary";
 const CORNERS = [
-  "left-0 top-0 border-l-4 border-t-4 rounded-tl-lg",
-  "right-0 top-0 border-r-4 border-t-4 rounded-tr-lg",
-  "bottom-0 left-0 border-b-4 border-l-4 rounded-bl-lg",
-  "bottom-0 right-0 border-b-4 border-r-4 rounded-br-lg",
+  "left-[50px] top-[70px] rounded-tl-md border-l-2 border-t-2",
+  "right-[50px] top-[70px] rounded-tr-md border-r-2 border-t-2",
+  "bottom-[70px] left-[50px] rounded-bl-md border-b-2 border-l-2",
+  "bottom-[70px] right-[50px] rounded-br-md border-b-2 border-r-2",
 ];
 
 interface Props {
@@ -40,11 +42,15 @@ export function QrScanner({ onFriendPath }: Props): JSX.Element {
           playsInline
           className="size-full object-cover"
         />
+        <span className="absolute top-3 left-3 z-10 flex items-center gap-1.5 text-xs text-ink-100">
+          <CameraIcon aria-hidden="true" />
+          {t("friendship.add.scan.label")}
+        </span>
         {CORNERS.map((corner) => (
           <span
             key={corner}
             aria-hidden="true"
-            className={`absolute size-10 border-primary ${corner}`}
+            className={`${CORNER} ${corner}`}
           />
         ))}
         {ready ? (

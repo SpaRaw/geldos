@@ -83,6 +83,7 @@
         "scan": "Scannen"
       },
       "scan": {
+        "label": "Kamera",
         "viewfinder": "Kamera-Ansicht zum Scannen",
         "hint": "Halte die Kamera auf den QR-Code deines Freundes. Er bestätigt deine Anfrage danach.",
         "starting": "Kamera wird gestartet …",

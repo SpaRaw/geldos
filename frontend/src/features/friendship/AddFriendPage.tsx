@@ -1,27 +1,20 @@
-import { ArrowsClockwiseIcon, ShareNetworkIcon } from "@phosphor-icons/react";
+import {
+  ArrowsClockwiseIcon,
+  QrCodeIcon,
+  ScanIcon,
+  ShareNetworkIcon,
+} from "@phosphor-icons/react";
 import type { JSX } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
-import { PendingButton } from "@/components/form/PendingButton";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  useFriendLink,
-  useFriendQr,
-  useRegenerateFriendLink,
-} from "@/features/friendship/queries";
+import { useFriendLink, useFriendQr } from "@/features/friendship/queries";
+import { RegenerateDialog } from "@/features/friendship/RegenerateDialog";
 import { QrScanner } from "@/features/friendship/scan/QrScanner";
 import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 import { drawQr } from "@/lib/qr";
@@ -160,55 +153,6 @@ function ShareButton({ link }: { readonly link: string }): JSX.Element {
   );
 }
 
-function RegenerateDialog({
-  open,
-  onClose,
-}: {
-  readonly open: boolean;
-  readonly onClose: () => void;
-}): JSX.Element {
-  const { t } = useTranslation();
-  const regenerate = useRegenerateFriendLink();
-
-  const confirm = async (): Promise<void> => {
-    try {
-      await regenerate.mutateAsync();
-      toast.success(t("friendship.add.regenerated"));
-      onClose();
-    } catch {
-      toast.error(t("errors.generic"));
-    }
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t("friendship.add.regenerateTitle")}</DialogTitle>
-          <DialogDescription>
-            {t("friendship.add.regenerateDescription")}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" className="min-h-11" onClick={onClose}>
-            {t("friendship.add.regenerateCancel")}
-          </Button>
-          <PendingButton
-            variant="destructive"
-            className="min-h-11"
-            pending={regenerate.isPending}
-            onClick={() => {
-              void confirm();
-            }}
-          >
-            {t("friendship.add.regenerateConfirm")}
-          </PendingButton>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 function MyCode(): JSX.Element {
   const { t } = useTranslation();
   const qr = useFriendQr();
@@ -294,13 +238,22 @@ export function AddFriendPage(): JSX.Element {
       className="max-w-2xl gap-5"
     >
       <TabsList
-        className="h-11 w-full sm:w-fit"
+        variant="line"
+        className="h-11 w-full gap-0 overflow-hidden rounded-md border border-border p-0 sm:w-fit"
         aria-label={t("friendship.add.tabs.label")}
       >
-        <TabsTrigger value="code" className="h-10 sm:px-6">
+        <TabsTrigger
+          value="code"
+          className="h-full flex-1 rounded-none text-muted-foreground after:hidden sm:px-6 data-active:bg-transparent data-active:text-primary data-active:ring-1 data-active:ring-primary data-active:ring-inset"
+        >
+          <QrCodeIcon aria-hidden="true" />
           {t("friendship.add.tabs.myCode")}
         </TabsTrigger>
-        <TabsTrigger value="scan" className="h-10 sm:px-6">
+        <TabsTrigger
+          value="scan"
+          className="h-full flex-1 rounded-none text-muted-foreground after:hidden sm:px-6 data-active:bg-transparent data-active:text-primary data-active:ring-1 data-active:ring-primary data-active:ring-inset"
+        >
+          <ScanIcon aria-hidden="true" />
           {t("friendship.add.tabs.scan")}
         </TabsTrigger>
       </TabsList>
