@@ -1,8 +1,8 @@
 import {
   amountsIn,
-  foldDigits,
   hasWord,
   lastAmountIn,
+  withoutAmounts,
   wordsOf,
 } from "@/lib/receipt/receiptText";
 
@@ -40,9 +40,7 @@ const PAYMENT_WORDS = [
 const NOT_TOTAL =
   /zwischen|zw\.?-?\s?summe|sub\s?total|netto|mwst|steuer|\btax|\bvat\b|r[üu]ckgeld|change|gegeben|geg\.|cash|\bbar\b|bargeld|rabatt|discount/u;
 
-/** A line with nothing but an amount and maybe a currency, e.g. `EUR 24,87` on a card slip. */
-const AMOUNT_ONLY =
-  /^[^\p{L}\d]*(?:eur|€|\$|£)?\s*[\d.,' ]+(?:eur|€)?[^\p{L}\d]*$/u;
+/** A currency on a line with nothing else but an amount marks a payment line, e.g. `EUR 24,87` on a card slip. */
 const CURRENCY = /eur|€|\$|£/u;
 
 interface Candidate {
@@ -68,10 +66,11 @@ function tierOf(words: readonly string[]): Tier | null {
 }
 
 function isAmountOnly(line: string): boolean {
-  return (
-    AMOUNT_ONLY.test(foldDigits(line).toLowerCase()) &&
-    amountsIn(line).length === 1
-  );
+  // Remove the amount and the currency, then nothing readable may be left. Checked this way, not by one pattern
+  // over the whole line, so a long line of OCR noise is read in linear time.
+  const rest = withoutAmounts(line).toLowerCase().replaceAll("eur", "");
+
+  return amountsIn(line).length === 1 && !/[\p{L}\d]/u.test(rest);
 }
 
 /** The amount a total line names, from the line itself or from an amount-only line right below it. */

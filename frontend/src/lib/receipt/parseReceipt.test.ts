@@ -139,6 +139,13 @@ describe(parseReceipt, () => {
     expect(parseReceipt(text, today).totalCents).toBe(1067);
   });
 
+  it("reads a long line of OCR noise in linear time", () => {
+    // Overlapping regex classes would backtrack for minutes on such a line and freeze the page.
+    const noise = `EUR${" ".repeat(20_000)}x\nEUR ${". ".repeat(20_000)}x`;
+
+    expect(parseReceipt(`Shop\n${noise}`, today).totalCents).toBeNull();
+  }, 1000);
+
   it("does not take a card bought as an item for the payment", () => {
     const text = "Shop\nGeburtstagskarte 2,99\nSUMME 2,99\nBar 5,00";
 

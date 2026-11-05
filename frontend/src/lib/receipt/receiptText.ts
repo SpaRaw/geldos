@@ -50,6 +50,11 @@ export function amountsIn(line: string): number[] {
     .filter((cents) => cents > 0 && cents <= MAX_CENTS);
 }
 
+/** The line with its amounts cut out. */
+export function withoutAmounts(line: string): string {
+  return foldDigits(line).replaceAll(AMOUNT, " ");
+}
+
 /** The last amount of the line: on a receipt the price stands at the right. */
 export function lastAmountIn(line: string): number | null {
   return amountsIn(line).at(-1) ?? null;
