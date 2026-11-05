@@ -415,6 +415,22 @@
     }
   },
   "dashboard": {
+    "free": {
+      "kicker": "Free to spend · {{month}}",
+      "ring": "Free to spend",
+      "ofIncome": "free of {{income}}",
+      "overdrawn": "overdrawn",
+      "daysLeft_one": "{{count}} day left · ≈ {{perDay}} a day",
+      "daysLeft_other": "{{count}} days left · ≈ {{perDay}} a day",
+      "income": "Income",
+      "expense": "Expenses",
+      "savings": "Savings rates",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "announce": "Free to spend {{month}}: {{amount}}",
+      "loading": "Loading free money",
+      "loadError": "Could not load free money."
+    },
     "goals": {
       "title": "Savings goals",
       "loading": "Loading savings goals",
@@ -505,10 +521,6 @@
     }
   },
   "ledger": {
-    "dashboard": {
-      "balance": "Total balance (active accounts)",
-      "loadError": "Could not load accounts."
-    },
     "add": "Add transaction",
     "types": {
       "expense": "Expense",

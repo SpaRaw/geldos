@@ -36,6 +36,19 @@ beforeEach(async () => {
   server.use(
     http.get("/api/v1/savings-goals", () => HttpResponse.json({ data: [] })),
   );
+  // The overview (`/`) reads the free money of the month; tests of that card override it.
+  server.use(
+    http.get("/api/v1/dashboard", () =>
+      HttpResponse.json({
+        data: {
+          income_cents: 0,
+          expense_cents: 0,
+          savings_rates_cents: 0,
+          free_cents: 0,
+        },
+      }),
+    ),
+  );
   // jsdom has no matchMedia; sonner's "system" theme reads it.
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: false,

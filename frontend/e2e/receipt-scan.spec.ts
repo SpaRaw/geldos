@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, type Page } from "@playwright/test";
 
+import { mainAccountId } from "./accounts.ts";
 import { test } from "./fixtures.ts";
 
 const receipt = fileURLToPath(new URL("fixtures/receipt.png", import.meta.url));
@@ -32,7 +33,7 @@ test.describe("receipt scan (OCR)", () => {
     const requests = recordRequests(page);
     await loginAs();
     await page.goto("/");
-    await expect(page.getByTestId("dashboard-balance")).toContainText("0,00");
+    await expect(page.getByTestId("dashboard-free")).toContainText("0,00");
 
     // Step 1: scan. Step 2: choose the image.
     await page.getByRole("button", { name: "Kassenzettel scannen" }).click();
@@ -56,9 +57,17 @@ test.describe("receipt scan (OCR)", () => {
     await sheet.getByRole("button", { name: "Speichern" }).click();
 
     await expect(page.getByText("Transaktion gespeichert.")).toBeVisible();
-    await expect(page.getByTestId("dashboard-balance")).toContainText("-10,67");
 
+    // The receipt date is fixed, so the month's free money on the dashboard only moves in that month: check the account.
     const origin = baseURL ?? "";
+    await page.goto(
+      `/accounts/${String(await mainAccountId(page.request, origin))}`,
+    );
+    await expect(
+      page.getByRole("listitem").filter({ hasText: category }),
+    ).toContainText("-10,67");
+    await expect(page.getByTestId("account-balance")).toContainText("-10,67");
+
     expect(
       requests.filter(
         (request) =>

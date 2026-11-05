@@ -6,7 +6,7 @@ import { mainAccountId } from "./accounts.ts";
 import { test } from "./fixtures.ts";
 
 test.describe("quick-add transaction", () => {
-  test("books an expense from the dashboard in three steps and updates the balance", async ({
+  test("books an expense from the dashboard in three steps and updates the free money", async ({
     page,
     loginAs,
     baseURL,
@@ -15,7 +15,7 @@ test.describe("quick-add transaction", () => {
     const category = `E2E ${randomUUID().slice(0, 8)}`;
     await loginAs();
     await page.goto("/");
-    await expect(page.getByTestId("dashboard-balance")).toContainText("0,00");
+    await expect(page.getByTestId("dashboard-free")).toContainText("0,00");
 
     // Step 1: tap +.
     await page.getByRole("button", { name: "Buchung erfassen" }).click();
@@ -43,7 +43,7 @@ test.describe("quick-add transaction", () => {
 
     await expect(page.getByText("Transaktion gespeichert.")).toBeVisible();
     await expect(sheet).toBeHidden();
-    await expect(page.getByTestId("dashboard-balance")).toContainText("-12,50");
+    await expect(page.getByTestId("dashboard-free")).toContainText("-12,50");
 
     // The booking is on the main account's detail page and moved its balance.
     const mainId = await mainAccountId(page.request, baseURL ?? "");
