@@ -6,10 +6,10 @@ import { useQrScan } from "@/features/friendship/scan/useQrScan";
 
 const CORNER = "absolute size-6 border-primary";
 const CORNERS = [
-  "left-[50px] top-[70px] rounded-tl-md border-l-2 border-t-2",
-  "right-[50px] top-[70px] rounded-tr-md border-r-2 border-t-2",
-  "bottom-[70px] left-[50px] rounded-bl-md border-b-2 border-l-2",
-  "bottom-[70px] right-[50px] rounded-br-md border-b-2 border-r-2",
+  "left-[70px] top-[50px] rounded-tl-md border-l-2 border-t-2",
+  "right-[70px] top-[50px] rounded-tr-md border-r-2 border-t-2",
+  "bottom-[50px] left-[70px] rounded-bl-md border-b-2 border-l-2",
+  "bottom-[50px] right-[70px] rounded-br-md border-b-2 border-r-2",
 ];
 
 interface Props {
@@ -56,7 +56,7 @@ export function QrScanner({ onFriendPath }: Props): JSX.Element {
         {ready ? (
           <span
             aria-hidden="true"
-            className="absolute inset-x-4 h-0.5 animate-scan-line bg-primary glow-primary"
+            className="absolute inset-x-4 h-0.5 animate-scan-line bg-primary"
           />
         ) : null}
       </div>

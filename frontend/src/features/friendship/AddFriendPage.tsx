@@ -244,14 +244,14 @@ export function AddFriendPage(): JSX.Element {
       >
         <TabsTrigger
           value="code"
-          className="h-full flex-1 rounded-none text-muted-foreground after:hidden sm:px-6 data-active:bg-transparent data-active:text-primary data-active:ring-1 data-active:ring-primary data-active:ring-inset"
+          className="h-full flex-1 rounded-none text-muted-foreground after:hidden sm:px-6 data-active:bg-transparent data-active:text-brand-300 data-active:ring-1 data-active:ring-primary data-active:ring-inset"
         >
           <QrCodeIcon aria-hidden="true" />
           {t("friendship.add.tabs.myCode")}
         </TabsTrigger>
         <TabsTrigger
           value="scan"
-          className="h-full flex-1 rounded-none text-muted-foreground after:hidden sm:px-6 data-active:bg-transparent data-active:text-primary data-active:ring-1 data-active:ring-primary data-active:ring-inset"
+          className="h-full flex-1 rounded-none text-muted-foreground after:hidden sm:px-6 data-active:bg-transparent data-active:text-brand-300 data-active:ring-1 data-active:ring-primary data-active:ring-inset"
         >
           <ScanIcon aria-hidden="true" />
           {t("friendship.add.tabs.scan")}
