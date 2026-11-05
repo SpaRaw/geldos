@@ -1,15 +1,20 @@
+import { receiptValues } from "@/features/ledger/receiptValues";
 import {
   repeatDefaults,
   type FormType,
   type TransactionInputValues,
 } from "@/features/ledger/schemas";
 import { todayIso } from "@/features/savings/schemas";
+import type { SupportedLanguage } from "@/i18n";
+import type { ReceiptScan } from "@/lib/receipt/scan";
 
 /** What the quick-add sheet starts with, besides its plain defaults. */
 export interface QuickAddPreset {
   readonly type?: FormType | undefined;
   readonly accountId?: number | undefined;
   readonly toAccountId?: number | undefined;
+  /** A receipt scanned on the dashboard (OCR-05): its values prefill the expense. */
+  readonly scan?: ReceiptScan | undefined;
 }
 
 function idText(id: number | undefined): string {
@@ -19,12 +24,16 @@ function idText(id: number | undefined): string {
 /** Form values of a fresh sheet. Without `preset.accountId` the main account is chosen once the accounts are loaded. */
 export function quickAddDefaults(
   preset: QuickAddPreset | undefined,
+  lang: SupportedLanguage,
 ): TransactionInputValues {
+  const scanned =
+    preset?.scan === undefined
+      ? { amount_cents: "", booked_on: todayIso(), description: "" }
+      : receiptValues(preset.scan, lang);
+
   return {
     type: preset?.type ?? "expense",
-    amount_cents: "",
-    booked_on: todayIso(),
-    description: "",
+    ...scanned,
     category_id: null,
     account_id: idText(preset?.accountId),
     to_account_id: idText(preset?.toAccountId),

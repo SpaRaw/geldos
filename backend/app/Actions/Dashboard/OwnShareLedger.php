@@ -124,6 +124,7 @@ final readonly class OwnShareLedger
         return DB::table('shared_transaction_shares')
             ->join('shared_transactions', 'shared_transactions.id', '=', 'shared_transaction_shares.shared_transaction_id')
             ->where('shared_transaction_shares.user_id', $user->id)
+            ->whereNotNull('shared_transactions.paid_by')
             ->where('shared_transactions.type', $type->value)
             ->where('shared_transactions.booked_on', '>=', $from->toDateString())
             ->where('shared_transactions.booked_on', '<', $to->addDay()->toDateString());

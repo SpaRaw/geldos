@@ -6,15 +6,12 @@ namespace App\Notifications;
 
 use Override;
 
+/**
+ * NOT-01: a new shared transaction that concerns me.
+ */
 final class SharedTransactionAdded extends InAppNotification
 {
-    public function __construct(
-        private readonly int $sharedAccountId,
-        private readonly int $sharedTransactionId,
-        private readonly string $name,
-        private readonly string $createdBy,
-        private readonly int $amountCents,
-    ) {}
+    public function __construct(private readonly SharedTransactionNotice $notice) {}
 
     #[Override]
     public function type(): string
@@ -28,12 +25,6 @@ final class SharedTransactionAdded extends InAppNotification
     #[Override]
     public function toArray(object $notifiable): array
     {
-        return [
-            'shared_account_id' => $this->sharedAccountId,
-            'shared_transaction_id' => $this->sharedTransactionId,
-            'name' => $this->name,
-            'by' => $this->createdBy,
-            'amount_cents' => $this->amountCents,
-        ];
+        return $this->notice->toArray();
     }
 }
