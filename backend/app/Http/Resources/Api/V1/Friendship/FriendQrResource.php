@@ -29,7 +29,7 @@ final class FriendQrResource extends JsonResource
     public function toArray(Request $request): array
     {
         $qr = $this->resource;
-        $base = mb_rtrim(config()->string('app.url'), '/') . '/f/' . $qr->token->value;
+        $base = mb_rtrim(config()->string('app.frontend_url'), '/') . '/f/' . $qr->token->value;
 
         return [
             'url' => $base . '?' . http_build_query(['e' => $qr->expiresAt, 'c' => $qr->code]),

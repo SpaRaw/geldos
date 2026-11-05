@@ -96,7 +96,12 @@ final class SessionConfigTest extends TestCase
     public function test_production_boot_passes_with_secure_session(): void
     {
         $this->app['env'] = 'production';
-        config(['session.secure' => true, 'session.encrypt' => true]);
+        config([
+            'session.secure' => true,
+            'session.encrypt' => true,
+            'app.url' => 'https://geldos.example',
+            'app.frontend_url' => 'https://geldos.example',
+        ]);
 
         new AppServiceProvider($this->app)->boot();
 

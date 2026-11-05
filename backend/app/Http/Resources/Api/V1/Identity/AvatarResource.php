@@ -34,11 +34,13 @@ final class AvatarResource extends JsonResource
         $path = $this->resource->avatar_path;
 
         return [
-            // Relative, so it works on every origin that serves the SPA. `v` changes with each upload and makes
-            // browsers reload a replaced image despite the stable path.
+            // Absolute on the API host (APP_URL), because the SPA runs on its own origin and loads it with `<img>`.
+            // Built from APP_URL, not from the request, so a TLS-terminating proxy cannot turn it into http.
+            // `v` changes with each upload and makes browsers reload a replaced image despite the stable path.
             'avatar_url' => $path === null
                 ? null
-                : route('api.v1.users.avatar', ['user' => $this->resource->id, 'v' => AvatarVersion::of($path)], false),
+                : mb_rtrim(config()->string('app.url'), '/')
+                    . route('api.v1.users.avatar', ['user' => $this->resource->id, 'v' => AvatarVersion::of($path)], false),
         ];
     }
 }

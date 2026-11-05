@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { test } from "./fixtures.ts";
 import { csrfHeaders } from "./session.ts";
+import { api } from "./origins.ts";
 
 const createdSchema = z.object({ data: z.object({ id: z.number() }) });
 
@@ -14,7 +15,7 @@ test.describe("transfer between accounts", () => {
   }) => {
     const origin = baseURL ?? "";
     await loginAs();
-    const created = await page.request.post("/api/v1/accounts", {
+    const created = await page.request.post(api("/api/v1/accounts"), {
       headers: await csrfHeaders(page.request, origin),
       data: { name: "Sparbuch", opening_balance_cents: 10000 },
     });
@@ -61,12 +62,12 @@ test.describe("transfer between accounts", () => {
   }) => {
     const origin = baseURL ?? "";
     await loginAs();
-    const created = await page.request.post("/api/v1/accounts", {
+    const created = await page.request.post(api("/api/v1/accounts"), {
       headers: await csrfHeaders(page.request, origin),
       data: { name: "Urlaubskasse" },
     });
     const { id } = createdSchema.parse(await created.json()).data;
-    const goal = await page.request.post("/api/v1/savings-goals", {
+    const goal = await page.request.post(api("/api/v1/savings-goals"), {
       headers: await csrfHeaders(page.request, origin),
       data: {
         account_id: id,

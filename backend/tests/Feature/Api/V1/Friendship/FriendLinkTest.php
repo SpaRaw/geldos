@@ -197,9 +197,9 @@ final class FriendLinkTest extends TestCase
         self::assertNotSame($first, $second);
     }
 
-    public function test_response_is_exactly_token_and_url_built_from_app_url(): void
+    public function test_response_is_exactly_token_and_url_built_from_the_frontend_url(): void
     {
-        config()->set('app.url', 'https://geldos.example');
+        config()->set(['app.url' => 'https://api.geldos.example', 'app.frontend_url' => 'https://geldos.example']);
         $user = User::factory()->createOne();
 
         $response = $this->actingAs($user)->getJson('/api/v1/friend-link')->assertOk();
@@ -208,9 +208,9 @@ final class FriendLinkTest extends TestCase
         $response->assertExactJson(['token' => $token, 'url' => "https://geldos.example/f/{$token}"]);
     }
 
-    public function test_url_has_no_double_slash_when_app_url_ends_with_a_slash(): void
+    public function test_url_has_no_double_slash_when_the_frontend_url_ends_with_a_slash(): void
     {
-        config()->set('app.url', 'https://geldos.example/');
+        config()->set(['app.url' => 'https://api.geldos.example', 'app.frontend_url' => 'https://geldos.example/']);
         $user = $this->userWithToken($token = FriendToken::generate()->value);
 
         $this->actingAs($user)->getJson('/api/v1/friend-link')
@@ -219,7 +219,7 @@ final class FriendLinkTest extends TestCase
 
     public function test_regenerate_returns_a_new_persisted_token(): void
     {
-        config()->set('app.url', 'https://geldos.example');
+        config()->set(['app.url' => 'https://api.geldos.example', 'app.frontend_url' => 'https://geldos.example']);
         $user = $this->userWithToken($old = FriendToken::generate()->value);
 
         $response = $this->actingAs($user)->postJson('/api/v1/friend-link/regenerate')->assertOk();

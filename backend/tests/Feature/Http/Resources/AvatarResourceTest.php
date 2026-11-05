@@ -20,15 +20,16 @@ final class AvatarResourceTest extends TestCase
         self::assertSame(['avatar_url' => null], new AvatarResource($user)->toArray(Request::create('/')));
     }
 
-    public function test_the_url_is_relative_and_carries_the_version(): void
+    public function test_the_url_is_absolute_on_the_api_host_and_carries_the_version(): void
     {
+        config()->set(['app.url' => 'https://api.geldos.example/', 'app.frontend_url' => 'https://app.geldos.example']);
         $user = User::factory()->makeOne(['avatar_path' => 'avatars/1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed.webp']);
         $user->id = 7;
 
         $url = new AvatarResource($user)->toArray(Request::create('/'))['avatar_url'];
 
         self::assertIsString($url);
-        self::assertStringStartsWith('/api/v1/users/7/avatar?v=', $url);
+        self::assertStringStartsWith('https://api.geldos.example/api/v1/users/7/avatar?v=', $url);
         self::assertStringNotContainsString('1b9d6bcd', $url);
     }
 }

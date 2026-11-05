@@ -57,6 +57,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Frontend URL
+    |--------------------------------------------------------------------------
+    |
+    | Origin of the SPA (production: https://app.sparaw.de, the API runs on
+    | APP_URL = https://api.sparaw.de). Links to SPA routes (password reset,
+    | friend links, email verification redirect) use it. CORS and Sanctum's
+    | stateful domains are derived from it in config/cors.php and
+    | config/sanctum.php.
+    |
+    */
+
+    'frontend_url' => env('FRONTEND_URL', env('APP_URL', 'http://localhost')),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

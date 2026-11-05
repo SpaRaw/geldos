@@ -18,7 +18,7 @@ final class PasswordResetLink
     {
         $user = self::resetable($notifiable);
 
-        return mb_rtrim(config()->string('app.url'), '/') . '/reset-password?' . http_build_query([
+        return mb_rtrim(config()->string('app.frontend_url'), '/') . '/reset-password?' . http_build_query([
             'token' => $token,
             'email' => $user->getEmailForPasswordReset(),
         ]);

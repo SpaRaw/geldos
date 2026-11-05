@@ -6,6 +6,7 @@ import {
   password,
   submitRegistration,
 } from "./session.ts";
+import { api } from "./origins.ts";
 
 test.describe("register, verify, login journey", () => {
   test("registers, verifies by mail link, logs out and in again", async ({
@@ -28,7 +29,7 @@ test.describe("register, verify, login journey", () => {
     await expect(page).toHaveURL(/\/$/u);
     await expect
       .poll(async () => {
-        const response = await page.request.get("/api/v1/user");
+        const response = await page.request.get(api("/api/v1/user"));
         const body = (await response.json()) as {
           readonly email_verified_at: string | null;
         };

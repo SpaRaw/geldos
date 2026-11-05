@@ -1,10 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const port = Number(process.env["E2E_PORT"] ?? "8100");
-const baseURL = `http://localhost:${String(port)}`;
+import { appOrigin } from "./e2e/origins.ts";
+
 const isCi = process.env["CI"] !== undefined;
 
-/** E2E runs against the real Laravel app serving the production SPA build. Start via `./task e2e` (it runs the server). */
+/**
+ * E2E runs the production SPA build on its own origin against the real Laravel API on another one, like
+ * app.sparaw.de and api.sparaw.de. Start via `./task e2e` (it runs both servers).
+ */
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -15,7 +18,7 @@ export default defineConfig({
   ...(isCi ? { workers: 2 } : {}),
   reporter: isCi ? [["github"], ["html", { open: "never" }]] : [["line"]],
   use: {
-    baseURL,
+    baseURL: appOrigin,
     locale: "de-DE",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",

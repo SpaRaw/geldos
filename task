@@ -42,18 +42,32 @@ graph() {
     fi
 }
 
+# Polls a URL (1 s timeout per try) for up to 60 s.
+wait_for() {
+    for _ in $(seq 1 120); do
+        curl -sf -m 1 -o /dev/null "$1" && return 0
+        sleep 0.5
+    done
+    return 1
+}
+
 be_check() { (cd backend && "${composer[@]}" check 2>&1 | "$filter"); }
 fe_check() { (cd frontend && npm run --silent check); }
 be_test() { (cd backend && "${php[@]}" artisan test "$@" 2>&1 | "$filter"); }
 fe_test() { (cd frontend && npx vitest run --reporter=dot "$@"); }
 
-# Starts Laravel + built SPA itself (Playwright's own port probe hangs on WSL/Docker Desktop for closed ports),
-# waits with bounded polls and always stops the server again.
+# Starts the Laravel API and the built SPA on their own ports (like api./app.sparaw.de): the SPA on port+3000 calls
+# the API on port cross-origin. Playwright's own port probe hangs on WSL/Docker Desktop for closed ports, so this
+# waits with bounded polls and always stops both servers again.
 e2e() {
     local port="${E2E_PORT:-8100}"
+    local spa_port=$((port + 3000))
     local log="$root/backend/storage/logs/e2e-${port}.log"
+    local spa_log="$root/backend/storage/logs/e2e-spa-${spa_port}.log"
     local native=0
     [[ "${GELDOS_PHP:-docker}" == "native" ]] && native=1
+    # Build and preview read the same value: the bundle calls it, the preview CSP allows it.
+    export VITE_API_URL="http://localhost:${port}"
 
     (cd frontend && npm run --silent build >/dev/null)
     if ((native == 0)); then
@@ -63,20 +77,14 @@ e2e() {
 
     E2E_PORT="$port" setsid "$root/bin/serve-e2e" >"$log" 2>&1 &
     local server=$!
+    (cd frontend && exec setsid npx vite preview --host 127.0.0.1 --port "$spa_port" --strictPort) >"$spa_log" 2>&1 &
+    local spa=$!
     # shellcheck disable=SC2064
-    trap "kill -TERM -- -${server} 2>/dev/null || true; ((${native} == 1)) || docker stop geldos-e2e-${port} >/dev/null 2>&1 || true; docker stop geldos-mailpit-${port} >/dev/null 2>&1 || true" EXIT
+    trap "kill -TERM -- -${server} -${spa} 2>/dev/null || true; ((${native} == 1)) || docker stop geldos-e2e-${port} >/dev/null 2>&1 || true; docker stop geldos-mailpit-${port} >/dev/null 2>&1 || true" EXIT
 
-    local ready=0
-    for _ in $(seq 1 120); do
-        if curl -sf -m 1 -o /dev/null "http://127.0.0.1:${port}/up"; then
-            ready=1
-            break
-        fi
-        sleep 0.5
-    done
-    if ((ready == 0)); then
-        echo "E2E server did not start. Log: $log" >&2
-        tail -20 "$log" >&2
+    if ! wait_for "http://127.0.0.1:${port}/up" || ! wait_for "http://127.0.0.1:${spa_port}/"; then
+        echo "E2E servers did not start. Logs: $log $spa_log" >&2
+        tail -20 "$log" "$spa_log" >&2
         return 1
     fi
 

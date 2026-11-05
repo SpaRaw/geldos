@@ -5,13 +5,14 @@ import { expect, type Page } from "@playwright/test";
 
 import { mainAccountId } from "./accounts.ts";
 import { test } from "./fixtures.ts";
+import { apiOrigin } from "./origins.ts";
 
 const receipt = fileURLToPath(new URL("fixtures/receipt.png", import.meta.url));
 
 /** Real Tesseract in the browser: loading the engine and reading the image takes a few seconds. */
 const OCR_TIMEOUT = 60_000;
 
-/** Every request the page makes; OCR-01 allows only the app's own origin and no image upload. */
+/** Every request the page makes; OCR-01 allows only the app's own origin and its API, and no image upload. */
 function recordRequests(page: Page): string[] {
   const urls: string[] = [];
   page.on("request", (request) => {
@@ -54,6 +55,10 @@ test.describe("receipt scan (OCR)", () => {
     await sheet.getByRole("combobox", { name: /^Kategorie/u }).click();
     await page.getByPlaceholder("Kategorie suchen oder anlegen").fill(category);
     await page.getByRole("option", { name: /anlegen/u }).click();
+    // Creating the category is a request: save only once the form shows it (as quick-add.spec does).
+    await expect(
+      sheet.getByRole("combobox", { name: `Kategorie: ${category}` }),
+    ).toBeVisible();
     await sheet.getByRole("button", { name: "Speichern" }).click();
 
     await expect(page.getByText("Transaktion gespeichert.")).toBeVisible();
@@ -72,11 +77,12 @@ test.describe("receipt scan (OCR)", () => {
       requests.filter(
         (request) =>
           !request.includes(` ${origin}/`) &&
-          !request.includes(` blob:${origin}/`),
+          !request.includes(` blob:${origin}/`) &&
+          !request.includes(` ${apiOrigin}/`),
       ),
     ).toStrictEqual([]);
     expect(requests).toContainEqual(
-      expect.stringMatching(/^GET .*\/spa\/ocr\/deu\.traineddata\.gz$/u),
+      expect.stringMatching(/^GET .*\/ocr\/deu\.traineddata\.gz$/u),
     );
     expect(
       requests.filter((request) =>

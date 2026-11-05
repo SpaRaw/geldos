@@ -9,6 +9,7 @@ import {
   signIn,
   type Credentials,
 } from "./session.ts";
+import { api } from "./origins.ts";
 
 /** A second, isolated browser session: own cookies and storage, same device settings as the test's page. */
 interface Session {
@@ -36,7 +37,7 @@ export const test = base.extend<Fixtures>({
     await provide(async () => {
       const user = newCredentials();
       const headers = await csrfHeaders(seeder, origin);
-      const registered = await seeder.post("/api/v1/auth/register", {
+      const registered = await seeder.post(api("/api/v1/auth/register"), {
         headers,
         data: {
           username: user.username,

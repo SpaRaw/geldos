@@ -21,7 +21,7 @@ Stand: 2026-11-04. Die Verweise `(R…)` beziehen sich auf die Nummern der urspr
 | Mail          | Hetzner-SMTP |
 | Hosting       | Hetzner Managed Server (siehe Kapitel 9) |
 
-- Die SPA wird lokal gebaut und unter derselben Domain wie die API ausgeliefert (aus Laravels `public/`), damit die Sanctum-Cookie-Auth ohne CORS-Aufwand funktioniert.
+- Die SPA wird lokal gebaut und als statische Seite unter `app.sparaw.de` ausgeliefert, die API läuft unter `api.sparaw.de` (Entscheidung 2026-11-05). Beide liegen auf derselben Site `sparaw.de`: Die Sanctum-Cookie-Auth läuft per CORS mit Credentials (nur für die App-Origin) und dem Cookie-Domain `.sparaw.de`.
 - Keine native App und keine Bankanbindung.
 
 ## 3. Begriffe
@@ -204,11 +204,11 @@ Alle Ausgaben und Einnahmen aus Gemeinschaftskonten erscheinen im Privatkonto. E
 ## 9. Betrieb & Deployment
 
 - **Server:** Hetzner Managed Server ohne SSH-Zugang. Die Datenbank ist Hetzner-MySQL, E-Mails laufen über Hetzner-SMTP.
-- **Deployment (manuell):** Lokal `composer install --no-dev` ausführen und die SPA bauen (`npm run build`). Danach den kompletten Stand inklusive `vendor/` hochladen. Das Document Root muss auf `public/` zeigen.
+- **Deployment (manuell):** Lokal `composer install --no-dev` ausführen und die SPA bauen (`npm run build`). Das Backend inklusive `vendor/` hochladen, Document Root von `api.sparaw.de` ist `backend/public/`. Den SPA-Build (`frontend/dist/`) in das Document Root von `app.sparaw.de` hochladen. Details: `docs/deploy.md`.
 - **Migrationen ohne SSH:** Ein geschützter Deploy-Mechanismus führt `php artisan migrate --force` aus, z. B. über einen einmaligen Cronjob oder eine abgesicherte Route.
 - **Scheduler:** Ein Hetzner-Cronjob ruft regelmäßig `php artisan schedule:run` auf. Der Scheduler erledigt wiederkehrende Transaktionen, den automatischen Ausgleich zum Monatsende und später die Monatsberichte.
 - **Queue:** Database-Treiber. Die Queue wird per Cron mit `queue:work --stop-when-empty` abgearbeitet, weil keine dauerhaft laufenden Worker möglich sind.
-- **HTTPS** ist Pflicht, sonst funktionieren PWA, Kamerazugriff und Web-Push nicht.
+- **HTTPS** ist Pflicht (für beide Subdomains), sonst funktionieren PWA, Kamerazugriff, Web-Push und das `Secure`-Session-Cookie nicht.
 
 ## 10. Offene Punkte / Risiken
 

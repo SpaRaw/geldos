@@ -5,38 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Http\Middleware;
 
 use App\Http\Middleware\SecurityHeaders;
-use Illuminate\Support\Facades\File;
-use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-use function dirname;
-
 #[CoversClass(SecurityHeaders::class)]
 final class SecurityHeadersTest extends TestCase
 {
-    private string $indexPath;
-
-    #[Override]
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->indexPath = storage_path('framework/testing/security-headers-index.html');
-        File::ensureDirectoryExists(dirname($this->indexPath));
-        File::put($this->indexPath, '<!doctype html><title>Geldos</title>');
-        config()->set('geldos.spa_index', $this->indexPath);
-    }
-
-    #[Override]
-    protected function tearDown(): void
-    {
-        File::delete($this->indexPath);
-
-        parent::tearDown();
-    }
-
     /**
      * @return iterable<string, array{string}>
      */
@@ -44,9 +19,7 @@ final class SecurityHeadersTest extends TestCase
     {
         yield 'api (unauthenticated 401)' => ['/api/v1/user'];
 
-        yield 'spa index' => ['/'];
-
-        yield 'friend landing' => ['/f/' . str_repeat('a', 43)];
+        yield 'csrf cookie (204)' => ['/sanctum/csrf-cookie'];
 
         yield 'unknown api route (404)' => ['/api/v1/does-not-exist'];
     }
@@ -76,7 +49,7 @@ final class SecurityHeadersTest extends TestCase
 
     public function test_referrer_policy_keeps_an_origin_referer_for_sanctum(): void
     {
-        $policy = (string) $this->get('/')->headers->get('Referrer-Policy');
+        $policy = (string) $this->get('/api/v1/user')->headers->get('Referrer-Policy');
 
         self::assertNotSame('no-referrer', $policy);
         self::assertSame('strict-origin', $policy);
@@ -93,12 +66,12 @@ final class SecurityHeadersTest extends TestCase
 
     public function test_no_hsts_over_plain_http(): void
     {
-        $this->get('http://localhost/')->assertHeaderMissing('Strict-Transport-Security');
+        $this->get('http://localhost/api/v1/user')->assertHeaderMissing('Strict-Transport-Security');
     }
 
     public function test_hsts_over_https(): void
     {
-        $this->get('https://localhost/')->assertHeader(
+        $this->get('https://localhost/api/v1/user')->assertHeader(
             'Strict-Transport-Security',
             'max-age=31536000; includeSubDomains',
         );

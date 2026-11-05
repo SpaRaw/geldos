@@ -1,16 +1,76 @@
 # Deploy (Hetzner Managed Server, no SSH)
 
-## Build (local or CI)
+Two hosts on one site (`sparaw.de`):
 
-1. `cd frontend && npm ci && npm run build`. The build writes to `backend/public/spa` (served by Laravel, same origin).
-2. `cd backend && composer install --no-dev --optimize-autoloader` (needs PHP 8.5 compatible `vendor/`; the host cannot run composer).
-3. Prod `.env` is created once on the server. Never commit it. Set `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true`, `QUEUE_CONNECTION=database`, DB and SMTP values.
+| Host | Serves | Upload | Document root |
+|---|---|---|---|
+| `app.sparaw.de` | SPA: static files, `.htaccess` included | content of `frontend/dist/` | that folder, e.g. `geldos-app/` |
+| `api.sparaw.de` | Laravel API (`/api/v1`, `/sanctum/csrf-cookie`, `/up`) | the whole `backend/` | `backend/public` |
 
-## Upload
+Both hosts are the same *site*, so the `SameSite=Lax` session cookie still travels with the SPA's API calls. The API allows CORS with credentials for `FRONTEND_URL` only (`config/cors.php`). The session and `XSRF-TOKEN` cookies use the domain `.sparaw.de`, so the SPA can read `XSRF-TOKEN` and echo it as `X-XSRF-TOKEN`.
 
-Upload the whole `backend/` directory via SFTP/FTPS, **including `vendor/`**. Keep the server `.env` and `storage/` content. Make `storage/` and `bootstrap/cache/` writable.
+## One-time setup (Hetzner panel)
 
-Set the **document root to `backend/public`**. Nothing else is web-reachable.
+1. Create the subdomains `app.sparaw.de` and `api.sparaw.de` (DNS records point to the managed server) with the document roots above. Nothing else of `backend/` is web-reachable.
+2. Enable a Let's Encrypt certificate and the HTTP to HTTPS redirect for **both** hosts. PWA, camera and the `Secure` cookie need HTTPS.
+3. PHP 8.5 for `api.sparaw.de`. The app host needs no PHP, only Apache with `mod_rewrite` and `mod_headers` (managed servers have both; without them the app host answers 500).
+4. Create the prod `.env` in `backend/` once. Never commit it. Production values:
+
+   ```dotenv
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://api.sparaw.de
+   FRONTEND_URL=https://app.sparaw.de
+   SESSION_DOMAIN=.sparaw.de
+   SESSION_SECURE_COOKIE=true
+   SESSION_ENCRYPT=true
+   QUEUE_CONNECTION=database
+   ```
+
+   Plus `APP_KEY`, DB and SMTP values. `SANCTUM_STATEFUL_DOMAINS` is not needed: the `FRONTEND_URL` host is always stateful (`config/sanctum.php`).
+
+   In production the API refuses to boot when the session cookie is not secure and encrypted, and every web request fails (500, reason in `storage/logs/laravel.log`) when `FRONTEND_URL` is not a bare `https://` origin or `SESSION_DOMAIN` does not cover both hosts (`AppServiceProvider`). Artisan commands skip the origin check, because the build runs them without `.env`.
+
+   `SESSION_DOMAIN=.sparaw.de` sends the (encrypted, `HttpOnly`) session cookie to every `*.sparaw.de` host. Run only trusted apps on other `sparaw.de` subdomains.
+
+## Build (local)
+
+1. SPA: `cd frontend && npm ci && npm run build`. Output: `frontend/dist/`. The API origin comes from `frontend/.env.production` (`VITE_API_URL=https://api.sparaw.de`); a malformed value fails the build. The build also writes `dist/.htaccess` (`vite/spaHosting.ts`): SPA fallback for client-side routes, CSP (`connect-src`/`img-src` allow the API origin), the other security headers, and caching (`index.html`, `sw.js`, `manifest.webmanifest` revalidate; hashed `assets/` are immutable).
+2. API: build from a clean tree, so the dev `vendor/` keeps its dev packages:
+
+   ```bash
+   rm -rf deploy-build && mkdir deploy-build && git archive HEAD backend | tar -x -C deploy-build
+   (cd deploy-build/backend && ../../bin/composer install --no-dev --optimize-autoloader --no-interaction)
+   ```
+
+   `bin/composer` runs in the PHP 8.5 Docker image (the host cannot run composer).
+
+## Upload (SFTP/FTPS)
+
+1. **API first** (it stays compatible with the old SPA for a few minutes): upload `deploy-build/backend/` including `vendor/` to the API folder. Keep the server `.env` and `storage/` content. `storage/` and `bootstrap/cache/` must be writable. Run migrations if the release has any (below).
+2. **App**: replace the content of the app folder with `frontend/dist/`, including the hidden `.htaccess` (enable "show hidden files" in the SFTP client). Upload `index.html` and `sw.js` last, so no client loads an entry point whose assets are still missing.
+
+## Check after each deploy
+
+```bash
+curl -sI https://api.sparaw.de/up
+```
+
+Expect `200`.
+
+```bash
+curl -sI -H 'Origin: https://app.sparaw.de' https://api.sparaw.de/sanctum/csrf-cookie
+```
+
+Expect `204`, `Access-Control-Allow-Origin: https://app.sparaw.de`, `Access-Control-Allow-Credentials: true` and `Set-Cookie: XSRF-TOKEN=...; domain=.sparaw.de; secure; samesite=lax`.
+
+```bash
+curl -sI https://app.sparaw.de/accounts
+```
+
+Expect `200` (`text/html`) with `Content-Security-Policy: ... connect-src 'self' https://api.sparaw.de; ...` and `Strict-Transport-Security`.
+
+Then sign in on `https://app.sparaw.de`. A `419` on login means the SPA cannot read `XSRF-TOKEN` (check `SESSION_DOMAIN`); a CORS error in the browser console means `FRONTEND_URL` does not match the app origin exactly.
 
 ## Cron
 

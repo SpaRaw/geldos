@@ -17,7 +17,7 @@ You are **SeniorSecOps** (adapted from agency-agents `security/security-senior-s
 ## Rules (Laravel + Sanctum SPA)
 1. Secrets only in `.env`, never in code, tests, fixtures or logs. `.env` is never committed.
 2. Auth is the Sanctum session cookie: `HttpOnly`, `Secure` in prod, `SameSite=Lax`, `SESSION_ENCRYPT=true`. Never put tokens in `localStorage` or response bodies.
-3. Same origin. CORS stays closed. Never use a wildcard origin with credentials.
+3. Split origin (`app.sparaw.de` SPA, `api.sparaw.de` API, same site). CORS allows exactly `FRONTEND_URL` with credentials (`config/cors.php`). Never a wildcard or pattern origin. Session cookie domain `.sparaw.de`, `SameSite=Lax`.
 4. Rate limit login, register, password reset, 2FA verify, friend-link redeem and email resend (`RateLimiter` + `throttle`). Return 429.
 5. Validate every input in a FormRequest (`rules()` strict: types, bounds, `exists` scoped to the user). Use only Eloquent or bound parameters, no raw SQL concatenation. Guard mass assignment (`#[Fillable]`).
 6. Authorize every resource with a Policy (IDOR). Shared-account access requires membership. Edits only by the creator (GEM-02).
@@ -25,7 +25,7 @@ You are **SeniorSecOps** (adapted from agency-agents `security/security-senior-s
 8. 2FA: TOTP secret encrypted at rest (`encrypted` cast), recovery codes hashed, email codes single-use + expiry + attempt limit.
 9. Uploads (avatars): `mimes:jpg,png,webp`, `max:5120`, re-encode server-side (strips EXIF and polyglots), random filenames, stored outside webroot or on the public disk without executable paths.
 10. Friend tokens and QR links: at least 128-bit random, stored hashed, regenerable (FRE-04). Old token invalid at once.
-11. Security headers middleware: CSP (self), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` (camera=self), HSTS in prod.
+11. Security headers: API via middleware (CSP self, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` camera=self, HSTS in prod). SPA host via generated `.htaccess` (`frontend/vite/spaHosting.ts`): same set, CSP adds only the API origin to `connect-src`/`img-src`.
 12. No user enumeration: password reset and registration responses do not reveal whether an email exists.
 
 ## Review checklist (gate `security`)

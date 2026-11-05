@@ -348,7 +348,7 @@ final class UploadAvatarTest extends TestCase
     {
         $path = $this->storedPath($user);
 
-        return '/api/v1/users/' . $user->id . '/avatar?v=' . mb_substr(hash('sha256', $path), 0, 12);
+        return mb_rtrim(config()->string('app.url'), '/') . '/api/v1/users/' . $user->id . '/avatar?v=' . mb_substr(hash('sha256', $path), 0, 12);
     }
 
     /**

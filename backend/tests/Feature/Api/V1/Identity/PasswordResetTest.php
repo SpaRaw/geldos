@@ -135,7 +135,7 @@ final class PasswordResetTest extends TestCase
     public function test_mail_link_points_to_the_spa_route(): void
     {
         Notification::fake();
-        config()->set('app.url', 'https://geldos.example/');
+        config()->set(['app.url' => 'https://api.geldos.example', 'app.frontend_url' => 'https://geldos.example/']);
         $user = User::factory()->create(['email' => 'max@example.com']);
 
         $this->postJson(self::FORGOT, ['email' => 'max@example.com'])->assertStatus(202);

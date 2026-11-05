@@ -36,6 +36,8 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- Split origin like production: the SPA host differs from the API host. -->
+        <env name="FRONTEND_URL" value="http://app.geldos.test"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

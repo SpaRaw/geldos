@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Serve the Laravel API + built SPA for Playwright on E2E_PORT (default 8100).
+# Serve the Laravel API for Playwright on E2E_PORT (default 8100). The built SPA runs on E2E_PORT+3000
+# (`./task e2e` starts `vite preview` there), so every API call is cross-origin like app./api.sparaw.de.
 # Uses a throwaway SQLite DB, so parallel worktrees only need distinct ports.
 set -euo pipefail
 
@@ -9,6 +10,7 @@ db="storage/e2e-${port}.sqlite"
 # Throwaway Mailpit per port: SMTP on port+2000, web/API on port+1000 (the specs read mails from its API).
 mail_ui_port=$((port + 1000))
 mail_smtp_port=$((port + 2000))
+spa_port=$((port + 3000))
 
 rm -f "$root/backend/$db"
 touch "$root/backend/$db"
@@ -17,6 +19,7 @@ envs=(
     APP_ENV=local
     APP_DEBUG=true
     "APP_URL=http://localhost:${port}"
+    "FRONTEND_URL=http://localhost:${spa_port}"
     DB_CONNECTION=sqlite
     SESSION_DRIVER=file
     CACHE_STORE=array

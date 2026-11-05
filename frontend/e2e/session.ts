@@ -6,6 +6,7 @@ import {
   type PlaywrightWorkerArgs,
 } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { api } from "./origins.ts";
 
 export const password = "correct-horse-battery";
 
@@ -74,7 +75,7 @@ export async function signIn(
   origin: string,
   user: Credentials,
 ): Promise<void> {
-  const response = await request.post("/api/v1/auth/login", {
+  const response = await request.post(api("/api/v1/auth/login"), {
     headers: await csrfHeaders(request, origin),
     data: { email: user.email, password },
   });
@@ -88,7 +89,7 @@ export async function csrfHeaders(
   request: APIRequestContext,
   origin: string,
 ): Promise<Record<string, string>> {
-  await request.get("/sanctum/csrf-cookie");
+  await request.get(api("/sanctum/csrf-cookie"));
   const { cookies } = await request.storageState();
   const token = cookies.find((cookie) => cookie.name === "XSRF-TOKEN")?.value;
 
@@ -112,13 +113,13 @@ export async function enableEmailTwoFactor(
   const context = await playwright.request.newContext({ baseURL: origin });
 
   try {
-    const login = await context.post("/api/v1/auth/login", {
+    const login = await context.post(api("/api/v1/auth/login"), {
       headers: await csrfHeaders(context, origin),
       data: { email: user.email, password },
     });
     expect(login.ok()).toBe(true);
 
-    const enabled = await context.post("/api/v1/two-factor/email", {
+    const enabled = await context.post(api("/api/v1/two-factor/email"), {
       headers: await csrfHeaders(context, origin),
       data: { password },
     });

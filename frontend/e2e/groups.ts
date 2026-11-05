@@ -2,6 +2,7 @@ import type { APIRequestContext } from "@playwright/test";
 import { z } from "zod";
 
 import { csrfHeaders, type Credentials } from "./session.ts";
+import { api } from "./origins.ts";
 
 const friendsSchema = z.object({
   data: z.array(z.object({ id: z.number(), username: z.string() })),
@@ -24,7 +25,7 @@ export async function createGroup({
   name,
   friend,
 }: GroupOfTwo): Promise<number> {
-  const friends = await owner.get("/api/v1/friends", {
+  const friends = await owner.get(api("/api/v1/friends"), {
     headers: await csrfHeaders(owner, origin),
   });
   if (!friends.ok()) {
@@ -37,7 +38,7 @@ export async function createGroup({
     throw new Error(`${friend.username} is not a friend of the owner`);
   }
 
-  const created = await owner.post("/api/v1/shared-accounts", {
+  const created = await owner.post(api("/api/v1/shared-accounts"), {
     headers: await csrfHeaders(owner, origin),
     data: { name, member_ids: [member.id] },
   });

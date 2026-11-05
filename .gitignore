@@ -10,7 +10,8 @@ Thumbs.db
 .claude/agent-memory-local/
 
 # Build output of frontend served by Laravel
-backend/public/spa/
+# API deploy bundle (docs/deploy.md)
+/deploy-build/
 
 # Sprint state (GitHub is the source of truth)
 .claude/sprints/
