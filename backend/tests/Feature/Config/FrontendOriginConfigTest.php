@@ -104,7 +104,25 @@ final class FrontendOriginConfigTest extends TestCase
         ])
             ->assertNoContent()
             ->assertHeader('Access-Control-Allow-Origin', $origin)
-            ->assertHeader('Access-Control-Allow-Credentials', 'true');
+            ->assertHeader('Access-Control-Allow-Credentials', 'true')
+            ->assertHeader('Access-Control-Allow-Headers', 'content-type,x-xsrf-token');
+    }
+
+    public function test_a_throttled_response_lets_the_frontend_read_retry_after(): void
+    {
+        $origin = config()->string('cors.allowed_origins.0');
+
+        // forgot-password allows 5 requests per minute.
+        for ($attempt = 0; $attempt < 5; ++$attempt) {
+            $this->postJson('/api/v1/auth/forgot-password', ['email' => 'max@example.com'], ['Origin' => $origin]);
+        }
+
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => 'max@example.com'], ['Origin' => $origin])
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After')
+            ->assertHeader('Access-Control-Allow-Origin', $origin)
+            ->assertHeader('Access-Control-Allow-Credentials', 'true')
+            ->assertHeader('Access-Control-Expose-Headers', 'Retry-After');
     }
 
     public function test_cors_exposes_retry_after_to_the_frontend(): void
