@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $shared_account_id
  * @property int|null $triggered_by null for the automatic month-end run
  * @property CarbonImmutable $created_at
+ * @property-read SharedAccount $sharedAccount
  */
 final class Settlement extends Model
 {

@@ -12,12 +12,15 @@ use Illuminate\Database\DatabaseManager;
 
 final readonly class ConfirmSettlementPaymentAction
 {
-    public function __construct(private DatabaseManager $database) {}
+    public function __construct(
+        private DatabaseManager $database,
+        private MirrorSettlementPaymentAction $mirror,
+    ) {}
 
     /**
      * GEM-06, Requirements §8 assumption 5: the recipient confirms the receipt. From now on the payment
-     * counts in the balances (see ComputeSharedAccountBalancesAction). The row is locked so a double tap
-     * cannot overwrite `confirmed_at`.
+     * counts in the balances (see ComputeSharedAccountBalancesAction) and shows in both private accounts
+     * (VER-02). The row is locked so a double tap cannot overwrite `confirmed_at` or book the payment twice.
      *
      * @throws SettlementPaymentNotPaid
      * @throws SettlementPaymentAlreadyConfirmed
@@ -26,9 +29,9 @@ final readonly class ConfirmSettlementPaymentAction
      */
     public function handle(SettlementPayment $settlementPayment): SettlementPayment
     {
-        return $this->database->transaction(static function () use ($settlementPayment): SettlementPayment {
+        return $this->database->transaction(function () use ($settlementPayment): SettlementPayment {
             $payment = SettlementPayment::query()
-                ->with('recipient')
+                ->with(['payer', 'recipient', 'settlement.sharedAccount'])
                 ->whereKey($settlementPayment->id)
                 ->lockForUpdate()
                 ->sole();
@@ -41,8 +44,11 @@ final readonly class ConfirmSettlementPaymentAction
                 throw SettlementPaymentNotPaid::create();
             }
 
-            $payment->confirmed_at = CarbonImmutable::now();
+            $confirmedAt = CarbonImmutable::now();
+            $payment->confirmed_at = $confirmedAt;
             $payment->save();
+
+            $this->mirror->handle($payment, $confirmedAt);
 
             return $payment;
         });

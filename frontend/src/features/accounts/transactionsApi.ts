@@ -12,6 +12,7 @@ const transactionSchema = z.object({
   booked_on: z.string(),
   description: z.string().nullable(),
   category: z.object({ id: z.number(), name: z.string() }).nullable(),
+  is_refund: z.boolean(),
   direction: z.enum(["in", "out"]),
 });
 

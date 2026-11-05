@@ -16,6 +16,7 @@ return [
     'payment_already_paid' => 'This payment is already marked as paid.',
     'payment_not_paid' => 'The payer has not marked this payment as paid yet.',
     'payment_already_confirmed' => 'This payment is already confirmed.',
+    'settlement_description' => 'Settlement :name',
     'payer_already_set' => 'This entry already has a payer.',
     'claimed_payer_is_fixed' => 'The payer of a claimed entry is fixed. Give the claim back to release it.',
     'open_payer_needs_expense' => 'Only a one-off expense can be booked without a payer.',

@@ -15,6 +15,7 @@ interface Tx {
   booked_on: string;
   description: string | null;
   category: { id: number; name: string } | null;
+  is_refund: boolean;
   direction: "in" | "out";
 }
 
@@ -27,6 +28,7 @@ function tx(overrides: Partial<Tx> & { id: number }): Tx {
     booked_on: "2026-05-15",
     description: null,
     category: null,
+    is_refund: false,
     direction: "out",
     ...overrides,
   };

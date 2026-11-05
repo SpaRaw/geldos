@@ -488,6 +488,7 @@
       "notFound": "Konto nicht gefunden.",
       "transferTo": "Überweisung an {{account}}",
       "transferFrom": "Überweisung von {{account}}",
+      "refund": "Rückerstattung",
       "type": {
         "income": "Einnahme",
         "expense": "Ausgabe",
