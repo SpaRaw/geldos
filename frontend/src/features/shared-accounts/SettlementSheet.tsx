@@ -1,4 +1,4 @@
-import { useState, type JSX, type ReactNode } from "react";
+import { useEffect, useRef, useState, type JSX, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { BottomSheet } from "@/components/BottomSheet";
@@ -53,6 +53,14 @@ function SettlementBody({ account, meId, start }: BodyProps): JSX.Element {
   // The body lives as long as the sheet is open, so these lines last one visit.
   const [done, setDone] = useState<readonly SettlementPayment[]>([]);
 
+  const doneRef = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    if (done.length > 0) {
+      doneRef.current?.focus();
+    }
+  }, [done.length]);
+
   if (start.isError) {
     return (
       <StartFailure
@@ -103,6 +111,7 @@ function SettlementBody({ account, meId, start }: BodyProps): JSX.Element {
       )}
       <SettlementDoneList
         payments={done}
+        listRef={doneRef}
         members={account.members}
         meId={meId}
       />

@@ -181,6 +181,23 @@ describe("settlement recipient", () => {
     expect(within(open).getByText("cleo → Du")).toBeVisible();
   });
 
+  it("moves the focus after the confirmation", async () => {
+    mockSettlement({ open: [paidToMe] });
+    const sheet = await openSheet();
+
+    await userEvent.click(
+      within(await paymentRow(sheet, "ben → Du")).getByRole("button", {
+        name: "Erhalt bestätigen",
+      }),
+    );
+
+    const done = await within(sheet).findByRole("list", { name: "Bestätigt" });
+
+    await waitFor(() => {
+      expect(done).toHaveFocus();
+    });
+  });
+
   it("refetches payments, balances and the group after the confirmation", async () => {
     const api = mockSettlement({ open: [paidToMe] });
     const sheet = await openSheet();

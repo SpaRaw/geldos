@@ -1,5 +1,5 @@
 import { CheckCircleIcon } from "@phosphor-icons/react";
-import type { JSX } from "react";
+import type { JSX, Ref } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Member } from "@/features/shared-accounts/api";
@@ -13,6 +13,8 @@ interface SettlementDoneListProps {
   readonly payments: readonly SettlementPayment[];
   readonly members: readonly Member[];
   readonly meId: number;
+  /** The list takes the focus when a confirmed row (and its button) leaves the open list. */
+  readonly listRef: Ref<HTMLUListElement>;
 }
 
 /** Design 2h: a confirmed transfer stays visible as a check line (names and amount) until the sheet closes. */
@@ -20,6 +22,7 @@ export function SettlementDoneList({
   payments,
   members,
   meId,
+  listRef,
 }: SettlementDoneListProps): JSX.Element | null {
   const { t, i18n } = useTranslation();
   const nameOf = useMemberName(members, meId);
@@ -30,8 +33,10 @@ export function SettlementDoneList({
 
   return (
     <ul
+      ref={listRef}
+      tabIndex={-1}
       aria-label={t("sharedAccounts.settlement.doneLabel")}
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-2 outline-none"
     >
       {payments.map((payment) => (
         <li
