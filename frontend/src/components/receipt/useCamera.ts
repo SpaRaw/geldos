@@ -9,8 +9,9 @@ function stopTracks(stream: MediaStream): void {
 }
 
 /**
- * Live rear camera in a `<video>` (OCR-02). Without camera support, or when the user refuses access, the status is
- * `unavailable` and only the image choice is left. The camera is released when the component unmounts.
+ * Live rear camera in a `<video>` (OCR-02), in Full HD where the camera offers it. Without camera support, or when
+ * the user refuses access, the status is `unavailable` and only the image choice is left. The camera is released
+ * when the component unmounts.
  */
 export function useCamera(): {
   readonly videoRef: RefObject<HTMLVideoElement | null>;
@@ -32,7 +33,12 @@ export function useCamera(): {
     navigator.mediaDevices
       .getUserMedia({
         audio: false,
-        video: { facingMode: { ideal: "environment" } },
+        // Without a size, browsers deliver 640 x 480: too small for receipt text (#256).
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+        },
       })
       .then(async (media) => {
         if (released) {

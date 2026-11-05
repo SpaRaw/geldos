@@ -1,36 +1,28 @@
 import {
-  enhanceContrast,
   prepareImage,
   scaledSize,
+  toGrayscale,
 } from "@/lib/receipt/preprocess";
 
-describe(enhanceContrast, () => {
-  it("turns pixels gray and stretches the brightness to the full range", () => {
-    // Two RGBA pixels: dark blue-ish and light gray, both opaque.
-    const pixels = new Uint8ClampedArray([40, 60, 80, 255, 200, 200, 200, 128]);
+describe(toGrayscale, () => {
+  it("turns pixels gray by their brightness and keeps alpha", () => {
+    // Two RGBA pixels: dark blue-ish and orange, one half transparent.
+    const pixels = new Uint8ClampedArray([40, 60, 80, 255, 200, 100, 50, 128]);
 
-    enhanceContrast(pixels);
+    toGrayscale(pixels);
 
-    expect([...pixels]).toStrictEqual([0, 0, 0, 255, 255, 255, 255, 128]);
+    expect([...pixels]).toStrictEqual([56, 56, 56, 255, 124, 124, 124, 128]);
   });
 
   it("handles a full-size photo without exceeding the call stack", () => {
     const pixels = new Uint8ClampedArray(2000 * 1500 * 4).fill(200);
     pixels.set([10, 10, 10, 255], 0);
 
-    enhanceContrast(pixels);
+    toGrayscale(pixels);
 
     expect([...pixels.subarray(0, 8)]).toStrictEqual([
-      0, 0, 0, 255, 255, 255, 255, 200,
+      10, 10, 10, 255, 200, 200, 200, 200,
     ]);
-  });
-
-  it("leaves a flat image unchanged instead of dividing by zero", () => {
-    const pixels = new Uint8ClampedArray([90, 90, 90, 255, 90, 90, 90, 255]);
-
-    enhanceContrast(pixels);
-
-    expect([...pixels]).toStrictEqual([90, 90, 90, 255, 90, 90, 90, 255]);
   });
 });
 
@@ -40,8 +32,9 @@ describe(scaledSize, () => {
     expect(scaledSize(1000, 5000)).toStrictEqual({ width: 400, height: 2000 });
   });
 
-  it("keeps a small image at its size", () => {
-    expect(scaledSize(800, 600)).toStrictEqual({ width: 800, height: 600 });
+  it("scales a small camera frame up, so its text is large enough to read", () => {
+    expect(scaledSize(480, 640)).toStrictEqual({ width: 1500, height: 2000 });
+    expect(scaledSize(1000, 500)).toStrictEqual({ width: 2000, height: 1000 });
   });
 });
 
