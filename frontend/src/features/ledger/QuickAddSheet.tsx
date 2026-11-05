@@ -13,8 +13,6 @@ import { AmountField } from "@/features/accounts/AmountField";
 import { useAccounts } from "@/features/accounts/queries";
 import { useCreateRecurring } from "@/features/accounts/recurringQueries";
 import { AccountChips } from "@/features/ledger/AccountChips";
-import { primaryOutline } from "@/features/ledger/formStyles";
-import { OptionGroup } from "@/features/ledger/OptionGroup";
 import {
   CategoryField,
   SubmitFooter,
@@ -54,8 +52,6 @@ const fields = [
   "interval",
   "end_on",
 ] as const;
-
-const types = ["expense", "income", "transfer"] as const;
 
 /** Bottom sheet to book an income, expense or transfer. Its form unmounts on close, so every open starts with the defaults (or the preset). */
 export function QuickAddSheet({
