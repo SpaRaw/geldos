@@ -458,6 +458,26 @@
       "create": "Create account",
       "amounts": "{{current}} / {{target}}",
       "plan": "{{rate}} / month · until {{date}}"
+    },
+    "categories": {
+      "title": "Categories",
+      "loading": "Loading categories",
+      "loadError": "Could not load categories.",
+      "kind": "Show",
+      "period": "Period",
+      "expense": "Expenses",
+      "income": "Income",
+      "tableExpense": "Expenses by category",
+      "tableIncome": "Income by category",
+      "category": "Category",
+      "amount": "Amount",
+      "emptyExpense": "No expenses in this period.",
+      "emptyIncome": "No income in this period.",
+      "periods": {
+        "month": "This month",
+        "lastMonth": "Last month",
+        "year": "This year"
+      }
     }
   },
   "accounts": {

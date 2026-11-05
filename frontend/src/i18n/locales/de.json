@@ -458,6 +458,26 @@
       "create": "Konto anlegen",
       "amounts": "{{current}} / {{target}}",
       "plan": "{{rate}} / Monat · bis {{date}}"
+    },
+    "categories": {
+      "title": "Kategorien",
+      "loading": "Kategorien werden geladen",
+      "loadError": "Kategorien konnten nicht geladen werden.",
+      "kind": "Anzeigen",
+      "period": "Zeitraum",
+      "expense": "Ausgaben",
+      "income": "Einnahmen",
+      "tableExpense": "Ausgaben nach Kategorie",
+      "tableIncome": "Einnahmen nach Kategorie",
+      "category": "Kategorie",
+      "amount": "Betrag",
+      "emptyExpense": "Keine Ausgaben in diesem Zeitraum.",
+      "emptyIncome": "Keine Einnahmen in diesem Zeitraum.",
+      "periods": {
+        "month": "Dieser Monat",
+        "lastMonth": "Letzter Monat",
+        "year": "Dieses Jahr"
+      }
     }
   },
   "accounts": {
