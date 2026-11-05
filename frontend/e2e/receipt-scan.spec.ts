@@ -7,7 +7,14 @@ import { mainAccountId } from "./accounts.ts";
 import { test } from "./fixtures.ts";
 import { apiOrigin } from "./origins.ts";
 
-const receipt = fileURLToPath(new URL("fixtures/receipt.png", import.meta.url));
+/**
+ * A phone-like photo of a receipt: skewed, shadowed, blurred and noisy on a dark table (#256). Its date is fixed, and
+ * OCR only takes dates of the last year, so the browser clock is pinned to a few days after it.
+ */
+const receipt = fileURLToPath(
+  new URL("fixtures/receipt-photo.jpg", import.meta.url),
+);
+const SCAN_DAY = new Date("2026-11-05T12:00:00");
 
 /** Real Tesseract in the browser: loading the engine and reading the image takes a few seconds. */
 const OCR_TIMEOUT = 60_000;
@@ -32,6 +39,7 @@ test.describe("receipt scan (OCR)", () => {
   }) => {
     const category = `E2E ${randomUUID().slice(0, 8)}`;
     const requests = recordRequests(page);
+    await page.clock.setFixedTime(SCAN_DAY);
     await loginAs();
     await page.goto("/");
     await expect(page.getByTestId("dashboard-free")).toContainText("0,00");

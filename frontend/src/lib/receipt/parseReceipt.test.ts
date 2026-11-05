@@ -34,7 +34,45 @@ Change 1.05
 Date: 2026-11-02 09:15
 `;
 
+/**
+ * Tesseract output of a real supermarket receipt photo (#256), shortened and anonymised: logo noise first, a misread
+ * total on the SUMME line, the right total twice on the card payment lines, and a broken date.
+ */
+const noisyPhoto = `
+|e
+if THE
+Ei DEKA
+Terh Muster
+EDEKA, ser strahe® 2
+86343 loniashrunn
+www, exlekz de
+ER
+Wagn.St.Pizza 3,96» 2 7,38 A
+Monst, Wild.B.0, 51             ‚49
+Pfand                          0,25%B
+Alpenhain Obazda                1,49 AW
+Posten: 13° een2
+SUMME    €          24,81
+Visa                   |         24,87
+“KUN Fo Nf fe =F
+Edeka Muster
+Kartenzahlung
+Visa Debit
+EUR 24,87
+Karte 0
+Datum 26,0  9, 26                  08: 13 Uhr
+Zahlung erfolgt‘
+`;
+
 describe(parseReceipt, () => {
+  it("reads a noisy photo of a real receipt", () => {
+    expect(parseReceipt(noisyPhoto, today)).toStrictEqual({
+      merchant: "EDEKA",
+      totalCents: 2487,
+      bookedOn: "2026-09-26",
+    });
+  });
+
   it("reads merchant, total and date of a German receipt", () => {
     expect(parseReceipt(rewe, today)).toStrictEqual({
       merchant: "REWE",
@@ -59,6 +97,59 @@ describe(parseReceipt, () => {
     ["SUMME € 0,99", 99],
   ])("reads the total of %j", (line, cents) => {
     expect(parseReceipt(`Shop\n${line}`, today).totalCents).toBe(cents);
+  });
+
+  it.each([
+    ["SUMNE EUR 12,30", 1230],
+    ["5UMME 12,30", 1230],
+    ["Surnme 12,30", 1230],
+    ["T0TAL 12.30", 1230],
+    ["Gesamtbetrag: 12,30", 1230],
+  ])("reads the total keyword misread as %j", (line, cents) => {
+    expect(parseReceipt(`Shop\nBrot 2,49\n${line}`, today).totalCents).toBe(
+      cents,
+    );
+  });
+
+  it.each([
+    ["SUMME 12, 30", 1230],
+    ["SUMME 12 ,30", 1230],
+    ["SUMME 1O,3O", 1030],
+    ["SUMME EUR12,30", 1230],
+  ])("reads the misread amount in %j", (line, cents) => {
+    expect(parseReceipt(`Shop\n${line}`, today).totalCents).toBe(cents);
+  });
+
+  it("trusts the amount the total and payment lines agree on", () => {
+    const text = "Shop\nSUMME 24,81\nVisa 24,87\nKartenzahlung\nEUR 24,87";
+
+    expect(parseReceipt(text, today).totalCents).toBe(2487);
+  });
+
+  it("takes the card payment when the total line is lost", () => {
+    const text = "Shop\nBrot 2,49\nKartenzahlung\ngirocard\nEUR 7,99";
+
+    expect(parseReceipt(text, today).totalCents).toBe(799);
+  });
+
+  it("takes the largest amount when no line names the total", () => {
+    const text =
+      "Shop\nBrot 2,49\nKaffee 6,99\nMilch 1,19\nS4ME 10,67\nGeg. Bar 20,00\nRückgeld 9,33";
+
+    expect(parseReceipt(text, today).totalCents).toBe(1067);
+  });
+
+  it("reads a long line of OCR noise in linear time", () => {
+    // Overlapping regex classes would backtrack for minutes on such a line and freeze the page.
+    const noise = `EUR${" ".repeat(20_000)}x\nEUR ${". ".repeat(20_000)}x`;
+
+    expect(parseReceipt(`Shop\n${noise}`, today).totalCents).toBeNull();
+  }, 1000);
+
+  it("does not take a card bought as an item for the payment", () => {
+    const text = "Shop\nGeburtstagskarte 2,99\nSUMME 2,99\nBar 5,00";
+
+    expect(parseReceipt(text, today).totalCents).toBe(299);
   });
 
   it("takes the amount from the next line when the total line has none", () => {
@@ -86,9 +177,27 @@ describe(parseReceipt, () => {
     expect(parseReceipt(`Shop\n${line}`, today).bookedOn).toBe(iso);
   });
 
+  it.each([
+    ["Datum 26.  09, 26", "2026-09-26"],
+    ["Dat   m 26. ‚09, 26", "2026-09-26"],
+    ["02,11.2026 10:15", "2026-11-02"],
+    ["O2.11.2O26", "2026-11-02"],
+    ["02-11-2026", "2026-11-02"],
+    ["Datum 26,0  9, 26     08:13 Uhr", "2026-09-26"],
+    ["Date: 3 0/10/2026", "2026-10-30"],
+  ])("reads the misread date in %j", (line, iso) => {
+    expect(parseReceipt(`Shop\n${line}`, today).bookedOn).toBe(iso);
+  });
+
   it("ignores dates in the future and long ago", () => {
     expect(parseReceipt("Shop\n05.11.2026", today).bookedOn).toBeNull();
     expect(parseReceipt("Shop\n01.01.1999", today).bookedOn).toBeNull();
+  });
+
+  it("skips a year misread into the past and takes the next date", () => {
+    const text = "Shop\n28.10.2020 17:42\nTSE-Start: 2026-10-28T17:42:10";
+
+    expect(parseReceipt(text, today).bookedOn).toBe("2026-10-28");
   });
 
   it("returns nothing it cannot read", () => {
@@ -112,6 +221,57 @@ describe(parseReceipt, () => {
     const text = "Willkommen\nKassenbon\n*** Edeka Müller ***\nSUMME 3,00";
 
     expect(parseReceipt(text, today).merchant).toBe("Edeka Müller");
+  });
+
+  it("skips logo noise and takes a known chain named further down", () => {
+    const text = "|e\nif THE\nEi DEKA\nwww.edeka.de\nBrot 2,49\nSUMME 2,49";
+
+    expect(parseReceipt(text, today).merchant).toBe("EDEKA");
+  });
+
+  it("keeps the whole shop line when it names the chain", () => {
+    const text = "EDEKA Center\nMarktplatz 3\nwww.edeka.de\nSUMME 3,00";
+
+    expect(parseReceipt(text, today).merchant).toBe("EDEKA Center");
+  });
+
+  it.each([
+    ["X \\ EDEKA\nBrot 2,49", "EDEKA"],
+    ["Sh Woy EDEKA Center\nBrot 2,49", "EDEKA Center"],
+  ])("drops logo noise in front of the chain in %j", (text, merchant) => {
+    expect(parseReceipt(text, today).merchant).toBe(merchant);
+  });
+
+  it.each([
+    ["dm-drogerie markt\nZahnpasta 1,95", "dm-drogerie markt"],
+    ["xx\nALDI SÜD\nBrot 1,95", "ALDI SÜD"],
+    ["Lidl sagt Danke\nBrot 1,95", "Lidl sagt Danke"],
+    ["~~\nRossmann\nSeife 0,95", "Rossmann"],
+  ])("finds the chain in %j", (text, merchant) => {
+    expect(parseReceipt(text, today).merchant).toBe(merchant);
+  });
+
+  it("does not take a tax word for the Netto chain", () => {
+    const text = "Café Bär\nKuchen 3,50\nNetto 3,27\nSUMME 3,50";
+
+    expect(parseReceipt(text, today).merchant).toBe("Café Bär");
+  });
+
+  it("takes the merchant from the header only, never an item line", () => {
+    expect(
+      parseReceipt("Wagn.St.Pizza 3,69 € x 2 7,38 A\nSUMME 7,38", today)
+        .merchant,
+    ).toBeNull();
+    expect(parseReceipt("if THE\nCafé Bär\nKuchen 3,50", today).merchant).toBe(
+      "Café Bär",
+    );
+  });
+
+  it("skips address, phone and web lines above an unknown shop name", () => {
+    const text =
+      "12345 Musterstadt\nTel. 0123 4567\nwww.example.de\nKiosk am Eck\nBrot 2,49";
+
+    expect(parseReceipt(text, today).merchant).toBe("Kiosk am Eck");
   });
 
   it("cuts a long merchant line to the description limit", () => {

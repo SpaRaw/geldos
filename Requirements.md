@@ -156,7 +156,7 @@ Alle Ausgaben und Einnahmen aus Gemeinschaftskonten erscheinen im Privatkonto. E
 - **OCR-03** Erkannt werden Händlername (wird zur Beschreibung), Datum und Gesamtbetrag. (R14) Kassenzettel auf Deutsch und Englisch. Eine Kategorie wird nicht vorgeschlagen.
 - **OCR-04** Der Nutzer prüft und korrigiert die erkannten Werte, bevor er speichert. Das Bild wird dabei als Vorschau angezeigt. Nicht erkannte Werte: Betrag und Beschreibung bleiben leer, das Datum ist heute; am Feld steht ein Hinweis.
 - **OCR-05** Einstieg: im Quick-Add, beim Erfassen einer Ausgabe im Gemeinschaftskonto und über einen eigenen Scan-Button im Dashboard (öffnet danach das Quick-Add vorausgefüllt).
-- **OCR-06** Das Bild wird automatisch aufbereitet (Verkleinern, Graustufen, Kontrast). Es wird weder gespeichert noch hochgeladen.
+- **OCR-06** Das Bild wird automatisch aufbereitet (auf eine lesbare Größe skalieren, Graustufen, lokaler Kontrast gegen Schatten und ungleichmäßiges Licht). Die Kamera liefert dafür Full HD, sofern das Gerät es kann. Es wird weder gespeichert noch hochgeladen.
 
 ### 5.2 Offline & Synchronisation (R28, R29)
 
