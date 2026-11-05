@@ -59,6 +59,7 @@ final class SharedTransactionsTableTest extends TestCase
             'database/migrations/2026_10_26_090000_create_shared_transactions_table.php',
             'database/migrations/2026_10_26_095950_add_shared_transaction_id_to_transactions_table.php',
             'database/migrations/2026_10_30_100000_add_shared_target_to_recurring_transactions_table.php',
+            'database/migrations/2026_11_04_100000_allow_open_payer_on_shared_transactions_table.php',
         ]]);
         self::assertFalse(Schema::hasTable('shared_transactions'));
         self::assertFalse(Schema::hasTable('shared_transaction_shares'));
@@ -67,5 +68,6 @@ final class SharedTransactionsTableTest extends TestCase
         self::assertTrue(Schema::hasTable('shared_transaction_shares'));
         self::assertTrue(Schema::hasColumn('transactions', 'shared_transaction_id'));
         self::assertTrue(Schema::hasColumn('shared_transactions', 'recurring_transaction_id'));
+        self::assertTrue(Schema::hasColumn('shared_transactions', 'claimed_at'));
     }
 }

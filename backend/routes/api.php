@@ -61,6 +61,7 @@ use App\Http\Controllers\Api\V1\Savings\DeleteSavingsGoalController;
 use App\Http\Controllers\Api\V1\Savings\ListSavingsGoalsController;
 use App\Http\Controllers\Api\V1\Savings\ShowSavingsGoalController;
 use App\Http\Controllers\Api\V1\Savings\UpdateSavingsGoalController;
+use App\Http\Controllers\Api\V1\SharedAccounts\ClaimSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ConfirmSettlementPaymentController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedTransactionController;
@@ -71,6 +72,7 @@ use App\Http\Controllers\Api\V1\SharedAccounts\ListSettlementPaymentsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedAccountsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedTransactionsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\MarkSettlementPaymentPaidController;
+use App\Http\Controllers\Api\V1\SharedAccounts\ReleaseSharedTransactionClaimController;
 use App\Http\Controllers\Api\V1\SharedAccounts\SetTargetAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountBalancesController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountController;
@@ -280,6 +282,18 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->can('view', 'sharedAccount')
                 ->can('delete', 'transaction')
                 ->name('shared-accounts.transactions.destroy');
+
+            Route::post('/shared-accounts/{sharedAccount}/transactions/{transaction}/claim', ClaimSharedTransactionController::class)
+                ->whereNumber(['sharedAccount', 'transaction'])
+                ->scopeBindings()
+                ->can('view', 'sharedAccount')
+                ->name('shared-accounts.transactions.claim.store');
+            Route::delete('/shared-accounts/{sharedAccount}/transactions/{transaction}/claim', ReleaseSharedTransactionClaimController::class)
+                ->whereNumber(['sharedAccount', 'transaction'])
+                ->scopeBindings()
+                ->can('view', 'sharedAccount')
+                ->can('release', 'transaction')
+                ->name('shared-accounts.transactions.claim.destroy');
 
             Route::get('/categories', SearchCategoriesController::class)->name('categories.index');
             Route::post('/categories', FindOrCreateCategoryController::class)

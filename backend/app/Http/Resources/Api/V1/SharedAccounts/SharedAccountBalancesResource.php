@@ -16,7 +16,7 @@ use Override;
 final class SharedAccountBalancesResource extends JsonResource
 {
     /**
-     * @return array{members: list<array{user_id: int, net_cents: int}>, debts: list<array{from_user_id: int, to_user_id: int, cents: int}>}
+     * @return array{members: list<array{user_id: int, net_cents: int}>, debts: list<array{from_user_id: int, to_user_id: int, cents: int}>, open_entry_count: int}
      */
     #[Override]
     public function toArray(Request $request): array
@@ -37,6 +37,7 @@ final class SharedAccountBalancesResource extends JsonResource
                 ],
                 $this->resource->debts,
             ),
+            'open_entry_count' => $this->resource->openEntryCount,
         ];
     }
 }

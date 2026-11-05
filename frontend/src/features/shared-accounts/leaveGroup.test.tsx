@@ -15,6 +15,7 @@ const settled: JsonBodyType = {
     { user_id: 3, net_cents: 0 },
   ],
   debts: [],
+  open_entry_count: 0,
 };
 
 const NOT_ALLOWED = "Du kannst erst austreten";
@@ -111,6 +112,7 @@ describe("leaving a group from the settings sheet", () => {
         { user_id: 2, net_cents: -1500 },
       ],
       debts: [{ from_user_id: 2, to_user_id: 1, cents: 1500 }],
+      open_entry_count: 0,
     });
     const { sheet } = await openSheet();
 

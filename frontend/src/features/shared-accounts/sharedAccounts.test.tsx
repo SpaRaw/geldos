@@ -19,7 +19,9 @@ const trip = {
 
 const groupDataHandlers = [
   http.get("/api/v1/shared-accounts/10/balances", () =>
-    HttpResponse.json({ data: { members: [], debts: [] } }),
+    HttpResponse.json({
+      data: { members: [], debts: [], open_entry_count: 0 },
+    }),
   ),
   http.get("/api/v1/shared-accounts/10/transactions", () =>
     HttpResponse.json({

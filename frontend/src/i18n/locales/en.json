@@ -26,6 +26,9 @@
       "settlement_calculated": "A settlement was calculated.",
       "payment_marked_paid": "A payment was marked as paid.",
       "payment_confirmed": "A payment was confirmed.",
+      "transaction_open": "New entry without a payer. Did you pay it?",
+      "transaction_claimed": "An entry without a payer was claimed.",
+      "claim_released": "A claimed entry has no payer again.",
       "unknown": "New notification"
     }
   },
@@ -307,7 +310,21 @@
       "notInvolved": "not involved",
       "noDescription": "No description",
       "loadMore": "Load more",
-      "loadingMore": "Loading ..."
+      "loadingMore": "Loading ...",
+      "payerOpen": "Payer open",
+      "recordedBy": "recorded by {{name}}",
+      "recordedByYou": "recorded by you",
+      "recordedByFormer": "recorded by a former member",
+      "claim": "I paid",
+      "claimFor": "I paid: {{name}}",
+      "claimed": "Entry claimed.",
+      "release": "Give back",
+      "releaseFor": "Give back: {{name}}",
+      "released": "Entry given back.",
+      "openEntriesManual_one": "{{count}} entry without a payer does not count yet. A settlement is possible once it is claimed.",
+      "openEntriesManual_other": "{{count}} entries without a payer do not count yet. A settlement is possible once all are claimed.",
+      "openEntriesAutomatic_one": "{{count}} entry without a payer does not count yet. The automatic settlement leaves it out.",
+      "openEntriesAutomatic_other": "{{count}} entries without a payer do not count yet. The automatic settlement leaves them out."
     },
     "leave": {
       "button": "Leave group",
@@ -391,7 +408,10 @@
         "description": "“{{name}}” is removed for all members. The balances change.",
         "cancel": "Cancel",
         "submit": "Delete"
-      }
+      },
+      "openPayer": "Open",
+      "openPayerHint": "No payer yet. The entry counts once a member claims it.",
+      "claimedByYou": "You claimed this entry. Give it back to change the payer."
     }
   },
   "dashboard": {
@@ -620,6 +640,25 @@
     "validation": {
       "amountPositive": "The amount must be greater than 0.",
       "endOnInvalid": "Please choose a valid date."
+    }
+  },
+  "receipt": {
+    "scan": "Scan receipt",
+    "title": "Scan receipt",
+    "private": "The image is read on your device and never uploaded.",
+    "cameraPreview": "Camera preview",
+    "cameraStarting": "Starting camera …",
+    "cameraUnavailable": "Camera not available. Choose an image instead.",
+    "takePhoto": "Take photo",
+    "chooseImage": "Choose image",
+    "reading": "Reading receipt …",
+    "failed": "The receipt could not be read.",
+    "preview": "Scanned receipt",
+    "check": "Check the recognized values before saving.",
+    "notRecognized": {
+      "amount": "Amount not recognized – please enter it.",
+      "description": "Merchant not recognized – please enter it.",
+      "date": "Date not recognized – today was set."
     }
   }
 }

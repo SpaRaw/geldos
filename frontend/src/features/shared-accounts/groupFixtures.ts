@@ -7,7 +7,7 @@ const ben = { id: 2, username: "ben" };
 const cleo = { id: 3, username: "cleo" };
 
 /** Balances where anna (the signed-in user) owes ben 15 and cleo 5. */
-export const owing: JsonBodyType = {
+export const owing = {
   members: [
     { user_id: 1, net_cents: -2000 },
     { user_id: 2, net_cents: 1500 },
@@ -17,7 +17,8 @@ export const owing: JsonBodyType = {
     { from_user_id: 1, to_user_id: 2, cents: 1500 },
     { from_user_id: 1, to_user_id: 3, cents: 500 },
   ],
-};
+  open_entry_count: 0,
+} satisfies JsonBodyType;
 
 export interface GroupMock {
   readonly mode?: string;
@@ -65,7 +66,8 @@ export interface TxFixture {
   booked_on: string;
   description: string | null;
   category: { id: number; name: string };
-  paid_by: number;
+  paid_by: number | null;
+  claimed: boolean;
   created_by: number;
   split: {
     mode: "equal" | "absolute" | "percent";
@@ -76,6 +78,8 @@ export interface TxFixture {
     }[];
   };
   can_edit: boolean;
+  can_claim: boolean;
+  can_release: boolean;
   [key: string]: JsonBodyType;
 }
 
@@ -97,6 +101,7 @@ export function tx(
     description,
     category: { id: 7, name: "Lebensmittel" },
     paid_by: paidBy,
+    claimed: false,
     created_by: paidBy,
     split: {
       mode: "equal",
@@ -107,5 +112,7 @@ export function tx(
       })),
     },
     can_edit: false,
+    can_claim: false,
+    can_release: false,
   };
 }
