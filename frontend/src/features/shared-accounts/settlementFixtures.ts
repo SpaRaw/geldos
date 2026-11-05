@@ -19,6 +19,7 @@ const settledBalances = {
     { user_id: 3, net_cents: 0 },
   ],
   debts: [],
+  open_entry_count: 0,
 };
 
 export interface SettlementMock {

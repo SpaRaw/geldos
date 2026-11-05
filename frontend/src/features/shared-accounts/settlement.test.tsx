@@ -101,7 +101,11 @@ describe("settlement sheet start", () => {
     server.use(
       http.get("/api/v1/shared-accounts/10/balances", () =>
         HttpResponse.json({
-          data: { members: [{ user_id: 1, net_cents: 0 }], debts: [] },
+          data: {
+            members: [{ user_id: 1, net_cents: 0 }],
+            debts: [],
+            open_entry_count: 0,
+          },
         }),
       ),
     );
