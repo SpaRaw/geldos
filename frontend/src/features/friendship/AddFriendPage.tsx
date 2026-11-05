@@ -1,7 +1,8 @@
 import { ArrowsClockwiseIcon, ShareNetworkIcon } from "@phosphor-icons/react";
 import type { JSX } from "react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
 import { PendingButton } from "@/components/form/PendingButton";
@@ -15,11 +16,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   useFriendLink,
   useFriendQr,
   useRegenerateFriendLink,
 } from "@/features/friendship/queries";
+import { QrScanner } from "@/features/friendship/scan/QrScanner";
 import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 import { drawQr } from "@/lib/qr";
 
@@ -206,10 +209,8 @@ function RegenerateDialog({
   );
 }
 
-/** `/friends/add`: my QR code and plain link to show or share, and regenerate. */
-export function AddFriendPage(): JSX.Element {
+function MyCode(): JSX.Element {
   const { t } = useTranslation();
-  useDocumentTitle(t("friendship.add.title"), t("app.name"));
   const qr = useFriendQr();
   const link = useFriendLink();
   const [confirming, setConfirming] = useState(false);
@@ -267,5 +268,48 @@ export function AddFriendPage(): JSX.Element {
         }}
       />
     </div>
+  );
+}
+
+/** `/friends/add`: my QR code and link to show or share, or scan a friend's code (`?tab=scan`). */
+export function AddFriendPage(): JSX.Element {
+  const { t } = useTranslation();
+  useDocumentTitle(t("friendship.add.title"), t("app.name"));
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const tab = params.get("tab") === "scan" ? "scan" : "code";
+  const openFriendPath = useCallback(
+    (path: string) => {
+      void navigate(path);
+    },
+    [navigate],
+  );
+
+  return (
+    <Tabs
+      value={tab}
+      onValueChange={(value) => {
+        setParams(value === "scan" ? { tab: "scan" } : {}, { replace: true });
+      }}
+      className="max-w-2xl gap-5"
+    >
+      <TabsList
+        className="h-11 w-full sm:w-fit"
+        aria-label={t("friendship.add.tabs.label")}
+      >
+        <TabsTrigger value="code" className="h-10 sm:px-6">
+          {t("friendship.add.tabs.myCode")}
+        </TabsTrigger>
+        <TabsTrigger value="scan" className="h-10 sm:px-6">
+          {t("friendship.add.tabs.scan")}
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="code">
+        <MyCode />
+      </TabsContent>
+      <TabsContent value="scan">
+        <QrScanner onFriendPath={openFriendPath} />
+      </TabsContent>
+    </Tabs>
   );
 }

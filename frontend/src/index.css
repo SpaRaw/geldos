@@ -194,3 +194,22 @@
     background: color-mix(in srgb, var(--primary) 30%, transparent);
   }
 }
+
+/* Scan line sweeping over the QR viewfinder. */
+@utility animate-scan-line {
+  animation: scan-line 2.2s ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes scan-line {
+  from {
+    top: 8%;
+  }
+
+  to {
+    top: 92%;
+  }
+}

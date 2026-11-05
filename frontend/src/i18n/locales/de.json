@@ -77,6 +77,20 @@
       "open": "Freund hinzufügen",
       "title": "Freund hinzufügen",
       "intro": "Zeig den QR-Code deinem Freund oder teile den Link. Du bestätigst die Anfrage danach selbst.",
+      "tabs": {
+        "label": "Freund hinzufügen",
+        "myCode": "Mein Code",
+        "scan": "Scannen"
+      },
+      "scan": {
+        "viewfinder": "Kamera-Ansicht zum Scannen",
+        "hint": "Halte die Kamera auf den QR-Code deines Freundes. Er bestätigt deine Anfrage danach.",
+        "starting": "Kamera wird gestartet …",
+        "denied": "Kein Kamerazugriff. Erlaube die Kamera in den Browser-Einstellungen oder zeige stattdessen deinen Code unter „Mein Code“.",
+        "noCamera": "Auf diesem Gerät wurde keine Kamera gefunden. Zeige stattdessen deinen Code unter „Mein Code“.",
+        "insecure": "Die Kamera funktioniert nur über HTTPS und in Browsern mit Kamera-Unterstützung. Zeige stattdessen deinen Code unter „Mein Code“.",
+        "failed": "Die Kamera konnte nicht gestartet werden. Versuche es erneut oder zeige deinen Code unter „Mein Code“."
+      },
       "qrAlt": "QR-Code für deinen Freundschafts-Link",
       "qrError": "Der QR-Code konnte nicht erstellt werden.",
       "loadError": "Dein Link konnte nicht geladen werden.",
