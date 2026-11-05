@@ -35,6 +35,7 @@
     "playwright.config.ts",
     "eslint.config.ts",
     "pwa-assets.config.ts",
+    "vite",
     "e2e"
   ]
 }

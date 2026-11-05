@@ -23,6 +23,8 @@
     "@hookform/resolvers": "^5.9.2",
     "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-query": "^5.104.4",
+    "@tesseract.js-data/deu": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
     "axios": "^1.20.0",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
@@ -39,6 +41,9 @@
     "react-router": "^8.4.0",
     "shadcn": "^4.22.0",
     "sonner": "^2.0.8",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0",
+    "wasm-feature-detect": "^1.9.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

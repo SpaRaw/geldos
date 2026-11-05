@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Member, SharedTransaction } from "@/features/shared-accounts/api";
 import { SharedExpenseSheet } from "@/features/shared-accounts/SharedExpenseSheet";
+import { ClaimButton } from "@/features/shared-accounts/GroupTransactionClaim";
+import { usePayerText } from "@/features/shared-accounts/payerText";
 import { useSharedTransactions } from "@/features/shared-accounts/queries";
 import { toSupportedLanguage, type SupportedLanguage } from "@/i18n";
 import { formatCents } from "@/lib/money";
@@ -30,6 +32,7 @@ interface GroupTransactionListProps {
 }
 
 interface RowProps {
+  readonly accountId: number;
   readonly transaction: SharedTransaction;
   readonly members: readonly Member[];
   readonly meId: number;
@@ -37,6 +40,7 @@ interface RowProps {
 }
 
 function TransactionRow({
+  accountId,
   transaction,
   members,
   meId,
@@ -44,13 +48,7 @@ function TransactionRow({
 }: RowProps): JSX.Element {
   const { t, i18n } = useTranslation();
   const lang = toSupportedLanguage(i18n.resolvedLanguage);
-  const payer = members.find((member) => member.id === transaction.paid_by);
-  const others =
-    payer === undefined
-      ? t("sharedAccounts.group.paidByFormer")
-      : t("sharedAccounts.group.paidBy", { name: payer.username });
-  const paidBy =
-    transaction.paid_by === meId ? t("sharedAccounts.group.paidByYou") : others;
+  const paidBy = usePayerText(transaction, members, meId);
   const mine = transaction.split.shares.find((share) => share.user_id === meId);
   const date = new Intl.DateTimeFormat(i18n.language, {
     dateStyle: "medium",
@@ -77,6 +75,7 @@ function TransactionRow({
           </span>
           <span>{date}</span>
         </span>
+        <ClaimButton accountId={accountId} transaction={transaction} />
       </div>
       <div className="flex flex-none flex-col items-end">
         <span
@@ -146,6 +145,7 @@ function TransactionRows({
         {rows.map((transaction) => (
           <TransactionRow
             key={transaction.id}
+            accountId={accountId}
             transaction={transaction}
             members={members}
             meId={meId}

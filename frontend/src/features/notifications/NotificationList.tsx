@@ -5,6 +5,7 @@ import {
   ReceiptIcon,
   UserPlusIcon,
   UsersThreeIcon,
+  type Icon,
 } from "@phosphor-icons/react";
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
@@ -24,23 +25,26 @@ import { cn } from "@/lib/utils";
 
 const SKELETON_ROWS = 3;
 
+/** Icon per stored notification type; unknown types get the bell. */
+const typeIcons: Readonly<Record<string, Icon>> = {
+  friend_request: UserPlusIcon,
+  shared_account_invite: UsersThreeIcon,
+  transaction_added: ReceiptIcon,
+  transaction_open: ReceiptIcon,
+  transaction_claimed: ReceiptIcon,
+  claim_released: ReceiptIcon,
+  settlement_calculated: CalculatorIcon,
+  payment_marked_paid: CoinsIcon,
+  payment_confirmed: CoinsIcon,
+};
+
 function TypeIcon({ type }: { readonly type: string | null }): JSX.Element {
-  switch (type) {
-    case "friend_request":
-      return <UserPlusIcon aria-hidden="true" />;
-    case "shared_account_invite":
-      return <UsersThreeIcon aria-hidden="true" />;
-    case "shared_transaction_created":
-      return <ReceiptIcon aria-hidden="true" />;
-    case "settlement_calculated":
-      return <CalculatorIcon aria-hidden="true" />;
-    case "payment_marked_paid":
-    case "payment_confirmed":
-      return <CoinsIcon aria-hidden="true" />;
-    case null:
-    default:
-      return <BellIcon aria-hidden="true" />;
-  }
+  const TypeIconComponent =
+    type !== null && Object.hasOwn(typeIcons, type)
+      ? (typeIcons[type] ?? BellIcon)
+      : BellIcon;
+
+  return <TypeIconComponent aria-hidden="true" />;
 }
 
 interface ItemProps {

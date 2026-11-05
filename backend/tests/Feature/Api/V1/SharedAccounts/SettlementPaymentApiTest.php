@@ -190,6 +190,7 @@ final class SettlementPaymentApiTest extends TestCase
                 'debts' => [
                     ['from_user_id' => $c->id, 'to_user_id' => $a->id, 'cents' => 3_000],
                 ],
+                'open_entry_count' => 0,
             ]]);
     }
 
@@ -231,6 +232,7 @@ final class SettlementPaymentApiTest extends TestCase
                     ['user_id' => $c->id, 'net_cents' => 0],
                 ],
                 'debts' => [],
+                'open_entry_count' => 0,
             ]]);
 
         $this->book($shared, $b, 600, [$a->id => 200, $b->id => 200, $c->id => 200]);
