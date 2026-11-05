@@ -2,6 +2,7 @@ import { useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ReceiptScanButton } from "@/components/receipt/ReceiptScanButton";
+import { DashboardCategories } from "@/features/dashboard/DashboardCategories";
 import { DashboardFree } from "@/features/dashboard/DashboardFree";
 import { DashboardGoals } from "@/features/dashboard/DashboardGoals";
 import { QuickAddSheet } from "@/features/ledger/QuickAddSheet";
@@ -38,6 +39,7 @@ export function DashboardPage(): JSX.Element {
       <DashboardFree />
       <ScanReceipt />
       <DashboardGoals />
+      <DashboardCategories />
     </section>
   );
 }

@@ -36,6 +36,12 @@ beforeEach(async () => {
   server.use(
     http.get("/api/v1/savings-goals", () => HttpResponse.json({ data: [] })),
   );
+  // The overview (`/`) charts the categories of the period; tests of that chart override it.
+  server.use(
+    http.get("/api/v1/stats/categories", () =>
+      HttpResponse.json({ data: { income: [], expense: [] } }),
+    ),
+  );
   // The overview (`/`) reads the free money of the month; tests of that card override it.
   server.use(
     http.get("/api/v1/dashboard", () =>
