@@ -34,7 +34,11 @@ export async function openPdf(file: Blob): Promise<PdfFile> {
     maxImageSize: MAX_IMAGE_PIXELS,
     wasmUrl: ASSETS,
   });
-  const pdf = await task.promise;
+  const pdf = await task.promise.catch(async (error: unknown) => {
+    // A broken or locked file: stop the worker, or every retry leaves one behind.
+    await task.destroy();
+    throw error;
+  });
 
   return {
     pageCount: pdf.numPages,
@@ -72,7 +76,11 @@ export async function openPdf(file: Blob): Promise<PdfFile> {
       await page.render({ canvas, viewport }).promise;
 
       // Lossless: text on a rendered page is sharp, and OCR may read it.
-      return canvasToBlob(canvas, "image/png");
+      const image = await canvasToBlob(canvas, "image/png");
+      // Frees the pixels now: a phone holds few canvases of this size.
+      canvas.width = 0;
+
+      return image;
     },
     close: async () => task.destroy(),
   };

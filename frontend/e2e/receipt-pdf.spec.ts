@@ -94,4 +94,27 @@ test.describe("receipt scan (PDF)", () => {
     await expect(sheet.getByLabel("Beschreibung")).toHaveValue("EDEKA Center");
     await expect(sheet.getByLabel("Datum")).toHaveValue("2026-11-02");
   });
+
+  test("says when a file cannot be read and offers a retry", async ({
+    page,
+    loginAs,
+  }) => {
+    await loginAs();
+    await page.goto("/");
+
+    await page.getByRole("button", { name: "Kassenzettel scannen" }).click();
+    const scanner = page.getByRole("dialog", { name: "Kassenzettel scannen" });
+    await scanner.getByLabel("Bild oder PDF auswählen").setInputFiles({
+      name: "kaputt.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("no pdf"),
+    });
+
+    await expect(scanner.getByRole("alert")).toContainText(
+      "konnte nicht gelesen werden",
+      { timeout: READ_TIMEOUT },
+    );
+    await scanner.getByRole("button", { name: "Erneut versuchen" }).click();
+    await expect(scanner.getByLabel("Bild oder PDF auswählen")).toBeAttached();
+  });
 });
