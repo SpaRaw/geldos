@@ -41,6 +41,9 @@ final class SharedTransaction extends Model
     /** @use HasFactory<SharedTransactionFactory> */
     use HasFactory;
 
+    /** @var array<string, mixed> */
+    protected $attributes = ['paid_from_pot' => false];
+
     public function isOpen(): bool
     {
         return $this->paid_by === null && ! $this->paid_from_pot;

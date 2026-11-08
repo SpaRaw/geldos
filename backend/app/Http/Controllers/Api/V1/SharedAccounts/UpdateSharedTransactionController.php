@@ -8,6 +8,7 @@ use App\Actions\SharedAccounts\UpdateSharedTransactionAction;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
+use App\Domain\SharedAccounts\Exceptions\PotEntryHasNoPayer;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Http\Requests\Api\V1\SharedAccounts\SplitInput;
 use App\Http\Requests\Api\V1\SharedAccounts\UpdateSharedTransactionRequest;
@@ -25,6 +26,7 @@ final readonly class UpdateSharedTransactionController
      * @throws ClaimedPayerIsFixed
      * @throws InvalidSplit
      * @throws OpenPayerNeedsExpense
+     * @throws PotEntryHasNoPayer
      * @throws SplitSumMismatch
      */
     public function __invoke(UpdateSharedTransactionRequest $request, SharedAccount $sharedAccount, SharedTransaction $transaction, #[CurrentUser] User $user): SharedTransactionResource

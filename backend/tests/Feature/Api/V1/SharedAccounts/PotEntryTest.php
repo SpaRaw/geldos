@@ -12,8 +12,10 @@ use App\Actions\SharedAccounts\MirrorSharedTransactionAction;
 use App\Actions\SharedAccounts\TriggerSettlementAction;
 use App\Actions\SharedAccounts\UpdateSharedTransactionAction;
 use App\Domain\Ledger\TransactionType;
+use App\Domain\SharedAccounts\Exceptions\PotEntryHasNoPayer;
 use App\Http\Resources\Api\V1\SharedAccounts\SharedTransactionResource;
 use App\Models\Account;
+use App\Models\Category;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
 use App\Models\SharedTransactionShare;
@@ -28,6 +30,7 @@ use Tests\TestCase;
  * GEM-17: entries paid by the shared pot stay out of balances, settlement, open entries and private mirrors.
  */
 #[CoversClass(SharedTransaction::class)]
+#[CoversClass(PotEntryHasNoPayer::class)]
 #[CoversClass(ComputeSharedAccountBalancesAction::class)]
 #[CoversClass(TriggerSettlementAction::class)]
 #[CoversClass(LeaveSharedAccountAction::class)]
@@ -106,7 +109,8 @@ final class PotEntryTest extends TestCase
         $pot = $this->pot($shared, $me, 120_000, TransactionType::Expense, [$me, $anna]);
 
         $this->actingAs($anna)->postJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$pot->id}/claim")
-            ->assertUnprocessable();
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['claim']);
 
         $pot->refresh();
         self::assertNull($pot->paid_by);
@@ -135,6 +139,44 @@ final class PotEntryTest extends TestCase
         $this->actingAs($anna)->patchJson($url, ['description' => 'x'])->assertForbidden();
         $this->actingAs($anna)->deleteJson($url)->assertForbidden();
         $this->actingAs($me)->deleteJson($url)->assertNoContent();
+    }
+
+    public function test_a_payer_cannot_be_set_on_a_pot_entry(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $pot = $this->pot($shared, $me, 120_000, TransactionType::Expense, [$me, $anna]);
+
+        $this->actingAs($me)->patchJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$pot->id}", ['paid_by' => $me->id])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['paid_by']);
+
+        self::assertNull($pot->refresh()->paid_by);
+        self::assertTrue($pot->paid_from_pot);
+        self::assertSame(0, Transaction::query()->count());
+        $this->actingAs($me)->getJson("/api/v1/shared-accounts/{$shared->id}/balances")
+            ->assertJsonPath('data.members.0.net_cents', 0)
+            ->assertJsonPath('data.members.1.net_cents', 0);
+    }
+
+    public function test_requests_cannot_set_the_pot_marker(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $category = Category::factory()->createOne();
+
+        $this->actingAs($me)->postJson("/api/v1/shared-accounts/{$shared->id}/transactions", [
+            'type' => 'expense',
+            'amount_cents' => 1_000,
+            'booked_on' => '2026-05-05',
+            'category_id' => $category->id,
+            'paid_by' => $me->id,
+            'paid_from_pot' => true,
+            'split' => ['mode' => 'equal', 'participants' => [['user_id' => $me->id], ['user_id' => $anna->id]]],
+        ])->assertCreated()->assertJsonPath('data.paid_from_pot', false);
+
+        $entry = SharedTransaction::query()->firstOrFail();
+        $this->actingAs($me)->patchJson("/api/v1/shared-accounts/{$shared->id}/transactions/{$entry->id}", ['paid_from_pot' => true])
+            ->assertOk()->assertJsonPath('data.paid_from_pot', false);
+        self::assertFalse($entry->refresh()->paid_from_pot);
     }
 
     public function test_pot_income_may_be_updated_without_a_payer(): void

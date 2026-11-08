@@ -8,6 +8,7 @@ use App\Domain\Ledger\TransactionType;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
+use App\Domain\SharedAccounts\Exceptions\PotEntryHasNoPayer;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Split;
 use App\Models\SharedTransaction;
@@ -32,6 +33,7 @@ final readonly class UpdateSharedTransactionAction
      *
      * @throws ClaimedPayerIsFixed
      * @throws OpenPayerNeedsExpense
+     * @throws PotEntryHasNoPayer
      */
     public function handle(User $editor, SharedTransaction $sharedTransaction, array $changes): SharedTransaction
     {
@@ -53,6 +55,7 @@ final readonly class UpdateSharedTransactionAction
      * @throws ClaimedPayerIsFixed
      * @throws InvalidSplit
      * @throws OpenPayerNeedsExpense
+     * @throws PotEntryHasNoPayer
      * @throws SplitSumMismatch
      */
     public function handleWithSplit(User $editor, SharedTransaction $sharedTransaction, array $changes, Split $split): SharedTransaction
@@ -88,6 +91,7 @@ final readonly class UpdateSharedTransactionAction
      *
      * @throws ClaimedPayerIsFixed
      * @throws OpenPayerNeedsExpense
+     * @throws PotEntryHasNoPayer
      */
     private function apply(SharedTransaction $sharedTransaction, array $changes): void
     {
@@ -95,6 +99,10 @@ final readonly class UpdateSharedTransactionAction
 
         if ($claimedBy !== null && array_key_exists('paid_by', $changes) && $changes['paid_by'] !== $claimedBy) {
             throw ClaimedPayerIsFixed::create();
+        }
+
+        if ($sharedTransaction->paid_from_pot && ($changes['paid_by'] ?? null) !== null) {
+            throw PotEntryHasNoPayer::create();
         }
 
         $sharedTransaction->fill($changes);
