@@ -1,6 +1,6 @@
 # Geldos – Anforderungen
 
-Stand: 2026-11-04. Die Verweise `(R…)` beziehen sich auf die Nummern der ursprünglichen Anforderungsliste.
+Stand: 2026-11-08. Die Verweise `(R…)` beziehen sich auf die Nummern der ursprünglichen Anforderungsliste.
 
 ## 1. Ziel & Rahmen
 
@@ -28,9 +28,13 @@ Stand: 2026-11-04. Die Verweise `(R…)` beziehen sich auf die Nummern der urspr
 
 | Begriff | Bedeutung |
 |---------|-----------|
-| **Privatkonto** | Virtuelles Konto eines Nutzers (kein echtes Bankkonto). Ein Nutzer kann mehrere haben. |
+| **Privatkonto** | Virtuelles Konto eines Nutzers. Es bildet ein echtes Konto nur von Hand ab (keine Bankanbindung) und kann über Kartenendziffern echten Karten zugeordnet werden. Ein Nutzer kann mehrere haben. |
 | **Hauptkonto** | Das Privatkonto, das bei der Registrierung automatisch angelegt wird. |
-| **Gemeinschaftskonto** | Konto, das mehrere befreundete Nutzer gemeinsam nutzen. |
+| **Gemeinschaftskonto** | Gruppe befreundeter Nutzer, die Ausgaben teilt. Es hält nur dann eigenes Geld, wenn seine Gemeinschaftskasse aktiv ist. |
+| **Gemeinschaftskasse** | Optionales Guthaben eines Gemeinschaftskontos, das ein echtes gemeinsames Bankkonto abbildet („Kasse“). Was die Kasse bezahlt, erzeugt keine Schulden (GEM-16). |
+| **Einzahlung** | Geldbewegung vom eigenen Privatkonto in die Gemeinschaftskasse (GEM-18). |
+| **Auszahlung** | Geldbewegung aus der Gemeinschaftskasse auf das eigene Privatkonto (GEM-18). |
+| **Kartenendziffern** | Die letzten 4 Ziffern einer Karte, die einem Privatkonto oder einer Gemeinschaftskasse zugeordnet ist (KON-07, GEM-22). |
 | **Anteil** | Der Teil einer Gemeinschaftstransaktion, der auf ein Mitglied entfällt. |
 | **Ausgleich** | Berechnung und Begleichung der Schulden in einem Gemeinschaftskonto (früher „Abrechnung“, R18/R19). |
 | **Ausgleichszahlung** | Eine konkrete Zahlung „A zahlt B x €“, die beim Ausgleich entsteht. |
@@ -65,9 +69,12 @@ Stand: 2026-11-04. Die Verweise `(R…)` beziehen sich auf die Nummern der urspr
 - **KON-01** Ein Nutzer kann mehrere virtuelle Privatkonten anlegen, umbenennen und archivieren, z. B. Girokonto, Bargeld, Sparkonto. (R4)
 - **KON-02** Das Hauptkonto kann nicht gelöscht werden.
 - **KON-03** Beim Anlegen kann ein Startsaldo angegeben werden. Der Kontostand ergibt sich aus Startsaldo + Transaktionen.
-- **KON-04** Umbuchungen zwischen eigenen Privatkonten sind möglich.
+- **KON-04** Umbuchungen zwischen eigenen Privatkonten sind möglich. Einzahlungen in eine Gemeinschaftskasse regelt GEM-18.
 - **KON-05** Für jedes Konto gibt es eine Liste aller Transaktionen, filterbar nach Zeitraum und Kategorie. (R11)
 - **KON-06** Das Datenmodell soll später weitere Kontotypen zulassen, z. B. Investment/Depot (siehe Kapitel 6).
+- **KON-07** Einem Privatkonto können mehrere Kartenendziffern zugeordnet werden, z. B. für mehrere Karten oder die abweichende Nummer von Apple Pay und Google Pay. Sie dienen nur dazu, das Konto beim Scan zu erkennen (OCR-07).
+- **KON-08** Format: genau 4 Ziffern, als Text gespeichert (führende Nullen bleiben erhalten). Pro Konto eindeutig. Dieselben Ziffern dürfen auf mehreren Konten stehen; der Scan wählt dann nichts vor.
+- **KON-09** Die Kartenendziffern eines Privatkontos sieht nur sein Besitzer. Sie gehen nie an andere Nutzer.
 
 ### 4.4 Transaktionen & Kategorien
 
@@ -89,7 +96,7 @@ Stand: 2026-11-04. Die Verweise `(R…)` beziehen sich auf die Nummern der urspr
 - **GEM-08** **Ausgleichsmodus** pro Gemeinschaftskonto einstellbar (R18):
   - *Manuell:* Ein Mitglied löst den Ausgleich per Knopfdruck aus. (R19)
   - *Automatisch:* Der Ausgleich wird zum Monatsende berechnet und die Mitglieder werden benachrichtigt.
-- **GEM-09** Ein Mitglied kann das Gemeinschaftskonto nur verlassen, wenn sein Saldo 0 € beträgt.
+- **GEM-09** Ein Mitglied kann das Gemeinschaftskonto nur verlassen, wenn sein Saldo 0 € beträgt. Der Kassenstand zählt dabei nicht (GEM-21).
 
 **Offene Einträge (Zahler offen, #236)**
 
@@ -100,9 +107,19 @@ Stand: 2026-11-04. Die Verweise `(R…)` beziehen sich auf die Nummern der urspr
 - **GEM-14** Ein manueller Ausgleich ist gesperrt, solange offene Einträge existieren. Der automatische Ausgleich zum Monatsende lässt sie aus; nach der Übernahme fließen sie in den nächsten Ausgleich ein.
 - **GEM-15** Wer an einem offenen Eintrag beteiligt ist, kann das Gemeinschaftskonto nicht verlassen (ergänzt GEM-09).
 
+**Gemeinschaftskasse**
+
+- **GEM-16** Jedes Mitglied kann für ein Gemeinschaftskonto eine Gemeinschaftskasse aktivieren (höchstens eine pro Gemeinschaftskonto), mit optionalem Startsaldo. Kassenstand = Startsaldo + Einzahlungen − Auszahlungen + Einnahmen − Ausgaben der Kasse. Alle Mitglieder sehen den Kassenstand und alle Buchungen. Deaktivieren geht nur bei Kassenstand 0 €; bestehende Buchungen bleiben erhalten.
+- **GEM-17** Ist die Kasse aktiv, kann sie beim Erfassen als Zahler gewählt werden (ergänzt GEM-03), auch für Einnahmen und wiederkehrende Transaktionen. Die Aufteilung folgt GEM-04. Solche Buchungen zählen nicht in den Salden (GEM-05) und nicht im Ausgleich (GEM-06) und werden nicht ins Privatkonto gespiegelt. Der eigene Anteil zählt in den Kategorie-Statistiken (VER-04). Bearbeiten und löschen darf der Ersteller. Er kann auch einen eigenen offenen Eintrag auf die Kasse setzen (GEM-13).
+- **GEM-18** **Einzahlung und Auszahlung:** Jedes Mitglied bucht nur die eigenen, von bzw. auf ein eigenes Privatkonto (Standard: Zielkonto, VER-05). Beide sind auch wiederkehrend möglich (TRA-05). Bearbeiten und löschen darf nur der Buchende. In Kategorie-Statistiken zählen sie weder als Einnahme noch als Ausgabe.
+- **GEM-19** Die Kasse zeigt pro Monat die Einzahlungen und Auszahlungen jedes Mitglieds. Ungleiche Beiträge erzeugen weder Schulden noch Warnungen.
+- **GEM-20** Der Kassenstand darf negativ werden. Die App warnt, blockiert die Buchung aber nicht, weil Buchungen in anderer Reihenfolge erfasst werden können als die echten Zahlungen.
+- **GEM-21** Der Kassenstand hindert nicht am Verlassen. Die Bestätigung zeigt den Kassenstand und schlägt eine Auszahlung vor; das Geld bleibt in der Kasse. Das letzte Mitglied kann erst bei Kassenstand 0 € verlassen.
+- **GEM-22** Der Kasse können mehrere Kartenendziffern zugeordnet werden (Format wie KON-08). Alle Mitglieder sehen und ändern sie.
+
 ### 4.6 Gemeinschaftskonto ↔ Privatkonto (R21)
 
-Alle Ausgaben und Einnahmen aus Gemeinschaftskonten erscheinen im Privatkonto. Es gelten zwei Sichten:
+Alle Ausgaben und Einnahmen aus Gemeinschaftskonten erscheinen im Privatkonto, außer die Gemeinschaftskasse hat sie bezahlt (GEM-17). Es gelten zwei Sichten:
 
 **Kontostand = tatsächlicher Geldfluss (Cashflow)**
 
@@ -118,8 +135,14 @@ Alle Ausgaben und Einnahmen aus Gemeinschaftskonten erscheinen im Privatkonto. E
 > Kontostand: −90 €, später +60 € (Rückerstattung).
 > Statistik: 30 € in der Kategorie „Restaurant“, keine Einnahme.
 
-- **VER-05** **Zielkonto:** Standard ist das Hauptkonto. In den Einstellungen des Gemeinschaftskontos kann jedes Mitglied ein anderes eigenes Privatkonto festlegen.
+- **VER-05** **Zielkonto:** Standard ist das Hauptkonto. In den Einstellungen des Gemeinschaftskontos kann jedes Mitglied ein anderes eigenes Privatkonto festlegen. Erkennt der Scan eine eigene Karte, gilt für diese Ausgabe deren Konto (OCR-07).
 - **VER-06** Die gespiegelten Einträge im Privatkonto sind mit der Gemeinschaftstransaktion verknüpft. Bearbeitet werden sie nur dort.
+- **VER-07** Einzahlungen und Auszahlungen (GEM-18) ändern den Kontostand des gewählten Privatkontos sofort. Die Einträge dort sind mit der Kassenbuchung verknüpft und werden nur dort bearbeitet.
+
+> Beispiel Gemeinschaftskasse: Beide zahlen je 1.000 € ein. Die Miete von 1.200 € läuft über die Kasse. Am nächsten Tag kaufe ich mit meiner privaten Karte für 100 € ein (Anteil je 50 %).
+> Kontostand: −1.000 €, −100 €, später +50 € (Rückerstattung). Kasse: 2.000 € − 1.200 € = 800 €.
+> Schulden: nur die 50 € aus dem Einkauf.
+> Statistik: 600 € in der Kategorie „Miete“, 50 € in der Kategorie „Lebensmittel“.
 
 ### 4.7 Sparziele
 
@@ -129,13 +152,13 @@ Alle Ausgaben und Einnahmen aus Gemeinschaftskonten erscheinen im Privatkonto. E
 
 ### 4.8 Dashboard & Auswertungen
 
-- **DAS-01** **Freies Geld** für den aktuellen Monat: `Einnahmen − (Ausgaben + Summe der monatlichen Sparraten)`. Grundlage ist die Anteil-Sicht (4.6). Umbuchungen und Rückerstattungen zählen nicht. (R26)
+- **DAS-01** **Freies Geld** für den aktuellen Monat: `Einnahmen − (Ausgaben + Summe der monatlichen Sparraten + Netto-Einzahlungen)`. Grundlage ist die Anteil-Sicht (4.6), ohne Anteile an Buchungen der Gemeinschaftskasse. Netto-Einzahlungen sind die eigenen Einzahlungen minus Auszahlungen des Monats (GEM-18). Umbuchungen und Rückerstattungen zählen nicht. (R26)
 - **DAS-02** Die Sparziele werden im Dashboard angezeigt. (R25)
-- **DAS-03** Ein Diagramm zeigt Einnahmen und Ausgaben pro Kategorie. Der Zeitraum ist wählbar, Standard ist der aktuelle Monat. (R36)
+- **DAS-03** Ein Diagramm zeigt Einnahmen und Ausgaben pro Kategorie. Der Zeitraum ist wählbar, Standard ist der aktuelle Monat. (R36) Anteile an Buchungen der Gemeinschaftskasse zählen hier mit, deshalb weicht das Diagramm bewusst vom Freien Geld ab.
 
 ### 4.9 Benachrichtigungen (MVP: nur In-App)
 
-- **NOT-01** In der App gibt es eine Liste mit Benachrichtigungen zu folgenden Ereignissen: Freundschaftsanfrage, Einladung in ein Gemeinschaftskonto, neue Transaktion, die mich betrifft, Ausgleich berechnet, Zahlung als bezahlt markiert, Zahlung bestätigt. Für offene Einträge (GEM-10, GEM-12): neuer offener Eintrag (an alle Mitglieder außer dem Ersteller), Eintrag übernommen (an Ersteller und Beteiligte außer dem Übernehmenden), Übernahme zurückgegeben (an den Ersteller, außer er gibt selbst zurück).
+- **NOT-01** In der App gibt es eine Liste mit Benachrichtigungen zu folgenden Ereignissen: Freundschaftsanfrage, Einladung in ein Gemeinschaftskonto, neue Transaktion, die mich betrifft, Ausgleich berechnet, Zahlung als bezahlt markiert, Zahlung bestätigt. Für offene Einträge (GEM-10, GEM-12): neuer offener Eintrag (an alle Mitglieder außer dem Ersteller), Eintrag übernommen (an Ersteller und Beteiligte außer dem Übernehmenden), Übernahme zurückgegeben (an den Ersteller, außer er gibt selbst zurück). Für die Gemeinschaftskasse: neue Einzahlung oder Auszahlung (an alle anderen Mitglieder).
 
 ### 4.10 Oberfläche & Bedienung
 
@@ -153,10 +176,13 @@ Alle Ausgaben und Einnahmen aus Gemeinschaftskonten erscheinen im Privatkonto. E
 
 - **OCR-01** Die OCR läuft **lokal auf dem Gerät im Browser** (Tesseract.js). Das Bild verlässt das Gerät nicht, und die Erkennung funktioniert auch offline. Engine und Sprachdaten (Deutsch und Englisch) liefert die App selbst aus (kein CDN); der Service Worker cached sie bei der Installation vorab.
 - **OCR-02** Das Bild kommt entweder von der Kamera oder aus einer hochgeladenen Bilddatei. (R13) Der Scan-Dialog zeigt eine Live-Kameraansicht (Rückkamera, am Desktop die Webcam) mit „Foto aufnehmen“ und daneben „Bild auswählen“. Ohne Kamera oder ohne Kamerarecht bleibt „Bild auswählen“.
-- **OCR-03** Erkannt werden Händlername (wird zur Beschreibung), Datum und Gesamtbetrag. (R14) Kassenzettel auf Deutsch und Englisch. Eine Kategorie wird nicht vorgeschlagen.
+- **OCR-03** Erkannt werden Händlername (wird zur Beschreibung), Datum und Gesamtbetrag. (R14) Kassenzettel auf Deutsch und Englisch. Eine Kategorie wird nicht vorgeschlagen. Kartenendziffern: siehe OCR-07.
 - **OCR-04** Der Nutzer prüft und korrigiert die erkannten Werte, bevor er speichert. Das Bild wird dabei als Vorschau angezeigt. Nicht erkannte Werte: Betrag und Beschreibung bleiben leer, das Datum ist heute; am Feld steht ein Hinweis.
 - **OCR-05** Einstieg: im Quick-Add, beim Erfassen einer Ausgabe im Gemeinschaftskonto und über einen eigenen Scan-Button im Dashboard (öffnet danach das Quick-Add vorausgefüllt).
 - **OCR-06** Das Bild wird automatisch aufbereitet (auf eine lesbare Größe skalieren, Graustufen, lokaler Kontrast gegen Schatten und ungleichmäßiges Licht). Die Kamera liefert dafür Full HD, sofern das Gerät es kann. Es wird weder gespeichert noch hochgeladen.
+- **OCR-07** **Kartenendziffern:** Der Scan liest die letzten 4 Ziffern einer maskierten Kartennummer (z. B. `****1234`) und behält keine weiteren Ziffern. Der Abgleich läuft auf dem Gerät gegen die eigenen, nicht archivierten Privatkonten und die aktiven Kassen der eigenen Gemeinschaftskonten; die erkannten Ziffern gehen nicht an den Server. Genau ein Treffer wird vorausgewählt und wie die anderen Werte geprüft (OCR-04). Bei keinem oder mehreren Treffern wird nichts vorausgewählt. Die Aufteilung leitet der Scan nie ab.
+  - *Quick-Add und Scan-Button im Dashboard:* Ein Treffer auf ein Privatkonto wählt dieses Konto. Ein Treffer auf eine Kasse öffnet das Erfassen im zugehörigen Gemeinschaftskonto, mit der Kasse als Zahler und den erkannten Werten.
+  - *Erfassen im Gemeinschaftskonto:* Ein Treffer auf ein eigenes Privatkonto setzt einen selbst als Zahler und bucht die Spiegelung dieser Ausgabe auf dieses Konto statt auf das Zielkonto (VER-05). Das Konto ist im Formular sichtbar und änderbar. Ein Treffer auf die Kasse dieses Gemeinschaftskontos setzt die Kasse als Zahler. Ein Treffer auf die Kasse eines anderen Gemeinschaftskontos zählt als kein Treffer.
 
 ### 5.2 Offline & Synchronisation (R28, R29)
 
@@ -189,6 +215,7 @@ Alle Ausgaben und Einnahmen aus Gemeinschaftskonten erscheinen im Privatkonto. E
 - Social Login, Passkeys
 - Suche nach Username
 - Erkennung einzelner Positionen auf dem Kassenzettel
+- Schulden aus der Gemeinschaftskasse begleichen (Ausgleichszahlungen laufen weiter außerhalb der App, GEM-06)
 
 ## 8. Annahmen (bitte prüfen)
 
@@ -197,7 +224,7 @@ Alle Ausgaben und Einnahmen aus Gemeinschaftskonten erscheinen im Privatkonto. E
 3. Ein QR-Scan vor Ort erzeugt die Freundschaft sofort. Eine Anfrage über den geteilten Link muss der Link-Inhaber bestätigen.
 4. Die Einstellungen eines Gemeinschaftskontos (Name, Ausgleichsmodus) darf jedes Mitglied ändern.
 5. Eine Ausgleichszahlung gilt erst als erledigt, wenn der Empfänger sie bestätigt hat.
-6. Ein Gemeinschaftskonto kann man erst bei einem Saldo von 0 € verlassen.
+6. Ein Gemeinschaftskonto kann man erst bei einem Saldo von 0 € verlassen. Der Kassenstand zählt dabei nicht (GEM-21).
 7. Ein Konto gehört zu höchstens einem Sparziel.
 8. Profilbilder: JPG, PNG oder WebP, maximal 5 MB. Sie werden serverseitig verkleinert.
 
@@ -216,3 +243,4 @@ Alle Ausgaben und Einnahmen aus Gemeinschaftskonten erscheinen im Privatkonto. E
 - **Cron:** Kleinstes Intervall auf dem Managed Server prüfen. Laravel erwartet minütlich.
 - **Kategorien:** Wer pflegt die globale Liste (Tippfehler, Duplikate)? Wird eine Admin-Rolle gebraucht?
 - **Account löschen:** Was passiert mit den Daten in Gemeinschaftskonten und mit offenen Salden?
+- **Kartenendziffern (OCR-07):** Wie oft echte Kassenzettel die Ziffern lesbar zeigen, ist ungeprüft; das echte Foto in den Parser-Tests liefert nur `Karte 0`. Vor der Umsetzung echte Belege sammeln. Bei Apple Pay und Google Pay steht auf dem Beleg meist eine Gerätenummer statt der Kartenziffern.
