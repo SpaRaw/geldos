@@ -10,9 +10,20 @@ import { useAccounts } from "@/features/accounts/queries";
 import type { Recurring } from "@/features/accounts/recurringApi";
 import { useRecurring } from "@/features/accounts/recurringQueries";
 import { formatShortDate } from "@/features/accounts/recurringDate";
+import { recurringTitle } from "@/features/accounts/recurringTitle";
 import { toSupportedLanguage } from "@/i18n";
 import { formatCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
+
+/** A shared rule belongs to no private account, so it has no account name. */
+function accountNameOf(
+  rule: Recurring | null,
+  names: ReadonlyMap<number, string>,
+): string | undefined {
+  const accountId = rule?.account_id ?? null;
+
+  return accountId === null ? undefined : names.get(accountId);
+}
 
 interface RecurringRowProps {
   readonly rule: Recurring;
@@ -27,7 +38,7 @@ function RecurringRow({
 }: RecurringRowProps): JSX.Element {
   const { t, i18n } = useTranslation();
   const lang = toSupportedLanguage(i18n.resolvedLanguage);
-  const title = rule.description ?? rule.category.name;
+  const title = recurringTitle(rule, t);
   const income = rule.type === "income";
   const meta = [
     t(`recurring.interval.${rule.interval}`),
@@ -124,7 +135,7 @@ export function RecurringSection(): JSX.Element {
           <RecurringRow
             key={rule.id}
             rule={rule}
-            accountName={names.get(rule.account_id)}
+            accountName={accountNameOf(rule, names)}
             onEdit={setEditing}
           />
         ))}
@@ -143,9 +154,7 @@ export function RecurringSection(): JSX.Element {
       {body}
       <EditRecurringDialog
         rule={editing}
-        accountName={
-          editing === null ? undefined : names.get(editing.account_id)
-        }
+        accountName={accountNameOf(editing, names)}
         onClose={() => {
           setEditing(null);
         }}

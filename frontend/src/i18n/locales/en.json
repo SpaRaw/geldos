@@ -682,6 +682,10 @@
     "list": "Recurring transactions",
     "loading": "Loading recurring transactions",
     "empty": "No recurring transactions yet.",
+    "potMovement": {
+      "contribution": "Contribution to the pot",
+      "payout": "Payout from the pot"
+    },
     "loadError": "Recurring transactions could not be loaded.",
     "interval": {
       "monthly": "monthly",

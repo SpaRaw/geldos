@@ -37,6 +37,7 @@ final readonly class GenerateSharedRecurringTransactionsAction
 
         $rules = RecurringTransaction::query()
             ->whereNotNull('shared_account_id')
+            ->whereNull('pot_movement_kind')
             ->whereDate('start_on', '<=', $today->toDateString())
             ->with(['user', 'sharedAccount.members', 'payer', 'category'])
             ->lazyById();

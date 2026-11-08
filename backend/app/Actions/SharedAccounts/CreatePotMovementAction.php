@@ -8,12 +8,14 @@ use App\Domain\Shared\Money;
 use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\PotMovementKind;
 use App\Models\Account;
+use App\Models\RecurringTransaction;
 use App\Models\SharedAccount;
 use App\Models\SharedPotMovement;
 use App\Models\User;
 use App\Notifications\PotMovementBooked;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Notification;
 
 final readonly class CreatePotMovementAction
@@ -40,24 +42,51 @@ final readonly class CreatePotMovementAction
         string $description,
         Account $account,
     ): SharedPotMovement {
-        $created = $this->database->transaction(function () use ($booker, $sharedAccount, $kind, $amount, $bookedOn, $description, $account): SharedPotMovement {
+        return $this->persist(new SharedPotMovement([
+            'kind' => $kind,
+            'amount_cents' => $amount->cents(),
+            'booked_on' => $bookedOn,
+            'description' => $description === '' ? null : $description,
+        ]), $booker, $sharedAccount, $account);
+    }
+
+    /**
+     * TRA-05: books one occurrence of a pot movement rule. The unique index on (recurring_transaction_id, booked_on)
+     * stops a duplicate.
+     *
+     * @throws PotNotActive
+     * @throws UniqueConstraintViolationException when the occurrence is already booked
+     */
+    public function handleRecurring(RecurringTransaction $rule, User $booker, SharedAccount $sharedAccount, Account $account, CarbonImmutable $bookedOn): SharedPotMovement
+    {
+        $draft = new SharedPotMovement([
+            'kind' => $rule->pot_movement_kind,
+            'amount_cents' => $rule->amount_cents,
+            'booked_on' => $bookedOn,
+            'description' => $rule->description,
+        ]);
+        $draft->recurring_transaction_id = $rule->id;
+
+        return $this->persist($draft, $booker, $sharedAccount, $account);
+    }
+
+    /**
+     * @throws PotNotActive
+     */
+    private function persist(SharedPotMovement $draft, User $booker, SharedAccount $sharedAccount, Account $account): SharedPotMovement
+    {
+        $created = $this->database->transaction(function () use ($draft, $booker, $sharedAccount, $account): SharedPotMovement {
             $this->lock->handle($sharedAccount->id);
             $this->activePot->handle($sharedAccount->id);
 
-            $movement = new SharedPotMovement([
-                'kind' => $kind,
-                'amount_cents' => $amount->cents(),
-                'booked_on' => $bookedOn,
-                'description' => $description === '' ? null : $description,
-            ]);
-            $movement->shared_pot_id = $sharedAccount->pot()->firstOrFail()->id;
-            $movement->user_id = $booker->id;
-            $movement->account_id = $account->id;
-            $movement->save();
+            $draft->shared_pot_id = $sharedAccount->pot()->firstOrFail()->id;
+            $draft->user_id = $booker->id;
+            $draft->account_id = $account->id;
+            $draft->save();
 
-            $this->mirror->handle($movement, $booker, $sharedAccount);
+            $this->mirror->handle($draft, $booker, $sharedAccount);
 
-            return $movement;
+            return $draft;
         });
 
         $this->database->connection()->afterCommit(fn() => $this->notifyOtherMembers($booker, $sharedAccount, $created));

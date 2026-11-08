@@ -2,14 +2,18 @@ import { z } from "zod";
 
 import { ensureCsrfCookie, http } from "@/lib/api/http";
 
-/** Mirrors `RecurringTransactionResource`. `next_on` is null once the rule has ended. */
+/**
+ * Mirrors `RecurringTransactionResource`. `next_on` is null once the rule has ended. A shared rule has no `account_id`;
+ * a rule that books pot contributions or payouts has no `category`.
+ */
 export const recurringSchema = z.object({
   id: z.number(),
-  account_id: z.number(),
+  account_id: z.number().nullable(),
   type: z.enum(["expense", "income"]),
   amount_cents: z.number(),
   description: z.string().nullable(),
-  category: z.object({ id: z.number(), name: z.string() }),
+  category: z.object({ id: z.number(), name: z.string() }).nullable(),
+  pot_movement_kind: z.enum(["contribution", "payout"]).nullable(),
   interval: z.enum(["monthly", "yearly"]),
   start_on: z.string(),
   end_on: z.string().nullable(),

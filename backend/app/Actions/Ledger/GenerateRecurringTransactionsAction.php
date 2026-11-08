@@ -27,6 +27,7 @@ final readonly class GenerateRecurringTransactionsAction
 
         $rules = RecurringTransaction::query()
             ->whereNotNull('account_id')
+            ->whereNull('pot_movement_kind')
             ->whereDate('start_on', '<=', $day)
             ->whereHas('account', static function (Builder $query): void {
                 $query->whereNull('archived_at');
