@@ -65,7 +65,7 @@ final readonly class OwnShareLedger
     private function total(User $user, CarbonImmutable $from, CarbonImmutable $to, TransactionType $type): Money
     {
         $private = $this->privateRows($user, $from, $to, $type)->sum('transactions.amount_cents');
-        $shared = $this->shareRows($user, $from, $to, $type)->sum('shared_transaction_shares.share_cents');
+        $shared = $this->shareRows($user, $from, $to, $type, false)->sum('shared_transaction_shares.share_cents');
 
         return Money::ofCents(new Fluent(['cents' => $private])->integer('cents'))
             ->plus(Money::ofCents(new Fluent(['cents' => $shared])->integer('cents')));
@@ -83,7 +83,7 @@ final readonly class OwnShareLedger
             ->selectRaw('categories.id as category_id, categories.name as category_name, SUM(transactions.amount_cents) as cents')
             ->groupBy('categories.id', 'categories.name')
             ->get();
-        $shared = $this->shareRows($user, $from, $to, $type)
+        $shared = $this->shareRows($user, $from, $to, $type, true)
             ->join('categories', 'categories.id', '=', 'shared_transactions.category_id')
             ->selectRaw('categories.id as category_id, categories.name as category_name, SUM(shared_transaction_shares.share_cents) as cents')
             ->groupBy('categories.id', 'categories.name')
@@ -121,12 +121,18 @@ final readonly class OwnShareLedger
             ->where('transactions.booked_on', '<', $to->addDay()->toDateString());
     }
 
-    private function shareRows(User $user, CarbonImmutable $from, CarbonImmutable $to, TransactionType $type): Builder
+    /**
+     * Open entries are never counted. Entries the pot paid (GEM-17) count only in the category views (DAS-03),
+     * not in the totals that feed free money (DAS-01).
+     */
+    private function shareRows(User $user, CarbonImmutable $from, CarbonImmutable $to, TransactionType $type, bool $includePot): Builder
     {
         return DB::table('shared_transaction_shares')
             ->join('shared_transactions', 'shared_transactions.id', '=', 'shared_transaction_shares.shared_transaction_id')
             ->where('shared_transaction_shares.user_id', $user->id)
-            ->whereNotNull('shared_transactions.paid_by')
+            ->where(static fn(Builder $query): Builder => $query
+                ->whereNotNull('shared_transactions.paid_by')
+                ->when($includePot, static fn(Builder $pot): Builder => $pot->orWhere('shared_transactions.paid_from_pot', true)))
             ->where('shared_transactions.type', $type->value)
             ->where('shared_transactions.booked_on', '>=', $from->toDateString())
             ->where('shared_transactions.booked_on', '<', $to->addDay()->toDateString());

@@ -9,6 +9,7 @@ use App\Domain\SharedAccounts\Exceptions\UnbalancedLedger;
 use App\Domain\SharedAccounts\SettlementMinimizer;
 use App\Domain\SharedAccounts\SharedAccountBalances;
 use App\Models\SharedAccount;
+use App\Models\SharedTransaction;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Fluent;
 
@@ -23,6 +24,7 @@ final readonly class ComputeSharedAccountBalancesAction
      * to zero. Keys are sorted by user id.
      *
      * Entries with an open payer count nowhere until a member claims them (GEM-11); only their number is reported.
+     * Entries the pot paid (GEM-17) have no payer either, but they are not open and change no net (GEM-05).
      *
      * Confirmed settlement payments count (Requirements §8 assumption 5): the payer's net goes up and
      * the recipient's net goes down by the amount. Paid but unconfirmed payments change nothing.
@@ -77,9 +79,9 @@ final readonly class ComputeSharedAccountBalancesAction
 
         ksort($net);
 
-        $openEntryCount = DB::table('shared_transactions')
+        $openEntryCount = SharedTransaction::query()
             ->where('shared_account_id', $sharedAccount->id)
-            ->whereNull('paid_by')
+            ->open()
             ->count();
 
         return new SharedAccountBalances($net, $this->settlementMinimizer->minimize($net), $openEntryCount);

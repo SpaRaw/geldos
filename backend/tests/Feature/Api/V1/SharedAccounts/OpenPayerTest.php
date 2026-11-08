@@ -19,6 +19,7 @@ use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockLeave;
 use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockSettlement;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
 use App\Domain\SharedAccounts\Exceptions\PayerAlreadySet;
+use App\Domain\SharedAccounts\Exceptions\PotEntryHasNoPayer;
 use App\Domain\SharedAccounts\SharedAccountBalances;
 use App\Http\Controllers\Api\V1\SharedAccounts\ClaimSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ReleaseSharedTransactionClaimController;
@@ -321,6 +322,7 @@ final class OpenPayerTest extends TestCase
     /**
      * @throws ClaimedPayerIsFixed
      * @throws OpenPayerNeedsExpense
+     * @throws PotEntryHasNoPayer
      */
     public function test_a_claim_between_authorization_and_update_wins(): void
     {

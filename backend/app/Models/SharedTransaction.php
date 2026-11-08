@@ -9,6 +9,7 @@ use App\Domain\SharedAccounts\SplitMode;
 use Carbon\CarbonImmutable;
 use Database\Factories\SharedTransactionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +20,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property int $shared_account_id
  * @property int $created_by
- * @property int|null $paid_by null while the payer is open (GEM-10)
+ * @property int|null $paid_by null while the payer is open (GEM-10) or when the pot paid
+ * @property bool $paid_from_pot true when the shared pot paid (GEM-17)
  * @property CarbonImmutable|null $claimed_at set when a member claimed the open entry (GEM-12)
  * @property TransactionType $type
  * @property int $amount_cents
@@ -38,6 +40,14 @@ final class SharedTransaction extends Model
 {
     /** @use HasFactory<SharedTransactionFactory> */
     use HasFactory;
+
+    /** @var array<string, mixed> */
+    protected $attributes = ['paid_from_pot' => false];
+
+    public function isOpen(): bool
+    {
+        return $this->paid_by === null && ! $this->paid_from_pot;
+    }
 
     /**
      * @return BelongsTo<SharedAccount, $this>
@@ -80,6 +90,16 @@ final class SharedTransaction extends Model
     }
 
     /**
+     * GEM-10: nobody paid yet and the pot did not pay either.
+     *
+     * @param Builder<SharedTransaction> $query
+     */
+    public function scopeOpen(Builder $query): void
+    {
+        $query->whereNull('paid_by')->where('paid_from_pot', false);
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -89,6 +109,7 @@ final class SharedTransaction extends Model
             'amount_cents' => 'integer',
             'booked_on' => 'immutable_date',
             'claimed_at' => 'immutable_datetime',
+            'paid_from_pot' => 'boolean',
             'split_mode' => SplitMode::class,
         ];
     }

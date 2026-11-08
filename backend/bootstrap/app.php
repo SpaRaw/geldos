@@ -29,6 +29,7 @@ use App\Domain\SharedAccounts\Exceptions\OpenSettlementPayments;
 use App\Domain\SharedAccounts\Exceptions\PayerAlreadySet;
 use App\Domain\SharedAccounts\Exceptions\PotAlreadyActive;
 use App\Domain\SharedAccounts\Exceptions\PotBalanceNotZero;
+use App\Domain\SharedAccounts\Exceptions\PotEntryHasNoPayer;
 use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyConfirmed;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyPaid;
@@ -188,6 +189,12 @@ return Application::configure(basePath: \dirname(__DIR__))
             OpenPayerNeedsExpense::class,
             static fn(): ValidationException => ValidationException::withMessages([
                 'paid_by' => Lang::string('shared_accounts.open_payer_needs_expense'),
+            ]),
+        );
+        $exceptions->map(
+            PotEntryHasNoPayer::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'paid_by' => Lang::string('shared_accounts.pot_entry_has_no_payer'),
             ]),
         );
         $exceptions->map(

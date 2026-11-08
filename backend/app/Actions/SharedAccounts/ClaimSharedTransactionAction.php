@@ -36,7 +36,7 @@ final readonly class ClaimSharedTransactionAction
             $this->lock->handle($sharedTransaction->shared_account_id);
             $sharedTransaction->refresh();
 
-            if ($sharedTransaction->paid_by !== null) {
+            if (! $sharedTransaction->isOpen()) {
                 throw PayerAlreadySet::create();
             }
 

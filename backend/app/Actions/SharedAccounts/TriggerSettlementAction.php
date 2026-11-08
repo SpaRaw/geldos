@@ -38,7 +38,7 @@ final readonly class TriggerSettlementAction
      */
     public function handle(SharedAccount $sharedAccount, User $trigger): Collection
     {
-        if (SharedTransaction::query()->where('shared_account_id', $sharedAccount->id)->whereNull('paid_by')->exists()) {
+        if (SharedTransaction::query()->where('shared_account_id', $sharedAccount->id)->open()->exists()) {
             throw OpenEntriesBlockSettlement::create();
         }
 
