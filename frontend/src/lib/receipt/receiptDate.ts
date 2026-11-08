@@ -5,9 +5,9 @@ const ISO_DATE = /(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/gu;
 const DOT_DATE =
   /(?<!\d)(\d{1,2})(?:\s{0,2}[.,‚-]){1,2}\s{0,2}(\d{1,2})(?:\s{0,2}[.,‚-]){1,2}\s{0,2}(\d{4}|\d{2})(?!\d)/gu;
 const SLASH_DATE = /(?<!\d)(\d{1,2}) ?\/ ?(\d{1,2}) ?\/ ?(\d{4}|\d{2})(?!\d)/gu;
-/** A month name, German or English: `26. September 2026`, `5 Okt 26`, `22-Jun-2026`. */
+/** A month name, German or English: `26. September 2026`, `5 Okt 26`, `22-Jun-2026`. Not an item and price (`5 Mai 26,90`). */
 const DAY_MONTH_NAME =
-  /(?<![\d\p{L}])(\d{1,2})[. -]{0,2}(\p{L}{3,9})[., -]{0,3}(\d{4}|\d{2})(?!\d)/gu;
+  /(?<![\d\p{L}])(\d{1,2})[. -]{0,2}(\p{L}{3,9})[., -]{0,3}(\d{4}|\d{2})(?![.,]?\d)/gu;
 /** Month name first, as on English receipts: `Sep 26, 2026`. */
 const MONTH_NAME_DAY =
   /(?<![\d\p{L}])(\p{L}{3,9})\.? (\d{1,2}),? (\d{4})(?!\d)/gu;

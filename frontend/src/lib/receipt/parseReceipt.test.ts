@@ -188,7 +188,7 @@ describe(parseReceipt, () => {
 
   it("reads a long line of OCR noise in linear time", () => {
     // Overlapping regex classes would backtrack for minutes on such a line and freeze the page.
-    const noise = `EUR${" ".repeat(20_000)}x\nEUR ${". ".repeat(20_000)}x`;
+    const noise = `EUR${" ".repeat(20_000)}x\nEUR ${". ".repeat(20_000)}x\n${"5 Mai ".repeat(20_000)}`;
 
     expect(parseReceipt(`Shop\n${noise}`, today).totalCents).toBeNull();
   }, 1000);
@@ -255,6 +255,8 @@ describe(parseReceipt, () => {
       parseReceipt("Shop\n12 Mainzer Str 2026", today).bookedOn,
     ).toBeNull();
     expect(parseReceipt("Shop\n3 Augen 2026", today).bookedOn).toBeNull();
+    // An item and its price, not 5 May 2026.
+    expect(parseReceipt("Shop\n5 Mai 26,90", today).bookedOn).toBeNull();
   });
 
   it("ignores dates in the future and long ago", () => {
