@@ -14,7 +14,15 @@ const AMOUNT: Tier = 2;
 const PAYMENT: Tier = 3;
 
 /** Keywords per tier, German and English (OCR decision 2026-11-04). Matched per word, one typo allowed. */
-const DUE_WORDS = ["zahlbetrag", "gesamtbetrag", "endbetrag", "due"];
+const DUE_WORDS = [
+  "zahlbetrag",
+  "gesamtbetrag",
+  "endbetrag",
+  "endsumme",
+  "rechnungsbetrag",
+  "payable",
+  "due",
+];
 const SUM_WORDS = ["summe", "gesamt", "total", "sum"];
 const AMOUNT_WORDS = ["betrag", "amount"];
 /** The card slip repeats the total; an item that merely contains "karte" is not a payment word. */
@@ -36,12 +44,41 @@ const PAYMENT_WORDS = [
   "paid",
 ];
 
-/** Lines with a sum that is not the total: subtotal, tax, cash handed over and change. */
+/**
+ * Lines with a sum that is not the total: subtotal, tax, tax summary rows (they name a percentage), cash handed over
+ * and change. The longer words are also matched per word with one typo allowed (`LHANGE DUE`, `Zwischensumrne`).
+ */
 const NOT_TOTAL =
-  /zwischen|zw\.?-?\s?summe|sub\s?total|netto|mwst|steuer|\btax|\bvat\b|r[üu]ckgeld|change|gegeben|geg\.|cash|\bbar\b|bargeld|rabatt|discount/u;
+  /zwischen|zw\.?-?\s?summe|sub\s?total|netto|mwst|\bust\b|\bgst\b|steuer|\btax|\bvat\b|r[üu]ckgeld|change|gegeben|geg\.|cash|\bbar\b|bargeld|rabatt|discount|\d\s?%/u;
+const NOT_TOTAL_WORDS = [
+  "zwischensumme",
+  "subtotal",
+  "netto",
+  "steuer",
+  "rückgeld",
+  "ruckgeld",
+  "gegeben",
+  "change",
+];
+/** The sum with tax in it is the total: `Gesamtbetrag inkl. MwSt`, `Inclusive of GST`, `inkl. 19 % USt`. */
+const TAX_INCLUDED =
+  /\b(?:inkl|incl|inklusive|inclusive)\b\.?\s*(?:of\s+)?(?:\d+\s?%\s*)?(?:mwst|ust|gst|vat|tax|steuer)/u;
 
 /** A currency on a line with nothing else but an amount marks a payment line, e.g. `EUR 24,87` on a card slip. */
 const CURRENCY = /eur|€|\$|£/u;
+
+function isNotTotal(line: string): boolean {
+  const lower = line.toLowerCase();
+  if (TAX_INCLUDED.test(lower)) {
+    return false;
+  }
+  const words = wordsOf(line);
+
+  return (
+    NOT_TOTAL.test(lower) ||
+    NOT_TOTAL_WORDS.some((word) => hasWord(words, word))
+  );
+}
 
 interface Candidate {
   readonly cents: number;
@@ -99,13 +136,14 @@ function candidatesOf(lines: readonly string[]): Map<number, Candidate> {
   };
 
   for (const [index, line] of lines.entries()) {
-    const lower = line.toLowerCase();
-    if (NOT_TOTAL.test(lower)) {
+    if (isNotTotal(line)) {
       continue;
     }
     const tier =
       tierOf(wordsOf(line)) ??
-      (CURRENCY.test(lower) && isAmountOnly(line) ? PAYMENT : null);
+      (CURRENCY.test(line.toLowerCase()) && isAmountOnly(line)
+        ? PAYMENT
+        : null);
     const amount = tier === null ? null : amountFor(lines, index);
     if (tier !== null && amount !== null) {
       add(amount.at, { cents: amount.cents, tier });
@@ -135,7 +173,7 @@ function vote(candidates: Iterable<Candidate>): number | null {
 /** Without any total line the largest amount is the best guess; cash handed over and change are left out. */
 function largestAmount(lines: readonly string[]): number | null {
   const amounts = lines
-    .filter((line) => !NOT_TOTAL.test(line.toLowerCase()))
+    .filter((line) => !isNotTotal(line))
     .flatMap((line) => amountsIn(line));
 
   return amounts.length === 0 ? null : Math.max(...amounts);
