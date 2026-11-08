@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ActivatePotDialog } from "@/features/shared-accounts/ActivatePotDialog";
+import type { Member, SharedAccount } from "@/features/shared-accounts/api";
 import { DeactivatePotDialog } from "@/features/shared-accounts/DeactivatePotDialog";
+import type { PotMovementKind } from "@/features/shared-accounts/potApi";
+import { PotMovementSheet } from "@/features/shared-accounts/PotMovementSheet";
 import { PotNegativeWarning } from "@/features/shared-accounts/PotNegativeWarning";
 import { usePot } from "@/features/shared-accounts/potQueries";
 import { toSupportedLanguage } from "@/i18n";
@@ -46,16 +49,22 @@ function InactivePot({
   );
 }
 
+const primaryButton =
+  "h-11 flex-1 border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20";
+
 function ActivePot({
   sharedAccountId,
   balanceCents,
+  member,
 }: {
   readonly sharedAccountId: number;
   readonly balanceCents: number;
+  readonly member: Member | undefined;
 }): JSX.Element {
   const { t, i18n } = useTranslation();
   const lang = toSupportedLanguage(i18n.resolvedLanguage);
   const [open, setOpen] = useState(false);
+  const [movement, setMovement] = useState<PotMovementKind | null>(null);
 
   return (
     <Card className="surface-lit">
@@ -67,6 +76,42 @@ function ActivePot({
           {formatCents(balanceCents, lang)}
         </p>
         <PotNegativeWarning balanceCents={balanceCents} />
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className={primaryButton}
+            onClick={() => {
+              setMovement("contribution");
+            }}
+          >
+            {t("sharedAccounts.pot.movement.contribute")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className={primaryButton}
+            onClick={() => {
+              setMovement("payout");
+            }}
+          >
+            {t("sharedAccounts.pot.movement.pay")}
+          </Button>
+        </div>
+        {movement === null ? null : (
+          <PotMovementSheet
+            sharedAccountId={sharedAccountId}
+            kind={movement}
+            balanceCents={balanceCents}
+            member={member}
+            open
+            onOpenChange={(next) => {
+              if (!next) {
+                setMovement(null);
+              }
+            }}
+          />
+        )}
         <Button
           type="button"
           variant="outline"
@@ -89,11 +134,14 @@ function ActivePot({
 
 /** GEM-16: the group's pot, if any: balance and the way to switch it on or off. */
 export function PotCard({
-  sharedAccountId,
+  account,
+  meId,
 }: {
-  readonly sharedAccountId: number;
+  readonly account: SharedAccount;
+  readonly meId: number;
 }): JSX.Element {
   const { t } = useTranslation();
+  const sharedAccountId = account.id;
   const pot = usePot(sharedAccountId);
 
   if (pot.isPending) {
@@ -127,6 +175,7 @@ export function PotCard({
     <ActivePot
       sharedAccountId={sharedAccountId}
       balanceCents={pot.data.balance_cents}
+      member={account.members.find((member) => member.id === meId)}
     />
   ) : (
     <InactivePot sharedAccountId={sharedAccountId} />

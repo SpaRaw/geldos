@@ -317,7 +317,18 @@
       "deactivateDescription": "This only works at a balance of €0 with no recurring bookings running. Existing bookings stay.",
       "deactivateSubmit": "Switch off",
       "deactivated": "Pot switched off.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "movement": {
+        "contribute": "Pay in",
+        "pay": "Pay out",
+        "contributionTitle": "Pay into the pot",
+        "payoutTitle": "Pay out of the pot",
+        "contributionSaved": "Contribution booked.",
+        "payoutSaved": "Payout booked.",
+        "account": "Private account",
+        "goesNegative": "This payout takes the pot below zero. You can still save it.",
+        "save": "Save"
+      }
     },
     "group": {
       "modeManual": "Manual settlement",

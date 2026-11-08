@@ -128,7 +128,7 @@ function GroupBody({ account, meId }: GroupBodyProps): JSX.Element {
   return (
     <>
       <BalancesSection account={account} meId={meId} />
-      <PotCard sharedAccountId={account.id} />
+      <PotCard account={account} meId={meId} />
       <h3 className="text-sm font-medium text-muted-foreground">
         {t("sharedAccounts.group.transactionsTitle")}
       </h3>
