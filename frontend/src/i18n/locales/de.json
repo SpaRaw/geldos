@@ -317,7 +317,18 @@
       "deactivateDescription": "Das geht nur bei einem Kassenstand von 0 € und ohne laufende wiederkehrende Buchungen. Bestehende Buchungen bleiben erhalten.",
       "deactivateSubmit": "Ausschalten",
       "deactivated": "Kasse ausgeschaltet.",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "movement": {
+        "contribute": "Einzahlen",
+        "pay": "Auszahlen",
+        "contributionTitle": "In die Kasse einzahlen",
+        "payoutTitle": "Aus der Kasse auszahlen",
+        "contributionSaved": "Einzahlung gebucht.",
+        "payoutSaved": "Auszahlung gebucht.",
+        "account": "Privatkonto",
+        "goesNegative": "Diese Auszahlung bringt die Kasse ins Minus. Speichern bleibt möglich.",
+        "save": "Speichern"
+      }
     },
     "group": {
       "modeManual": "Manueller Ausgleich",
