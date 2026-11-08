@@ -8,7 +8,7 @@ use App\Domain\Ledger\TransactionType;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
-use App\Domain\SharedAccounts\Exceptions\PotEntryHasNoPayer;
+use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Split;
 use App\Models\SharedTransaction;
@@ -24,6 +24,7 @@ final readonly class UpdateSharedTransactionAction
         private MirrorSharedTransactionAction $mirror,
         private LockSharedAccount $lock,
         private Gate $gate,
+        private EnsurePotIsActive $activePot,
     ) {}
 
     /**
@@ -33,7 +34,7 @@ final readonly class UpdateSharedTransactionAction
      *
      * @throws ClaimedPayerIsFixed
      * @throws OpenPayerNeedsExpense
-     * @throws PotEntryHasNoPayer
+     * @throws PotNotActive
      */
     public function handle(User $editor, SharedTransaction $sharedTransaction, array $changes): SharedTransaction
     {
@@ -55,7 +56,7 @@ final readonly class UpdateSharedTransactionAction
      * @throws ClaimedPayerIsFixed
      * @throws InvalidSplit
      * @throws OpenPayerNeedsExpense
-     * @throws PotEntryHasNoPayer
+     * @throws PotNotActive
      * @throws SplitSumMismatch
      */
     public function handleWithSplit(User $editor, SharedTransaction $sharedTransaction, array $changes, Split $split): SharedTransaction
@@ -86,26 +87,39 @@ final readonly class UpdateSharedTransactionAction
 
     /**
      * GEM-13: the payer of a claimed entry stays the claimer; the creator may open the payer of an expense or set one.
+     * GEM-17: the creator may also move the entry to the pot and back. Pot entries change only while the pot is active.
      *
      * @param array<string, mixed> $changes
      *
      * @throws ClaimedPayerIsFixed
      * @throws OpenPayerNeedsExpense
-     * @throws PotEntryHasNoPayer
+     * @throws PotNotActive
      */
     private function apply(SharedTransaction $sharedTransaction, array $changes): void
     {
+        $changesPot = array_key_exists('paid_from_pot', $changes);
+        $toPot = $changesPot && $changes['paid_from_pot'] === true;
+        unset($changes['paid_from_pot']);
+
         $claimedBy = $sharedTransaction->claimed_at !== null ? $sharedTransaction->paid_by : null;
 
-        if ($claimedBy !== null && array_key_exists('paid_by', $changes) && $changes['paid_by'] !== $claimedBy) {
+        if ($claimedBy !== null && ($toPot || (array_key_exists('paid_by', $changes) && $changes['paid_by'] !== $claimedBy))) {
             throw ClaimedPayerIsFixed::create();
         }
 
-        if ($sharedTransaction->paid_from_pot && ($changes['paid_by'] ?? null) !== null) {
-            throw PotEntryHasNoPayer::create();
+        if ($toPot || $sharedTransaction->paid_from_pot) {
+            $this->activePot->handle($sharedTransaction->shared_account_id);
         }
 
         $sharedTransaction->fill($changes);
+
+        if ($toPot) {
+            $sharedTransaction->paid_by = null;
+        }
+
+        if (array_key_exists('paid_by', $changes) || $changesPot) {
+            $sharedTransaction->paid_from_pot = $toPot;
+        }
 
         if ($sharedTransaction->isOpen() && $sharedTransaction->type !== TransactionType::Expense) {
             throw OpenPayerNeedsExpense::create();

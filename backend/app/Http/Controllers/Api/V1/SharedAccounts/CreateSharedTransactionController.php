@@ -9,6 +9,7 @@ use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Money;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
+use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Http\Requests\Api\V1\SharedAccounts\CreateSharedTransactionRequest;
 use App\Http\Requests\Api\V1\SharedAccounts\SplitInput;
@@ -27,6 +28,7 @@ final readonly class CreateSharedTransactionController
     /**
      * @throws InvalidSplit
      * @throws OpenPayerNeedsExpense
+     * @throws PotNotActive
      * @throws SplitSumMismatch
      */
     public function __invoke(CreateSharedTransactionRequest $request, SharedAccount $sharedAccount, #[CurrentUser] User $user): JsonResponse
@@ -38,9 +40,10 @@ final readonly class CreateSharedTransactionController
         $categoryId = $request->integer('category_id');
         $split = SplitInput::from($request);
 
-        $sharedTransaction = $request->has('paid_by') && $request->input('paid_by') === null
-            ? $this->createSharedTransaction->handleOpen($user, $sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split)
-            : $this->createSharedTransaction->handle(
+        $sharedTransaction = match (true) {
+            $request->boolean('paid_from_pot') => $this->createSharedTransaction->handleFromPot($user, $sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split),
+            $request->has('paid_by') && $request->input('paid_by') === null => $this->createSharedTransaction->handleOpen($user, $sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split),
+            default => $this->createSharedTransaction->handle(
                 $user,
                 $sharedAccount,
                 $request->integer('paid_by', $user->id),
@@ -50,7 +53,8 @@ final readonly class CreateSharedTransactionController
                 $description,
                 $categoryId,
                 $split,
-            );
+            ),
+        };
 
         return new SharedTransactionResource($sharedTransaction)->response()->setStatusCode(Response::HTTP_CREATED);
     }
