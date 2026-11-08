@@ -47,7 +47,7 @@ test.describe("receipt scan (OCR)", () => {
     // Step 1: scan. Step 2: choose the image.
     await page.getByRole("button", { name: "Kassenzettel scannen" }).click();
     const scanner = page.getByRole("dialog", { name: "Kassenzettel scannen" });
-    await scanner.getByLabel("Bild auswählen").setInputFiles(receipt);
+    await scanner.getByLabel("Bild oder PDF auswählen").setInputFiles(receipt);
 
     const sheet = page.getByRole("dialog", { name: "Neue Transaktion" });
     await expect(sheet.getByLabel("Betrag")).toHaveValue("10,67", {

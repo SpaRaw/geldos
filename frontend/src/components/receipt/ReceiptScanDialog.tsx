@@ -7,7 +7,7 @@ import { useCamera } from "@/components/receipt/useCamera";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { captureFrame } from "@/lib/receipt/captureFrame";
-import type { ReceiptScan } from "@/lib/receipt/scan";
+import { isPdf, type ReceiptScan } from "@/lib/receipt/scan";
 import { cn } from "@/lib/utils";
 
 type Phase = "capture" | "reading" | "failed";
@@ -75,7 +75,7 @@ function Capture({
         {t("receipt.chooseImage")}
         <input
           type="file"
-          accept="image/*"
+          accept="image/*,application/pdf,.pdf"
           className="sr-only"
           onChange={(event) => {
             const file = event.target.files?.[0];
@@ -89,10 +89,19 @@ function Capture({
   );
 }
 
-/**
- * Reads the image on the device. The OCR code (and Tesseract) loads only when the first receipt is scanned.
- * A scan that finishes after the dialog closed is dropped.
- */
+/** Reads a photo or a PDF on the device. The OCR and PDF code (Tesseract, pdf.js) loads only on the first scan. */
+async function scanFile(file: Blob): Promise<ReceiptScan> {
+  if (isPdf(file)) {
+    const { scanPdf } = await import("@/lib/receipt/pdf");
+
+    return scanPdf(file);
+  }
+  const { scanReceipt } = await import("@/lib/receipt/ocr");
+
+  return { ...(await scanReceipt(file)), image: file };
+}
+
+/** Runs the scan with progress and retry. A scan that finishes after the dialog closed is dropped. */
 function ScanBody({
   onScanned,
 }: {
@@ -113,11 +122,9 @@ function ScanBody({
   const read = async (source: Promise<Blob>): Promise<void> => {
     setPhase("reading");
     try {
-      const image = await source;
-      const { scanReceipt } = await import("@/lib/receipt/ocr");
-      const fields = await scanReceipt(image);
+      const scan = await scanFile(await source);
       if (!closedRef.current) {
-        onScanned({ ...fields, image });
+        onScanned(scan);
       }
     } catch {
       setPhase("failed");

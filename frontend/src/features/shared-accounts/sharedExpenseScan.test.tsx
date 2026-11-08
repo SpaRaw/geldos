@@ -22,7 +22,7 @@ async function scanInto(sheet: HTMLElement): Promise<void> {
     name: "Kassenzettel scannen",
   });
   await userEvent.upload(
-    within(scanner).getByLabelText("Bild auswählen"),
+    within(scanner).getByLabelText("Bild oder PDF auswählen"),
     photo,
   );
 }
