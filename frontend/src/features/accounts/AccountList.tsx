@@ -10,6 +10,7 @@ import type { Account } from "@/features/accounts/api";
 interface AccountListProps {
   readonly accounts: UseQueryResult<Account[]>;
   readonly onRename: (account: Account) => void;
+  readonly onCardDigits: (account: Account) => void;
   readonly onArchive: (account: Account) => void;
   readonly onUnarchive: (account: Account) => void;
 }
@@ -18,6 +19,7 @@ interface AccountListProps {
 export function AccountList({
   accounts,
   onRename,
+  onCardDigits,
   onArchive,
   onUnarchive,
 }: AccountListProps): JSX.Element {
@@ -65,6 +67,7 @@ export function AccountList({
           key={account.id}
           account={account}
           onRename={onRename}
+          onCardDigits={onCardDigits}
           onArchive={onArchive}
           onUnarchive={onUnarchive}
         />

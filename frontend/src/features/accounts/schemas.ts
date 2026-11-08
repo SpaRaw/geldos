@@ -55,5 +55,28 @@ export function createAccountSchema(
   });
 }
 
+/** Mirrors `AccountLimits::CARD_DIGITS_MAX_COUNT`. */
+export const CARD_DIGITS_MAX_COUNT = 10;
+
+/** Mirrors the `CardDigit` rule: exactly four ASCII digits, kept as text so leading zeros survive. */
+export const cardDigitSchema = z
+  .string()
+  .regex(/^[0-9]{4}$/, message("accounts.cardDigits.validation.invalid"));
+
+/** Mirrors `ReplaceCardDigitsRequest`. */
+export const replaceCardDigitsSchema = z.object({
+  card_digits: z
+    .array(cardDigitSchema)
+    .max(
+      CARD_DIGITS_MAX_COUNT,
+      message("accounts.cardDigits.validation.tooMany"),
+    )
+    .refine((digits) => new Set(digits).size === digits.length, {
+      error: () => i18n.t("accounts.cardDigits.validation.duplicate"),
+    }),
+});
+
+export type ReplaceCardDigitsValues = z.output<typeof replaceCardDigitsSchema>;
+
 export type CreateAccountInputValues = z.input<CreateAccountSchema>;
 export type CreateAccountValues = z.output<CreateAccountSchema>;

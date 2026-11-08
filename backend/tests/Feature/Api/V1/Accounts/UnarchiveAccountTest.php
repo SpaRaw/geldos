@@ -48,6 +48,7 @@ final class UnarchiveAccountTest extends TestCase
                 'opening_balance_cents' => 250,
                 'balance_cents' => 250,
                 'archived_at' => null,
+                'card_digits' => [],
             ]]);
 
         self::assertNull($account->refresh()->archived_at);

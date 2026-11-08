@@ -48,6 +48,7 @@ final class CreateAccountTest extends TestCase
             'opening_balance_cents' => 15_000,
             'balance_cents' => 15_000,
             'archived_at' => null,
+            'card_digits' => [],
         ]]);
         self::assertSame($user->id, $account->user_id);
     }

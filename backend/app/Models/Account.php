@@ -67,6 +67,14 @@ final class Account extends Model
     }
 
     /**
+     * @return HasMany<AccountCardDigit, $this>
+     */
+    public function cardDigits(): HasMany
+    {
+        return $this->hasMany(AccountCardDigit::class)->orderBy('digits');
+    }
+
+    /**
      * @return HasMany<Transaction, $this>
      */
     public function incomingTransfers(): HasMany

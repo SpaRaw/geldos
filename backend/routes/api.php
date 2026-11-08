@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Accounts\ArchiveAccountController;
 use App\Http\Controllers\Api\V1\Accounts\CreateAccountController;
 use App\Http\Controllers\Api\V1\Accounts\ListAccountsController;
 use App\Http\Controllers\Api\V1\Accounts\RenameAccountController;
+use App\Http\Controllers\Api\V1\Accounts\ReplaceCardDigitsController;
 use App\Http\Controllers\Api\V1\Accounts\UnarchiveAccountController;
 use App\Http\Controllers\Api\V1\Dashboard\ShowCategoryStatsController;
 use App\Http\Controllers\Api\V1\Dashboard\ShowDashboardSummaryController;
@@ -150,6 +151,10 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereNumber('account')
                 ->can('update', 'account')
                 ->name('accounts.update');
+            Route::put('/accounts/{account}/card-digits', ReplaceCardDigitsController::class)
+                ->whereNumber('account')
+                ->can('update', 'account')
+                ->name('accounts.card-digits.replace');
             Route::post('/accounts/{account}/archive', ArchiveAccountController::class)
                 ->whereNumber('account')
                 ->can('archive', 'account')

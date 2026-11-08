@@ -55,6 +55,7 @@ final class ListAccountsTest extends TestCase
                 'opening_balance_cents' => -2_550,
                 'balance_cents' => -2_550,
                 'archived_at' => null,
+                'card_digits' => [],
             ]);
     }
 
@@ -296,8 +297,8 @@ final class ListAccountsTest extends TestCase
 
         $manyQueries = count(DB::getQueryLog());
 
-        self::assertSame(2, $activeQueries, 'one count query and one page query');
-        self::assertSame(2, $allQueries);
-        self::assertSame(2, $manyQueries);
+        self::assertSame(3, $activeQueries, 'count, page and card digits query');
+        self::assertSame(3, $allQueries);
+        self::assertSame(3, $manyQueries);
     }
 }

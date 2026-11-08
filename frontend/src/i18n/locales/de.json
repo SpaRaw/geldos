@@ -578,6 +578,23 @@
       "submit": "Speichern",
       "success": "Konto umbenannt."
     },
+    "cardDigits": {
+      "action": "Kartenendziffern von {{name}}",
+      "title": "Kartenendziffern",
+      "description": "Damit erkennt Geldos „{{name}}“ beim Scannen. Nur du siehst diese Ziffern.",
+      "inputLabel": "Letzte 4 Ziffern der Karte",
+      "add": "Hinzufügen",
+      "remove": "{{digits}} entfernen",
+      "list": "Kartenendziffern",
+      "empty": "Noch keine Kartenendziffern.",
+      "submit": "Speichern",
+      "success": "Kartenendziffern gespeichert.",
+      "validation": {
+        "invalid": "Genau 4 Ziffern eingeben.",
+        "duplicate": "Diese Ziffern stehen schon in der Liste.",
+        "tooMany": "Höchstens 10 Kartenendziffern."
+      }
+    },
     "archive": {
       "action": "{{name}} archivieren",
       "title": "Konto archivieren?",
