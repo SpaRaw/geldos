@@ -11,6 +11,7 @@ export const accountSchema = z.object({
   opening_balance_cents: z.number(),
   balance_cents: z.number(),
   archived_at: z.string().nullable(),
+  card_digits: z.array(z.string()),
 });
 
 export type Account = z.infer<typeof accountSchema>;
@@ -52,6 +53,20 @@ export async function renameAccount(
   const response = await http.patch<unknown>(`/accounts/${String(id)}`, {
     name,
   });
+
+  return itemSchema.parse(response.data).data;
+}
+
+/** Replaces the whole list of card endings of an account. */
+export async function replaceCardDigits(
+  id: number,
+  cardDigits: readonly string[],
+): Promise<Account> {
+  await ensureCsrfCookie();
+  const response = await http.put<unknown>(
+    `/accounts/${String(id)}/card-digits`,
+    { card_digits: cardDigits },
+  );
 
   return itemSchema.parse(response.data).data;
 }

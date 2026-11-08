@@ -11,6 +11,7 @@ import {
   createAccount,
   fetchAccounts,
   renameAccount,
+  replaceCardDigits,
   unarchiveAccount,
   type Account,
   type CreateAccountInput,
@@ -55,6 +56,16 @@ export function useRenameAccount(): UseMutationResult<
 > {
   return useInvalidatingMutation(async ({ id, name }) =>
     renameAccount(id, name),
+  );
+}
+
+export function useReplaceCardDigits(): UseMutationResult<
+  Account,
+  Error,
+  { readonly id: number; readonly cardDigits: readonly string[] }
+> {
+  return useInvalidatingMutation(async ({ id, cardDigits }) =>
+    replaceCardDigits(id, cardDigits),
   );
 }
 

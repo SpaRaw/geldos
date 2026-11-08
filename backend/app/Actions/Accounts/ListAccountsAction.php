@@ -21,6 +21,7 @@ final readonly class ListAccountsAction
     public function handle(User $user, bool $includeArchived, int $perPage): LengthAwarePaginator
     {
         $query = $user->accounts()
+            ->with('cardDigits')
             ->orderByDesc('is_main')
             ->orderBy('name')
             ->orderBy('id');

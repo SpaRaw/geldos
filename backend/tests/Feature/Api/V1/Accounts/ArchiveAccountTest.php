@@ -53,6 +53,7 @@ final class ArchiveAccountTest extends TestCase
                 'opening_balance_cents' => 500,
                 'balance_cents' => 500,
                 'archived_at' => '2026-03-01T10:00:00.000000Z',
+                'card_digits' => [],
             ]]);
 
         $archivedAt = $account->refresh()->archived_at;

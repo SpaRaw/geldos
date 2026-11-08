@@ -517,6 +517,23 @@
       "submit": "Save",
       "success": "Account renamed."
     },
+    "cardDigits": {
+      "action": "Card digits of {{name}}",
+      "title": "Card digits",
+      "description": "Geldos uses these to recognise \"{{name}}\" when you scan. Only you see these digits.",
+      "inputLabel": "Last 4 digits of the card",
+      "add": "Add",
+      "remove": "Remove {{digits}}",
+      "list": "Card digits",
+      "empty": "No card digits yet.",
+      "submit": "Save",
+      "success": "Card digits saved.",
+      "validation": {
+        "invalid": "Enter exactly 4 digits.",
+        "duplicate": "These digits are already in the list.",
+        "tooMany": "At most 10 card digits."
+      }
+    },
     "archive": {
       "action": "Archive {{name}}",
       "title": "Archive account?",

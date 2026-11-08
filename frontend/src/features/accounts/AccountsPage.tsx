@@ -1,18 +1,15 @@
 import { ArrowsLeftRightIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AccountList } from "@/features/accounts/AccountList";
 import type { Account } from "@/features/accounts/api";
-import { ArchiveAccountDialog } from "@/features/accounts/ArchiveAccountDialog";
+import { ManagedAccountList } from "@/features/accounts/ManagedAccountList";
 import { CreateAccountDialog } from "@/features/accounts/CreateAccountDialog";
-import { useAccounts, useUnarchiveAccount } from "@/features/accounts/queries";
+import { useAccounts } from "@/features/accounts/queries";
 import { RecurringSection } from "@/features/accounts/RecurringSection";
-import { RenameAccountDialog } from "@/features/accounts/RenameAccountDialog";
 import { QuickAddSheet } from "@/features/ledger/QuickAddSheet";
 import type { QuickAddPreset } from "@/features/ledger/quickAddPreset";
 import { SavingsTab } from "@/features/savings/SavingsTab";
@@ -128,17 +125,7 @@ export function AccountsPage(): JSX.Element {
   const [showArchived, setShowArchived] = useState(false);
   const [creating, setCreating] = useState(false);
   const [transferring, setTransferring] = useState(false);
-  const [renaming, setRenaming] = useState<Account | null>(null);
-  const [archiving, setArchiving] = useState<Account | null>(null);
   const accounts = useAccounts(showArchived);
-  const unarchive = useUnarchiveAccount();
-
-  const restore = (account: Account): void => {
-    unarchive.mutate(account.id, {
-      onSuccess: () => toast.success(t("accounts.unarchive.success")),
-      onError: () => toast.error(t("errors.generic")),
-    });
-  };
 
   return (
     <Tabs defaultValue="accounts">
@@ -162,12 +149,7 @@ export function AccountsPage(): JSX.Element {
             onChange={setShowArchived}
           />
 
-          <AccountList
-            accounts={accounts}
-            onRename={setRenaming}
-            onArchive={setArchiving}
-            onUnarchive={restore}
-          />
+          <ManagedAccountList accounts={accounts} />
 
           <RecurringSection />
           <AccountActions
@@ -183,18 +165,6 @@ export function AccountsPage(): JSX.Element {
             open={transferring}
             onOpenChange={setTransferring}
             preset={transferPreset}
-          />
-          <RenameAccountDialog
-            account={renaming}
-            onClose={() => {
-              setRenaming(null);
-            }}
-          />
-          <ArchiveAccountDialog
-            account={archiving}
-            onClose={() => {
-              setArchiving(null);
-            }}
           />
         </section>
       </TabsContent>

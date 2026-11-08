@@ -1,5 +1,10 @@
-import { ArchiveIcon, ArchiveRestoreIcon, PencilIcon } from "lucide-react";
-import type { JSX } from "react";
+import {
+  ArchiveIcon,
+  ArchiveRestoreIcon,
+  CreditCardIcon,
+  PencilIcon,
+} from "lucide-react";
+import type { JSX, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -13,14 +18,38 @@ import { formatCents } from "@/lib/money";
 interface AccountCardProps {
   readonly account: Account;
   readonly onRename: (account: Account) => void;
+  readonly onCardDigits: (account: Account) => void;
   readonly onArchive: (account: Account) => void;
   readonly onUnarchive: (account: Account) => void;
+}
+
+function IconAction({
+  label,
+  onClick,
+  children,
+}: {
+  readonly label: string;
+  readonly onClick: () => void;
+  readonly children: ReactNode;
+}): JSX.Element {
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="size-11"
+      aria-label={label}
+      onClick={onClick}
+    >
+      {children}
+    </Button>
+  );
 }
 
 /** One private account: name, balance, badges and the actions that apply to it. */
 export function AccountCard({
   account,
   onRename,
+  onCardDigits,
   onArchive,
   onUnarchive,
 }: AccountCardProps): JSX.Element {
@@ -53,42 +82,41 @@ export function AccountCard({
             </span>
           </div>
           {archived ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-11"
-              aria-label={t("accounts.unarchive.action", name)}
+            <IconAction
+              label={t("accounts.unarchive.action", name)}
               onClick={() => {
                 onUnarchive(account);
               }}
             >
               <ArchiveRestoreIcon aria-hidden />
-            </Button>
+            </IconAction>
           ) : (
             <>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-11"
-                aria-label={t("accounts.rename.action", name)}
+              <IconAction
+                label={t("accounts.rename.action", name)}
                 onClick={() => {
                   onRename(account);
                 }}
               >
                 <PencilIcon aria-hidden />
-              </Button>
+              </IconAction>
+              <IconAction
+                label={t("accounts.cardDigits.action", name)}
+                onClick={() => {
+                  onCardDigits(account);
+                }}
+              >
+                <CreditCardIcon aria-hidden />
+              </IconAction>
               {account.is_main ? null : (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-11"
-                  aria-label={t("accounts.archive.action", name)}
+                <IconAction
+                  label={t("accounts.archive.action", name)}
                   onClick={() => {
                     onArchive(account);
                   }}
                 >
                   <ArchiveIcon aria-hidden />
-                </Button>
+                </IconAction>
               )}
             </>
           )}
