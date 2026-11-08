@@ -397,6 +397,8 @@
       "openEntriesAutomatic_other": "{{count}} entries without a payer do not count yet. The automatic settlement leaves them out."
     },
     "leave": {
+      "potBalance": "The pot holds {{amount}}. It stays in the pot when you leave.",
+      "potPayout": "Pay out first",
       "button": "Leave group",
       "allowed": "Your balance is €0 and no payment is open. You can leave the group.",
       "blockedOwe": "You can leave once your balance is €0. (You owe {{amount}})",

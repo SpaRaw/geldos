@@ -27,5 +27,6 @@ return [
     'pot_already_active' => 'Dieses Gemeinschaftskonto hat bereits eine aktive Gemeinschaftskasse.',
     'pot_not_active' => 'Dieses Gemeinschaftskonto hat keine aktive Gemeinschaftskasse.',
     'pot_has_running_rules' => 'Die Kasse lässt sich nicht ausschalten, solange eine wiederkehrende Buchung aus ihr läuft. Beende diese zuerst.',
+    'pot_money_blocks_last_member' => 'Du bist das letzte Mitglied. Bring die Kasse erst auf 0 €, dann kannst du austreten.',
     'pot_balance_not_zero' => 'Die Gemeinschaftskasse kann nur bei einem Kassenstand von 0 € deaktiviert werden.',
 ];

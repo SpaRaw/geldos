@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\SharedAccounts;
 
 use App\Actions\SharedAccounts\LeaveSharedAccountAction;
+use App\Domain\Shared\Exceptions\MoneyOverflow;
 use App\Domain\SharedAccounts\Exceptions\BalanceNotSettled;
 use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockLeave;
 use App\Domain\SharedAccounts\Exceptions\OpenPaymentsBlockLeave;
+use App\Domain\SharedAccounts\Exceptions\PotMoneyBlocksLastMember;
 use App\Domain\SharedAccounts\Exceptions\UnbalancedLedger;
 use App\Models\SharedAccount;
 use App\Models\User;
@@ -20,8 +22,10 @@ final readonly class LeaveSharedAccountController
 
     /**
      * @throws BalanceNotSettled
+     * @throws MoneyOverflow
      * @throws OpenEntriesBlockLeave
      * @throws OpenPaymentsBlockLeave
+     * @throws PotMoneyBlocksLastMember
      * @throws UnbalancedLedger
      */
     public function __invoke(SharedAccount $sharedAccount, #[CurrentUser] User $user): Response

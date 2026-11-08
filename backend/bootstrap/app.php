@@ -30,6 +30,7 @@ use App\Domain\SharedAccounts\Exceptions\PayerAlreadySet;
 use App\Domain\SharedAccounts\Exceptions\PotAlreadyActive;
 use App\Domain\SharedAccounts\Exceptions\PotBalanceNotZero;
 use App\Domain\SharedAccounts\Exceptions\PotHasRunningRules;
+use App\Domain\SharedAccounts\Exceptions\PotMoneyBlocksLastMember;
 use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyConfirmed;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyPaid;
@@ -201,6 +202,12 @@ return Application::configure(basePath: \dirname(__DIR__))
             OpenEntriesBlockSettlement::class,
             static fn(): ValidationException => ValidationException::withMessages([
                 'settlement' => Lang::string('shared_accounts.open_entries_block_settlement'),
+            ]),
+        );
+        $exceptions->map(
+            PotMoneyBlocksLastMember::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'membership' => Lang::string('shared_accounts.pot_money_blocks_last_member'),
             ]),
         );
         $exceptions->map(
