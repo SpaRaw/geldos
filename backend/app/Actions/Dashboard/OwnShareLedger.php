@@ -8,6 +8,7 @@ use App\Domain\Dashboard\CategoryTotal;
 use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Exceptions\MoneyOverflow;
 use App\Domain\Shared\Money;
+use App\Domain\SharedAccounts\PotMovementKind;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -38,6 +39,21 @@ final readonly class OwnShareLedger
     public function expense(User $user, CarbonImmutable $month): Money
     {
         return $this->total($user, $month->startOfMonth(), $month->endOfMonth(), TransactionType::Expense);
+    }
+
+    /**
+     * DAS-01: own contributions minus own payouts of the month, by booking day. Negative when more was paid out.
+     */
+    public function netContributions(User $user, CarbonImmutable $month): Money
+    {
+        $cents = DB::table('shared_pot_movements')
+            ->where('user_id', $user->id)
+            ->where('booked_on', '>=', $month->startOfMonth()->toDateString())
+            ->where('booked_on', '<', $month->endOfMonth()->addDay()->toDateString())
+            ->selectRaw('SUM(CASE WHEN kind = ? THEN amount_cents ELSE -amount_cents END) as cents', [PotMovementKind::Contribution->value])
+            ->value('cents');
+
+        return Money::ofCents(new Fluent(['cents' => $cents])->integer('cents'));
     }
 
     /**

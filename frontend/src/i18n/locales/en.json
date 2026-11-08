@@ -508,6 +508,7 @@
       "income": "Income",
       "expense": "Expenses",
       "savings": "Savings rates",
+      "netContributions": "Paid into pot",
       "prevMonth": "Previous month",
       "nextMonth": "Next month",
       "announce": "Free to spend {{month}}: {{amount}}",

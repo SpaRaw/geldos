@@ -40,7 +40,7 @@ final class DashboardSummaryApiTest extends TestCase
         $this->actingAs(User::factory()->createOne())
             ->getJson('/api/v1/dashboard?month=2026-05')
             ->assertOk()
-            ->assertExactJson(['data' => ['income_cents' => 0, 'expense_cents' => 0, 'savings_rates_cents' => 0, 'free_cents' => 0]]);
+            ->assertExactJson(['data' => ['income_cents' => 0, 'expense_cents' => 0, 'savings_rates_cents' => 0, 'net_contributions_cents' => 0, 'free_cents' => 0]]);
     }
 
     public function test_private_income_and_expense_are_summed_for_the_month_only(): void

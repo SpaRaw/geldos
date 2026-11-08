@@ -7,6 +7,7 @@ export const dashboardSummarySchema = z.object({
   income_cents: z.int(),
   expense_cents: z.int(),
   savings_rates_cents: z.int(),
+  net_contributions_cents: z.int(),
   free_cents: z.int(),
 });
 

@@ -12,6 +12,7 @@ interface Summary {
   income_cents: number;
   expense_cents: number;
   savings_rates_cents: number;
+  net_contributions_cents: number;
   free_cents: number;
 }
 
@@ -19,6 +20,7 @@ const october: Summary = {
   income_cents: 300000,
   expense_cents: 12500,
   savings_rates_cents: 20000,
+  net_contributions_cents: 0,
   free_cents: 267500,
 };
 
@@ -174,6 +176,7 @@ describe("dashboard free money", () => {
       income_cents: 100000,
       expense_cents: 150000,
       savings_rates_cents: 0,
+      net_contributions_cents: 0,
       free_cents: -50000,
     }));
     renderRoute("/");
@@ -192,6 +195,7 @@ describe("dashboard free money", () => {
       income_cents: 0,
       expense_cents: 0,
       savings_rates_cents: 0,
+      net_contributions_cents: 0,
       free_cents: 0,
     }));
     renderRoute("/");
@@ -210,6 +214,7 @@ describe("dashboard free money", () => {
       income_cents: 0,
       expense_cents: 1250,
       savings_rates_cents: 0,
+      net_contributions_cents: 0,
       free_cents: -1250,
     }));
     renderRoute("/");
@@ -226,6 +231,7 @@ describe("dashboard free money", () => {
       income_cents: 1000,
       expense_cents: 0,
       savings_rates_cents: 0,
+      net_contributions_cents: 0,
       free_cents: 1000,
     }));
     renderRoute("/");

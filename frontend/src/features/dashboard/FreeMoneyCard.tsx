@@ -63,6 +63,15 @@ export function FreeMoneyCard({
     { key: "income", cents: summary.income_cents },
     { key: "expense", cents: summary.expense_cents },
     { key: "savings", cents: summary.savings_rates_cents },
+    // DAS-01: only people with a pot move money there, so an empty row stays hidden.
+    ...(summary.net_contributions_cents === 0
+      ? []
+      : [
+          {
+            key: "netContributions",
+            cents: summary.net_contributions_cents,
+          } as const,
+        ]),
   ] as const;
 
   return (
