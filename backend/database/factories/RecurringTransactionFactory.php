@@ -23,6 +23,17 @@ final class RecurringTransactionFactory extends Factory
     /**
      * A rule that books into a shared account instead of a private one.
      */
+    public function forSharedPot(SharedAccount $sharedAccount, Split $split): self
+    {
+        return $this->state([
+            'account_id' => null,
+            'shared_account_id' => $sharedAccount->id,
+            'paid_by' => null,
+            'paid_from_pot' => true,
+            ...RecurringTransaction::splitAttributes($split),
+        ]);
+    }
+
     public function forShared(SharedAccount $sharedAccount, User $payer, Split $split): self
     {
         return $this->state([

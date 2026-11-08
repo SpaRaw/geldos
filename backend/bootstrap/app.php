@@ -29,6 +29,7 @@ use App\Domain\SharedAccounts\Exceptions\OpenSettlementPayments;
 use App\Domain\SharedAccounts\Exceptions\PayerAlreadySet;
 use App\Domain\SharedAccounts\Exceptions\PotAlreadyActive;
 use App\Domain\SharedAccounts\Exceptions\PotBalanceNotZero;
+use App\Domain\SharedAccounts\Exceptions\PotHasRunningRules;
 use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyConfirmed;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyPaid;
@@ -128,6 +129,12 @@ return Application::configure(basePath: \dirname(__DIR__))
             PotNotActive::class,
             static fn(): ValidationException => ValidationException::withMessages([
                 'pot' => Lang::string('shared_accounts.pot_not_active'),
+            ]),
+        );
+        $exceptions->map(
+            PotHasRunningRules::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'pot' => Lang::string('shared_accounts.pot_has_running_rules'),
             ]),
         );
         $exceptions->map(

@@ -7,6 +7,7 @@ namespace App\Actions\Ledger;
 use App\Actions\SharedAccounts\CreateSharedTransactionAction;
 use App\Domain\Ledger\RecurrenceSchedule;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
+use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Split;
 use App\Domain\SharedAccounts\SplitParticipant;
@@ -26,7 +27,7 @@ final readonly class GenerateSharedRecurringTransactionsAction
     /**
      * Books all due occurrences of shared rules through the shared transaction use case (mirror included).
      * Safe to re-run: booked occurrences are skipped and the unique index stops a concurrent duplicate.
-     * An occurrence that can no longer be booked (member left, split no longer valid) is logged and skipped.
+     * An occurrence that can no longer be booked (member left, split no longer valid, pot off) is logged and skipped.
      *
      * @return int number of shared transactions created
      */
@@ -51,7 +52,7 @@ final readonly class GenerateSharedRecurringTransactionsAction
     {
         $split = $rule->split();
 
-        if ($rule->paid_by === null || ! $this->everyoneIsMember($rule, $rule->paid_by, $split)) {
+        if (($rule->paid_by === null && ! $rule->paid_from_pot) || ! $this->everyoneIsMember($rule, $split)) {
             $this->logger->warning('Skipped shared recurring rule: creator, payer or participant is no longer a member.', [
                 'recurring_transaction_id' => $rule->id,
             ]);
@@ -77,7 +78,7 @@ final readonly class GenerateSharedRecurringTransactionsAction
                 continue;
             }
 
-            if ($this->book($rule, $rule->paid_by, $split, $bookedOn)) {
+            if ($this->book($rule, $split, $bookedOn)) {
                 ++$booked;
             }
         }
@@ -85,14 +86,14 @@ final readonly class GenerateSharedRecurringTransactionsAction
         return $booked;
     }
 
-    private function book(RecurringTransaction $rule, int $paidBy, Split $split, CarbonImmutable $bookedOn): bool
+    private function book(RecurringTransaction $rule, Split $split, CarbonImmutable $bookedOn): bool
     {
         try {
-            $this->createSharedTransaction->handleRecurring($rule, $paidBy, $split, $bookedOn);
+            $this->createSharedTransaction->handleRecurring($rule, $split, $bookedOn);
         } catch (UniqueConstraintViolationException) {
             return false;
-        } catch (InvalidSplit|SplitSumMismatch $invalid) {
-            $this->logger->warning('Skipped shared recurring booking: split is invalid.', [
+        } catch (InvalidSplit|PotNotActive|SplitSumMismatch $invalid) {
+            $this->logger->warning('Skipped shared recurring booking: split is invalid or the pot is off.', [
                 'recurring_transaction_id' => $rule->id,
                 'booked_on' => $bookedOn->toDateString(),
                 'reason' => $invalid->getMessage(),
@@ -104,11 +105,11 @@ final readonly class GenerateSharedRecurringTransactionsAction
         return true;
     }
 
-    private function everyoneIsMember(RecurringTransaction $rule, int $paidBy, Split $split): bool
+    private function everyoneIsMember(RecurringTransaction $rule, Split $split): bool
     {
         $wanted = array_values(array_unique([
             $rule->user_id,
-            $paidBy,
+            ...($rule->paid_by === null ? [] : [$rule->paid_by]),
             ...array_map(static fn(SplitParticipant $participant): int => $participant->userId, $split->participants),
         ]));
 
