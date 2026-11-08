@@ -26,6 +26,8 @@
       "settlement_calculated": "Ein Ausgleich wurde berechnet.",
       "payment_marked_paid": "Eine Zahlung wurde als bezahlt markiert.",
       "payment_confirmed": "Eine Zahlung wurde bestätigt.",
+      "pot_contribution": "Ein Mitglied hat in die Gemeinschaftskasse eingezahlt.",
+      "pot_payout": "Ein Mitglied hat sich aus der Gemeinschaftskasse ausgezahlt.",
       "transaction_open": "Neuer Eintrag ohne Zahler. Hast du bezahlt?",
       "transaction_claimed": "Ein Eintrag ohne Zahler wurde übernommen.",
       "claim_released": "Ein übernommener Eintrag ist wieder ohne Zahler.",
