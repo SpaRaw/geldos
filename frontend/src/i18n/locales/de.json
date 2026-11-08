@@ -397,6 +397,8 @@
       "openEntriesAutomatic_other": "{{count}} Einträge ohne Zahler zählen noch nicht. Der automatische Ausgleich lässt sie aus."
     },
     "leave": {
+      "potBalance": "In der Kasse liegen {{amount}}. Das bleibt in der Kasse, wenn du austrittst.",
+      "potPayout": "Erst auszahlen",
       "button": "Gruppe verlassen",
       "allowed": "Dein Saldo ist 0 € und keine Zahlung ist offen. Du kannst die Gruppe verlassen.",
       "blockedOwe": "Verlassen geht erst bei einem Saldo von 0 €. (Du schuldest {{amount}})",
