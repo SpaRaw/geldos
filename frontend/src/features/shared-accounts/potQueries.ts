@@ -15,8 +15,13 @@ import {
   createPotMovement,
   createPotMovementRule,
   deactivatePot,
+  deletePotMovement,
   fetchPot,
+  fetchPotMovements,
+  updatePotMovement,
   type Pot,
+  type PotMovement,
+  type PotMovementChange,
   type PotMovementInput,
   type PotMovementRuleInput,
 } from "@/features/shared-accounts/potApi";
@@ -61,15 +66,23 @@ export function useDeactivatePot(
   });
 }
 
-/** A movement changes the pot and a private account at once (VER-07). */
-export function useCreatePotMovement(
+export function usePotMovements(
   sharedAccountId: number,
-): UseMutationResult<void, Error, PotMovementInput> {
+): UseQueryResult<PotMovement[]> {
+  return useQuery({
+    queryKey: ["shared-accounts", "pot-movements", sharedAccountId],
+    queryFn: async () => fetchPotMovements(sharedAccountId),
+  });
+}
+
+/** A movement changes the pot and a private account at once (VER-07). */
+function useMovementMutation<V>(
+  action: (variables: V) => Promise<void>,
+): UseMutationResult<void, Error, V> {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (input: PotMovementInput) =>
-      createPotMovement(sharedAccountId, input),
+    mutationFn: action,
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["shared-accounts"] }),
@@ -79,6 +92,40 @@ export function useCreatePotMovement(
       ]);
     },
   });
+}
+
+export function useCreatePotMovement(
+  sharedAccountId: number,
+): UseMutationResult<void, Error, PotMovementInput> {
+  return useMovementMutation(async (input: PotMovementInput) =>
+    createPotMovement(sharedAccountId, input),
+  );
+}
+
+export function useUpdatePotMovement(
+  sharedAccountId: number,
+): UseMutationResult<
+  void,
+  Error,
+  { readonly id: number; readonly input: PotMovementChange }
+> {
+  return useMovementMutation(
+    async ({
+      id,
+      input,
+    }: {
+      readonly id: number;
+      readonly input: PotMovementChange;
+    }) => updatePotMovement(sharedAccountId, id, input),
+  );
+}
+
+export function useDeletePotMovement(
+  sharedAccountId: number,
+): UseMutationResult<void, Error, number> {
+  return useMovementMutation(async (id: number) =>
+    deletePotMovement(sharedAccountId, id),
+  );
 }
 
 /** A rule books later, so only the list of rules and the pot's switch-off guard change now. */

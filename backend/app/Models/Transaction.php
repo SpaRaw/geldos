@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $shared_pot_movement_id set on the row a contribution or payout books into the private account
  * @property bool $is_refund
  * @property-read SharedTransaction|null $sharedTransaction
+ * @property-read SharedPotMovement|null $sharedPotMovement
  * @property-read Category|null $category
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
@@ -69,6 +70,14 @@ final class Transaction extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * @return BelongsTo<SharedPotMovement, $this>
+     */
+    public function sharedPotMovement(): BelongsTo
+    {
+        return $this->belongsTo(SharedPotMovement::class);
     }
 
     /**

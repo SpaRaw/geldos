@@ -51,7 +51,7 @@ const scheduleNames = {
 type Form = UseFormReturn<PotMovementInputValues>;
 
 /** VER-05: starts on my target account of this group, or the main account if that one is archived or unset. */
-function AccountField({
+export function AccountField({
   form,
   member,
 }: {

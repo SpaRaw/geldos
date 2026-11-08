@@ -21,12 +21,18 @@ final class TransactionResource extends JsonResource
     public function toArray(Request $request): array
     {
         $category = $this->resource->category;
+        // The group a mirror row belongs to (VER-06, VER-07). It is edited there.
+        $sharedAccountId = $this->resource->shared_transaction_id === null ? null : $this->resource->sharedTransaction?->shared_account_id;
+
+        if ($this->resource->shared_pot_movement_id !== null) {
+            $sharedAccountId = $this->resource->sharedPotMovement?->pot?->shared_account_id;
+        }
 
         return [
             'id' => $this->resource->id,
             'account_id' => $this->resource->account_id,
             'counter_account_id' => $this->resource->counter_account_id,
-            'shared_account_id' => $this->resource->shared_transaction_id === null ? null : $this->resource->sharedTransaction?->shared_account_id,
+            'shared_account_id' => $sharedAccountId,
             'type' => $this->resource->type->value,
             'amount_cents' => $this->resource->amount_cents,
             'booked_on' => $this->resource->booked_on->toDateString(),

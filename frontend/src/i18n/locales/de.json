@@ -319,6 +319,19 @@
       "deactivated": "Kasse ausgeschaltet.",
       "cancel": "Abbrechen",
       "movement": {
+        "contribution": "Einzahlung",
+        "payout": "Auszahlung",
+        "list": "Bewegungen der Kasse",
+        "loading": "Bewegungen werden geladen",
+        "loadError": "Die Bewegungen konnten nicht geladen werden.",
+        "empty": "Noch keine Ein- oder Auszahlungen.",
+        "editAction": "Bewegung bearbeiten: {{name}}",
+        "editTitle": "Bewegung bearbeiten",
+        "updated": "Bewegung geändert.",
+        "delete": "Löschen",
+        "deleteDescription": "Die Bewegung und ihre Buchung im Privatkonto werden entfernt.",
+        "deleteSubmit": "Endgültig löschen",
+        "deleted": "Bewegung gelöscht.",
         "contribute": "Einzahlen",
         "pay": "Auszahlen",
         "contributionTitle": "In die Kasse einzahlen",
@@ -612,6 +625,8 @@
       "transferTo": "Überweisung an {{account}}",
       "transferFrom": "Überweisung von {{account}}",
       "refund": "Rückerstattung",
+      "potContribution": "Einzahlung in die Gemeinschaftskasse",
+      "potPayout": "Auszahlung aus der Gemeinschaftskasse",
       "type": {
         "income": "Einnahme",
         "expense": "Ausgabe",
@@ -666,7 +681,8 @@
     "detail": {
       "title": "Transaktion",
       "shared": "Diese Buchung stammt aus einem gemeinsamen Konto. Ändere sie dort.",
-      "locked": "Diese Buchung kannst du nicht bearbeiten."
+      "locked": "Diese Buchung kannst du nicht bearbeiten.",
+      "openGroup": "Zur Gruppe"
     },
     "validation": {
       "amountPositive": "Der Betrag muss größer als 0 sein.",
