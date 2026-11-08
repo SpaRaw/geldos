@@ -8,6 +8,7 @@ use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Money;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
+use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Split;
 use App\Models\RecurringTransaction;
@@ -29,6 +30,7 @@ final readonly class CreateSharedTransactionAction
         private ReplaceSharesAction $replaceShares,
         private MirrorSharedTransactionAction $mirror,
         private LockSharedAccount $lock,
+        private EnsurePotIsActive $activePot,
     ) {}
 
     /**
@@ -82,6 +84,35 @@ final readonly class CreateSharedTransactionAction
             $sharedAccount,
             $split,
         );
+    }
+
+    /**
+     * GEM-17: books an expense or income paid by the shared pot. It moves the pot balance, not the members' nets, and
+     * has no private mirror. Participants must be members of the account; the caller validates that.
+     *
+     * @throws InvalidSplit
+     * @throws PotNotActive
+     * @throws SplitSumMismatch
+     */
+    public function handleFromPot(
+        User $creator,
+        SharedAccount $sharedAccount,
+        TransactionType $type,
+        Money $amount,
+        CarbonImmutable $bookedOn,
+        string $description,
+        int $categoryId,
+        Split $split,
+    ): SharedTransaction {
+        return $this->database->transaction(function () use ($creator, $sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split): SharedTransaction {
+            $this->lock->handle($sharedAccount->id);
+            $this->activePot->handle($sharedAccount->id);
+
+            $draft = $this->draft($sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split);
+            $draft->paid_from_pot = true;
+
+            return $this->persist($draft, $creator, $sharedAccount, $split);
+        });
     }
 
     /**
@@ -156,7 +187,7 @@ final readonly class CreateSharedTransactionAction
 
     /**
      * NOT-01: everyone concerned hears about a new entry. An open entry concerns every member, since any of them may
-     * have paid it.
+     * have paid it. A pot entry concerns its participants, since nobody paid it personally.
      */
     private function notifyAffectedMembers(User $creator, SharedAccount $sharedAccount, SharedTransaction $sharedTransaction): void
     {
@@ -169,7 +200,7 @@ final readonly class CreateSharedTransactionAction
             $sharedTransaction->amount_cents,
         );
 
-        if ($sharedTransaction->paid_by === null) {
+        if ($sharedTransaction->isOpen()) {
             Notification::send(
                 $members->reject(static fn(User $member): bool => $member->id === $creator->id)->values(),
                 new SharedTransactionOpened($notice),
@@ -180,7 +211,7 @@ final readonly class CreateSharedTransactionAction
 
         $affectedIds = $sharedTransaction->shares
             ->pluck('user_id')
-            ->push($sharedTransaction->paid_by)
+            ->when($sharedTransaction->paid_by !== null, static fn($ids) => $ids->push($sharedTransaction->paid_by))
             ->unique()
             ->reject(static fn(int $id): bool => $id === $creator->id)
             ->values();

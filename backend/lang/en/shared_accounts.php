@@ -20,7 +20,6 @@ return [
     'payer_already_set' => 'This entry already has a payer.',
     'claimed_payer_is_fixed' => 'The payer of a claimed entry is fixed. Give the claim back to release it.',
     'open_payer_needs_expense' => 'Only a one-off expense can be booked without a payer.',
-    'pot_entry_has_no_payer' => 'An entry paid by the shared pot has no member as payer.',
     'open_entries_block_settlement' => 'Some entries have no payer yet. They must be claimed before a settlement starts.',
     'open_entries_block_leave' => 'You have a share in an entry without a payer. You can leave once it is claimed.',
     'pot_already_active' => 'This shared account already has an active pot.',

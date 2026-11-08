@@ -20,7 +20,6 @@ return [
     'payer_already_set' => 'Dieser Eintrag hat bereits einen Zahler.',
     'claimed_payer_is_fixed' => 'Der Zahler eines übernommenen Eintrags bleibt fest. Gib den Eintrag zurück, um ihn freizugeben.',
     'open_payer_needs_expense' => 'Nur eine einmalige Ausgabe kann ohne Zahler gebucht werden.',
-    'pot_entry_has_no_payer' => 'Ein Eintrag der Gemeinschaftskasse hat kein Mitglied als Zahler.',
     'open_entries_block_settlement' => 'Es gibt Einträge ohne Zahler. Sie müssen erst übernommen werden, bevor ein Ausgleich startet.',
     'open_entries_block_leave' => 'Du bist an einem Eintrag ohne Zahler beteiligt. Du kannst erst austreten, wenn er übernommen ist.',
     'pot_already_active' => 'Dieses Gemeinschaftskonto hat bereits eine aktive Gemeinschaftskasse.',

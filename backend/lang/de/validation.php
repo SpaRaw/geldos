@@ -25,6 +25,7 @@ return [
          'numeric' => 'Das Feld :attribute muss zwischen :min und :max liegen.',
          'string' => ':attribute muss zwischen :min und :max Zeichen lang sein.',
      ],
+    'prohibited_if_accepted' => 'Das Feld :attribute ist nicht erlaubt, wenn :other gesetzt ist.',
     'boolean' => 'Das Feld :attribute muss wahr oder falsch sein.',
     'can' => ':attribute enthält einen nicht erlaubten Wert.',
     'confirmed' => 'Die Bestätigung des Feldes :attribute stimmt nicht überein.',

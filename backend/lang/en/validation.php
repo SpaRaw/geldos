@@ -25,6 +25,7 @@ return [
          'numeric' => 'The :attribute must be between :min and :max.',
          'string' => 'The :attribute field must be between :min and :max characters.',
      ],
+    'prohibited_if_accepted' => 'The :attribute field is prohibited when :other is accepted.',
     'boolean' => 'The :attribute field must be true or false.',
     'can' => 'The :attribute field contains an unauthorized value.',
     'confirmed' => 'The :attribute confirmation does not match.',
