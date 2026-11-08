@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -62,6 +63,16 @@ final class SharedAccount extends Model
     public function pot(): HasOne
     {
         return $this->hasOne(SharedPot::class);
+    }
+
+    /**
+     * Contributions and payouts of this account's pot (GEM-18). Scopes the route binding of `{movement}`.
+     *
+     * @return HasManyThrough<SharedPotMovement, SharedPot, $this>
+     */
+    public function movements(): HasManyThrough
+    {
+        return $this->hasManyThrough(SharedPotMovement::class, SharedPot::class);
     }
 
     public function hasMember(User $user): bool
