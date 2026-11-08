@@ -32,6 +32,16 @@ type CreateAccountSchema = z.ZodObject<{
   opening_balance_cents: OpeningBalanceSchema;
 }>;
 
+/** A start balance typed in the UI language. It may be negative, and left empty it counts as 0. */
+export function openingBalanceSchema(
+  lang: SupportedLanguage,
+): OpeningBalanceSchema {
+  return z
+    .string()
+    .transform((value) => (value.trim() === "" ? "0" : value))
+    .pipe(amountCentsSchema(lang, { allowNegative: true }));
+}
+
 /**
  * Mirrors `CreateAccountRequest`. The opening balance is typed in the UI language and may be negative.
  * Left empty it counts as 0. Its issue messages are i18n keys (see `amountErrorKeys`).
@@ -39,12 +49,10 @@ type CreateAccountSchema = z.ZodObject<{
 export function createAccountSchema(
   lang: SupportedLanguage,
 ): CreateAccountSchema {
-  const openingBalance = z
-    .string()
-    .transform((value) => (value.trim() === "" ? "0" : value))
-    .pipe(amountCentsSchema(lang, { allowNegative: true }));
-
-  return z.object({ name: nameSchema, opening_balance_cents: openingBalance });
+  return z.object({
+    name: nameSchema,
+    opening_balance_cents: openingBalanceSchema(lang),
+  });
 }
 
 /** Mirrors `AccountLimits::CARD_DIGITS_MAX_COUNT`. */

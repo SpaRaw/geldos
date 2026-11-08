@@ -11,6 +11,7 @@ import type { SharedAccount } from "@/features/shared-accounts/api";
 import { GroupBalanceCard } from "@/features/shared-accounts/GroupBalanceCard";
 import { GroupMemberStrip } from "@/features/shared-accounts/GroupMemberStrip";
 import { GroupTransactionList } from "@/features/shared-accounts/GroupTransactionList";
+import { PotCard } from "@/features/shared-accounts/PotCard";
 import {
   useSharedAccount,
   useSharedBalances,
@@ -127,6 +128,7 @@ function GroupBody({ account, meId }: GroupBodyProps): JSX.Element {
   return (
     <>
       <BalancesSection account={account} meId={meId} />
+      <PotCard sharedAccountId={account.id} />
       <h3 className="text-sm font-medium text-muted-foreground">
         {t("sharedAccounts.group.transactionsTitle")}
       </h3>
