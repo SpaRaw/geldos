@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $recurring_transaction_id
  * @property int|null $shared_transaction_id
  * @property int|null $settlement_payment_id set on the rows a confirmed settlement payment books into the private accounts
+ * @property int|null $shared_pot_movement_id set on the row a contribution or payout books into the private account
  * @property bool $is_refund
  * @property-read SharedTransaction|null $sharedTransaction
  * @property-read Category|null $category

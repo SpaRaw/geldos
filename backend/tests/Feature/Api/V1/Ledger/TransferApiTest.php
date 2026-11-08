@@ -53,6 +53,7 @@ final class TransferApiTest extends TestCase
             'booked_on' => '2026-03-05',
             'description' => 'Sparen',
             'category' => null,
+            'shared_pot_movement_id' => null,
             'is_refund' => false,
             'can_edit' => true,
             'created_at' => $transfer->created_at->toJSON(),

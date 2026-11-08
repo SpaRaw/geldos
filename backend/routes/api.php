@@ -64,12 +64,14 @@ use App\Http\Controllers\Api\V1\Savings\UpdateSavingsGoalController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ActivateSharedPotController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ClaimSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ConfirmSettlementPaymentController;
+use App\Http\Controllers\Api\V1\SharedAccounts\CreatePotMovementController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\DeactivateSharedPotController;
 use App\Http\Controllers\Api\V1\SharedAccounts\DeleteSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\InviteSharedAccountMemberController;
 use App\Http\Controllers\Api\V1\SharedAccounts\LeaveSharedAccountController;
+use App\Http\Controllers\Api\V1\SharedAccounts\ListPotMovementsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSettlementPaymentsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedAccountsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedTransactionsController;
@@ -253,6 +255,14 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereNumber('sharedAccount')
                 ->can('managePot', 'sharedAccount')
                 ->name('shared-accounts.pot.destroy');
+            Route::get('/shared-accounts/{sharedAccount}/pot/movements', ListPotMovementsController::class)
+                ->whereNumber('sharedAccount')
+                ->can('view', 'sharedAccount')
+                ->name('shared-accounts.pot.movements.index');
+            Route::post('/shared-accounts/{sharedAccount}/pot/movements', CreatePotMovementController::class)
+                ->whereNumber('sharedAccount')
+                ->can('managePot', 'sharedAccount')
+                ->name('shared-accounts.pot.movements.store');
 
             Route::get('/shared-accounts/{sharedAccount}/balances', ShowSharedAccountBalancesController::class)
                 ->whereNumber('sharedAccount')

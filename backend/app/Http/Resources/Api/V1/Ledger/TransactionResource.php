@@ -15,7 +15,7 @@ use Override;
 final class TransactionResource extends JsonResource
 {
     /**
-     * @return array{id: int, account_id: int, counter_account_id: int|null, shared_account_id: int|null, type: string, amount_cents: int, booked_on: string, description: string|null, category: array{id: int, name: string}|null, is_refund: bool, can_edit: bool, created_at: string}
+     * @return array{id: int, account_id: int, counter_account_id: int|null, shared_account_id: int|null, type: string, amount_cents: int, booked_on: string, description: string|null, category: array{id: int, name: string}|null, shared_pot_movement_id: int|null, is_refund: bool, can_edit: bool, created_at: string}
      */
     #[Override]
     public function toArray(Request $request): array
@@ -32,6 +32,7 @@ final class TransactionResource extends JsonResource
             'booked_on' => $this->resource->booked_on->toDateString(),
             'description' => $this->resource->description,
             'category' => $category === null ? null : ['id' => $category->id, 'name' => $category->name],
+            'shared_pot_movement_id' => $this->resource->shared_pot_movement_id,
             'is_refund' => $this->resource->is_refund,
             'can_edit' => $request->user()?->can('update', $this->resource) ?? false,
             'created_at' => $this->resource->created_at->toJSON(),

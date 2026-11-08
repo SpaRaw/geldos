@@ -20,6 +20,7 @@ use Illuminate\Support\Fluent;
  * linked to a shared transaction) are left out, so shared money is counted once. The rows a confirmed
  * settlement payment books into the private accounts (the payer's expense and the recipient's refund) are
  * left out too: they move money between members, the own share was counted with the shared transaction.
+ * The rows of pot contributions and payouts are left out as well (GEM-18): they move the member's own money.
  */
 final readonly class OwnShareLedger
 {
@@ -117,6 +118,7 @@ final readonly class OwnShareLedger
             ->where('transactions.type', $type->value)
             ->whereNull('transactions.shared_transaction_id')
             ->whereNull('transactions.settlement_payment_id')
+            ->whereNull('transactions.shared_pot_movement_id')
             ->where('transactions.booked_on', '>=', $from->toDateString())
             ->where('transactions.booked_on', '<', $to->addDay()->toDateString());
     }

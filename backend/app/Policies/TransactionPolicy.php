@@ -28,6 +28,7 @@ final readonly class TransactionPolicy
     {
         return $transaction->shared_transaction_id === null
             && $transaction->settlement_payment_id === null
+            && $transaction->shared_pot_movement_id === null
             && $transaction->user_id === $user->id;
     }
 }
