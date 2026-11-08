@@ -300,6 +300,25 @@
       "back": "Zurück zu Gemeinschaftskonten",
       "members": "Mitglieder"
     },
+    "pot": {
+      "title": "Gemeinschaftskasse",
+      "description": "Bildet ein gemeinsames Bankkonto ab. Was die Kasse bezahlt, erzeugt keine Schulden.",
+      "loading": "Kasse wird geladen",
+      "loadError": "Die Kasse konnte nicht geladen werden.",
+      "negative": "Die Kasse ist im Minus. Buchungen bleiben möglich.",
+      "activate": "Kasse aktivieren",
+      "activateTitle": "Gemeinschaftskasse aktivieren",
+      "activateSubmit": "Aktivieren",
+      "activated": "Kasse aktiviert.",
+      "startBalance": "Startsaldo",
+      "startBalanceHint": "Optional: der aktuelle Stand des gemeinsamen Kontos. Später nicht änderbar.",
+      "deactivate": "Kasse ausschalten",
+      "deactivateTitle": "Kasse ausschalten?",
+      "deactivateDescription": "Das geht nur bei einem Kassenstand von 0 € und ohne laufende wiederkehrende Buchungen. Bestehende Buchungen bleiben erhalten.",
+      "deactivateSubmit": "Ausschalten",
+      "deactivated": "Kasse ausgeschaltet.",
+      "cancel": "Abbrechen"
+    },
     "group": {
       "modeManual": "Manueller Ausgleich",
       "modeAutomatic": "Automatisch am {{date}}",

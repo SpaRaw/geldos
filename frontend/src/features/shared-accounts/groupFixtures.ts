@@ -47,6 +47,9 @@ export function mockGroup(options: GroupMock = {}): void {
     http.get("/api/v1/shared-accounts/10/balances", () =>
       HttpResponse.json({ data: options.balances ?? owing }),
     ),
+    http.get("/api/v1/shared-accounts/10/pot", () =>
+      HttpResponse.json({ data: { active: false, balance_cents: 0 } }),
+    ),
     http.get("/api/v1/shared-accounts/10/settlement-payments", () =>
       HttpResponse.json({ data: options.openPayments ?? [] }),
     ),

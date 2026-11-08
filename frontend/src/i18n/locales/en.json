@@ -300,6 +300,25 @@
       "back": "Back to shared accounts",
       "members": "Members"
     },
+    "pot": {
+      "title": "Shared pot",
+      "description": "Stands for a joint bank account. What the pot pays creates no debt.",
+      "loading": "Loading the pot",
+      "loadError": "The pot could not be loaded.",
+      "negative": "The pot is below zero. Bookings stay possible.",
+      "activate": "Activate the pot",
+      "activateTitle": "Activate the shared pot",
+      "activateSubmit": "Activate",
+      "activated": "Pot activated.",
+      "startBalance": "Start balance",
+      "startBalanceHint": "Optional: the current balance of the joint account. It cannot be changed later.",
+      "deactivate": "Switch off the pot",
+      "deactivateTitle": "Switch off the pot?",
+      "deactivateDescription": "This only works at a balance of €0 with no recurring bookings running. Existing bookings stay.",
+      "deactivateSubmit": "Switch off",
+      "deactivated": "Pot switched off.",
+      "cancel": "Cancel"
+    },
     "group": {
       "modeManual": "Manual settlement",
       "modeAutomatic": "Automatic on {{date}}",
