@@ -22,6 +22,7 @@ export const owing = {
 
 export interface GroupMock {
   readonly mode?: string;
+  readonly pot?: { active: boolean; balance_cents: number };
   readonly balances?: JsonBodyType;
   readonly pages?: Record<number, JsonBodyType>;
   /** Unconfirmed settlement payments; none by default. */
@@ -48,7 +49,9 @@ export function mockGroup(options: GroupMock = {}): void {
       HttpResponse.json({ data: options.balances ?? owing }),
     ),
     http.get("/api/v1/shared-accounts/10/pot", () =>
-      HttpResponse.json({ data: { active: false, balance_cents: 0 } }),
+      HttpResponse.json({
+        data: options.pot ?? { active: false, balance_cents: 0 },
+      }),
     ),
     http.get("/api/v1/shared-accounts/10/settlement-payments", () =>
       HttpResponse.json({ data: options.openPayments ?? [] }),
@@ -70,6 +73,7 @@ export interface TxFixture {
   description: string | null;
   category: { id: number; name: string };
   paid_by: number | null;
+  paid_from_pot: boolean;
   claimed: boolean;
   created_by: number;
   split: {
@@ -104,6 +108,7 @@ export function tx(
     description,
     category: { id: 7, name: "Lebensmittel" },
     paid_by: paidBy,
+    paid_from_pot: false,
     claimed: false,
     created_by: paidBy,
     split: {

@@ -348,6 +348,7 @@
       "loadMore": "Load more",
       "loadingMore": "Loading ...",
       "payerOpen": "Payer open",
+      "paidByPot": "From the pot",
       "recordedBy": "recorded by {{name}}",
       "recordedByYou": "recorded by you",
       "recordedByFormer": "recorded by a former member",
@@ -465,6 +466,9 @@
         "submit": "Delete"
       },
       "openPayer": "Open",
+      "potPayer": "Pot",
+      "potPayerHint": "From the shared pot: no debt between members, no booking in a private account.",
+      "potGoesNegative": "This booking takes the pot below zero. You can still save it.",
       "openPayerHint": "No payer yet. The entry counts once a member claims it.",
       "claimedByYou": "You claimed this entry. Give it back to change the payer."
     }

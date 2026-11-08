@@ -348,6 +348,7 @@
       "loadMore": "Mehr laden",
       "loadingMore": "Lädt ...",
       "payerOpen": "Zahler offen",
+      "paidByPot": "Aus der Kasse",
       "recordedBy": "erfasst von {{name}}",
       "recordedByYou": "von dir erfasst",
       "recordedByFormer": "von einem ehemaligen Mitglied erfasst",
@@ -465,6 +466,9 @@
         "submit": "Löschen"
       },
       "openPayer": "Offen",
+      "potPayer": "Kasse",
+      "potPayerHint": "Aus der Gemeinschaftskasse: keine Schulden untereinander, keine Buchung im Privatkonto.",
+      "potGoesNegative": "Diese Buchung bringt die Kasse ins Minus. Speichern bleibt möglich.",
       "openPayerHint": "Noch kein Zahler. Die Buchung zählt erst, wenn ein Mitglied sie übernimmt.",
       "claimedByYou": "Du hast diesen Eintrag übernommen. Gib ihn zurück, um den Zahler zu ändern."
     }

@@ -43,6 +43,10 @@ describe(expenseSchema, () => {
       description: "",
       category_id: null,
       paid_by: 2,
+      paid_from_pot: false,
+      repeat: false,
+      interval: "monthly",
+      end_on: "",
       mode: "equal",
       shares: [
         { userId: 1, included: true, text: "" },
@@ -155,6 +159,10 @@ describe(expenseValuesOf, () => {
       description: "Pizza",
       category_id: 7,
       paid_by: 2,
+      paid_from_pot: false,
+      repeat: false,
+      interval: "monthly",
+      end_on: "",
       mode: "equal",
       shares: [
         { userId: 1, included: true, text: "" },

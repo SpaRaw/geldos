@@ -10,11 +10,13 @@ import {
 } from "@tanstack/react-query";
 
 import { accountsKey } from "@/features/accounts/queries";
+import { recurringKey } from "@/features/accounts/recurringQueries";
 import { accountTransactionsKey } from "@/features/accounts/transactionsQueries";
 import { dashboardKey } from "@/features/ledger/queries";
 import {
   claimSharedTransaction,
   createSharedAccount,
+  createSharedRecurring,
   createSharedTransaction,
   deleteSharedTransaction,
   fetchBalances,
@@ -33,6 +35,7 @@ import {
   type Member,
   type SharedAccount,
   type SharedTransaction,
+  type SharedRecurringInput,
   type SharedTransactionInput,
   type SharedTransactionPage,
   type UpdateSharedAccountInput,
@@ -162,6 +165,21 @@ function useBookingMutation<V, R>(
         queryClient.invalidateQueries({ queryKey: accountTransactionsKey }),
         queryClient.invalidateQueries({ queryKey: dashboardKey }),
       ]),
+  });
+}
+
+/** TRA-05: a rule books later, so only the list of rules changes now. */
+export function useCreateSharedRecurring(
+  accountId: number,
+): UseMutationResult<void, Error, SharedRecurringInput> {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: SharedRecurringInput) =>
+      createSharedRecurring(accountId, input),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: recurringKey });
+    },
   });
 }
 

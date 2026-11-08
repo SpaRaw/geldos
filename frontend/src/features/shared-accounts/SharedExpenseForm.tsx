@@ -20,6 +20,7 @@ import { OptionGroup } from "@/features/ledger/OptionGroup";
 import { receiptValues } from "@/features/ledger/receiptValues";
 import type { SharedTransaction } from "@/features/shared-accounts/api";
 import { PayerField } from "@/features/shared-accounts/ExpensePayerField";
+import { SharedRepeatFields } from "@/features/shared-accounts/SharedRepeatFields";
 import { ExpenseSplitSection } from "@/features/shared-accounts/ExpenseSplitSection";
 import type { ExpenseInputValues } from "@/features/shared-accounts/expenseSchema";
 import {
@@ -67,7 +68,11 @@ function TypeField({
           onChange={(value) => {
             const type = types.find((option) => option === value) ?? "expense";
             field.onChange(type);
-            if (type === "income" && form.getValues("paid_by") === null) {
+            if (
+              type === "income" &&
+              form.getValues("paid_by") === null &&
+              !form.getValues("paid_from_pot")
+            ) {
               form.setValue("paid_by", meId);
             }
           }}
@@ -208,18 +213,22 @@ export function SharedExpenseForm(props: FormProps): JSX.Element {
         />
         <ScanHint scan={scan} field="merchant" />
         <CategoryField form={form} transaction={transaction} />
-        <TextField
-          control={form.control}
-          name="booked_on"
-          type="date"
-          label={t("ledger.fields.date")}
-        />
+        {transaction === null ? (
+          <SharedRepeatFields form={form} meId={meId} />
+        ) : (
+          <TextField
+            control={form.control}
+            name="booked_on"
+            type="date"
+            label={t("ledger.fields.date")}
+          />
+        )}
         <ScanHint scan={scan} field="bookedOn" />
         <PayerField
           form={form}
           account={account}
           meId={meId}
-          claimed={transaction?.claimed === true}
+          entry={transaction}
         />
         <ExpenseSplitSection
           form={form}

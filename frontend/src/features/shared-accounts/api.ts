@@ -4,7 +4,7 @@ import {
   SPLIT_MODES,
   type SplitMode,
 } from "@/features/shared-accounts/splitMath";
-import { http } from "@/lib/api/http";
+import { ensureCsrfCookie, http } from "@/lib/api/http";
 
 const memberSchema = z.object({
   id: z.number(),
@@ -147,6 +147,8 @@ const sharedTransactionSchema = z.object({
   category: z.object({ id: z.number(), name: z.string() }),
   /** `null` while the payer is open: nobody has claimed the expense yet (GEM-10). */
   paid_by: z.number().nullable(),
+  /** The shared pot paid: no member is the payer and the entry is not open (GEM-17). */
+  paid_from_pot: z.boolean(),
   /** A member claimed the open entry; the payer is then fixed and the claimer edits it (GEM-12, GEM-13). */
   claimed: z.boolean(),
   created_by: z.number(),
@@ -190,14 +192,14 @@ export async function fetchSharedTransactions(
 }
 
 /** Body of `POST`/`PATCH .../transactions`. A percent value is a decimal text (`"33.33"`), an absolute one is cents. */
-export interface SharedTransactionInput {
+export type SharedTransactionInput = SharedTransactionValues & PayerInput;
+
+interface SharedTransactionValues {
   readonly type: "expense" | "income";
   readonly amount_cents: number;
   readonly booked_on: string;
   readonly description: string | null;
   readonly category_id: number;
-  /** `null` books an expense with an open payer. */
-  readonly paid_by: number | null;
   readonly split: {
     readonly mode: SplitMode;
     readonly participants: readonly {
@@ -206,6 +208,18 @@ export interface SharedTransactionInput {
     }[];
   };
 }
+
+/** A member paid, the payer is open (`paid_by: null`, an expense only), or the shared pot paid (GEM-17). */
+export type PayerInput =
+  { readonly paid_by: number | null } | { readonly paid_from_pot: true };
+
+/** Body of `POST .../recurring-transactions`: a rule books on its schedule, so it has a start and no booking date (TRA-05). */
+export type SharedRecurringInput = Omit<SharedTransactionValues, "booked_on"> &
+  PayerInput & {
+    readonly interval: "monthly" | "yearly";
+    readonly start_on: string;
+    readonly end_on?: string;
+  };
 
 const oneTransactionSchema = z.object({ data: sharedTransactionSchema });
 
@@ -219,6 +233,17 @@ export async function createSharedTransaction(
   );
 
   return oneTransactionSchema.parse(response.data).data;
+}
+
+export async function createSharedRecurring(
+  accountId: number,
+  input: SharedRecurringInput,
+): Promise<void> {
+  await ensureCsrfCookie();
+  await http.post(
+    `/shared-accounts/${String(accountId)}/recurring-transactions`,
+    input,
+  );
 }
 
 export async function updateSharedTransaction(
