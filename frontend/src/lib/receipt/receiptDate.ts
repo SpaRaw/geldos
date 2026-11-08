@@ -5,6 +5,52 @@ const ISO_DATE = /(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/gu;
 const DOT_DATE =
   /(?<!\d)(\d{1,2})(?:\s{0,2}[.,‚-]){1,2}\s{0,2}(\d{1,2})(?:\s{0,2}[.,‚-]){1,2}\s{0,2}(\d{4}|\d{2})(?!\d)/gu;
 const SLASH_DATE = /(?<!\d)(\d{1,2}) ?\/ ?(\d{1,2}) ?\/ ?(\d{4}|\d{2})(?!\d)/gu;
+/** A month name, German or English: `26. September 2026`, `5 Okt 26`, `22-Jun-2026`. Not an item and price (`5 Mai 26,90`). */
+const DAY_MONTH_NAME =
+  /(?<![\d\p{L}])(\d{1,2})[. -]{0,2}(\p{L}{3,9})[., -]{0,3}(\d{4}|\d{2})(?![.,]?\d)/gu;
+/** Month name first, as on English receipts: `Sep 26, 2026`. */
+const MONTH_NAME_DAY =
+  /(?<![\d\p{L}])(\p{L}{3,9})\.? (\d{1,2}),? (\d{4})(?!\d)/gu;
+const MONTH_NUMBERS: Readonly<Record<string, number>> = {
+  jan: 1,
+  januar: 1,
+  january: 1,
+  feb: 2,
+  februar: 2,
+  february: 2,
+  mar: 3,
+  mär: 3,
+  mrz: 3,
+  march: 3,
+  märz: 3,
+  marz: 3,
+  maerz: 3,
+  apr: 4,
+  april: 4,
+  mai: 5,
+  may: 5,
+  jun: 6,
+  juni: 6,
+  june: 6,
+  jul: 7,
+  juli: 7,
+  july: 7,
+  aug: 8,
+  august: 8,
+  sep: 9,
+  sept: 9,
+  september: 9,
+  okt: 10,
+  oct: 10,
+  oktober: 10,
+  october: 10,
+  nov: 11,
+  november: 11,
+  dez: 12,
+  dec: 12,
+  dezember: 12,
+  december: 12,
+};
 /** A date label (`Datum`, `Date`, `Dat`); the digits after it are read even when OCR broke the separators. */
 const DATE_LABEL = /\bdat\p{L}{0,2}\b/iu;
 /** Columns on a receipt are separated by a wide gap; the time often follows the date in the next column. */
@@ -63,6 +109,31 @@ function dayMonthDates(
   });
 }
 
+function isoOfMonthName(
+  day: string,
+  month: string,
+  year: string,
+): string | null {
+  const number = MONTH_NUMBERS[month.toLowerCase()];
+
+  return number === undefined
+    ? null
+    : isoOf(fullYear(year), number, Number(day));
+}
+
+function monthNameDates(line: string): FoundDate[] {
+  return [
+    ...[...line.matchAll(DAY_MONTH_NAME)].map((match) => ({
+      index: match.index,
+      iso: isoOfMonthName(match[1] ?? "", match[2] ?? "", match[3] ?? ""),
+    })),
+    ...[...line.matchAll(MONTH_NAME_DAY)].map((match) => ({
+      index: match.index,
+      iso: isoOfMonthName(match[2] ?? "", match[1] ?? "", match[3] ?? ""),
+    })),
+  ];
+}
+
 /** Every valid calendar date in the line, in reading order. */
 function datesIn(line: string): string[] {
   const folded = foldDigits(line);
@@ -71,6 +142,7 @@ function datesIn(line: string): string[] {
     ...isoDates(folded),
     ...dayMonthDates(folded, DOT_DATE, false),
     ...dayMonthDates(folded, SLASH_DATE, true),
+    ...monthNameDates(folded),
   ]
     .sort((a, b) => a.index - b.index)
     .flatMap(({ iso }) => (iso === null ? [] : [iso]));

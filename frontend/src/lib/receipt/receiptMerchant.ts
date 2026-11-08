@@ -54,7 +54,7 @@ const KNOWN_CHAINS: readonly (readonly [name: string, pattern: RegExp])[] = [
 
 /** Greeting and document lines printed above the merchant name. */
 const NOT_MERCHANT =
-  /^(willkommen|welcome|kassenbon|kassenbeleg|kundenbeleg|beleg|bon|rechnung|quittung|receipt|invoice|sales receipt)\b/u;
+  /^(willkommen|welcome|kassenbon|kassenbeleg|kundenbeleg|beleg|bon|rechnung|quittung|receipt|invoice|tax invoice|simplified tax invoice|sales receipt)\b/u;
 /** Address, contact and tax lines of the header. */
 const ADDRESS =
   /\b\d{4,5}\b|str\.|stra(?:ß|ss)e|\b(?:tel|telefon|fon|fax|phone|ust|uid|vat)\b|www|https?:|@|\.(?:de|com)\b/u;

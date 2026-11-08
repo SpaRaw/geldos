@@ -139,9 +139,56 @@ describe(parseReceipt, () => {
     expect(parseReceipt(text, today).totalCents).toBe(1067);
   });
 
+  it.each([
+    ["Gesamtbetrag inkl. MwSt 24,87", 2487],
+    ["Summe inkl. 19 % USt: 24,87", 2487],
+    ["Total (Inclusive of GST): 24.87", 2487],
+    ["Total Incl. VAT 24.87", 2487],
+    ["Endsumme 24,87", 2487],
+    ["Rechnungsbetrag 24,87", 2487],
+    ["Total Payable: 24.87", 2487],
+  ])("takes %j as the total", (line, cents) => {
+    expect(parseReceipt(`Shop\nBrot 1,00\n${line}`, today).totalCents).toBe(
+      cents,
+    );
+  });
+
+  it("skips a sum without tax for the sum with tax", () => {
+    const german = "Shop\nSumme exkl. MwSt 28,58\nSumme inkl. MwSt 30,30";
+    const english =
+      "Shop\nTotal (Excluding GST): 28.58\nTotal (Inclusive of GST): 30.30";
+
+    expect(parseReceipt(german, today).totalCents).toBe(3030);
+    expect(parseReceipt(english, today).totalCents).toBe(3030);
+  });
+
+  it("skips a line that only says how much tax is included", () => {
+    const text = "Shop\nSumme 30,30\nGST @6% included in total 1,72";
+
+    expect(parseReceipt(text, today).totalCents).toBe(3030);
+  });
+
+  it("does not let tax summary rows outvote the total", () => {
+    const text =
+      "Shop\nTotal 0% supplies: 39.01\nTotal 0% supplies: 39.01\nTotal Payable: 20.21";
+
+    expect(parseReceipt(text, today).totalCents).toBe(2021);
+  });
+
+  it.each([
+    ["LHANGE DUE 0,70"],
+    ["Rückqeld 0,70"],
+    ["Ruckgeld EUR 0,70"],
+    ["Zwischensumrne 9,90"],
+  ])("does not take the misread line %j for the total", (line) => {
+    const text = `Shop\nSUMME 2,28\n${line}`;
+
+    expect(parseReceipt(text, today).totalCents).toBe(228);
+  });
+
   it("reads a long line of OCR noise in linear time", () => {
     // Overlapping regex classes would backtrack for minutes on such a line and freeze the page.
-    const noise = `EUR${" ".repeat(20_000)}x\nEUR ${". ".repeat(20_000)}x`;
+    const noise = `EUR${" ".repeat(20_000)}x\nEUR ${". ".repeat(20_000)}x\n${"5 Mai ".repeat(20_000)}`;
 
     expect(parseReceipt(`Shop\n${noise}`, today).totalCents).toBeNull();
   }, 1000);
@@ -187,6 +234,29 @@ describe(parseReceipt, () => {
     ["Date: 3 0/10/2026", "2026-10-30"],
   ])("reads the misread date in %j", (line, iso) => {
     expect(parseReceipt(`Shop\n${line}`, today).bookedOn).toBe(iso);
+  });
+
+  it.each([
+    ["26. September 2026", "2026-09-26"],
+    ["26. Sept. 2026", "2026-09-26"],
+    ["5 Okt 26", "2026-10-05"],
+    ["05. März 2026", "2026-03-05"],
+    ["05. Maerz 2026", "2026-03-05"],
+    ["10 OCT 2026 TUE", "2026-10-10"],
+    ["22-Jun-2026 18:07", "2026-06-22"],
+    ["Sep 26, 2026", "2026-09-26"],
+    ["Zahlung am 7. Dezember 2025", "2025-12-07"],
+  ])("reads the date with a month name in %j", (line, iso) => {
+    expect(parseReceipt(`Shop\n${line}`, today).bookedOn).toBe(iso);
+  });
+
+  it("does not take a word that starts like a month for a date", () => {
+    expect(
+      parseReceipt("Shop\n12 Mainzer Str 2026", today).bookedOn,
+    ).toBeNull();
+    expect(parseReceipt("Shop\n3 Augen 2026", today).bookedOn).toBeNull();
+    // An item and its price, not 5 May 2026.
+    expect(parseReceipt("Shop\n5 Mai 26,90", today).bookedOn).toBeNull();
   });
 
   it("ignores dates in the future and long ago", () => {
@@ -265,6 +335,12 @@ describe(parseReceipt, () => {
     expect(parseReceipt("if THE\nCafé Bär\nKuchen 3,50", today).merchant).toBe(
       "Café Bär",
     );
+  });
+
+  it("skips a tax invoice title above the shop name", () => {
+    const text = "TAX INVOICE\nKiosk am Eck\nBrot 2,49";
+
+    expect(parseReceipt(text, today).merchant).toBe("Kiosk am Eck");
   });
 
   it("skips address, phone and web lines above an unknown shop name", () => {
