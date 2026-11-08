@@ -14,6 +14,7 @@ import {
   type ExpenseInputValues,
 } from "@/features/shared-accounts/expenseSchema";
 import {
+  useCreateSharedRecurring,
   useCreateSharedTransaction,
   useUpdateSharedTransaction,
 } from "@/features/shared-accounts/queries";
@@ -32,6 +33,7 @@ const fields = [
   "booked_on",
   "description",
   "category_id",
+  "end_on",
 ] as const;
 
 export interface ExpenseFormOptions {
@@ -77,6 +79,7 @@ export function useExpenseForm({
   const lang = toSupportedLanguage(i18n.resolvedLanguage);
   const schema = useMemo(() => expenseSchema(lang), [lang]);
   const create = useCreateSharedTransaction(account.id);
+  const createRule = useCreateSharedRecurring(account.id);
   const update = useUpdateSharedTransaction(account.id);
   const form = useForm<ExpenseInputValues>({
     resolver: zodInputResolver(schema),
@@ -110,7 +113,16 @@ export function useExpenseForm({
     }
 
     try {
-      if (transaction === null) {
+      if (transaction === null && input.repeat) {
+        const { booked_on: startOn, ...values } = parsed.data;
+        await createRule.mutateAsync({
+          ...values,
+          interval: input.interval,
+          start_on: startOn,
+          ...(input.end_on === "" ? {} : { end_on: input.end_on }),
+        });
+        toast.success(t("recurring.create.success"));
+      } else if (transaction === null) {
         await create.mutateAsync(parsed.data);
         toast.success(t("sharedAccounts.expense.saved"));
       } else {

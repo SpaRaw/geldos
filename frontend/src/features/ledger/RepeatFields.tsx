@@ -144,15 +144,28 @@ function Schedule({ form }: { readonly form: Form }): JSX.Element {
   );
 }
 
-/** "Wird am 5. jedes Monats automatisch gebucht, bis 31.12.2027." Hidden while the start is not a full date. */
-function RepeatHint({ form }: { readonly form: Form }): JSX.Element | null {
-  const { t, i18n } = useTranslation();
-  const lang = toSupportedLanguage(i18n.resolvedLanguage);
+/** "Wird am 5. jedes Monats automatisch gebucht, bis 31.12.2027." Hidden while the start is not a full date yet. */
+function RepeatHint({ form }: { readonly form: Form }): JSX.Element {
   const [start, end, interval] = form.watch([
     "booked_on",
     "end_on",
     "interval",
   ]);
+
+  return <RepeatHintText start={start} end={end} interval={interval} />;
+}
+
+export function RepeatHintText({
+  start,
+  end,
+  interval,
+}: {
+  readonly start: string;
+  readonly end: string;
+  readonly interval: RecurrenceInterval;
+}): JSX.Element | null {
+  const { t, i18n } = useTranslation();
+  const lang = toSupportedLanguage(i18n.resolvedLanguage);
 
   if (!isIsoDate(start)) {
     return null;
