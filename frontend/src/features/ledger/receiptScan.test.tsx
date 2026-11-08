@@ -5,12 +5,17 @@ import { http, HttpResponse } from "msw";
 import { todayIso } from "@/features/savings/schemas";
 import { captureFrame } from "@/lib/receipt/captureFrame";
 import { scanReceipt } from "@/lib/receipt/ocr";
+import { scanPdf } from "@/lib/receipt/pdf";
 import { main, mockList } from "@/test/accounts";
 import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
 import { csrfOk } from "@/test/session";
 
 vi.mock(import("@/lib/receipt/ocr"));
+vi.mock(import("@/lib/receipt/pdf"), () => ({
+  MAX_PDF_BYTES: 1,
+  scanPdf: vi.fn(),
+}));
 vi.mock(import("@/lib/receipt/captureFrame"));
 
 const photo = new File(["jpeg"], "bon.jpg", { type: "image/jpeg" });
@@ -59,7 +64,7 @@ async function openScanner(from: HTMLElement): Promise<HTMLElement> {
 
 async function chooseImage(scanner: HTMLElement): Promise<void> {
   await userEvent.upload(
-    within(scanner).getByLabelText("Bild auswählen"),
+    within(scanner).getByLabelText("Bild oder PDF auswählen"),
     photo,
   );
 }
@@ -106,6 +111,30 @@ describe("receipt scan", () => {
     expect(within(sheet).getByLabelText("Beschreibung")).toHaveValue("REWE");
     expect(within(sheet).getByLabelText("Datum")).toHaveValue("2026-11-03");
     expect(within(sheet).queryByText(/nicht erkannt/u)).toBeNull();
+  });
+
+  it("reads a chosen PDF and shows its first page for checking", async () => {
+    const pdf = new File(["%PDF-"], "bon.pdf", { type: "application/pdf" });
+    const page = new Blob(["page"], { type: "image/png" });
+    vi.mocked(scanPdf).mockResolvedValue({ ...rewe, image: page });
+    const objectUrl = vi.spyOn(URL, "createObjectURL");
+    renderRoute("/");
+
+    const sheet = await openQuickAdd();
+    const scanner = await openScanner(sheet);
+    const input = within(scanner).getByLabelText("Bild oder PDF auswählen");
+
+    expect(input).toHaveAttribute("accept", "image/*,application/pdf,.pdf");
+
+    await userEvent.upload(input, pdf);
+
+    await waitFor(() => {
+      expect(within(sheet).getByLabelText("Betrag")).toHaveValue("4,97");
+    });
+
+    expect(scanPdf).toHaveBeenCalledExactlyOnceWith(pdf);
+    expect(scanReceipt).not.toHaveBeenCalled();
+    expect(objectUrl).toHaveBeenCalledWith(page);
   });
 
   it("closes the scanner and shows the image beside the form", async () => {
@@ -196,7 +225,9 @@ describe("receipt scan", () => {
     const scanner = await openScanner(await openQuickAdd());
 
     expect(
-      within(scanner).getByText("Kamera nicht verfügbar. Wähle ein Bild aus."),
+      within(scanner).getByText(
+        "Kamera nicht verfügbar. Wähle ein Bild oder PDF aus.",
+      ),
     ).toBeVisible();
     expect(
       within(scanner).getByRole("button", { name: "Foto aufnehmen" }),
@@ -216,7 +247,7 @@ describe("receipt scan", () => {
 
     expect(
       await within(scanner).findByText(
-        "Kamera nicht verfügbar. Wähle ein Bild aus.",
+        "Kamera nicht verfügbar. Wähle ein Bild oder PDF aus.",
       ),
     ).toBeVisible();
   });
@@ -250,7 +281,9 @@ describe("receipt scan", () => {
       within(scanner).getByRole("button", { name: "Erneut versuchen" }),
     );
 
-    expect(within(scanner).getByLabelText("Bild auswählen")).toBeEnabled();
+    expect(
+      within(scanner).getByLabelText("Bild oder PDF auswählen"),
+    ).toBeEnabled();
   });
 
   it("opens a prefilled quick add from the dashboard scan button", async () => {

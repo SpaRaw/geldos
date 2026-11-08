@@ -1,0 +1,48 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 226 400] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 736 >>
+stream
+BT /F1 10 Tf 20 260 Td (SUMME EUR) Tj ET
+BT /F1 10 Tf 170 260 Td (18,21) Tj ET
+BT /F1 10 Tf 40 370 Td (Bäckerei Sonnenschein) Tj ET
+BT /F1 10 Tf 50 355 Td (Hauptstr. 12) Tj ET
+BT /F1 10 Tf 45 340 Td (12345 Musterstadt) Tj ET
+BT /F1 10 Tf 20 310 Td (Roggenbrot) Tj ET
+BT /F1 10 Tf 170 310 Td (4,20) Tj ET
+BT /F1 10 Tf 20 295 Td (Laugenbrezel 3x) Tj ET
+BT /F1 10 Tf 170 295 Td (2,85) Tj ET
+BT /F1 10 Tf 20 280 Td (Kuchen) Tj ET
+BT /F1 10 Tf 170 280 Td (11,16) Tj ET
+BT /F1 10 Tf 20 240 Td (Kartenzahlung) Tj ET
+BT /F1 10 Tf 170 240 Td (18,21) Tj ET
+BT /F1 10 Tf 20 215 Td (A = 7,0 %  Netto 17,02  MwSt 1,19) Tj ET
+BT /F1 10 Tf 20 190 Td (28.10.2026) Tj ET
+BT /F1 10 Tf 150 190 Td (17:42) Tj ET
+BT /F1 10 Tf 60 165 Td (Vielen Dank!) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001027 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1122
+%%EOF

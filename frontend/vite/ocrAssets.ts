@@ -6,11 +6,17 @@ import type { Plugin } from "vite";
 const nodeModules = fileURLToPath(new URL("../node_modules/", import.meta.url));
 
 /**
- * OCR files served under `ocr/` (OCR-01): the Tesseract worker, the WebAssembly core (SIMD and a plain fallback)
- * and the German and English language data (`4.0.0_best_int`: small, LSTM only).
+ * OCR files served under `ocr/` (OCR-01): the Tesseract worker, the WebAssembly core (SIMD and a plain fallback),
+ * the German and English language data (`4.0.0_best_int`: small, LSTM only) and the pdf.js worker. The worker keeps a
+ * `.js` name, so every web server sends it with a JavaScript type. The small pdf.js decoders read office scans
+ * (JBIG2, JPEG 2000) and colour profiles.
  */
 export const OCR_ASSETS: Readonly<Record<string, string>> = {
   "worker.min.js": "tesseract.js/dist/worker.min.js",
+  "pdf.worker.min.js": "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
+  "jbig2.wasm": "pdfjs-dist/wasm/jbig2.wasm",
+  "openjpeg.wasm": "pdfjs-dist/wasm/openjpeg.wasm",
+  "qcms_bg.wasm": "pdfjs-dist/wasm/qcms_bg.wasm",
   "tesseract-core-simd-lstm.wasm.js":
     "tesseract.js-core/tesseract-core-simd-lstm.wasm.js",
   "tesseract-core-lstm.wasm.js":

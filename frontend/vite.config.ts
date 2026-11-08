@@ -14,9 +14,13 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 
 const workbox: Partial<VitePWAOptions["workbox"]> = {
   navigateFallback: "/index.html",
-  // OCR works offline from the first start (OCR-01): engine and language data are precached (~8 MB).
+  // OCR works offline from the first start (OCR-01): engine, language data and PDF decoders are precached (~10 MB).
   // Only the plain core for devices without SIMD is cached on first use instead.
-  globPatterns: ["**/*.{js,css,html,svg,png,webp,woff2}", "ocr/*.gz"],
+  globPatterns: [
+    "**/*.{js,css,html,svg,png,webp,woff2}",
+    "ocr/*.gz",
+    "ocr/*.wasm",
+  ],
   globIgnores: ["**/node_modules/**/*", "ocr/tesseract-core-lstm.wasm.js"],
   maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
   runtimeCaching: [
