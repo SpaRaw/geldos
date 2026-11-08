@@ -59,7 +59,7 @@ final readonly class LeaveSharedAccountAction
     {
         return SharedTransaction::query()
             ->where('shared_account_id', $sharedAccount->id)
-            ->whereNull('paid_by')
+            ->open()
             ->whereHas('shares', static fn($query) => $query->where('user_id', $member->id))
             ->exists();
     }

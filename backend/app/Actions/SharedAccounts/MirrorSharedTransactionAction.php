@@ -18,7 +18,7 @@ final readonly class MirrorSharedTransactionAction
     /**
      * Creates the mirror or brings it in line with the shared transaction. An existing mirror stays on the account it was
      * booked to; only a new mirror or a changed payer resolves the payer's current target account (VER-05).
-     * While the payer is open nobody has paid yet, so there is no mirror (GEM-11): an existing one is removed.
+     * While the payer is open nobody has paid yet, and the pot pays no private account, so there is no mirror (GEM-11, GEM-17): an existing one is removed.
      */
     public function handle(SharedTransaction $sharedTransaction): void
     {

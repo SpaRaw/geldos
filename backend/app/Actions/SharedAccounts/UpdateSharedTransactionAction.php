@@ -99,7 +99,7 @@ final readonly class UpdateSharedTransactionAction
 
         $sharedTransaction->fill($changes);
 
-        if ($sharedTransaction->paid_by === null && $sharedTransaction->type !== TransactionType::Expense) {
+        if ($sharedTransaction->isOpen() && $sharedTransaction->type !== TransactionType::Expense) {
             throw OpenPayerNeedsExpense::create();
         }
 
