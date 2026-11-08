@@ -700,6 +700,10 @@
     "loading": "Wiederkehrende Buchungen werden geladen",
     "empty": "Noch keine wiederkehrenden Buchungen.",
     "loadError": "Wiederkehrende Buchungen konnten nicht geladen werden.",
+    "potMovement": {
+      "contribution": "Einzahlung in die Kasse",
+      "payout": "Auszahlung aus der Kasse"
+    },
     "interval": {
       "monthly": "monatlich",
       "yearly": "jährlich"

@@ -19,6 +19,7 @@ export const created: Recurring = {
   interval: "monthly",
   start_on: "2026-11-05",
   end_on: null,
+  pot_movement_kind: null,
   next_on: "2026-11-05",
   created_at: "2026-10-31T00:00:00Z",
 };

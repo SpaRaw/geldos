@@ -64,6 +64,7 @@ final class SharedRecurringTransactionApiTest extends TestCase
             'shared_account_id' => $shared->id,
             'paid_by' => $anna->id,
             'paid_from_pot' => false,
+            'pot_movement_kind' => null,
             'split' => [
                 'mode' => 'percent',
                 'participants' => [

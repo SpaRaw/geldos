@@ -7,6 +7,7 @@ namespace App\Http\Requests\Api\V1\Ledger;
 use App\Domain\Ledger\RecurrenceInterval;
 use App\Domain\Ledger\TransactionLimits;
 use App\Domain\Ledger\TransactionType;
+use App\Domain\SharedAccounts\PotMovementKind;
 use App\Http\Requests\Api\V1\SharedAccounts\SharedTransactionRules;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
@@ -65,6 +66,37 @@ final readonly class RecurringTransactionRules
     }
 
     /**
+     * GEM-18: a rule that books contributions or payouts has no type of its own, no category and no split.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function forCreatePotMovement(Exists $ownActiveAccount): array
+    {
+        return [
+            'kind' => ['bail', 'required', 'string', Rule::enum(PotMovementKind::class)],
+            ...self::potMovementSchedule(),
+            'account_id' => ['bail', 'sometimes', 'integer:strict', $ownActiveAccount],
+        ];
+    }
+
+    /**
+     * Same constraints, every field optional. The kind stays fixed. The `end_on` ordering is checked against the stored rule.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function forUpdatePotMovement(Exists $ownActiveAccount): array
+    {
+        $rules = array_map(
+            static fn(array $rules): array => ['sometimes', ...$rules],
+            self::potMovementSchedule(),
+        );
+        $rules['end_on'] = ['bail', 'sometimes', 'nullable', 'string', 'date_format:Y-m-d'];
+        $rules['account_id'] = ['bail', 'sometimes', 'integer:strict', $ownActiveAccount];
+
+        return $rules;
+    }
+
+    /**
      * Same constraints, but every field is optional. The `end_on` ordering is checked against the stored rule.
      *
      * @return array<string, list<mixed>>
@@ -78,6 +110,14 @@ final readonly class RecurringTransactionRules
         $rules['end_on'] = ['bail', 'sometimes', 'nullable', 'string', 'date_format:Y-m-d'];
 
         return $rules;
+    }
+
+    /**
+     * @return array<string, list<mixed>>
+     */
+    private static function potMovementSchedule(): array
+    {
+        return array_diff_key(self::schedule(), ['type' => true, 'category_id' => true]);
     }
 
     /**

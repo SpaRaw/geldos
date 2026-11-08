@@ -12,6 +12,7 @@ export const rent: Recurring = {
   amount_cents: 80000,
   description: "Miete",
   category: { id: 3, name: "Wohnen" },
+  pot_movement_kind: null,
   interval: "monthly",
   start_on: "2026-01-01",
   end_on: null,

@@ -28,6 +28,48 @@ describe("recurring section", () => {
     );
   });
 
+  it("keeps the list working with a shared rule, which has no account", async () => {
+    mockList([main]);
+    mockRules([
+      rent,
+      { ...rent, id: 90, description: "Miete Kasse", account_id: null },
+    ]);
+    renderRoute("/accounts");
+
+    const list = await screen.findByRole("list", {
+      name: "Wiederkehrende Buchungen",
+    });
+    const rows = within(list).getAllByRole("listitem");
+
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toHaveTextContent(/Miete Kasse\s*monatlich/u);
+    expect(rows[1]).not.toHaveTextContent("Girokonto");
+  });
+
+  it.each([
+    ["contribution", "Einzahlung in die Kasse"],
+    ["payout", "Auszahlung aus der Kasse"],
+  ] as const)(
+    "names a pot %s rule, which has no category",
+    async (kind, name) => {
+      mockList([main]);
+      mockRules([
+        {
+          ...rent,
+          id: 91,
+          description: null,
+          category: null,
+          pot_movement_kind: kind,
+        },
+      ]);
+      renderRoute("/accounts");
+
+      expect(
+        await screen.findByRole("button", { name: `${name} bearbeiten` }),
+      ).toBeVisible();
+    },
+  );
+
   it("gives every row a pencil named after the rule", async () => {
     mockList([main, cash]);
     mockRules([rent, salary]);

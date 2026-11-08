@@ -26,6 +26,10 @@ final class UpdateRecurringTransactionRequest extends FormRequest
     {
         $rule = $this->route('recurringTransaction');
 
+        if ($rule instanceof RecurringTransaction && $rule->pot_movement_kind !== null) {
+            return RecurringTransactionRules::forUpdatePotMovement($this->ownActiveAccount());
+        }
+
         if ($rule instanceof RecurringTransaction && $rule->shared_account_id !== null) {
             return RecurringTransactionRules::forUpdateShared($rule->shared_account_id, $this->input('split.mode'));
         }

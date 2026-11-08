@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Ledger\RecurrenceInterval;
 use App\Domain\Ledger\TransactionType;
+use App\Domain\SharedAccounts\PotMovementKind;
 use App\Domain\SharedAccounts\Split;
 use App\Domain\SharedAccounts\SplitMode;
 use App\Domain\SharedAccounts\SplitParticipant;
@@ -24,23 +25,24 @@ use LogicException;
  * @property int|null $shared_account_id
  * @property int|null $paid_by
  * @property bool $paid_from_pot
+ * @property PotMovementKind|null $pot_movement_kind set on a rule that books contributions or payouts (GEM-18)
  * @property SplitMode|null $split_mode
  * @property list<array{user_id: int, value: int}>|null $split_participants
  * @property TransactionType $type
  * @property int $amount_cents
  * @property string|null $description
- * @property int $category_id
+ * @property int|null $category_id
  * @property RecurrenceInterval $interval
  * @property CarbonImmutable $start_on
  * @property CarbonImmutable|null $end_on
  * @property-read User $user
  * @property-read Account|null $account
  * @property-read SharedAccount|null $sharedAccount
- * @property-read Category $category
+ * @property-read Category|null $category
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
-#[Fillable(['account_id', 'shared_account_id', 'paid_by', 'paid_from_pot', 'split_mode', 'split_participants', 'type', 'amount_cents', 'description', 'category_id', 'interval', 'start_on', 'end_on'])]
+#[Fillable(['account_id', 'shared_account_id', 'paid_by', 'paid_from_pot', 'pot_movement_kind', 'split_mode', 'split_participants', 'type', 'amount_cents', 'description', 'category_id', 'interval', 'start_on', 'end_on'])]
 final class RecurringTransaction extends Model
 {
     /** @use HasFactory<RecurringTransactionFactory> */
@@ -83,7 +85,7 @@ final class RecurringTransaction extends Model
 
     public function isShared(): bool
     {
-        return $this->shared_account_id !== null;
+        return $this->shared_account_id !== null && $this->pot_movement_kind === null;
     }
 
     /**
@@ -136,6 +138,7 @@ final class RecurringTransaction extends Model
             'type' => TransactionType::class,
             'amount_cents' => 'integer',
             'paid_from_pot' => 'boolean',
+            'pot_movement_kind' => PotMovementKind::class,
             'split_mode' => SplitMode::class,
             'split_participants' => 'array',
             'interval' => RecurrenceInterval::class,

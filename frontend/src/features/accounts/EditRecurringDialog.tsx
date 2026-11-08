@@ -29,6 +29,7 @@ import {
 import { centsToInput } from "@/features/savings/schemas";
 import { OptionGroup } from "@/features/ledger/OptionGroup";
 import { submitFailed } from "@/features/accounts/recurringSubmitError";
+import { recurringTitle } from "@/features/accounts/recurringTitle";
 import { toSupportedLanguage } from "@/i18n";
 import { zodInputResolver } from "@/lib/forms/zodInputResolver";
 
@@ -217,7 +218,7 @@ function EditRecurringForm({
   const { t, i18n } = useTranslation();
   const lang = toSupportedLanguage(i18n.resolvedLanguage);
   const { form, submit } = useRecurringForm(rule, onDone);
-  const title = rule.description ?? rule.category.name;
+  const title = recurringTitle(rule, t);
 
   return (
     <>
@@ -289,7 +290,7 @@ function EndRecurringConfirm({
     <>
       <p className="text-sm text-muted-foreground">
         {t("recurring.end.description", {
-          name: rule.description ?? rule.category.name,
+          name: recurringTitle(rule, t),
         })}
       </p>
       <DialogFooter>

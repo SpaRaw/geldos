@@ -68,7 +68,7 @@ final readonly class DeactivateSharedPotAction
 
         return RecurringTransaction::query()
             ->where('shared_account_id', $sharedAccountId)
-            ->where('paid_from_pot', true)
+            ->where(static fn(Builder $rule): Builder => $rule->where('paid_from_pot', true)->orWhereNotNull('pot_movement_kind'))
             ->whereIn('user_id', DB::table('shared_account_members')->where('shared_account_id', $sharedAccountId)->select('user_id'))
             ->where(static fn(Builder $rule): Builder => $rule->whereNull('end_on')->orWhereDate('end_on', '>=', $today))
             ->exists();
