@@ -51,6 +51,7 @@ final class RenameAccountTest extends TestCase
                 'opening_balance_cents' => 700,
                 'balance_cents' => 700,
                 'archived_at' => null,
+                'card_digits' => [],
             ]]);
 
         self::assertSame('Neu', $account->refresh()->name);

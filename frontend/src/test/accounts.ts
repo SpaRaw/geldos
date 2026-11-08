@@ -12,6 +12,7 @@ export function account(overrides: Partial<Account> = {}): Account {
     opening_balance_cents: 0,
     balance_cents: 123456,
     archived_at: null,
+    card_digits: [],
     ...overrides,
   };
 }
