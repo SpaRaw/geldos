@@ -76,3 +76,58 @@ export async function createPotMovementRule(
   await ensureCsrfCookie();
   await http.post(`${potUrl(sharedAccountId)}/movement-rules`, input);
 }
+
+/** Mirrors `PotMovementResource`. `account_id` is null on other members' movements. */
+const potMovementSchema = z.object({
+  id: z.number(),
+  user_id: z.number(),
+  kind: z.enum(["contribution", "payout"]),
+  amount_cents: z.number(),
+  booked_on: z.string(),
+  description: z.string().nullable(),
+  account_id: z.number().nullable(),
+  can_edit: z.boolean(),
+});
+
+const movementListSchema = z.object({ data: z.array(potMovementSchema) });
+
+export type PotMovement = z.infer<typeof potMovementSchema>;
+
+/** Body of `PATCH .../pot/movements/{id}`. The kind stays fixed; a null description clears it. */
+export interface PotMovementChange {
+  readonly amount_cents: number;
+  readonly booked_on: string;
+  readonly description: string | null;
+  readonly account_id?: number;
+}
+
+const MAX_PER_PAGE = 100;
+
+/** The newest movements. The API caps the page size; the month view (GEM-19) covers older months. */
+export async function fetchPotMovements(
+  sharedAccountId: number,
+): Promise<PotMovement[]> {
+  const response = await http.get<unknown>(
+    `${potUrl(sharedAccountId)}/movements`,
+    { params: { per_page: MAX_PER_PAGE } },
+  );
+
+  return movementListSchema.parse(response.data).data;
+}
+
+export async function updatePotMovement(
+  sharedAccountId: number,
+  id: number,
+  input: PotMovementChange,
+): Promise<void> {
+  await ensureCsrfCookie();
+  await http.patch(`${potUrl(sharedAccountId)}/movements/${String(id)}`, input);
+}
+
+export async function deletePotMovement(
+  sharedAccountId: number,
+  id: number,
+): Promise<void> {
+  await ensureCsrfCookie();
+  await http.delete(`${potUrl(sharedAccountId)}/movements/${String(id)}`);
+}

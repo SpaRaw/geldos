@@ -38,6 +38,24 @@ function formatSigned(cents: number, lang: SupportedLanguage): string {
   return cents > 0 ? `+${formatCents(cents, lang)}` : formatCents(cents, lang);
 }
 
+/** A refund and a pot movement carry their tag where the category would be: they have none. */
+function subtitleOf(
+  transaction: AccountTransaction,
+  t: Translate,
+): string | null {
+  if (transaction.shared_pot_movement_id !== null) {
+    return t(
+      transaction.type === "income"
+        ? "accounts.detail.potPayout"
+        : "accounts.detail.potContribution",
+    );
+  }
+
+  return transaction.is_refund
+    ? t("accounts.detail.refund")
+    : (transaction.category?.name ?? null);
+}
+
 /**
  * Transfer rows name the counter account and direction, refunds carry their tag where the category
  * would be; others show description and category.
@@ -62,9 +80,7 @@ function rowText(
   return {
     title:
       transaction.description ?? t(`accounts.detail.type.${transaction.type}`),
-    subtitle: transaction.is_refund
-      ? t("accounts.detail.refund")
-      : (transaction.category?.name ?? null),
+    subtitle: subtitleOf(transaction, t),
   };
 }
 

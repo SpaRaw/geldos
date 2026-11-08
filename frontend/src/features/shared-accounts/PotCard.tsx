@@ -8,6 +8,7 @@ import { ActivatePotDialog } from "@/features/shared-accounts/ActivatePotDialog"
 import type { Member, SharedAccount } from "@/features/shared-accounts/api";
 import { DeactivatePotDialog } from "@/features/shared-accounts/DeactivatePotDialog";
 import type { PotMovementKind } from "@/features/shared-accounts/potApi";
+import { PotMovementList } from "@/features/shared-accounts/PotMovementList";
 import { PotMovementSheet } from "@/features/shared-accounts/PotMovementSheet";
 import { PotNegativeWarning } from "@/features/shared-accounts/PotNegativeWarning";
 import { usePot } from "@/features/shared-accounts/potQueries";
@@ -172,11 +173,18 @@ export function PotCard({
   }
 
   return pot.data.active ? (
-    <ActivePot
-      sharedAccountId={sharedAccountId}
-      balanceCents={pot.data.balance_cents}
-      member={account.members.find((member) => member.id === meId)}
-    />
+    <>
+      <ActivePot
+        sharedAccountId={sharedAccountId}
+        balanceCents={pot.data.balance_cents}
+        member={account.members.find((member) => member.id === meId)}
+      />
+      <PotMovementList
+        sharedAccountId={sharedAccountId}
+        members={account.members}
+        meId={meId}
+      />
+    </>
   ) : (
     <InactivePot sharedAccountId={sharedAccountId} />
   );

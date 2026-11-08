@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import type { Account } from "@/features/accounts/api";
 import { formatNumericDate } from "@/features/accounts/recurringDate";
@@ -81,6 +82,14 @@ export function TransactionDetails({
           ? t("ledger.detail.locked")
           : t("ledger.detail.shared")}
       </p>
+      {transaction.shared_account_id === null ? null : (
+        <Link
+          to={`/shared/${String(transaction.shared_account_id)}`}
+          className="text-sm text-brand-300 underline"
+        >
+          {t("ledger.detail.openGroup")}
+        </Link>
+      )}
     </>
   );
 }
