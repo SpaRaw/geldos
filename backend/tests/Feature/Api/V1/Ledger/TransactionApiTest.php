@@ -71,6 +71,7 @@ final class TransactionApiTest extends TestCase
             'booked_on' => '2026-03-05',
             'description' => 'Wocheneinkauf',
             'category' => ['id' => $category->id, 'name' => 'Lebensmittel'],
+            'shared_pot_movement_id' => null,
             'is_refund' => false,
             'can_edit' => true,
             'created_at' => $transaction->created_at->toJSON(),

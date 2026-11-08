@@ -7,6 +7,7 @@ namespace App\Actions\SharedAccounts;
 use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Exceptions\MoneyOverflow;
 use App\Domain\Shared\Money;
+use App\Domain\SharedAccounts\PotMovementKind;
 use App\Models\SharedPot;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Fluent;
@@ -14,7 +15,7 @@ use Illuminate\Support\Fluent;
 final readonly class ComputePotBalanceAction
 {
     /**
-     * The only pot balance formula: opening balance plus income minus expenses paid by the pot (GEM-16).
+     * The only pot balance formula (GEM-16): opening balance plus contributions minus payouts plus income minus expenses.
      *
      * @throws MoneyOverflow
      */
@@ -26,7 +27,13 @@ final readonly class ComputePotBalanceAction
             ->selectRaw('SUM(CASE WHEN type = ? THEN amount_cents ELSE -amount_cents END) as cents', [TransactionType::Income->value])
             ->value('cents');
 
+        $movements = DB::table('shared_pot_movements')
+            ->where('shared_pot_id', $pot->id)
+            ->selectRaw('SUM(CASE WHEN kind = ? THEN amount_cents ELSE -amount_cents END) as cents', [PotMovementKind::Contribution->value])
+            ->value('cents');
+
         return Money::ofCents($pot->opening_balance_cents)
-            ->plus(Money::ofCents(new Fluent(['cents' => $entries])->integer('cents')));
+            ->plus(Money::ofCents(new Fluent(['cents' => $entries])->integer('cents')))
+            ->plus(Money::ofCents(new Fluent(['cents' => $movements])->integer('cents')));
     }
 }
