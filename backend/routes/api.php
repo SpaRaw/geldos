@@ -61,10 +61,12 @@ use App\Http\Controllers\Api\V1\Savings\DeleteSavingsGoalController;
 use App\Http\Controllers\Api\V1\Savings\ListSavingsGoalsController;
 use App\Http\Controllers\Api\V1\Savings\ShowSavingsGoalController;
 use App\Http\Controllers\Api\V1\Savings\UpdateSavingsGoalController;
+use App\Http\Controllers\Api\V1\SharedAccounts\ActivateSharedPotController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ClaimSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ConfirmSettlementPaymentController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedTransactionController;
+use App\Http\Controllers\Api\V1\SharedAccounts\DeactivateSharedPotController;
 use App\Http\Controllers\Api\V1\SharedAccounts\DeleteSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\InviteSharedAccountMemberController;
 use App\Http\Controllers\Api\V1\SharedAccounts\LeaveSharedAccountController;
@@ -76,6 +78,7 @@ use App\Http\Controllers\Api\V1\SharedAccounts\ReleaseSharedTransactionClaimCont
 use App\Http\Controllers\Api\V1\SharedAccounts\SetTargetAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountBalancesController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountController;
+use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedPotController;
 use App\Http\Controllers\Api\V1\SharedAccounts\TriggerSettlementController;
 use App\Http\Controllers\Api\V1\SharedAccounts\UpdateSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\UpdateSharedTransactionController;
@@ -237,6 +240,19 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereNumber('sharedAccount')
                 ->can('leave', 'sharedAccount')
                 ->name('shared-accounts.membership.destroy');
+
+            Route::get('/shared-accounts/{sharedAccount}/pot', ShowSharedPotController::class)
+                ->whereNumber('sharedAccount')
+                ->can('view', 'sharedAccount')
+                ->name('shared-accounts.pot.show');
+            Route::post('/shared-accounts/{sharedAccount}/pot', ActivateSharedPotController::class)
+                ->whereNumber('sharedAccount')
+                ->can('managePot', 'sharedAccount')
+                ->name('shared-accounts.pot.store');
+            Route::delete('/shared-accounts/{sharedAccount}/pot', DeactivateSharedPotController::class)
+                ->whereNumber('sharedAccount')
+                ->can('managePot', 'sharedAccount')
+                ->name('shared-accounts.pot.destroy');
 
             Route::get('/shared-accounts/{sharedAccount}/balances', ShowSharedAccountBalancesController::class)
                 ->whereNumber('sharedAccount')

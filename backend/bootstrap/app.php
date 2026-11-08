@@ -27,6 +27,9 @@ use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
 use App\Domain\SharedAccounts\Exceptions\OpenPaymentsBlockLeave;
 use App\Domain\SharedAccounts\Exceptions\OpenSettlementPayments;
 use App\Domain\SharedAccounts\Exceptions\PayerAlreadySet;
+use App\Domain\SharedAccounts\Exceptions\PotAlreadyActive;
+use App\Domain\SharedAccounts\Exceptions\PotBalanceNotZero;
+use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyConfirmed;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyPaid;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentNotPaid;
@@ -113,6 +116,24 @@ return Application::configure(basePath: \dirname(__DIR__))
             BalanceNotSettled::class,
             static fn(): ValidationException => ValidationException::withMessages([
                 'membership' => Lang::string('shared_accounts.balance_not_settled'),
+            ]),
+        );
+        $exceptions->map(
+            PotAlreadyActive::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'pot' => Lang::string('shared_accounts.pot_already_active'),
+            ]),
+        );
+        $exceptions->map(
+            PotNotActive::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'pot' => Lang::string('shared_accounts.pot_not_active'),
+            ]),
+        );
+        $exceptions->map(
+            PotBalanceNotZero::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'pot' => Lang::string('shared_accounts.pot_balance_not_zero'),
             ]),
         );
         $exceptions->map(
