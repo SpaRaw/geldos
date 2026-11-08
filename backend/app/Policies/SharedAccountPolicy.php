@@ -47,6 +47,14 @@ final readonly class SharedAccountPolicy
     }
 
     /**
+     * GEM-16: every member switches the shared pot on and off.
+     */
+    public function managePot(User $user, SharedAccount $sharedAccount): bool
+    {
+        return $sharedAccount->hasMember($user);
+    }
+
+    /**
      * GEM-09: any member may try to leave; the zero-balance rule lives in LeaveSharedAccountAction.
      */
     public function leave(User $user, SharedAccount $sharedAccount): bool

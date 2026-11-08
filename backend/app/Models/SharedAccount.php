@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property int $id
@@ -53,6 +54,14 @@ final class SharedAccount extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(SharedTransaction::class);
+    }
+
+    /**
+     * @return HasOne<SharedPot, $this>
+     */
+    public function pot(): HasOne
+    {
+        return $this->hasOne(SharedPot::class);
     }
 
     public function hasMember(User $user): bool

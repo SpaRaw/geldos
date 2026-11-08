@@ -22,4 +22,7 @@ return [
     'open_payer_needs_expense' => 'Only a one-off expense can be booked without a payer.',
     'open_entries_block_settlement' => 'Some entries have no payer yet. They must be claimed before a settlement starts.',
     'open_entries_block_leave' => 'You have a share in an entry without a payer. You can leave once it is claimed.',
+    'pot_already_active' => 'This shared account already has an active pot.',
+    'pot_not_active' => 'This shared account has no active pot.',
+    'pot_balance_not_zero' => 'The pot can only be switched off at a balance of 0 EUR.',
 ];

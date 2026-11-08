@@ -22,4 +22,7 @@ return [
     'open_payer_needs_expense' => 'Nur eine einmalige Ausgabe kann ohne Zahler gebucht werden.',
     'open_entries_block_settlement' => 'Es gibt Einträge ohne Zahler. Sie müssen erst übernommen werden, bevor ein Ausgleich startet.',
     'open_entries_block_leave' => 'Du bist an einem Eintrag ohne Zahler beteiligt. Du kannst erst austreten, wenn er übernommen ist.',
+    'pot_already_active' => 'Dieses Gemeinschaftskonto hat bereits eine aktive Gemeinschaftskasse.',
+    'pot_not_active' => 'Dieses Gemeinschaftskonto hat keine aktive Gemeinschaftskasse.',
+    'pot_balance_not_zero' => 'Die Gemeinschaftskasse kann nur bei einem Kassenstand von 0 € deaktiviert werden.',
 ];
