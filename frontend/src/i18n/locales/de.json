@@ -318,6 +318,15 @@
       "deactivateSubmit": "Ausschalten",
       "deactivated": "Kasse ausgeschaltet.",
       "cancel": "Abbrechen",
+      "month": {
+        "title": "Beiträge im Monat",
+        "member": "Mitglied",
+        "in": "Eingezahlt",
+        "out": "Ausgezahlt",
+        "former": "Ehemaliges Mitglied",
+        "loading": "Beiträge werden geladen",
+        "loadError": "Die Beiträge konnten nicht geladen werden."
+      },
       "movement": {
         "contribution": "Einzahlung",
         "payout": "Auszahlung",

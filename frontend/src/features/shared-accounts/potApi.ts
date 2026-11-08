@@ -131,3 +131,31 @@ export async function deletePotMovement(
   await ensureCsrfCookie();
   await http.delete(`${potUrl(sharedAccountId)}/movements/${String(id)}`);
 }
+
+const potMonthSchema = z.object({
+  data: z.object({
+    members: z.array(
+      z.object({
+        user_id: z.number(),
+        contribution_cents: z.number(),
+        payout_cents: z.number(),
+      }),
+    ),
+  }),
+});
+
+export type PotMonthMember = z.infer<
+  typeof potMonthSchema
+>["data"]["members"][number];
+
+/** GEM-19: `month` is `YYYY-MM`. */
+export async function fetchPotMonth(
+  sharedAccountId: number,
+  month: string,
+): Promise<PotMonthMember[]> {
+  const response = await http.get<unknown>(
+    `${potUrl(sharedAccountId)}/months/${month}`,
+  );
+
+  return potMonthSchema.parse(response.data).data.members;
+}

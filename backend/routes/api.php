@@ -80,6 +80,7 @@ use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedTransactionsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\MarkSettlementPaymentPaidController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ReleaseSharedTransactionClaimController;
 use App\Http\Controllers\Api\V1\SharedAccounts\SetTargetAccountController;
+use App\Http\Controllers\Api\V1\SharedAccounts\ShowPotMonthController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountBalancesController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedPotController;
@@ -266,6 +267,10 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereNumber('sharedAccount')
                 ->can('managePot', 'sharedAccount')
                 ->name('shared-accounts.pot.movements.store');
+            Route::get('/shared-accounts/{sharedAccount}/pot/months/{month}', ShowPotMonthController::class)
+                ->whereNumber('sharedAccount')
+                ->can('view', 'sharedAccount')
+                ->name('shared-accounts.pot.months.show');
             Route::post('/shared-accounts/{sharedAccount}/pot/movement-rules', CreatePotMovementRuleController::class)
                 ->whereNumber('sharedAccount')
                 ->can('managePot', 'sharedAccount')
