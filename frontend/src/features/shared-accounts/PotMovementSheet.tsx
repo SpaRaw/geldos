@@ -216,7 +216,8 @@ function PotMovementForm(props: FormProps): JSX.Element {
         <AccountField form={form} member={member} />
         <PendingButton
           type="submit"
-          className="min-h-11 w-full"
+          variant="outline"
+          className="min-h-11 w-full border-primary bg-transparent text-brand-300 hover:bg-primary/10 active:bg-primary/20 dark:bg-transparent dark:hover:bg-primary/10"
           pending={form.formState.isSubmitting}
         >
           {t("sharedAccounts.pot.movement.save")}
