@@ -59,6 +59,9 @@ export function mockGroup(options: GroupMock = {}): void {
         meta: { current_page: 1, last_page: 1, total: 0 },
       }),
     ),
+    http.get("/api/v1/shared-accounts/10/pot/months/:month", () =>
+      HttpResponse.json({ data: { members: [] } }),
+    ),
     http.get("/api/v1/shared-accounts/10/settlement-payments", () =>
       HttpResponse.json({ data: options.openPayments ?? [] }),
     ),

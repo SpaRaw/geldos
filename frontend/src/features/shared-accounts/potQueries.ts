@@ -17,9 +17,11 @@ import {
   deactivatePot,
   deletePotMovement,
   fetchPot,
+  fetchPotMonth,
   fetchPotMovements,
   updatePotMovement,
   type Pot,
+  type PotMonthMember,
   type PotMovement,
   type PotMovementChange,
   type PotMovementInput,
@@ -63,6 +65,16 @@ export function useDeactivatePot(
         queryKey: potKey(sharedAccountId),
       });
     },
+  });
+}
+
+export function usePotMonth(
+  sharedAccountId: number,
+  month: string,
+): UseQueryResult<PotMonthMember[]> {
+  return useQuery({
+    queryKey: ["shared-accounts", "pot-month", sharedAccountId, month],
+    queryFn: async () => fetchPotMonth(sharedAccountId, month),
   });
 }
 

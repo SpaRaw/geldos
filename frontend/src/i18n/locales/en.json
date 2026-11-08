@@ -318,6 +318,15 @@
       "deactivateSubmit": "Switch off",
       "deactivated": "Pot switched off.",
       "cancel": "Cancel",
+      "month": {
+        "title": "Contributions this month",
+        "member": "Member",
+        "in": "Paid in",
+        "out": "Paid out",
+        "former": "Former member",
+        "loading": "Loading contributions",
+        "loadError": "The contributions could not be loaded."
+      },
       "movement": {
         "contribution": "Contribution",
         "payout": "Payout",

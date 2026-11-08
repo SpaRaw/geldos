@@ -8,6 +8,7 @@ import { ActivatePotDialog } from "@/features/shared-accounts/ActivatePotDialog"
 import type { Member, SharedAccount } from "@/features/shared-accounts/api";
 import { DeactivatePotDialog } from "@/features/shared-accounts/DeactivatePotDialog";
 import type { PotMovementKind } from "@/features/shared-accounts/potApi";
+import { PotMonthTable } from "@/features/shared-accounts/PotMonthTable";
 import { PotMovementList } from "@/features/shared-accounts/PotMovementList";
 import { PotMovementSheet } from "@/features/shared-accounts/PotMovementSheet";
 import { PotNegativeWarning } from "@/features/shared-accounts/PotNegativeWarning";
@@ -178,6 +179,11 @@ export function PotCard({
         sharedAccountId={sharedAccountId}
         balanceCents={pot.data.balance_cents}
         member={account.members.find((member) => member.id === meId)}
+      />
+      <PotMonthTable
+        sharedAccountId={sharedAccountId}
+        members={account.members}
+        meId={meId}
       />
       <PotMovementList
         sharedAccountId={sharedAccountId}
