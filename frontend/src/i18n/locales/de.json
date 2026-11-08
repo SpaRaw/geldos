@@ -327,6 +327,10 @@
         "loading": "Beiträge werden geladen",
         "loadError": "Die Beiträge konnten nicht geladen werden."
       },
+      "cardDigits": {
+        "title": "Kartenendziffern der Kasse",
+        "description": "Damit erkennt Geldos die Kasse beim Scannen. Alle Mitglieder sehen und ändern sie."
+      },
       "movement": {
         "contribution": "Einzahlung",
         "payout": "Auszahlung",

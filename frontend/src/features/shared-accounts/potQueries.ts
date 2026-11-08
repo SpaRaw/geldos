@@ -19,6 +19,7 @@ import {
   fetchPot,
   fetchPotMonth,
   fetchPotMovements,
+  replacePotCardDigits,
   updatePotMovement,
   type Pot,
   type PotMonthMember,
@@ -47,6 +48,20 @@ export function useActivatePot(
   return useMutation({
     mutationFn: async (openingBalanceCents: number) =>
       activatePot(sharedAccountId, openingBalanceCents),
+    onSuccess: (pot) => {
+      queryClient.setQueryData(potKey(sharedAccountId), pot);
+    },
+  });
+}
+
+export function useReplacePotCardDigits(
+  sharedAccountId: number,
+): UseMutationResult<Pot, Error, readonly string[]> {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (cardDigits: readonly string[]) =>
+      replacePotCardDigits(sharedAccountId, cardDigits),
     onSuccess: (pot) => {
       queryClient.setQueryData(potKey(sharedAccountId), pot);
     },

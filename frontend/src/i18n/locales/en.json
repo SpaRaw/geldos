@@ -327,6 +327,10 @@
         "loading": "Loading contributions",
         "loadError": "The contributions could not be loaded."
       },
+      "cardDigits": {
+        "title": "Card digits of the pot",
+        "description": "This is how Geldos recognises the pot when scanning. All members see and change them."
+      },
       "movement": {
         "contribution": "Contribution",
         "payout": "Payout",

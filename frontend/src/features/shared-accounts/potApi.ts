@@ -6,6 +6,8 @@ import { ensureCsrfCookie, http } from "@/lib/api/http";
 const potSchema = z.object({
   active: z.boolean(),
   balance_cents: z.number(),
+  /** GEM-22: card endings of the real shared bank card. Empty while the pot is inactive. */
+  card_digits: z.array(z.string()),
 });
 
 const itemSchema = z.object({ data: potSchema });
@@ -158,4 +160,17 @@ export async function fetchPotMonth(
   );
 
   return potMonthSchema.parse(response.data).data.members;
+}
+
+export async function replacePotCardDigits(
+  sharedAccountId: number,
+  cardDigits: readonly string[],
+): Promise<Pot> {
+  await ensureCsrfCookie();
+  const response = await http.put<unknown>(
+    `${potUrl(sharedAccountId)}/card-digits`,
+    { card_digits: cardDigits },
+  );
+
+  return itemSchema.parse(response.data).data;
 }

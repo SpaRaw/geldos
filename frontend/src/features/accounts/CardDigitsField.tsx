@@ -1,4 +1,4 @@
-import { XIcon } from "lucide-react";
+import { XIcon } from "@phosphor-icons/react";
 import { useId, useState, type JSX } from "react";
 import { useTranslation } from "react-i18next";
 

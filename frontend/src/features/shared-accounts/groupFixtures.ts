@@ -22,7 +22,11 @@ export const owing = {
 
 export interface GroupMock {
   readonly mode?: string;
-  readonly pot?: { active: boolean; balance_cents: number };
+  readonly pot?: {
+    active: boolean;
+    balance_cents: number;
+    card_digits?: string[];
+  };
   readonly balances?: JsonBodyType;
   readonly pages?: Record<number, JsonBodyType>;
   /** Unconfirmed settlement payments; none by default. */
@@ -50,7 +54,12 @@ export function mockGroup(options: GroupMock = {}): void {
     ),
     http.get("/api/v1/shared-accounts/10/pot", () =>
       HttpResponse.json({
-        data: options.pot ?? { active: false, balance_cents: 0 },
+        data: {
+          active: false,
+          balance_cents: 0,
+          card_digits: [],
+          ...options.pot,
+        },
       }),
     ),
     http.get("/api/v1/shared-accounts/10/pot/movements", () =>
