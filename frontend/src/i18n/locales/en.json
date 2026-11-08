@@ -26,6 +26,8 @@
       "settlement_calculated": "A settlement was calculated.",
       "payment_marked_paid": "A payment was marked as paid.",
       "payment_confirmed": "A payment was confirmed.",
+      "pot_contribution": "A member paid into the shared pot.",
+      "pot_payout": "A member took a payout from the shared pot.",
       "transaction_open": "New entry without a payer. Did you pay it?",
       "transaction_claimed": "An entry without a payer was claimed.",
       "claim_released": "A claimed entry has no payer again.",

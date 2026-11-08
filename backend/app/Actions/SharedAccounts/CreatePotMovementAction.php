@@ -11,8 +11,10 @@ use App\Models\Account;
 use App\Models\SharedAccount;
 use App\Models\SharedPotMovement;
 use App\Models\User;
+use App\Notifications\PotMovementBooked;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Support\Facades\Notification;
 
 final readonly class CreatePotMovementAction
 {
@@ -25,7 +27,7 @@ final readonly class CreatePotMovementAction
 
     /**
      * GEM-18, GEM-20: books a member's contribution or payout, even if the balance goes negative. The account must be
-     * the booker's own and not archived; the caller validates that.
+     * the booker's own and not archived; the caller validates that. The other members hear about it (NOT-01).
      *
      * @throws PotNotActive
      */
@@ -38,7 +40,7 @@ final readonly class CreatePotMovementAction
         string $description,
         Account $account,
     ): SharedPotMovement {
-        return $this->database->transaction(function () use ($booker, $sharedAccount, $kind, $amount, $bookedOn, $description, $account): SharedPotMovement {
+        $created = $this->database->transaction(function () use ($booker, $sharedAccount, $kind, $amount, $bookedOn, $description, $account): SharedPotMovement {
             $this->lock->handle($sharedAccount->id);
             $this->activePot->handle($sharedAccount->id);
 
@@ -57,5 +59,17 @@ final readonly class CreatePotMovementAction
 
             return $movement;
         });
+
+        $this->database->connection()->afterCommit(fn() => $this->notifyOtherMembers($booker, $sharedAccount, $created));
+
+        return $created;
+    }
+
+    private function notifyOtherMembers(User $booker, SharedAccount $sharedAccount, SharedPotMovement $movement): void
+    {
+        Notification::send(
+            $sharedAccount->members()->whereKeyNot($booker->id)->get(),
+            new PotMovementBooked($sharedAccount->id, $sharedAccount->name, $booker->username, $movement->amount_cents, $movement->kind),
+        );
     }
 }

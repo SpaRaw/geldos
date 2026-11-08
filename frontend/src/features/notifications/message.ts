@@ -9,6 +9,8 @@ export const messageKeys = {
   settlement_calculated: "notifications.types.settlement_calculated",
   payment_marked_paid: "notifications.types.payment_marked_paid",
   payment_confirmed: "notifications.types.payment_confirmed",
+  pot_contribution: "notifications.types.pot_contribution",
+  pot_payout: "notifications.types.pot_payout",
 } as const;
 
 type KnownType = keyof typeof messageKeys;
