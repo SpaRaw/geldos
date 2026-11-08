@@ -15,7 +15,7 @@ final readonly class UpdateRecurringTransactionAction
 
     /**
      * Changes the rule only. Transactions it already generated stay as they are, so only future occurrences differ.
-     * A shared rule must keep a split that adds up to its amount.
+     * A shared rule must keep a split that adds up to its amount. Naming a payer moves a pot rule off the pot (GEM-17).
      *
      * @param array<string, mixed> $changes validated attributes only
      *
@@ -25,6 +25,10 @@ final readonly class UpdateRecurringTransactionAction
     public function handle(RecurringTransaction $rule, array $changes): RecurringTransaction
     {
         $rule->fill($changes);
+
+        if (array_key_exists('paid_by', $changes)) {
+            $rule->paid_from_pot = false;
+        }
 
         if ($rule->isShared()) {
             $split = $rule->split();

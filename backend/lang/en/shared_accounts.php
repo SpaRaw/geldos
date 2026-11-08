@@ -24,5 +24,6 @@ return [
     'open_entries_block_leave' => 'You have a share in an entry without a payer. You can leave once it is claimed.',
     'pot_already_active' => 'This shared account already has an active pot.',
     'pot_not_active' => 'This shared account has no active pot.',
+    'pot_has_running_rules' => 'The pot cannot be switched off while a recurring entry still books from it. End that entry first.',
     'pot_balance_not_zero' => 'The pot can only be switched off at a balance of 0 EUR.',
 ];

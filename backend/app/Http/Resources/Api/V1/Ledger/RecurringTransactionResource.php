@@ -18,7 +18,7 @@ use Override;
 final class RecurringTransactionResource extends JsonResource
 {
     /**
-     * @return array{id: int, account_id: int|null, shared_account_id: int|null, paid_by: int|null, split: array{mode: string, participants: list<array{user_id: int, value: int|null}>}|null, type: string, amount_cents: int, description: string|null, category: array{id: int, name: string}, interval: string, start_on: string, end_on: string|null, next_on: string|null, created_at: string}
+     * @return array{id: int, account_id: int|null, shared_account_id: int|null, paid_by: int|null, paid_from_pot: bool, split: array{mode: string, participants: list<array{user_id: int, value: int|null}>}|null, type: string, amount_cents: int, description: string|null, category: array{id: int, name: string}, interval: string, start_on: string, end_on: string|null, next_on: string|null, created_at: string}
      */
     #[Override]
     public function toArray(Request $request): array
@@ -33,6 +33,7 @@ final class RecurringTransactionResource extends JsonResource
             'account_id' => $this->resource->account_id,
             'shared_account_id' => $this->resource->shared_account_id,
             'paid_by' => $this->resource->paid_by,
+            'paid_from_pot' => $this->resource->paid_from_pot,
             'split' => $split === null ? null : [
                 'mode' => $split->mode->value,
                 'participants' => array_map(

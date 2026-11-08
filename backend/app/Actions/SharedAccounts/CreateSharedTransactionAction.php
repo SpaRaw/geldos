@@ -104,15 +104,12 @@ final readonly class CreateSharedTransactionAction
         int $categoryId,
         Split $split,
     ): SharedTransaction {
-        return $this->database->transaction(function () use ($creator, $sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split): SharedTransaction {
-            $this->lock->handle($sharedAccount->id);
-            $this->activePot->handle($sharedAccount->id);
-
-            $draft = $this->draft($sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split);
-            $draft->paid_from_pot = true;
-
-            return $this->persist($draft, $creator, $sharedAccount, $split);
-        });
+        return $this->persistFromPot(
+            $this->draft($sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split),
+            $creator,
+            $sharedAccount,
+            $split,
+        );
     }
 
     /**
@@ -120,10 +117,11 @@ final readonly class CreateSharedTransactionAction
      * (recurring_transaction_id, booked_on) stops a duplicate.
      *
      * @throws InvalidSplit
+     * @throws PotNotActive
      * @throws SplitSumMismatch
      * @throws UniqueConstraintViolationException when the occurrence is already booked
      */
-    public function handleRecurring(RecurringTransaction $rule, int $paidBy, Split $split, CarbonImmutable $bookedOn): SharedTransaction
+    public function handleRecurring(RecurringTransaction $rule, Split $split, CarbonImmutable $bookedOn): SharedTransaction
     {
         $sharedAccount = $rule->sharedAccount ?? $rule->sharedAccount()->firstOrFail();
         $draft = $sharedAccount->transactions()->make([
@@ -132,14 +130,35 @@ final readonly class CreateSharedTransactionAction
             'booked_on' => $bookedOn,
             'description' => $rule->description,
             'category_id' => $rule->category_id,
-            'paid_by' => $paidBy,
+            'paid_by' => $rule->paid_by,
             'split_mode' => $split->mode,
         ]);
         $draft->recurring_transaction_id = $rule->id;
         $draft->setRelation('category', $rule->category);
         $draft->setRelation('payer', $rule->payer);
 
-        return $this->persist($draft, $rule->user ?? $rule->user()->firstOrFail(), $sharedAccount, $split);
+        $creator = $rule->user ?? $rule->user()->firstOrFail();
+
+        return $rule->paid_from_pot
+            ? $this->persistFromPot($draft, $creator, $sharedAccount, $split)
+            : $this->persist($draft, $creator, $sharedAccount, $split);
+    }
+
+    /**
+     * @throws InvalidSplit
+     * @throws PotNotActive
+     * @throws SplitSumMismatch
+     */
+    private function persistFromPot(SharedTransaction $draft, User $creator, SharedAccount $sharedAccount, Split $split): SharedTransaction
+    {
+        return $this->database->transaction(function () use ($draft, $creator, $sharedAccount, $split): SharedTransaction {
+            $this->lock->handle($sharedAccount->id);
+            $this->activePot->handle($sharedAccount->id);
+
+            $draft->paid_from_pot = true;
+
+            return $this->persist($draft, $creator, $sharedAccount, $split);
+        });
     }
 
     private function draft(

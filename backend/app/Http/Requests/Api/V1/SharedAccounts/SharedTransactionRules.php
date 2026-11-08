@@ -57,6 +57,17 @@ final readonly class SharedTransactionRules
     }
 
     /**
+     * @return array<string, list<mixed>>
+     */
+    public static function payerOrPot(int $sharedAccountId, bool $payerMayBeOpen = false): array
+    {
+        return [
+            'paid_by' => ['sometimes', ...($payerMayBeOpen ? ['nullable'] : []), 'bail', 'prohibited_if_accepted:paid_from_pot', 'integer:strict', self::member($sharedAccountId)],
+            'paid_from_pot' => ['sometimes', 'bail', 'boolean:strict'],
+        ];
+    }
+
+    /**
      * GEM-17: an entry is paid by the pot or by a member, never by both.
      *
      * @return array<string, list<mixed>>
@@ -65,8 +76,7 @@ final readonly class SharedTransactionRules
     {
         return [
             ...self::payerAndSplit($sharedAccountId, $splitMode, payerMayBeOpen: true),
-            'paid_by' => ['sometimes', 'nullable', 'bail', 'prohibited_if_accepted:paid_from_pot', 'integer:strict', self::member($sharedAccountId)],
-            'paid_from_pot' => ['sometimes', 'bail', 'boolean:strict'],
+            ...self::payerOrPot($sharedAccountId, payerMayBeOpen: true),
         ];
     }
 
