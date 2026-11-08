@@ -18,7 +18,7 @@ final class DashboardSummaryResource extends JsonResource
     /**
      * @throws MoneyOverflow
      *
-     * @return array{income_cents: int, expense_cents: int, savings_rates_cents: int, free_cents: int}
+     * @return array{income_cents: int, expense_cents: int, savings_rates_cents: int, net_contributions_cents: int, free_cents: int}
      */
     #[Override]
     public function toArray(Request $request): array
@@ -27,6 +27,7 @@ final class DashboardSummaryResource extends JsonResource
             'income_cents' => $this->resource->income->cents(),
             'expense_cents' => $this->resource->expense->cents(),
             'savings_rates_cents' => $this->resource->savingsRates->cents(),
+            'net_contributions_cents' => $this->resource->netContributions->cents(),
             'free_cents' => $this->resource->free()->cents(),
         ];
     }

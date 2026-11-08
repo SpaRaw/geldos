@@ -16,6 +16,7 @@ final readonly class MonthSummary
         public Money $income,
         public Money $expense,
         public Money $savingsRates,
+        public Money $netContributions,
     ) {}
 
     /**
@@ -23,6 +24,6 @@ final readonly class MonthSummary
      */
     public function free(): Money
     {
-        return $this->income->minus($this->expense->plus($this->savingsRates));
+        return $this->income->minus($this->expense->plus($this->savingsRates)->plus($this->netContributions));
     }
 }

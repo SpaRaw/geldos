@@ -50,6 +50,7 @@ beforeEach(async () => {
           income_cents: 0,
           expense_cents: 0,
           savings_rates_cents: 0,
+          net_contributions_cents: 0,
           free_cents: 0,
         },
       }),

@@ -508,6 +508,7 @@
       "income": "Einnahmen",
       "expense": "Ausgaben",
       "savings": "Sparraten",
+      "netContributions": "Einzahlungen Kasse",
       "prevMonth": "Vorheriger Monat",
       "nextMonth": "Nächster Monat",
       "announce": "Freies Geld {{month}}: {{amount}}",

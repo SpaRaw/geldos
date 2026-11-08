@@ -30,6 +30,7 @@ final readonly class GetDashboardSummaryAction
             income: $this->ownShareLedger->income($user, $month),
             expense: $this->ownShareLedger->expense($user, $month),
             savingsRates: Money::ofCents(new Fluent(['cents' => $rates])->integer('cents')),
+            netContributions: $this->ownShareLedger->netContributions($user, $month),
         );
     }
 }
