@@ -79,6 +79,18 @@ describe(useCardMatch, () => {
     expect(seen.join(" ")).not.toContain("4242");
   });
 
+  it("gives no match when loading fails", async () => {
+    mockGroups();
+    server.use(
+      http.get("/api/v1/accounts", () =>
+        HttpResponse.json({}, { status: 500 }),
+      ),
+    );
+    const { result } = renderHook(useCardMatch, { wrapper });
+
+    await expect(result.current("1234")).resolves.toBeNull();
+  });
+
   it("loads nothing for a scan without digits", async () => {
     const { result } = renderHook(useCardMatch, { wrapper });
 

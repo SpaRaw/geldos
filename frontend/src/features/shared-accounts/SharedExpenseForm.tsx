@@ -5,7 +5,11 @@ import { useTranslation } from "react-i18next";
 import { CategoryControl } from "@/components/form/CategoryControl";
 import { PendingButton } from "@/components/form/PendingButton";
 import { TextField } from "@/components/form/TextField";
-import { ReceiptPreview, ScanHint } from "@/components/receipt/ReceiptReview";
+import {
+  CardHint,
+  ReceiptPreview,
+  ScanHint,
+} from "@/components/receipt/ReceiptReview";
 import { ReceiptScanButton } from "@/components/receipt/ReceiptScanButton";
 import { Button } from "@/components/ui/button";
 import {
@@ -182,7 +186,9 @@ export function SharedExpenseForm(props: FormProps): JSX.Element {
   const { t } = useTranslation();
   const { account, meId, transaction, onDelete, hidden } = props;
   const { form, split, submit } = useExpenseForm(props);
-  const [scan, setScan] = useState<ReceiptScan | null>(null);
+  const [scan, setScan] = useState<ReceiptScan | null>(
+    props.preset?.scan ?? null,
+  );
 
   return (
     <Form {...form}>
@@ -230,6 +236,7 @@ export function SharedExpenseForm(props: FormProps): JSX.Element {
           meId={meId}
           entry={transaction}
         />
+        <CardHint shown={props.preset?.fromPot === true} />
         <ExpenseSplitSection
           form={form}
           members={account.members}

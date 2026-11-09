@@ -22,6 +22,8 @@ import {
   evaluateSplit,
   type SplitEvaluation,
 } from "@/features/shared-accounts/splitMath";
+import { receiptValues } from "@/features/ledger/receiptValues";
+import type { SharedExpensePreset } from "@/features/shared-accounts/expensePreset";
 import { toSupportedLanguage, type SupportedLanguage } from "@/i18n";
 import { handleSubmitError } from "@/lib/forms/handleSubmitError";
 import { zodInputResolver } from "@/lib/forms/zodInputResolver";
@@ -42,6 +44,8 @@ export interface ExpenseFormOptions {
   /** The entry to edit; `null` books a new one. */
   readonly transaction: SharedTransaction | null;
   readonly onDone: () => void;
+  /** Values of a new entry from a scan whose card matched (OCR-07). Ignored when editing. */
+  readonly preset?: SharedExpensePreset | undefined;
 }
 
 export interface ExpenseForm {
@@ -68,12 +72,31 @@ function useSplit(
   });
 }
 
+/** A scanned receipt fills amount, description and date. A pot card makes the pot the payer (OCR-07). */
+function presetValues(
+  values: ExpenseInputValues,
+  preset: SharedExpensePreset | undefined,
+  lang: SupportedLanguage,
+): ExpenseInputValues {
+  if (preset === undefined) {
+    return values;
+  }
+
+  return {
+    ...values,
+    ...receiptValues(preset.scan, lang),
+    type: "expense",
+    ...(preset.fromPot ? { paid_by: null, paid_from_pot: true } : {}),
+  };
+}
+
 /** Form state, validation and the create or update call of the shared expense sheet. */
 export function useExpenseForm({
   account,
   meId,
   transaction,
   onDone,
+  preset,
 }: ExpenseFormOptions): ExpenseForm {
   const { t, i18n } = useTranslation();
   const lang = toSupportedLanguage(i18n.resolvedLanguage);
@@ -85,7 +108,7 @@ export function useExpenseForm({
     resolver: zodInputResolver(schema),
     defaultValues:
       transaction === null
-        ? newExpenseValues(account.members, meId)
+        ? presetValues(newExpenseValues(account.members, meId), preset, lang)
         : expenseValuesOf(transaction, account.members, lang),
   });
   const { setFocus, trigger, getFieldState } = form;

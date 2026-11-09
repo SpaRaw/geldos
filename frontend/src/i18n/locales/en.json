@@ -817,6 +817,7 @@
     }
   },
   "receipt": {
+    "cardMatched": "Chosen by the card digits.",
     "scan": "Scan receipt",
     "title": "Scan receipt",
     "private": "The image or PDF is read on your device and never uploaded.",

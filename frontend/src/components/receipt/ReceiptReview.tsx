@@ -62,3 +62,18 @@ export function ScanHint({
     <p className="-mt-2 text-xs text-muted-foreground">{t(hints[field])}</p>
   );
 }
+
+/** OCR-07: says that a field was chosen by the card digits on the receipt. The user checks it like any read value. */
+export function CardHint({
+  shown,
+}: {
+  readonly shown: boolean;
+}): JSX.Element | null {
+  const { t } = useTranslation();
+
+  return shown ? (
+    <p className="-mt-2 text-xs text-muted-foreground">
+      {t("receipt.cardMatched")}
+    </p>
+  ) : null;
+}
