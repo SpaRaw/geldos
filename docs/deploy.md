@@ -76,11 +76,14 @@ Then sign in on `https://app.sparaw.de`. A `419` on login means the SPA cannot r
 
 ## Cron
 
-One cron line (Hetzner panel, check the minimal interval allowed, Requirements §10):
+One cron job in the Hetzner panel, every minute (check the minimal interval allowed, Requirements §10). The panel starts a PHP file without arguments, so the job runs `backend/schedule.php`, which is `php artisan schedule:run`:
 
-```
-* * * * * php /path/to/backend/artisan schedule:run >> /dev/null 2>&1
-```
+- Type: PHP script, version **8.5** (an older CLI fails Composer's platform check before anything runs).
+- Script: the absolute path to `backend/schedule.php` on the server.
+
+The scheduler starts every task as `php artisan <command>` in its own process, so `backend/artisan` must be uploaded too (it is part of `deploy-build/backend/`).
+
+Check that it runs: a minute after setup, `backend/storage/logs/deploy-migrate.log` exists. A verification mail that never arrives means the queue does not drain: the job stays in the `jobs` table (cron not running) or moves to `failed_jobs` (SMTP error, reason in `storage/logs/laravel-*.log`).
 
 The scheduler runs:
 - `deploy:migrate` every minute.

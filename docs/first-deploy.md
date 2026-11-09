@@ -148,13 +148,12 @@ Never upload your dev `backend/.env`, `node_modules/` or `frontend/src/`.
 
 ## 6. Cron job
 
-In konsoleH, add a cron job that runs **every minute**:
+The konsoleH cron panel starts a PHP file without arguments, so it cannot run `artisan schedule:run` directly. `schedule.php` in `geldos-api/` does the same. In konsoleH, add a cron job that runs **every minute**:
 
-```
-* * * * * /PATH/TO/php8.5 /PATH/TO/geldos-api/artisan schedule:run >> /PATH/TO/geldos-api/storage/logs/cron.log 2>&1
-```
+- Type: **PHP script**, version **8.5**. An older PHP fails Composer's platform check before anything runs, and the job then fails quietly.
+- Script: the absolute path to `geldos-api/schedule.php` on the server.
 
-Use the PHP 8.5 binary konsoleH names for cron jobs. The plain `php` on the command line may be an older version, and the job then fails quietly. Keep the log redirect for the first days, then switch it to `>> /dev/null 2>&1`.
+`schedule.php` needs `geldos-api/artisan` next to it (it is part of the upload in step 5): the scheduler starts each task as `php artisan <command>` in its own process.
 
 The scheduler sends the queued mails (verification, password reset) every minute, books recurring transactions after midnight, settles shared accounts on the 1st, and runs migrations when `migrate.flag` is present.
 
@@ -196,7 +195,7 @@ The scheduler sends the queued mails (verification, password reset) every minute
 | Login answers 419 | The app cannot read the `XSRF-TOKEN` cookie | `SESSION_DOMAIN=.sparaw.de`, both hosts on HTTPS |
 | `https://app.sparaw.de/accounts` gives 404 | `.htaccess` was not uploaded (hidden file) | Upload `frontend/dist/.htaccess` |
 | `app.sparaw.de` gives 500 | `mod_rewrite` or `mod_headers` missing | Ask Hetzner support to enable them |
-| No verification mail | Cron job not running, or SMTP values wrong | Read `storage/logs/cron.log` and `laravel-*.log`; the `jobs` table holds mails not sent yet |
+| No verification mail | Cron job not running, or SMTP values wrong | A running cron job writes `storage/logs/deploy-migrate.log` within a minute. Mails not sent yet stay in the `jobs` table; failed ones move to `failed_jobs`, the reason is in `laravel-*.log` |
 | Old version after an update | Service worker still has the old app | Reload twice, or close and reopen the installed app |
 
 Logs are in `geldos-api/storage/logs/` (download them via SFTP).
