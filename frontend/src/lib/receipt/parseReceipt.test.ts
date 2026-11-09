@@ -70,6 +70,7 @@ describe(parseReceipt, () => {
       merchant: "EDEKA",
       totalCents: 2487,
       bookedOn: "2026-09-26",
+      cardDigits: null,
     });
   });
 
@@ -78,6 +79,7 @@ describe(parseReceipt, () => {
       merchant: "REWE",
       totalCents: 497,
       bookedOn: "2026-11-03",
+      cardDigits: null,
     });
   });
 
@@ -86,6 +88,7 @@ describe(parseReceipt, () => {
       merchant: "Corner Shop Ltd",
       totalCents: 895,
       bookedOn: "2026-11-02",
+      cardDigits: null,
     });
   });
 
@@ -204,6 +207,7 @@ describe(parseReceipt, () => {
       merchant: "Bäckerei Klein",
       totalCents: 540,
       bookedOn: null,
+      cardDigits: null,
     });
   });
 
@@ -275,11 +279,13 @@ describe(parseReceipt, () => {
       merchant: null,
       totalCents: null,
       bookedOn: null,
+      cardDigits: null,
     });
     expect(parseReceipt("12345\n---\n0,00", today)).toStrictEqual({
       merchant: null,
       totalCents: null,
       bookedOn: null,
+      cardDigits: null,
     });
   });
 

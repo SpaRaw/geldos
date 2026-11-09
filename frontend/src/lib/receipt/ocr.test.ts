@@ -18,6 +18,7 @@ describe(scanReceipt, () => {
       merchant: "Kiosk",
       totalCents: 250,
       bookedOn: "2026-11-01",
+      cardDigits: null,
     });
     expect(prepareImage).toHaveBeenCalledExactlyOnceWith(image);
     expect(recognizeText).toHaveBeenCalledExactlyOnceWith(canvas);
