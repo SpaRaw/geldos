@@ -1,3 +1,4 @@
+import { cardDigitsOf } from "@/lib/receipt/receiptCard";
 import { dateOf } from "@/lib/receipt/receiptDate";
 import { merchantOf } from "@/lib/receipt/receiptMerchant";
 import { linesOf } from "@/lib/receipt/receiptText";
@@ -9,6 +10,8 @@ export interface ReceiptFields {
   readonly totalCents: number | null;
   /** `YYYY-MM-DD`. */
   readonly bookedOn: string | null;
+  /** OCR-07: the last 4 digits of a masked card number. It stays on the device. */
+  readonly cardDigits: string | null;
 }
 
 /**
@@ -22,5 +25,6 @@ export function parseReceipt(text: string, today: Date): ReceiptFields {
     merchant: merchantOf(lines),
     totalCents: totalOf(lines),
     bookedOn: dateOf(lines, today),
+    cardDigits: cardDigitsOf(lines),
   };
 }

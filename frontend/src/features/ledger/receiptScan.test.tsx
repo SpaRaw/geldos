@@ -19,8 +19,18 @@ vi.mock(import("@/lib/receipt/pdf"), () => ({
 vi.mock(import("@/lib/receipt/captureFrame"));
 
 const photo = new File(["jpeg"], "bon.jpg", { type: "image/jpeg" });
-const rewe = { merchant: "REWE", totalCents: 497, bookedOn: "2026-11-03" };
-const nothing = { merchant: null, totalCents: null, bookedOn: null };
+const rewe = {
+  merchant: "REWE",
+  totalCents: 497,
+  bookedOn: "2026-11-03",
+  cardDigits: null,
+};
+const nothing = {
+  merchant: null,
+  totalCents: null,
+  bookedOn: null,
+  cardDigits: null,
+};
 
 /** A camera that answers with one video track; `stop` tells whether the dialog released it. */
 function mockCamera(): { stop: ReturnType<typeof vi.fn> } {

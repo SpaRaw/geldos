@@ -42,6 +42,7 @@ describe(scanPdf, () => {
       merchant: "REWE Markt GmbH",
       totalCents: 1230,
       bookedOn: "2026-11-03",
+      cardDigits: null,
       image: preview,
     });
     expect(recognizeText).not.toHaveBeenCalled();
@@ -61,6 +62,7 @@ describe(scanPdf, () => {
       merchant: "REWE",
       totalCents: 249,
       bookedOn: "2026-11-03",
+      cardDigits: null,
     });
   });
 
@@ -77,6 +79,7 @@ describe(scanPdf, () => {
       merchant: "Kiosk",
       totalCents: 249,
       bookedOn: "2026-11-01",
+      cardDigits: null,
       image: preview,
     });
     expect(prepareImage).toHaveBeenCalledTimes(2);

@@ -51,6 +51,7 @@ describe("scan a receipt into a group expense (OCR-05)", () => {
       merchant: "Pizzeria Roma",
       totalCents: 3000,
       bookedOn: "2026-10-30",
+      cardDigits: null,
     });
     renderRoute("/shared/10");
 
@@ -76,6 +77,7 @@ describe("scan a receipt into a group expense (OCR-05)", () => {
       merchant: "Kiosk",
       totalCents: null,
       bookedOn: "2026-10-30",
+      cardDigits: null,
     });
     renderRoute("/shared/10");
 
