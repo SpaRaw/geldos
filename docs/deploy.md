@@ -1,5 +1,7 @@
 # Deploy (Hetzner Managed Server, no SSH)
 
+First deployment: follow the tutorial in [`first-deploy.md`](first-deploy.md). This page is the routine for every later release.
+
 Two hosts on one site (`sparaw.de`):
 
 | Host | Serves | Upload | Document root |
@@ -29,7 +31,7 @@ Both hosts are the same *site*, so the `SameSite=Lax` session cookie still trave
 
    Plus `APP_KEY`, DB and SMTP values. `SANCTUM_STATEFUL_DOMAINS` is not needed: the `FRONTEND_URL` host is always stateful (`config/sanctum.php`).
 
-   In production the API refuses to boot when the session cookie is not secure and encrypted, and every web request fails (500, reason in `storage/logs/laravel.log`) when `FRONTEND_URL` is not a bare `https://` origin or `SESSION_DOMAIN` does not cover both hosts (`AppServiceProvider`). Artisan commands skip the origin check, because the build runs them without `.env`.
+   In production the API refuses to boot when the session cookie is not secure and encrypted, and every web request fails (500, reason in `storage/logs/`) when `FRONTEND_URL` is not a bare `https://` origin or `SESSION_DOMAIN` does not cover both hosts (`AppServiceProvider`). Artisan commands skip the origin check, because the build runs them without `.env`.
 
    `SESSION_DOMAIN=.sparaw.de` sends the (encrypted, `HttpOnly`) session cookie to every `*.sparaw.de` host. Run only trusted apps on other `sparaw.de` subdomains.
 
@@ -39,7 +41,7 @@ Both hosts are the same *site*, so the `SameSite=Lax` session cookie still trave
 2. API: build from a clean tree, so the dev `vendor/` keeps its dev packages:
 
    ```bash
-   rm -rf deploy-build && mkdir deploy-build && git archive HEAD backend | tar -x -C deploy-build
+   rm -rf deploy-build/backend && mkdir -p deploy-build && git archive HEAD backend | tar -x -C deploy-build
    (cd deploy-build/backend && ../../bin/composer install --no-dev --optimize-autoloader --no-interaction)
    ```
 
@@ -74,11 +76,14 @@ Then sign in on `https://app.sparaw.de`. A `419` on login means the SPA cannot r
 
 ## Cron
 
-One cron line (Hetzner panel, check the minimal interval allowed, Requirements §10):
+One cron job in the Hetzner panel, every minute (check the minimal interval allowed, Requirements §10). The panel starts a PHP file without arguments, so the job runs `backend/schedule.php`, which is `php artisan schedule:run`:
 
-```
-* * * * * php /path/to/backend/artisan schedule:run >> /dev/null 2>&1
-```
+- Type: PHP script, version **8.5** (an older CLI fails Composer's platform check before anything runs).
+- Script: the absolute path to `backend/schedule.php` on the server.
+
+The scheduler starts every task as `php artisan <command>` in its own process, so `backend/artisan` must be uploaded too (it is part of `deploy-build/backend/`).
+
+Check that it runs: a minute after setup, `backend/storage/logs/deploy-migrate.log` exists. A verification mail that never arrives means the queue does not drain: the job stays in the `jobs` table (cron not running) or moves to `failed_jobs` (SMTP error, reason in `storage/logs/laravel-*.log`).
 
 The scheduler runs:
 - `deploy:migrate` every minute.
