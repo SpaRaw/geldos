@@ -5,11 +5,7 @@ import { useTranslation } from "react-i18next";
 import { CategoryControl } from "@/components/form/CategoryControl";
 import { PendingButton } from "@/components/form/PendingButton";
 import { TextField } from "@/components/form/TextField";
-import {
-  CardHint,
-  ReceiptPreview,
-  ScanHint,
-} from "@/components/receipt/ReceiptReview";
+import { ReceiptPreview, ScanHint } from "@/components/receipt/ReceiptReview";
 import { ReceiptScanButton } from "@/components/receipt/ReceiptScanButton";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +20,8 @@ import { OptionGroup } from "@/features/ledger/OptionGroup";
 import { receiptValues } from "@/features/ledger/receiptValues";
 import type { SharedTransaction } from "@/features/shared-accounts/api";
 import { PayerField } from "@/features/shared-accounts/ExpensePayerField";
+import { CardPayerHints } from "@/features/shared-accounts/SharedCardScan";
+import { useSharedCardScan } from "@/features/shared-accounts/useSharedCardScan";
 import { SharedRepeatFields } from "@/features/shared-accounts/SharedRepeatFields";
 import { ExpenseSplitSection } from "@/features/shared-accounts/ExpenseSplitSection";
 import type { ExpenseInputValues } from "@/features/shared-accounts/expenseSchema";
@@ -186,6 +184,7 @@ export function SharedExpenseForm(props: FormProps): JSX.Element {
   const { t } = useTranslation();
   const { account, meId, transaction, onDelete, hidden } = props;
   const { form, split, submit } = useExpenseForm(props);
+  const card = useSharedCardScan({ form, account, meId, preset: props.preset });
   const [scan, setScan] = useState<ReceiptScan | null>(
     props.preset?.scan ?? null,
   );
@@ -199,7 +198,13 @@ export function SharedExpenseForm(props: FormProps): JSX.Element {
         onSubmit={submit}
       >
         {transaction === null ? (
-          <ScanReceipt form={form} onScanned={setScan} />
+          <ScanReceipt
+            form={form}
+            onScanned={(next) => {
+              setScan(next);
+              card.onScanned(next);
+            }}
+          />
         ) : null}
         <ReceiptPreview scan={scan} />
         <TypeField form={form} meId={meId} />
@@ -236,7 +241,7 @@ export function SharedExpenseForm(props: FormProps): JSX.Element {
           meId={meId}
           entry={transaction}
         />
-        <CardHint shown={props.preset?.fromPot === true} />
+        <CardPayerHints form={form} meId={meId} card={card} />
         <ExpenseSplitSection
           form={form}
           members={account.members}

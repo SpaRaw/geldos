@@ -24,6 +24,7 @@ return [
     'open_entries_block_leave' => 'Du bist an einem Eintrag ohne Zahler beteiligt. Du kannst erst austreten, wenn er übernommen ist.',
     'pot_contribution_description' => 'Einzahlung in die Kasse von :name',
     'pot_payout_description' => 'Auszahlung aus der Kasse von :name',
+    'mirror_account_needs_own_payment' => 'Das Konto der Karte zählt nur, wenn du selbst bezahlt hast.',
     'pot_already_active' => 'Dieses Gemeinschaftskonto hat bereits eine aktive Gemeinschaftskasse.',
     'pot_not_active' => 'Dieses Gemeinschaftskonto hat keine aktive Gemeinschaftskasse.',
     'pot_has_running_rules' => 'Die Kasse lässt sich nicht ausschalten, solange eine wiederkehrende Buchung aus ihr läuft. Beende diese zuerst.',

@@ -47,6 +47,7 @@ describe(expenseSchema, () => {
       repeat: false,
       interval: "monthly",
       end_on: "",
+      mirror_account_id: "",
       mode: "equal",
       shares: [
         { userId: 1, included: true, text: "" },
@@ -163,6 +164,7 @@ describe(expenseValuesOf, () => {
       repeat: false,
       interval: "monthly",
       end_on: "",
+      mirror_account_id: "",
       mode: "equal",
       shares: [
         { userId: 1, included: true, text: "" },

@@ -35,6 +35,7 @@ import {
   type Member,
   type SharedAccount,
   type SharedTransaction,
+  type NewSharedTransactionInput,
   type SharedRecurringInput,
   type SharedTransactionInput,
   type SharedTransactionPage,
@@ -185,8 +186,8 @@ export function useCreateSharedRecurring(
 
 export function useCreateSharedTransaction(
   accountId: number,
-): UseMutationResult<SharedTransaction, Error, SharedTransactionInput> {
-  return useBookingMutation(async (input: SharedTransactionInput) =>
+): UseMutationResult<SharedTransaction, Error, NewSharedTransactionInput> {
+  return useBookingMutation(async (input: NewSharedTransactionInput) =>
     createSharedTransaction(accountId, input),
   );
 }

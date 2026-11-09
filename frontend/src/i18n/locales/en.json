@@ -506,6 +506,7 @@
       },
       "openPayer": "Open",
       "potPayer": "Pot",
+      "mirrorAccount": "Private account for this entry",
       "potPayerHint": "From the shared pot: no debt between members, no booking in a private account.",
       "potGoesNegative": "This booking takes the pot below zero. You can still save it.",
       "openPayerHint": "No payer yet. The entry counts once a member claims it.",

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\SharedAccounts;
 
+use App\Models\Account;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
 use App\Models\Transaction;
@@ -50,6 +51,15 @@ final readonly class MirrorSharedTransactionAction
         }
 
         $mirror->save();
+    }
+
+    /**
+     * OCR-07: the mirror of a new expense goes to the account of the scanned card instead of the target account. Call
+     * it right after `handle()`, in the same database transaction. Later edits keep it there, like any mirror.
+     */
+    public function moveTo(SharedTransaction $sharedTransaction, Account $account): void
+    {
+        Transaction::query()->where('shared_transaction_id', $sharedTransaction->id)->update(['account_id' => $account->id]);
     }
 
     private function sharedAccountOf(SharedTransaction $sharedTransaction): SharedAccount

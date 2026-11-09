@@ -163,6 +163,9 @@ export function PayerField({
             value={payerValue(field.value, fromPot)}
             onChange={(value) => {
               form.setValue("paid_from_pot", value === POT);
+              if (value !== String(meId)) {
+                form.setValue("mirror_account_id", "");
+              }
               field.onChange(
                 value === OPEN || value === POT ? null : Number(value),
               );
