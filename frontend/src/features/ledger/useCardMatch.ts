@@ -11,7 +11,7 @@ import { matchCard, type CardMatch } from "@/lib/receipt/matchCard";
 /**
  * OCR-07: matches scanned card digits on the device. Only a scan that read digits loads my accounts and the pots of
  * my shared accounts. Data older than the stale time is fetched again, so digits just changed count. No request ever carries
- * the digits.
+ * the digits. A failed load gives no match, so nothing is preselected.
  */
 export function useCardMatch(): (
   digits: string | null,
@@ -23,27 +23,31 @@ export function useCardMatch(): (
       return null;
     }
 
-    const [accounts, groups] = await Promise.all([
-      queryClient.query({
-        queryKey: [...accountsKey, { archived: false }],
-        queryFn: async () => fetchAccounts(false),
-      }),
-      queryClient.query({
-        queryKey: listKey,
-        queryFn: listSharedAccounts,
-      }),
-    ]);
-    const pots = await Promise.all(
-      groups.map(async (group) => {
-        const pot = await queryClient.query({
-          queryKey: potKey(group.id),
-          queryFn: async () => fetchPot(group.id),
-        });
+    try {
+      const [accounts, groups] = await Promise.all([
+        queryClient.query({
+          queryKey: [...accountsKey, { archived: false }],
+          queryFn: async () => fetchAccounts(false),
+        }),
+        queryClient.query({
+          queryKey: listKey,
+          queryFn: listSharedAccounts,
+        }),
+      ]);
+      const pots = await Promise.all(
+        groups.map(async (group) => {
+          const pot = await queryClient.query({
+            queryKey: potKey(group.id),
+            queryFn: async () => fetchPot(group.id),
+          });
 
-        return { sharedAccountId: group.id, ...pot };
-      }),
-    );
+          return { sharedAccountId: group.id, ...pot };
+        }),
+      );
 
-    return matchCard(digits, accounts, pots);
+      return matchCard(digits, accounts, pots);
+    } catch {
+      return null;
+    }
   };
 }

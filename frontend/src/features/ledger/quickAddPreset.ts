@@ -15,6 +15,8 @@ export interface QuickAddPreset {
   readonly toAccountId?: number | undefined;
   /** A receipt scanned on the dashboard (OCR-05): its values prefill the expense. */
   readonly scan?: ReceiptScan | undefined;
+  /** `accountId` was chosen by the card digits of `scan` (OCR-07). */
+  readonly cardMatched?: boolean | undefined;
 }
 
 function idText(id: number | undefined): string {

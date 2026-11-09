@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentUser } from "@/features/identity/queries";
 import type { SharedTransaction } from "@/features/shared-accounts/api";
 import { DeleteExpenseConfirm } from "@/features/shared-accounts/DeleteExpenseConfirm";
+import type { SharedExpensePreset } from "@/features/shared-accounts/expensePreset";
 import { SharedExpenseForm } from "@/features/shared-accounts/SharedExpenseForm";
 import { useSharedAccount } from "@/features/shared-accounts/queries";
 
@@ -15,6 +16,8 @@ interface SharedExpenseSheetProps {
   readonly accountId: number;
   /** The entry to edit; `null` books a new one. */
   readonly transaction: SharedTransaction | null;
+  /** Values of a new entry from a scan whose card matched (OCR-07). */
+  readonly preset?: SharedExpensePreset | undefined;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
 }
@@ -22,6 +25,7 @@ interface SharedExpenseSheetProps {
 interface BodyProps {
   readonly accountId: number;
   readonly transaction: SharedTransaction | null;
+  readonly preset: SharedExpensePreset | undefined;
   readonly confirming: boolean;
   readonly onConfirming: (confirming: boolean) => void;
   readonly onDone: () => void;
@@ -31,6 +35,7 @@ interface BodyProps {
 function SheetBody({
   accountId,
   transaction,
+  preset,
   confirming,
   onConfirming,
   onDone,
@@ -67,6 +72,7 @@ function SheetBody({
         account={account.data}
         meId={user.data.id}
         transaction={transaction}
+        preset={preset}
         hidden={confirming}
         onDone={onDone}
         onDelete={() => {
@@ -94,6 +100,7 @@ function SheetBody({
 export function SharedExpenseSheet({
   accountId,
   transaction,
+  preset,
   open,
   onOpenChange,
 }: SharedExpenseSheetProps): JSX.Element {
@@ -120,6 +127,7 @@ export function SharedExpenseSheet({
         <SheetBody
           accountId={accountId}
           transaction={transaction}
+          preset={preset}
           confirming={confirming}
           onConfirming={setConfirming}
           onDone={() => {

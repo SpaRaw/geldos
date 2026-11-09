@@ -5,7 +5,11 @@ import { toast } from "sonner";
 
 import { BottomSheet } from "@/components/BottomSheet";
 import { TextField } from "@/components/form/TextField";
-import { ReceiptPreview, ScanHint } from "@/components/receipt/ReceiptReview";
+import {
+  CardHint,
+  ReceiptPreview,
+  ScanHint,
+} from "@/components/receipt/ReceiptReview";
 import { ReceiptScanButton } from "@/components/receipt/ReceiptScanButton";
 import { Dialog } from "@/components/ui/dialog";
 import { Form } from "@/components/ui/form";
@@ -13,6 +17,7 @@ import { AmountField } from "@/features/accounts/AmountField";
 import { useAccounts } from "@/features/accounts/queries";
 import { useCreateRecurring } from "@/features/accounts/recurringQueries";
 import { AccountChips } from "@/features/ledger/AccountChips";
+import { PotScanSheet, type PotScan } from "@/features/ledger/PotScanSheet";
 import {
   CategoryField,
   SubmitFooter,
@@ -25,6 +30,7 @@ import {
 } from "@/features/ledger/quickAddPreset";
 import { quickAddFailed } from "@/features/ledger/quickAddSubmitError";
 import { useBook } from "@/features/ledger/queries";
+import { useCardMatch } from "@/features/ledger/useCardMatch";
 import { receiptValues } from "@/features/ledger/receiptValues";
 import {
   transactionSchema,
@@ -60,18 +66,31 @@ export function QuickAddSheet({
   preset,
 }: QuickAddSheetProps): JSX.Element {
   const { t } = useTranslation();
+  const [potScan, setPotScan] = useState<PotScan | null>(null);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <BottomSheet title={t("ledger.quickAdd.title")}>
-        <QuickAddForm
-          preset={preset}
-          onDone={() => {
-            onOpenChange(false);
-          }}
-        />
-      </BottomSheet>
-    </Dialog>
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <BottomSheet title={t("ledger.quickAdd.title")}>
+          <QuickAddForm
+            preset={preset}
+            onDone={() => {
+              onOpenChange(false);
+            }}
+            onPotScan={(next) => {
+              setPotScan(next);
+              onOpenChange(false);
+            }}
+          />
+        </BottomSheet>
+      </Dialog>
+      <PotScanSheet
+        potScan={potScan}
+        onClose={() => {
+          setPotScan(null);
+        }}
+      />
+    </>
   );
 }
 
@@ -171,16 +190,54 @@ function useQuickAddForm(
   return { form, language, onSubmit };
 }
 
+/**
+ * OCR-07: a scanned card of a private account preselects it, one of a pot leaves quick add for that group's form.
+ * The returned id is the account chosen by the card, if any, so the field can say so.
+ */
+function useScanCard(
+  form: UseFormReturn<TransactionInputValues>,
+  preset: QuickAddPreset | undefined,
+  onPotScan: (potScan: PotScan) => void,
+): {
+  readonly matchedId: string | null;
+  readonly onCard: (scan: ReceiptScan) => void;
+} {
+  const match = useCardMatch();
+  const [matchedId, setMatchedId] = useState<string | null>(
+    preset?.cardMatched === true && preset.accountId !== undefined
+      ? String(preset.accountId)
+      : null,
+  );
+
+  return {
+    matchedId,
+    onCard: (scan) => {
+      setMatchedId(null);
+      void match(scan.cardDigits).then((hit) => {
+        if (hit?.kind === "pot") {
+          onPotScan({ sharedAccountId: hit.id, scan });
+        } else if (hit?.kind === "account") {
+          form.setValue("account_id", String(hit.id));
+          setMatchedId(String(hit.id));
+        }
+      });
+    },
+  };
+}
+
 function QuickAddForm({
   onDone,
+  onPotScan,
   preset,
 }: {
   readonly onDone: () => void;
+  readonly onPotScan: (potScan: PotScan) => void;
   readonly preset: QuickAddPreset | undefined;
 }): JSX.Element {
   const { t } = useTranslation();
   const { form, language, onSubmit } = useQuickAddForm(onDone, preset);
   const [scan, setScan] = useState<ReceiptScan | null>(preset?.scan ?? null);
+  const card = useScanCard(form, preset, onPotScan);
   const transfer = form.watch("type") === "transfer";
 
   return (
@@ -194,6 +251,7 @@ function QuickAddForm({
           onScanned={(next) => {
             setScan(next);
             applyScan(form, next, language);
+            card.onCard(next);
           }}
         />
         <ReceiptPreview scan={scan} />
@@ -220,6 +278,12 @@ function QuickAddForm({
           control={form.control}
           name="account_id"
           label={t(transfer ? "ledger.fields.from" : "ledger.fields.account")}
+        />
+        <CardHint
+          shown={
+            card.matchedId !== null &&
+            form.watch("account_id") === card.matchedId
+          }
         />
         {transfer ? (
           <AccountChips

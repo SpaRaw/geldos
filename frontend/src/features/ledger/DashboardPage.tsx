@@ -5,17 +5,40 @@ import { ReceiptScanButton } from "@/components/receipt/ReceiptScanButton";
 import { DashboardCategories } from "@/features/dashboard/DashboardCategories";
 import { DashboardFree } from "@/features/dashboard/DashboardFree";
 import { DashboardGoals } from "@/features/dashboard/DashboardGoals";
+import { PotScanSheet, type PotScan } from "@/features/ledger/PotScanSheet";
 import { QuickAddSheet } from "@/features/ledger/QuickAddSheet";
+import { useCardMatch } from "@/features/ledger/useCardMatch";
 import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
 import type { ReceiptScan } from "@/lib/receipt/scan";
 
-/** OCR-05: scan a receipt straight from the dashboard; the quick-add sheet opens with the read values. */
+/** What the dashboard scan leads to: quick add, with the account the card matched if any. */
+interface PrivateScan {
+  readonly scan: ReceiptScan;
+  readonly accountId: number | undefined;
+}
+
+/**
+ * OCR-05: scan a receipt straight from the dashboard; the quick-add sheet opens with the read values. OCR-07: a card
+ * of a private account preselects it, a pot card opens that group's form with the pot as payer instead.
+ */
 function ScanReceipt(): JSX.Element {
-  const [scan, setScan] = useState<ReceiptScan | null>(null);
+  const match = useCardMatch();
+  const [scan, setScan] = useState<PrivateScan | null>(null);
+  const [potScan, setPotScan] = useState<PotScan | null>(null);
 
   return (
     <>
-      <ReceiptScanButton onScanned={setScan} />
+      <ReceiptScanButton
+        onScanned={(next) => {
+          void match(next.cardDigits).then((hit) => {
+            if (hit?.kind === "pot") {
+              setPotScan({ sharedAccountId: hit.id, scan: next });
+            } else {
+              setScan({ scan: next, accountId: hit?.id });
+            }
+          });
+        }}
+      />
       <QuickAddSheet
         open={scan !== null}
         onOpenChange={(open) => {
@@ -23,7 +46,22 @@ function ScanReceipt(): JSX.Element {
             setScan(null);
           }
         }}
-        preset={scan === null ? undefined : { type: "expense", scan }}
+        preset={
+          scan === null
+            ? undefined
+            : {
+                type: "expense",
+                scan: scan.scan,
+                accountId: scan.accountId,
+                cardMatched: scan.accountId !== undefined,
+              }
+        }
+      />
+      <PotScanSheet
+        potScan={potScan}
+        onClose={() => {
+          setPotScan(null);
+        }}
       />
     </>
   );

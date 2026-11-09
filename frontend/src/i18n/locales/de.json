@@ -817,6 +817,7 @@
     }
   },
   "receipt": {
+    "cardMatched": "Anhand der Kartenendziffern gewählt.",
     "scan": "Kassenzettel scannen",
     "title": "Kassenzettel scannen",
     "private": "Bild oder PDF werden auf deinem Gerät gelesen und nicht hochgeladen.",
