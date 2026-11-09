@@ -15,7 +15,7 @@ use Override;
 final class SharedPotResource extends JsonResource
 {
     /**
-     * @return array{active: bool, balance_cents: int}
+     * @return array{active: bool, balance_cents: int, card_digits: list<string>}
      */
     #[Override]
     public function toArray(Request $request): array
@@ -23,6 +23,7 @@ final class SharedPotResource extends JsonResource
         return [
             'active' => $this->resource->active,
             'balance_cents' => $this->resource->balance->cents(),
+            'card_digits' => $this->resource->cardDigits,
         ];
     }
 }

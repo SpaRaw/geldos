@@ -8,10 +8,13 @@ use App\Domain\Shared\Money;
 
 final readonly class PotSummary
 {
-    public function __construct(public bool $active, public Money $balance) {}
+    /**
+     * @param list<string> $cardDigits GEM-22: card endings of the pot, ascending. Empty while it is inactive.
+     */
+    public function __construct(public bool $active, public Money $balance, public array $cardDigits) {}
 
     public static function inactive(): self
     {
-        return new self(false, Money::zero());
+        return new self(false, Money::zero(), []);
     }
 }

@@ -24,6 +24,6 @@ final readonly class ShowSharedPotAction
             return PotSummary::inactive();
         }
 
-        return new PotSummary(true, $this->computeBalance->handle($pot));
+        return new PotSummary(true, $this->computeBalance->handle($pot), $pot->sortedCardDigits());
     }
 }

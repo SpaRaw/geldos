@@ -92,7 +92,7 @@ final class SharedPotApiTest extends TestCase
 
         $this->getJson($this->url($this->sharedAccountWith($member)))
             ->assertOk()
-            ->assertExactJson(['data' => ['active' => false, 'balance_cents' => 0]]);
+            ->assertExactJson(['data' => ['active' => false, 'balance_cents' => 0, 'card_digits' => []]]);
     }
 
     public function test_activate_defaults_to_zero_balance(): void
@@ -103,7 +103,7 @@ final class SharedPotApiTest extends TestCase
 
         $this->postJson($this->url($shared))
             ->assertCreated()
-            ->assertExactJson(['data' => ['active' => true, 'balance_cents' => 0]]);
+            ->assertExactJson(['data' => ['active' => true, 'balance_cents' => 0, 'card_digits' => []]]);
 
         $this->assertDatabaseHas('shared_pots', ['shared_account_id' => $shared->id, 'opening_balance_cents' => 0, 'deactivated_at' => null]);
     }
@@ -117,10 +117,10 @@ final class SharedPotApiTest extends TestCase
 
         $this->postJson($this->url($first), ['opening_balance_cents' => 12_345])
             ->assertCreated()
-            ->assertExactJson(['data' => ['active' => true, 'balance_cents' => 12_345]]);
+            ->assertExactJson(['data' => ['active' => true, 'balance_cents' => 12_345, 'card_digits' => []]]);
         $this->postJson($this->url($second), ['opening_balance_cents' => -500])
             ->assertCreated()
-            ->assertExactJson(['data' => ['active' => true, 'balance_cents' => -500]]);
+            ->assertExactJson(['data' => ['active' => true, 'balance_cents' => -500, 'card_digits' => []]]);
     }
 
     public function test_activate_accepts_the_limit_and_rejects_beyond(): void
@@ -171,7 +171,7 @@ final class SharedPotApiTest extends TestCase
 
         $this->assertDatabaseCount('shared_pots', 1);
         self::assertNotNull(SharedPot::query()->firstOrFail()->deactivated_at);
-        $this->getJson($this->url($shared))->assertOk()->assertExactJson(['data' => ['active' => false, 'balance_cents' => 0]]);
+        $this->getJson($this->url($shared))->assertOk()->assertExactJson(['data' => ['active' => false, 'balance_cents' => 0, 'card_digits' => []]]);
     }
 
     public function test_deactivate_with_balance_is_422_in_both_languages(): void
@@ -213,7 +213,7 @@ final class SharedPotApiTest extends TestCase
 
         $this->postJson($this->url($shared), ['opening_balance_cents' => 250])
             ->assertCreated()
-            ->assertExactJson(['data' => ['active' => true, 'balance_cents' => 250]]);
+            ->assertExactJson(['data' => ['active' => true, 'balance_cents' => 250, 'card_digits' => []]]);
 
         $this->assertDatabaseCount('shared_pots', 1);
         $pot = SharedPot::query()->firstOrFail();
@@ -231,7 +231,7 @@ final class SharedPotApiTest extends TestCase
 
         $this->postJson($this->url($shared), ['opening_balance_cents' => 100])
             ->assertCreated()
-            ->assertExactJson(['data' => ['active' => true, 'balance_cents' => 500]]);
+            ->assertExactJson(['data' => ['active' => true, 'balance_cents' => 500, 'card_digits' => []]]);
         self::assertSame(500, SharedPot::query()->firstOrFail()->opening_balance_cents);
     }
 
@@ -244,7 +244,7 @@ final class SharedPotApiTest extends TestCase
 
         $this->actingAs($second)->getJson($this->url($shared))
             ->assertOk()
-            ->assertExactJson(['data' => ['active' => true, 'balance_cents' => 4_200]]);
+            ->assertExactJson(['data' => ['active' => true, 'balance_cents' => 4_200, 'card_digits' => []]]);
         $this->actingAs($second)->deleteJson($this->url($shared))->assertUnprocessable();
     }
 
@@ -256,7 +256,7 @@ final class SharedPotApiTest extends TestCase
         SharedPot::query()->create(['shared_account_id' => $other->id, 'opening_balance_cents' => 900]);
         $this->actingAs($member);
 
-        $this->getJson($this->url($mine))->assertOk()->assertExactJson(['data' => ['active' => false, 'balance_cents' => 0]]);
+        $this->getJson($this->url($mine))->assertOk()->assertExactJson(['data' => ['active' => false, 'balance_cents' => 0, 'card_digits' => []]]);
     }
 
     public function test_pot_is_deleted_with_the_account(): void

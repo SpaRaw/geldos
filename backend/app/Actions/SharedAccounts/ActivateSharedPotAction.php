@@ -46,7 +46,7 @@ final readonly class ActivateSharedPotAction
                 $pot->save();
             }
 
-            return new PotSummary(true, $this->computeBalance->handle($pot));
+            return new PotSummary(true, $this->computeBalance->handle($pot), $pot->sortedCardDigits());
         });
     }
 }

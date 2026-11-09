@@ -42,7 +42,7 @@ describe("contribution and payout sheet (GEM-18, GEM-20)", () => {
     mockSession();
     prepareSheet();
     mockList([main, cash]);
-    mockGroup({ pot: { active: true, balance_cents: 5000 } });
+    mockGroup({ pot: { active: true, balance_cents: 5000, card_digits: [] } });
   });
 
   it("books a contribution on the preselected main account, dated today", async () => {
@@ -195,7 +195,9 @@ describe("contribution and payout sheet (GEM-18, GEM-20)", () => {
     let balance = 5000;
     server.use(
       http.get("/api/v1/shared-accounts/10/pot", () =>
-        HttpResponse.json({ data: { active: true, balance_cents: balance } }),
+        HttpResponse.json({
+          data: { active: true, balance_cents: balance, card_digits: [] },
+        }),
       ),
       http.post(movementsUrl, () => {
         balance = 105000;

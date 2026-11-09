@@ -107,7 +107,8 @@ function ActivatePotForm({
           <DialogFooter>
             <PendingButton
               type="submit"
-              className="min-h-11"
+              variant="outline"
+              className="min-h-11 border-primary bg-transparent text-brand-300 hover:bg-primary/10 active:bg-primary/20 dark:bg-transparent dark:hover:bg-primary/10"
               pending={form.formState.isSubmitting}
             >
               {t("sharedAccounts.pot.activateSubmit")}

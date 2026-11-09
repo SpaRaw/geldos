@@ -12,7 +12,9 @@ const potUrl = "/api/v1/shared-accounts/10/pot";
 function mockPot(active: boolean, balanceCents: number): void {
   server.use(
     http.get(potUrl, () =>
-      HttpResponse.json({ data: { active, balance_cents: balanceCents } }),
+      HttpResponse.json({
+        data: { active, balance_cents: balanceCents, card_digits: [] },
+      }),
     ),
   );
 }
@@ -41,7 +43,7 @@ describe("shared pot card (GEM-16, GEM-20)", () => {
         body = await request.json();
 
         return HttpResponse.json(
-          { data: { active: true, balance_cents: 20000 } },
+          { data: { active: true, balance_cents: 20000, card_digits: [] } },
           { status: 201 },
         );
       }),
@@ -59,7 +61,9 @@ describe("shared pot card (GEM-16, GEM-20)", () => {
     );
 
     expect(await screen.findByText(/200,00/u)).toBeVisible();
-    expect(body).toStrictEqual({ opening_balance_cents: 20000 });
+    expect(body).toStrictEqual({
+      opening_balance_cents: 20000,
+    });
     expect(
       screen.queryByRole("button", { name: "Kasse aktivieren" }),
     ).not.toBeInTheDocument();
@@ -73,7 +77,7 @@ describe("shared pot card (GEM-16, GEM-20)", () => {
         body = await request.json();
 
         return HttpResponse.json(
-          { data: { active: true, balance_cents: 0 } },
+          { data: { active: true, balance_cents: 0, card_digits: [] } },
           { status: 201 },
         );
       }),
@@ -145,7 +149,9 @@ describe("shared pot card (GEM-16, GEM-20)", () => {
     let active = true;
     server.use(
       http.get(potUrl, () =>
-        HttpResponse.json({ data: { active, balance_cents: 0 } }),
+        HttpResponse.json({
+          data: { active, balance_cents: 0, card_digits: [] },
+        }),
       ),
       http.delete(potUrl, () => {
         active = false;
@@ -202,7 +208,9 @@ describe("shared pot card (GEM-16, GEM-20)", () => {
       http.get(potUrl, () =>
         fail
           ? HttpResponse.json({}, { status: 500 })
-          : HttpResponse.json({ data: { active: true, balance_cents: 1000 } }),
+          : HttpResponse.json({
+              data: { active: true, balance_cents: 1000, card_digits: [] },
+            }),
       ),
     );
     const user = userEvent.setup();
