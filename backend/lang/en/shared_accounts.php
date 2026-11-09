@@ -24,6 +24,7 @@ return [
     'open_entries_block_leave' => 'You have a share in an entry without a payer. You can leave once it is claimed.',
     'pot_contribution_description' => 'Contribution to the pot of :name',
     'pot_payout_description' => 'Payout from the pot of :name',
+    'mirror_account_needs_own_payment' => 'The card account only counts when you paid yourself.',
     'pot_already_active' => 'This shared account already has an active pot.',
     'pot_not_active' => 'This shared account has no active pot.',
     'pot_has_running_rules' => 'The pot cannot be switched off while a recurring entry still books from it. End that entry first.',

@@ -194,6 +194,11 @@ export async function fetchSharedTransactions(
 /** Body of `POST`/`PATCH .../transactions`. A percent value is a decimal text (`"33.33"`), an absolute one is cents. */
 export type SharedTransactionInput = SharedTransactionValues & PayerInput;
 
+/** Body of `POST .../transactions`: OCR-07 may name the account of the scanned card for the mirror (VER-05). */
+export type NewSharedTransactionInput = SharedTransactionInput & {
+  readonly mirror_account_id?: number;
+};
+
 interface SharedTransactionValues {
   readonly type: "expense" | "income";
   readonly amount_cents: number;
@@ -225,7 +230,7 @@ const oneTransactionSchema = z.object({ data: sharedTransactionSchema });
 
 export async function createSharedTransaction(
   accountId: number,
-  input: SharedTransactionInput,
+  input: NewSharedTransactionInput,
 ): Promise<SharedTransaction> {
   const response = await http.post<unknown>(
     `/shared-accounts/${String(accountId)}/transactions`,

@@ -72,6 +72,18 @@ function useSplit(
   });
 }
 
+/** OCR-07: the account of a scanned own card, sent only while I am the payer. */
+function mirrorAccountOf(
+  input: ExpenseInputValues,
+  meId: number,
+): { readonly mirror_account_id?: number } {
+  return input.mirror_account_id !== "" &&
+    !input.paid_from_pot &&
+    input.paid_by === meId
+    ? { mirror_account_id: Number(input.mirror_account_id) }
+    : {};
+}
+
 /** A scanned receipt fills amount, description and date. A pot card makes the pot the payer (OCR-07). */
 function presetValues(
   values: ExpenseInputValues,
@@ -146,7 +158,10 @@ export function useExpenseForm({
         });
         toast.success(t("recurring.create.success"));
       } else if (transaction === null) {
-        await create.mutateAsync(parsed.data);
+        await create.mutateAsync({
+          ...parsed.data,
+          ...mirrorAccountOf(input, meId),
+        });
         toast.success(t("sharedAccounts.expense.saved"));
       } else {
         await update.mutateAsync({ id: transaction.id, input: parsed.data });

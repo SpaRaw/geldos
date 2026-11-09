@@ -11,6 +11,7 @@ use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
 use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Split;
+use App\Models\Account;
 use App\Models\RecurringTransaction;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
@@ -54,6 +55,32 @@ final readonly class CreateSharedTransactionAction
         $draft->paid_by = $paidBy;
 
         return $this->persist($draft, $creator, $sharedAccount, $split);
+    }
+
+    /**
+     * OCR-07, VER-05: books my own payment and puts its mirror on the account of the scanned card, not on my target
+     * account. The account is mine and active, and participants are members; the caller validates that.
+     *
+     * @throws InvalidSplit
+     * @throws SplitSumMismatch
+     */
+    public function handleOnAccount(
+        User $creator,
+        SharedAccount $sharedAccount,
+        TransactionType $type,
+        Money $amount,
+        CarbonImmutable $bookedOn,
+        string $description,
+        int $categoryId,
+        Split $split,
+        Account $mirrorAccount,
+    ): SharedTransaction {
+        return $this->database->transaction(function () use ($creator, $sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split, $mirrorAccount): SharedTransaction {
+            $created = $this->handle($creator, $sharedAccount, $creator->id, $type, $amount, $bookedOn, $description, $categoryId, $split);
+            $this->mirror->moveTo($created, $mirrorAccount);
+
+            return $created;
+        });
     }
 
     /**

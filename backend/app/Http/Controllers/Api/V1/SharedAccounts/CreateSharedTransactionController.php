@@ -42,6 +42,17 @@ final readonly class CreateSharedTransactionController
 
         $sharedTransaction = match (true) {
             $request->boolean('paid_from_pot') => $this->createSharedTransaction->handleFromPot($user, $sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split),
+            $request->has('mirror_account_id') => $this->createSharedTransaction->handleOnAccount(
+                $user,
+                $sharedAccount,
+                $type,
+                $amount,
+                $bookedOn,
+                $description,
+                $categoryId,
+                $split,
+                $user->accounts()->findOrFail($request->integer('mirror_account_id')),
+            ),
             $request->has('paid_by') && $request->input('paid_by') === null => $this->createSharedTransaction->handleOpen($user, $sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split),
             default => $this->createSharedTransaction->handle(
                 $user,

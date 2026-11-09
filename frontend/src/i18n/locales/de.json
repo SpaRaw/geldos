@@ -506,6 +506,7 @@
       },
       "openPayer": "Offen",
       "potPayer": "Kasse",
+      "mirrorAccount": "Privatkonto für diese Buchung",
       "potPayerHint": "Aus der Gemeinschaftskasse: keine Schulden untereinander, keine Buchung im Privatkonto.",
       "potGoesNegative": "Diese Buchung bringt die Kasse ins Minus. Speichern bleibt möglich.",
       "openPayerHint": "Noch kein Zahler. Die Buchung zählt erst, wenn ein Mitglied sie übernimmt.",

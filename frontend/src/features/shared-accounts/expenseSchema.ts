@@ -39,6 +39,8 @@ export interface ExpenseInputValues {
   repeat: boolean;
   interval: "monthly" | "yearly";
   end_on: string;
+  /** OCR-07: my account of the scanned card, which gets this expense's mirror instead of the target account. */
+  mirror_account_id: string;
   mode: SplitMode;
   shares: SplitRow[];
 }
@@ -113,6 +115,7 @@ export function expenseSchema(
       repeat: z.boolean(),
       interval: z.enum(["monthly", "yearly"]),
       end_on: z.string(),
+      mirror_account_id: z.string(),
       mode: z.enum(SPLIT_MODES),
       shares: z.array(
         z.object({
@@ -168,7 +171,12 @@ export function expenseSchema(
     });
 }
 
-const repeatOff = { repeat: false, interval: "monthly", end_on: "" } as const;
+const repeatOff = {
+  repeat: false,
+  interval: "monthly",
+  end_on: "",
+  mirror_account_id: "",
+} as const;
 
 /** A new expense: paid by me, shared equally between everyone. */
 export function newExpenseValues(
