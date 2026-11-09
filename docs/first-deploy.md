@@ -50,8 +50,8 @@ In konsoleH:
    bin/initial-sql
    ```
 
-   It runs all migrations against a throwaway MySQL 8.4 in Docker and writes `deploy-build/geldos-initial.sql`: 23 tables plus the `migrations` rows. Tested to import on MySQL 8.0/8.4 and MariaDB 10.11/11.4.
-3. Open **phpMyAdmin** from konsoleH, select the new (empty) database, choose **Import**, pick `geldos-initial.sql`, and run it. Afterwards the database has 23 tables.
+   It runs all migrations against a throwaway MySQL 8.4 in Docker and writes `deploy-build/geldos-initial.sql`: every table plus the `migrations` rows. It prints the number of tables. Tested to import on MySQL 8.0/8.4 and MariaDB 10.11/11.4.
+3. Open **phpMyAdmin** from konsoleH, select the new (empty) database, choose **Import**, pick `geldos-initial.sql`, and run it. Afterwards the database has as many tables as the script printed.
 
 The file contains no `DROP TABLE`, so it fails instead of overwriting anything if the database is not empty. The `migrations` rows tell Laravel that all migrations of this release already ran. From now on, a new release migrates through the flag file (see [`deploy.md`](deploy.md#migrations-without-ssh)).
 
