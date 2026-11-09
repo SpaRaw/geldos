@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { renderHook } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import type { JSX, ReactNode } from "react";
 
@@ -38,38 +38,52 @@ function mockGroups(): void {
   );
 }
 
+/** Records every request while `action` runs. */
+async function requestsDuring(
+  action: () => Promise<unknown>,
+): Promise<string[]> {
+  const seen: string[] = [];
+  const record = ({ request }: { readonly request: Request }): void => {
+    seen.push(`${request.method} ${request.url}`);
+  };
+  server.events.on("request:start", record);
+  await action();
+  server.events.removeListener("request:start", record);
+
+  return seen;
+}
+
 describe(useCardMatch, () => {
   it("matches own accounts and pots", async () => {
     mockGroups();
     const { result } = renderHook(useCardMatch, { wrapper });
 
-    await waitFor(() => {
-      expect(result.current("5678")).toStrictEqual({ kind: "pot", id: 10 });
+    await expect(result.current("5678")).resolves.toStrictEqual({
+      kind: "pot",
+      id: 10,
     });
-
-    expect(result.current("1234")).toStrictEqual({
+    await expect(result.current("1234")).resolves.toStrictEqual({
       kind: "account",
       id: main.id,
     });
-    expect(result.current("9999")).toBeNull();
+    await expect(result.current("9999")).resolves.toBeNull();
   });
 
   it("carries the digits in no request", async () => {
     mockGroups();
-    const seen: string[] = [];
-    const record = ({ request }: { readonly request: Request }): void => {
-      seen.push(`${request.method} ${request.url}`);
-    };
-    server.events.on("request:start", record);
-
     const { result } = renderHook(useCardMatch, { wrapper });
-    await waitFor(() => {
-      expect(result.current("5678")).not.toBeNull();
-    });
-    result.current("4242");
-    server.events.removeListener("request:start", record);
+
+    const seen = await requestsDuring(async () => result.current("4242"));
 
     expect(seen).not.toHaveLength(0);
     expect(seen.join(" ")).not.toContain("4242");
+  });
+
+  it("loads nothing for a scan without digits", async () => {
+    const { result } = renderHook(useCardMatch, { wrapper });
+
+    const seen = await requestsDuring(async () => result.current(null));
+
+    expect(seen).toHaveLength(0);
   });
 });

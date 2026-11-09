@@ -1,37 +1,49 @@
-import { useQueries } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 
-import { useAccounts } from "@/features/accounts/queries";
-import { useSharedAccounts } from "@/features/shared-accounts/queries";
+import { fetchAccounts } from "@/features/accounts/api";
+import { accountsKey } from "@/features/accounts/queries";
+import { listSharedAccounts } from "@/features/shared-accounts/api";
 import { fetchPot } from "@/features/shared-accounts/potApi";
 import { potKey } from "@/features/shared-accounts/potQueries";
+import { listKey } from "@/features/shared-accounts/queries";
 import { matchCard, type CardMatch } from "@/lib/receipt/matchCard";
 
 /**
- * OCR-07: matches scanned card digits on the device. It loads my accounts and the pots of my shared accounts, and no
- * request ever carries the digits.
+ * OCR-07: matches scanned card digits on the device. Only a scan that read digits loads my accounts and the pots of
+ * my shared accounts. Data older than the stale time is fetched again, so digits just changed count. No request ever carries
+ * the digits.
  */
-export function useCardMatch(): (digits: string | null) => CardMatch | null {
-  const accounts = useAccounts(false).data ?? [];
-  const groups = useSharedAccounts().data ?? [];
-  const pots = useQueries({
-    queries: groups.map((group) => ({
-      queryKey: potKey(group.id),
-      queryFn: async () => fetchPot(group.id),
-    })),
-  });
-  const known = groups.flatMap((group, index) => {
-    const pot = pots[index]?.data;
+export function useCardMatch(): (
+  digits: string | null,
+) => Promise<CardMatch | null> {
+  const queryClient = useQueryClient();
 
-    return pot === undefined
-      ? []
-      : [
-          {
-            sharedAccountId: group.id,
-            active: pot.active,
-            card_digits: pot.card_digits,
-          },
-        ];
-  });
+  return async (digits) => {
+    if (digits === null) {
+      return null;
+    }
 
-  return (digits) => matchCard(digits, accounts, known);
+    const [accounts, groups] = await Promise.all([
+      queryClient.query({
+        queryKey: [...accountsKey, { archived: false }],
+        queryFn: async () => fetchAccounts(false),
+      }),
+      queryClient.query({
+        queryKey: listKey,
+        queryFn: listSharedAccounts,
+      }),
+    ]);
+    const pots = await Promise.all(
+      groups.map(async (group) => {
+        const pot = await queryClient.query({
+          queryKey: potKey(group.id),
+          queryFn: async () => fetchPot(group.id),
+        });
+
+        return { sharedAccountId: group.id, ...pot };
+      }),
+    );
+
+    return matchCard(digits, accounts, pots);
+  };
 }

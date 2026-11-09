@@ -41,7 +41,7 @@ import {
   type UpdateSharedAccountInput,
 } from "@/features/shared-accounts/api";
 
-const listKey = ["shared-accounts", "list"] as const;
+export const listKey = ["shared-accounts", "list"] as const;
 const friendsKey = ["shared-accounts", "friends"] as const;
 const detailKey = (id: number): readonly unknown[] => [
   "shared-accounts",
