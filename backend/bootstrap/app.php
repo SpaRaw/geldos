@@ -60,6 +60,8 @@ return Application::configure(basePath: \dirname(__DIR__))
     )
     ->withMiddleware(static function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+        // API only: there is no login route to send guests to. They get 401 JSON (see shouldRenderJsonWhen).
+        $middleware->redirectGuestsTo(null);
         $middleware->statefulApi();
         $middleware->alias(['verified' => EnsureEmailIsVerified::class]);
         // Before SubstituteBindings, so a missing bound model is reported in the user's language.
