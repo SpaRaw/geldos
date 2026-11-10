@@ -19,6 +19,7 @@ use App\Models\Settlement;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
@@ -77,7 +78,7 @@ final class ClosedBookTest extends TestCase
     public function test_a_claim_in_a_closed_book_cannot_be_released(): void
     {
         [$me, , $shared] = $this->pair();
-        $booking = $this->book($shared, $me, ['claimed_at' => now()]);
+        $booking = $this->book($shared, $me, ['claimed_at' => CarbonImmutable::now()]);
 
         $this->actingAs($me)->deleteJson($this->url($shared, $booking) . '/claim')
             ->assertUnprocessable()
@@ -103,12 +104,10 @@ final class ClosedBookTest extends TestCase
 
         $response = $this->actingAs($me)->getJson("/api/v1/shared-accounts/{$shared->id}/transactions")->assertOk();
 
-        $rows = $response->collect('data')->keyBy('id');
-        self::assertTrue($rows->get($closed->id)['closed']);
-        self::assertFalse($rows->get($closed->id)['can_edit']);
-        self::assertFalse($rows->get($closed->id)['can_release']);
-        self::assertFalse($rows->get($open->id)['closed']);
-        self::assertTrue($rows->get($open->id)['can_edit']);
+        $rows = $response->collect('data');
+        self::assertSame([$closed->id => true, $open->id => false], $rows->pluck('closed', 'id')->all());
+        self::assertSame([$closed->id => false, $open->id => true], $rows->pluck('can_edit', 'id')->all());
+        self::assertSame([$closed->id => false, $open->id => false], $rows->pluck('can_release', 'id')->all());
     }
 
     public function test_a_booking_of_the_open_book_still_changes(): void
@@ -152,7 +151,7 @@ final class ClosedBookTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $attributes
+     * @param array{paid_by?: null, claimed_at?: CarbonImmutable, settlement_id?: null, recurring_transaction_id?: int} $attributes
      */
     private function book(SharedAccount $shared, User $creator, array $attributes = []): SharedTransaction
     {

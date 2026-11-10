@@ -20,6 +20,8 @@ final class ClosedBookColumnsTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const int OPEN = 0;
+
     private const string MIGRATION = 'database/migrations/2026_11_10_090000_close_shared_book_on_settlement.php';
 
     public function test_a_new_booking_is_in_the_open_book(): void
@@ -66,8 +68,8 @@ final class ClosedBookColumnsTest extends TestCase
         self::assertSame($latest, $this->settlementOf($beforeFirst));
         self::assertSame($latest, $this->settlementOf($between));
         self::assertSame($latest, $this->settlementOf($atLatest));
-        self::assertNull($this->settlementOf($afterLatest));
-        self::assertNull($this->settlementOf($foreign));
+        self::assertSame(self::OPEN, $this->settlementOf($afterLatest));
+        self::assertSame(self::OPEN, $this->settlementOf($foreign));
         self::assertNotSame($first, $this->settlementOf($beforeFirst));
     }
 
@@ -88,9 +90,9 @@ final class ClosedBookColumnsTest extends TestCase
         $expected = $members->pluck('id')->sort()->values()->all();
 
         foreach ([$first, $latest] as $settlement) {
-            self::assertSame(
+            self::assertEquals(
                 $expected,
-                DB::table('settlement_members')->where('settlement_id', $settlement)->orderBy('user_id')->pluck('user_id')->map(intval(...))->all(),
+                DB::table('settlement_members')->where('settlement_id', $settlement)->orderBy('user_id')->pluck('user_id')->all(),
             );
         }
     }
@@ -123,10 +125,11 @@ final class ClosedBookColumnsTest extends TestCase
         return SharedTransaction::factory()->createOne(['shared_account_id' => $shared->id, 'created_at' => $createdAt])->id;
     }
 
-    private function settlementOf(int $bookingId): ?int
+    /**
+     * @return int the settlement id, or `OPEN` while the booking is in the open book
+     */
+    private function settlementOf(int $bookingId): int
     {
-        $value = DB::table('shared_transactions')->where('id', $bookingId)->value('settlement_id');
-
-        return $value === null ? null : (int) $value;
+        return SharedTransaction::query()->findOrFail($bookingId)->settlement_id ?? self::OPEN;
     }
 }

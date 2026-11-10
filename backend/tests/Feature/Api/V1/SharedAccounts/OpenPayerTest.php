@@ -14,6 +14,7 @@ use App\Actions\SharedAccounts\MirrorSharedTransactionAction;
 use App\Actions\SharedAccounts\ReleaseSharedTransactionClaimAction;
 use App\Actions\SharedAccounts\TriggerSettlementAction;
 use App\Actions\SharedAccounts\UpdateSharedTransactionAction;
+use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
 use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockLeave;
 use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockSettlement;
@@ -273,6 +274,9 @@ final class OpenPayerTest extends TestCase
         $this->actingAs($ben)->deleteJson($this->claimUrl($shared, $entry))->assertForbidden();
     }
 
+    /**
+     * @throws BookClosed
+     */
     public function test_releasing_a_claim_that_is_gone_already_changes_nothing(): void
     {
         [$me, $anna, $ben, $shared] = $this->trio();
@@ -320,6 +324,7 @@ final class OpenPayerTest extends TestCase
     }
 
     /**
+     * @throws BookClosed
      * @throws ClaimedPayerIsFixed
      * @throws OpenPayerNeedsExpense
      * @throws PotNotActive
@@ -343,6 +348,7 @@ final class OpenPayerTest extends TestCase
     }
 
     /**
+     * @throws BookClosed
      * @throws PotNotActive
      */
     public function test_a_claim_between_authorization_and_delete_wins(): void

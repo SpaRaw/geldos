@@ -10,7 +10,6 @@ use App\Domain\SharedAccounts\SettlementMinimizer;
 use App\Domain\SharedAccounts\SharedAccountBalances;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Fluent;
 
@@ -28,12 +27,21 @@ final readonly class ComputeSharedAccountBalancesAction
      * Entries the pot paid (GEM-17) have no payer either, but they are not open and change no net (GEM-05).
      *
      * Only the open book counts (ABS-01): a settlement moves its bookings out of it, so settlement payments
-     * change no net. With `$createdBefore` only bookings created before that instant count, which is the part of
-     * the open book an automatic run closes (GEM-08).
+     * change no net.
      *
      * @throws UnbalancedLedger
      */
-    public function handle(SharedAccount $sharedAccount, ?CarbonImmutable $createdBefore = null): SharedAccountBalances
+    public function handle(SharedAccount $sharedAccount): SharedAccountBalances
+    {
+        return $this->handleWithin($sharedAccount, BookWindow::wholeOpenBook());
+    }
+
+    /**
+     * The nets of the part of the open book the window covers, e.g. what an automatic run closes (GEM-08).
+     *
+     * @throws UnbalancedLedger
+     */
+    public function handleWithin(SharedAccount $sharedAccount, BookWindow $window): SharedAccountBalances
     {
         $net = [];
 
@@ -43,20 +51,18 @@ final readonly class ComputeSharedAccountBalancesAction
 
         $income = TransactionType::Income->value;
 
-        $paid = DB::table('shared_transactions')
+        $paid = $window->apply(DB::table('shared_transactions')
             ->where('shared_account_id', $sharedAccount->id)
-            ->whereNull('settlement_id')
-            ->when($createdBefore, static fn($query) => $query->where('created_at', '<', $createdBefore))
+            ->whereNull('settlement_id'))
             ->whereNotNull('paid_by')
             ->groupBy('paid_by')
             ->selectRaw('paid_by as user_id, SUM(CASE WHEN type = ? THEN -amount_cents ELSE amount_cents END) as cents', [$income])
             ->get();
 
-        $owed = DB::table('shared_transaction_shares')
+        $owed = $window->apply(DB::table('shared_transaction_shares')
             ->join('shared_transactions', 'shared_transactions.id', '=', 'shared_transaction_shares.shared_transaction_id')
             ->where('shared_transactions.shared_account_id', $sharedAccount->id)
-            ->whereNull('shared_transactions.settlement_id')
-            ->when($createdBefore, static fn($query) => $query->where('shared_transactions.created_at', '<', $createdBefore))
+            ->whereNull('shared_transactions.settlement_id'))
             ->whereNotNull('shared_transactions.paid_by')
             ->groupBy('shared_transaction_shares.user_id')
             ->selectRaw('shared_transaction_shares.user_id as user_id, SUM(CASE WHEN shared_transactions.type = ? THEN share_cents ELSE -share_cents END) as cents', [$income])

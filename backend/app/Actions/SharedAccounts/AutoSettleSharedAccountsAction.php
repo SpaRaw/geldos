@@ -60,7 +60,7 @@ final readonly class AutoSettleSharedAccountsAction
                     return null;
                 }
 
-                return $this->storeSettlement->handle($account, new Settlement(), $monthStart)->count();
+                return $this->storeSettlement->handle($account, new Settlement(), BookWindow::createdBefore($monthStart))->count();
             });
         } catch (OpenSettlementPayments) {
             return false;

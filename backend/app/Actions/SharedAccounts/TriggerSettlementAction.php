@@ -43,7 +43,7 @@ final readonly class TriggerSettlementAction
         $settlement = new Settlement();
         $settlement->triggered_by = $trigger->id;
 
-        $payments = $this->storeSettlement->handle($sharedAccount, $settlement);
+        $payments = $this->storeSettlement->handle($sharedAccount, $settlement, BookWindow::wholeOpenBook());
 
         $this->database->connection()->afterCommit(static fn() => Notification::send(
             $sharedAccount->members()->whereKeyNot($trigger->id)->get(),
