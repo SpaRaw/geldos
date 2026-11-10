@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property int $id
  * @property int $shared_account_id
+ * @property int|null $settlement_id null while the booking is in the open book (ABS-01)
  * @property int $created_by
  * @property int|null $paid_by null while the payer is open (GEM-10) or when the pot paid
  * @property bool $paid_from_pot true when the shared pot paid (GEM-17)
@@ -43,6 +44,11 @@ final class SharedTransaction extends Model
 
     /** @var array<string, mixed> */
     protected $attributes = ['paid_from_pot' => false];
+
+    public function isClosed(): bool
+    {
+        return $this->settlement_id !== null;
+    }
 
     public function isOpen(): bool
     {
@@ -97,6 +103,16 @@ final class SharedTransaction extends Model
     public function scopeOpen(Builder $query): void
     {
         $query->whereNull('paid_by')->where('paid_from_pot', false);
+    }
+
+    /**
+     * ABS-01: the open book holds every booking that no settlement has closed yet.
+     *
+     * @param Builder<SharedTransaction> $query
+     */
+    public function scopeInOpenBook(Builder $query): void
+    {
+        $query->whereNull('settlement_id');
     }
 
     /**

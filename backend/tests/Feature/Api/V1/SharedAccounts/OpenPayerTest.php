@@ -434,18 +434,23 @@ final class OpenPayerTest extends TestCase
         $this->actingAs($anna)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
     }
 
-    public function test_automatic_settlement_ignores_open_entries(): void
+    public function test_automatic_settlement_ignores_open_entries_and_leaves_them_in_the_open_book(): void
     {
-        Date::setTestNow('2026-04-01 00:30:00');
+        Date::setTestNow('2026-03-20 12:00:00');
         [$me, $anna, , $shared] = $this->trio();
         $shared->update(['settlement_mode' => 'automatic']);
         $this->actingAs($me)->postJson($this->url($shared), $this->payload($me, $anna))->assertCreated();
-        $this->bookOpen($me, $anna, $shared);
+        $closedEntry = SharedTransaction::query()->sole();
+        $openEntry = $this->bookOpen($me, $anna, $shared);
 
+        Date::setTestNow('2026-04-01 00:30:00');
         self::assertSame(0, Artisan::call('shared:auto-settle'));
 
-        $payment = Settlement::query()->sole()->payments()->sole();
+        $settlement = Settlement::query()->sole();
+        $payment = $settlement->payments()->sole();
         self::assertSame([$anna->id, $me->id, 500], [$payment->from_user_id, $payment->to_user_id, $payment->amount_cents]);
+        self::assertSame($settlement->id, $closedEntry->refresh()->settlement_id);
+        self::assertNull($openEntry->refresh()->settlement_id);
     }
 
     public function test_a_member_with_a_share_in_an_open_entry_cannot_leave(): void

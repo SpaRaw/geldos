@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\SharedAccounts;
 
 use App\Actions\SharedAccounts\UpdateSharedTransactionAction;
+use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
@@ -23,6 +24,7 @@ final readonly class UpdateSharedTransactionController
     public function __construct(private UpdateSharedTransactionAction $updateSharedTransaction) {}
 
     /**
+     * @throws BookClosed
      * @throws ClaimedPayerIsFixed
      * @throws InvalidSplit
      * @throws OpenPayerNeedsExpense

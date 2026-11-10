@@ -18,9 +18,9 @@ use App\Domain\Identity\Exceptions\UnreadableAvatarImage;
 use App\Domain\Ledger\Exceptions\AccountIsArchived;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use App\Domain\SharedAccounts\Exceptions\BalanceNotSettled;
+use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
-use App\Domain\SharedAccounts\Exceptions\NothingToSettle;
 use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockLeave;
 use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockSettlement;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
@@ -153,9 +153,9 @@ return Application::configure(basePath: \dirname(__DIR__))
             ]),
         );
         $exceptions->map(
-            NothingToSettle::class,
+            BookClosed::class,
             static fn(): ValidationException => ValidationException::withMessages([
-                'settlement' => Lang::string('shared_accounts.nothing_to_settle'),
+                'book' => Lang::string('shared_accounts.book_closed'),
             ]),
         );
         $exceptions->map(

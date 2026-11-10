@@ -112,8 +112,11 @@ final class LeaveSharedAccountTest extends TestCase
     public function test_leaving_works_once_every_payment_is_confirmed(): void
     {
         [$me, $anna, $shared] = $this->pair();
-        $this->book($shared, $anna, [$me->id => 1000, $anna->id => 1000]);
-        $this->confirm($this->openPayment($shared, from: $me, to: $anna));
+        $booking = $this->book($shared, $anna, [$me->id => 1000, $anna->id => 1000]);
+        $settlement = $this->settlement($shared);
+        $booking->settlement_id = $settlement->id;
+        $booking->save();
+        $this->confirm($this->payment($settlement, from: $me, to: $anna));
 
         $this->actingAs($me)->deleteJson("/api/v1/shared-accounts/{$shared->id}/membership")->assertNoContent();
 

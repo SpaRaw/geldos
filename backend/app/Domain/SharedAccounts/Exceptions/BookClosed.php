@@ -6,10 +6,10 @@ namespace App\Domain\SharedAccounts\Exceptions;
 
 use DomainException;
 
-final class NothingToSettle extends DomainException
+final class BookClosed extends DomainException
 {
     public static function create(): self
     {
-        return new self('All net balances are zero, there is nothing to settle.');
+        return new self('The booking belongs to a closed book.');
     }
 }

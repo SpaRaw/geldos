@@ -19,7 +19,7 @@ final class SharedTransactionResource extends JsonResource
      * `input_value` is cents in absolute mode and basis points (100 % = 10000) in percent mode.
      * `paid_by` is null while the payer is open; every member may claim such an entry (GEM-10, GEM-12).
      *
-     * @return array{id: int, shared_account_id: int, type: string, amount_cents: int, booked_on: string, description: string|null, category: array{id: int, name: string}, paid_by: int|null, paid_from_pot: bool, claimed: bool, created_by: int, split: array{mode: string, shares: list<array{user_id: int, share_cents: int, input_value: int|null}>}, can_edit: bool, can_claim: bool, can_release: bool, created_at: string}
+     * @return array{id: int, shared_account_id: int, type: string, amount_cents: int, booked_on: string, description: string|null, category: array{id: int, name: string}, paid_by: int|null, paid_from_pot: bool, claimed: bool, closed: bool, created_by: int, split: array{mode: string, shares: list<array{user_id: int, share_cents: int, input_value: int|null}>}, can_edit: bool, can_claim: bool, can_release: bool, created_at: string}
      */
     #[Override]
     public function toArray(Request $request): array
@@ -36,6 +36,7 @@ final class SharedTransactionResource extends JsonResource
             'category' => ['id' => $category->id, 'name' => $category->name],
             'paid_by' => $this->resource->paid_by,
             'claimed' => $this->resource->claimed_at !== null,
+            'closed' => $this->resource->isClosed(),
             'created_by' => $this->resource->created_by,
             'split' => [
                 'mode' => $this->resource->split_mode->value,
@@ -47,10 +48,10 @@ final class SharedTransactionResource extends JsonResource
                     ])
                     ->all()),
             ],
-            'can_edit' => $request->user()?->can('update', $this->resource) ?? false,
-            'can_claim' => $this->resource->isOpen(),
+            'can_edit' => ! $this->resource->isClosed() && ($request->user()?->can('update', $this->resource) ?? false),
+            'can_claim' => ! $this->resource->isClosed() && $this->resource->isOpen(),
             'paid_from_pot' => $this->resource->paid_from_pot,
-            'can_release' => $request->user()?->can('release', $this->resource) ?? false,
+            'can_release' => ! $this->resource->isClosed() && ($request->user()?->can('release', $this->resource) ?? false),
             'created_at' => $this->resource->created_at->toJSON(),
         ];
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\SharedAccounts;
 
+use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Exceptions\PayerAlreadySet;
 use App\Models\SharedTransaction;
 use App\Models\User;
@@ -28,6 +29,7 @@ final readonly class ClaimSharedTransactionAction
      * The claimer must be a member of the account; the caller authorizes that. The account lock makes the first
      * claim win: a later one sees the payer and fails.
      *
+     * @throws BookClosed
      * @throws PayerAlreadySet
      */
     public function handle(User $claimer, SharedTransaction $sharedTransaction): SharedTransaction
@@ -35,6 +37,10 @@ final readonly class ClaimSharedTransactionAction
         $claimed = $this->database->transaction(function () use ($claimer, $sharedTransaction): SharedTransaction {
             $this->lock->handle($sharedTransaction->shared_account_id);
             $sharedTransaction->refresh();
+
+            if ($sharedTransaction->isClosed()) {
+                throw BookClosed::create();
+            }
 
             if (! $sharedTransaction->isOpen()) {
                 throw PayerAlreadySet::create();

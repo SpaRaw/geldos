@@ -7,6 +7,7 @@ namespace App\Models;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -34,5 +35,15 @@ final class Settlement extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(SettlementPayment::class)->orderBy('id');
+    }
+
+    /**
+     * Snapshot of the members the closed book belonged to (ABS-01).
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function members(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'settlement_members')->orderBy('users.id');
     }
 }

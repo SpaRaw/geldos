@@ -110,18 +110,47 @@ final class AutoSettleSharedAccountsCommandTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function test_it_skips_accounts_with_zero_nets(): void
+    public function test_it_closes_a_book_with_zero_nets_without_payments_or_notification(): void
     {
         Date::setTestNow('2026-11-01 00:30:00');
         Notification::fake();
         [$a, $b, , $shared] = $this->automaticTrio();
-        $this->book($shared, $a, 2_000, [$a->id => 1_000, $b->id => 1_000]);
-        $this->book($shared, $b, 2_000, [$a->id => 1_000, $b->id => 1_000]);
+        $first = $this->book($shared, $a, 2_000, [$a->id => 1_000, $b->id => 1_000]);
+        $second = $this->book($shared, $b, 2_000, [$a->id => 1_000, $b->id => 1_000]);
+
+        self::assertSame(0, Artisan::call('shared:auto-settle'));
+
+        $settlement = Settlement::query()->sole();
+        self::assertSame(0, SettlementPayment::query()->count());
+        self::assertSame($settlement->id, $first->refresh()->settlement_id);
+        self::assertSame($settlement->id, $second->refresh()->settlement_id);
+        Notification::assertNothingSent();
+    }
+
+    public function test_it_closes_an_empty_book(): void
+    {
+        Date::setTestNow('2026-11-01 00:30:00');
+        $this->automaticTrio();
 
         Artisan::call('shared:auto-settle');
 
-        self::assertSame(0, Settlement::query()->count());
-        Notification::assertNothingSent();
+        self::assertSame(1, Settlement::query()->count());
+        self::assertSame(3, Settlement::query()->sole()->members()->count());
+    }
+
+    public function test_bookings_created_from_the_berlin_month_boundary_on_stay_in_the_next_book(): void
+    {
+        Date::setTestNow('2026-10-31 23:30:00');
+        [$a, $b, , $shared] = $this->automaticTrio();
+        $before = $this->book($shared, $a, 1_000, [$b->id => 1_000], '2026-10-31 22:59:59');
+        $recurring = $this->book($shared, $a, 400, [$b->id => 400], '2026-10-31 23:05:00');
+
+        Artisan::call('shared:auto-settle');
+
+        $settlement = Settlement::query()->sole();
+        self::assertSame($settlement->id, $before->refresh()->settlement_id);
+        self::assertNull($recurring->refresh()->settlement_id);
+        self::assertSame([1_000], $settlement->payments()->pluck('amount_cents')->all());
     }
 
     public function test_it_skips_accounts_with_open_payments(): void
@@ -250,8 +279,9 @@ final class AutoSettleSharedAccountsCommandTest extends TestCase
 
     /**
      * @param array<int, int> $shares user id => share cents
+     * @param string $createdAt UTC; early by default so the booking is part of the book an automatic run closes
      */
-    private function book(SharedAccount $shared, User $payer, int $amount, array $shares): void
+    private function book(SharedAccount $shared, User $payer, int $amount, array $shares, string $createdAt = '2026-01-01 12:00:00'): SharedTransaction
     {
         $transaction = SharedTransaction::factory()->createOne([
             'shared_account_id' => $shared->id,
@@ -259,6 +289,7 @@ final class AutoSettleSharedAccountsCommandTest extends TestCase
             'paid_by' => $payer->id,
             'type' => TransactionType::Expense,
             'amount_cents' => $amount,
+            'created_at' => $createdAt,
         ]);
 
         foreach ($shares as $userId => $cents) {
@@ -266,6 +297,8 @@ final class AutoSettleSharedAccountsCommandTest extends TestCase
             $share->shared_transaction_id = $transaction->id;
             $share->save();
         }
+
+        return $transaction;
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actions\SharedAccounts;
 
-use App\Domain\SharedAccounts\Exceptions\NothingToSettle;
 use App\Domain\SharedAccounts\Exceptions\OpenSettlementPayments;
 use App\Domain\SharedAccounts\Exceptions\UnbalancedLedger;
 use App\Domain\SharedAccounts\SettlementMode;
@@ -25,9 +24,11 @@ final readonly class AutoSettleSharedAccountsAction
     ) {}
 
     /**
-     * Settles every automatic-mode account that has non-zero nets, no open payments and no automatic
-     * settlement yet in the month of `$now` (GEM-08). Safe to re-run. An account whose ledger does not
-     * add up is logged and skipped so it cannot block the others.
+     * Closes the book of every automatic-mode account that has no open payments and no automatic settlement yet in
+     * the month of `$now` (GEM-08, ABS-02), also when nobody owes anything. Only rows created before the first
+     * instant of that month close; open entries stay in the open book (GEM-14). Safe to re-run. An account whose
+     * ledger does not add up is logged and skipped so it cannot block the others. Members hear about it only when
+     * payments are due.
      *
      * @return int number of accounts settled
      */
@@ -52,18 +53,16 @@ final readonly class AutoSettleSharedAccountsAction
     private function settle(SharedAccount $account, CarbonImmutable $monthStart): bool
     {
         try {
-            $created = $this->database->transaction(function () use ($account, $monthStart): bool {
+            $paymentCount = $this->database->transaction(function () use ($account, $monthStart): ?int {
                 SharedAccount::query()->whereKey($account->id)->lockForUpdate()->sole();
 
                 if ($this->alreadySettledSince($account, $monthStart)) {
-                    return false;
+                    return null;
                 }
 
-                $this->storeSettlement->handle($account, new Settlement());
-
-                return true;
+                return $this->storeSettlement->handle($account, new Settlement(), $monthStart)->count();
             });
-        } catch (NothingToSettle|OpenSettlementPayments) {
+        } catch (OpenSettlementPayments) {
             return false;
         } catch (UnbalancedLedger $unbalanced) {
             $this->logger->warning('Skipped automatic settlement: ledger is unbalanced.', [
@@ -74,11 +73,11 @@ final readonly class AutoSettleSharedAccountsAction
             return false;
         }
 
-        if ($created) {
+        if ($paymentCount !== null && $paymentCount > 0) {
             Notification::send($account->members()->get(), new SettlementCalculated($account->id, $account->name));
         }
 
-        return $created;
+        return $paymentCount !== null;
     }
 
     private function alreadySettledSince(SharedAccount $account, CarbonImmutable $monthStart): bool

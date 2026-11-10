@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\SharedAccounts;
 
 use App\Domain\Ledger\TransactionType;
+use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
@@ -32,6 +33,7 @@ final readonly class UpdateSharedTransactionAction
      *
      * @param array<string, mixed> $changes validated attributes only
      *
+     * @throws BookClosed
      * @throws ClaimedPayerIsFixed
      * @throws OpenPayerNeedsExpense
      * @throws PotNotActive
@@ -53,6 +55,7 @@ final readonly class UpdateSharedTransactionAction
      *
      * @param array<string, mixed> $changes validated attributes only
      *
+     * @throws BookClosed
      * @throws ClaimedPayerIsFixed
      * @throws InvalidSplit
      * @throws OpenPayerNeedsExpense
@@ -76,13 +79,19 @@ final readonly class UpdateSharedTransactionAction
 
     /**
      * The caller authorized `$editor` before the lock. A claim can move the rights in between (GEM-13), so the entry
-     * is read again under the lock and authorized once more.
+     * is read again under the lock and authorized once more. A booking of a closed book never changes (ABS-03).
+     *
+     * @throws BookClosed
      */
     private function lockAndAuthorize(User $editor, SharedTransaction $sharedTransaction): void
     {
         $this->lock->handle($sharedTransaction->shared_account_id);
         $sharedTransaction->refresh();
         $this->gate->forUser($editor)->authorize('update', $sharedTransaction);
+
+        if ($sharedTransaction->isClosed()) {
+            throw BookClosed::create();
+        }
     }
 
     /**

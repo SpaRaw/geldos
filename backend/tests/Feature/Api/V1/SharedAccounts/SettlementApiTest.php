@@ -124,15 +124,57 @@ final class SettlementApiTest extends TestCase
         self::assertSame(0, Settlement::query()->count());
     }
 
-    public function test_zero_nets_are_a_localized_422(): void
+    public function test_a_settlement_closes_the_open_book_and_freezes_the_members(): void
     {
-        [$a, , , $shared] = $this->trio();
+        [$a, $b, $c, $shared] = $this->trio();
+        $closed = $this->book($shared, $a, 9_000, [$a->id => 3_000, $b->id => 3_000, $c->id => 3_000]);
+        [$a2, $b2, , $other] = $this->trio();
+        $foreign = $this->book($other, $a2, 1_000, [$b2->id => 1_000]);
 
-        $this->actingAs($a)->withHeader('Accept-Language', 'de')
-            ->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")
-            ->assertUnprocessable()
-            ->assertJsonPath('errors.settlement.0', __('shared_accounts.nothing_to_settle', [], 'de'));
-        self::assertSame(0, Settlement::query()->count());
+        $this->actingAs($b)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
+
+        $settlement = Settlement::query()->where('shared_account_id', $shared->id)->sole();
+        self::assertSame($settlement->id, $closed->refresh()->settlement_id);
+        self::assertNull($foreign->refresh()->settlement_id);
+        self::assertSame([$a->id, $b->id, $c->id], $settlement->members()->pluck('users.id')->all());
+        $this->actingAs($b)->getJson("/api/v1/shared-accounts/{$shared->id}/balances")
+            ->assertOk()
+            ->assertJsonPath('data.members.0.net_cents', 0)
+            ->assertJsonPath('data.members.1.net_cents', 0)
+            ->assertJsonPath('data.members.2.net_cents', 0)
+            ->assertJsonPath('data.debts', []);
+    }
+
+    public function test_a_booking_after_the_settlement_starts_the_next_open_book(): void
+    {
+        [$a, $b, , $shared] = $this->trio();
+        $this->book($shared, $a, 1_000, [$b->id => 1_000]);
+        $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
+        $next = $this->book($shared, $b, 400, [$a->id => 400]);
+
+        self::assertNull($next->refresh()->settlement_id);
+        $this->actingAs($a)->getJson("/api/v1/shared-accounts/{$shared->id}/balances")
+            ->assertOk()
+            ->assertJsonPath('data.members.0.net_cents', -400)
+            ->assertJsonPath('data.members.1.net_cents', 400);
+    }
+
+    public function test_a_book_without_debts_or_rows_still_closes_with_zero_payments(): void
+    {
+        [$a, $b, , $shared] = $this->trio();
+        $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")
+            ->assertCreated()
+            ->assertExactJson(['data' => []]);
+
+        $this->book($shared, $a, 2_000, [$a->id => 1_000, $b->id => 1_000]);
+        $this->book($shared, $b, 2_000, [$a->id => 1_000, $b->id => 1_000]);
+        $this->actingAs($b)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")
+            ->assertCreated()
+            ->assertExactJson(['data' => []]);
+
+        self::assertSame(2, Settlement::query()->count());
+        self::assertSame(0, SettlementPayment::query()->count());
+        self::assertSame(2, SharedTransaction::query()->whereNotNull('settlement_id')->count());
     }
 
     public function test_open_payments_block_a_new_settlement(): void
@@ -278,7 +320,7 @@ final class SettlementApiTest extends TestCase
     /**
      * @param array<int, int> $shares user id => share cents
      */
-    private function book(SharedAccount $shared, User $payer, int $amount, array $shares): void
+    private function book(SharedAccount $shared, User $payer, int $amount, array $shares): SharedTransaction
     {
         $transaction = SharedTransaction::factory()->createOne([
             'shared_account_id' => $shared->id,
@@ -293,6 +335,8 @@ final class SettlementApiTest extends TestCase
             $share->shared_transaction_id = $transaction->id;
             $share->save();
         }
+
+        return $transaction;
     }
 
     /**

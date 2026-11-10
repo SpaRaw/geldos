@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\SharedAccounts;
 
+use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Models\SharedTransaction;
 use App\Models\User;
 use App\Notifications\SharedTransactionClaimReleased;
@@ -23,13 +24,19 @@ final readonly class ReleaseSharedTransactionClaimAction
 
     /**
      * The caller authorizes that the user holds the claim. Under the account lock the entry is read again: when the
-     * claim is gone already (a repeated request), nothing changes.
+     * claim is gone already (a repeated request), nothing changes. A closed book keeps its claims (ABS-03).
+     *
+     * @throws BookClosed
      */
     public function handle(User $claimer, SharedTransaction $sharedTransaction): SharedTransaction
     {
         $released = $this->database->transaction(function () use ($claimer, $sharedTransaction): bool {
             $this->lock->handle($sharedTransaction->shared_account_id);
             $sharedTransaction->refresh();
+
+            if ($sharedTransaction->isClosed()) {
+                throw BookClosed::create();
+            }
 
             if ($sharedTransaction->claimed_at === null || $sharedTransaction->paid_by !== $claimer->id) {
                 return false;

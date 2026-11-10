@@ -11,7 +11,7 @@ return [
     'unbalanced_ledger' => 'The balances of this account are inconsistent.',
     'balance_not_settled' => 'You can only leave once your balance is 0 EUR.',
     'open_payments_block_leave' => 'You can only leave once all your settlement payments are confirmed.',
-    'nothing_to_settle' => 'Nothing to settle: all balances are zero.',
+    'book_closed' => 'This booking belongs to a closed book. Record a correction as a new booking.',
     'open_settlement_payments' => 'Open payments exist. Confirm them before starting a new settlement.',
     'payment_already_paid' => 'This payment is already marked as paid.',
     'payment_not_paid' => 'The payer has not marked this payment as paid yet.',
