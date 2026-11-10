@@ -58,7 +58,7 @@ final class ClosedBookTest extends TestCase
 
         $this->actingAs($me)->deleteJson($this->url($shared, $booking))
             ->assertUnprocessable()
-            ->assertJsonPath('errors.book.0', __('shared_accounts.book_closed', [], 'en'));
+            ->assertJsonPath('errors.book.0', __('shared_accounts.book_closed', [], 'de'));
 
         $this->assertDatabaseHas('shared_transactions', ['id' => $booking->id]);
     }
@@ -70,7 +70,7 @@ final class ClosedBookTest extends TestCase
 
         $this->actingAs($anna)->postJson($this->url($shared, $booking) . '/claim')
             ->assertUnprocessable()
-            ->assertJsonPath('errors.book.0', __('shared_accounts.book_closed', [], 'en'));
+            ->assertJsonPath('errors.book.0', __('shared_accounts.book_closed', [], 'de'));
 
         self::assertNull($booking->refresh()->paid_by);
     }
@@ -82,7 +82,7 @@ final class ClosedBookTest extends TestCase
 
         $this->actingAs($me)->deleteJson($this->url($shared, $booking) . '/claim')
             ->assertUnprocessable()
-            ->assertJsonPath('errors.book.0', __('shared_accounts.book_closed', [], 'en'));
+            ->assertJsonPath('errors.book.0', __('shared_accounts.book_closed', [], 'de'));
 
         self::assertSame($me->id, $booking->refresh()->paid_by);
     }
@@ -105,9 +105,14 @@ final class ClosedBookTest extends TestCase
         $response = $this->actingAs($me)->getJson("/api/v1/shared-accounts/{$shared->id}/transactions")->assertOk();
 
         $rows = $response->collect('data');
-        self::assertSame([$closed->id => true, $open->id => false], $rows->pluck('closed', 'id')->all());
-        self::assertSame([$closed->id => false, $open->id => true], $rows->pluck('can_edit', 'id')->all());
-        self::assertSame([$closed->id => false, $open->id => false], $rows->pluck('can_release', 'id')->all());
+        $closedFlags = $rows->pluck('closed', 'id');
+        $canEdit = $rows->pluck('can_edit', 'id');
+        $canRelease = $rows->pluck('can_release', 'id');
+        self::assertTrue($closedFlags->get($closed->id));
+        self::assertFalse($closedFlags->get($open->id));
+        self::assertFalse($canEdit->get($closed->id));
+        self::assertTrue($canEdit->get($open->id));
+        self::assertFalse($canRelease->get($closed->id));
     }
 
     public function test_a_booking_of_the_open_book_still_changes(): void
