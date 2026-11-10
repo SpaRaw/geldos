@@ -89,7 +89,7 @@ final class ClosedBookColumnsTest extends TestCase
         self::assertSame(0, Artisan::call('migrate', ['--path' => self::MIGRATION]));
 
         foreach ([$first, $latest] as $settlement) {
-            self::assertSame($members->modelKeys(), Settlement::query()->findOrFail($settlement)->members()->get()->modelKeys());
+            self::assertSame($members->modelKeys(), Settlement::query()->findOrFail($settlement)->members()->pluck('users.id')->all());
         }
     }
 

@@ -52,13 +52,17 @@ final readonly class AutoSettleSharedAccountsAction
 
     private function settle(SharedAccount $account, CarbonImmutable $monthStart): bool
     {
+        $closed = false;
+
         try {
-            $paymentCount = $this->database->transaction(function () use ($account, $monthStart): ?int {
+            $paymentCount = $this->database->transaction(function () use ($account, $monthStart, &$closed): int {
                 SharedAccount::query()->whereKey($account->id)->lockForUpdate()->sole();
 
                 if ($this->alreadySettledSince($account, $monthStart)) {
-                    return null;
+                    return 0;
                 }
+
+                $closed = true;
 
                 return $this->storeSettlement->handle($account, new Settlement(), BookWindow::createdBefore($monthStart))->count();
             });
@@ -73,11 +77,11 @@ final readonly class AutoSettleSharedAccountsAction
             return false;
         }
 
-        if ($paymentCount !== null && $paymentCount > 0) {
+        if ($paymentCount > 0) {
             Notification::send($account->members()->get(), new SettlementCalculated($account->id, $account->name));
         }
 
-        return $paymentCount !== null;
+        return $closed;
     }
 
     private function alreadySettledSince(SharedAccount $account, CarbonImmutable $monthStart): bool
