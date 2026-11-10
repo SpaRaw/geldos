@@ -1,0 +1,117 @@
+{
+  "lang": "de",
+  "subject": "Dein Oktober in Geldos",
+  "preheader": "1.752,77 € sind frei geblieben, 54 % deiner Einnahmen.",
+  "brand": {
+    "name": "Geldos",
+    "url": "https://geldos.app",
+    "logo_url": null
+  },
+  "kicker": "Monatsübersicht · Oktober 2026",
+  "headline": "Dein Oktober ist abgeschlossen",
+  "blocks": [
+    {
+      "text": "Hier ist, was vom Monat übrig geblieben ist. Gemeinsame Ausgaben zählen mit deinem Anteil, Sparraten sind schon abgezogen."
+    },
+    {
+      "amount": {
+        "label": "Freies Geld · Oktober",
+        "value": "1.752,77 €",
+        "caption": "54 % von 3.250,00 € Einnahmen",
+        "pct": 54
+      }
+    },
+    {
+      "stats": {
+        "items": [
+          {
+            "label": "Einnahmen",
+            "value": "3.250,00 €"
+          },
+          {
+            "label": "Ausgaben",
+            "value": "1.247,23 €",
+            "caption": "dein Anteil"
+          },
+          {
+            "label": "Sparraten",
+            "value": "250,00 €"
+          }
+        ]
+      }
+    },
+    {
+      "progress": {
+        "title": "Sparziele",
+        "items": [
+          {
+            "label": "Japan-Reise",
+            "value": "1.240,00 € von 3.000,00 €",
+            "pct": 41,
+            "meta": "41 % · 150,00 € / Monat · bis Mai 2027"
+          },
+          {
+            "label": "Notgroschen",
+            "value": "4.100,00 € von 6.000,00 €",
+            "pct": 68,
+            "meta": "68 % · 100,00 € / Monat · bis Dez. 2027"
+          }
+        ]
+      }
+    },
+    {
+      "list": {
+        "title": "Demnächst",
+        "items": [
+          {
+            "day": "1",
+            "month": "Nov.",
+            "title": "Gehalt",
+            "meta": "Girokonto · monatlich",
+            "value": "+ 3.250,00 €",
+            "positive": true
+          },
+          {
+            "day": "1",
+            "month": "Nov.",
+            "title": "Miete (mein Teil)",
+            "meta": "Girokonto · monatlich",
+            "value": "− 690,00 €"
+          },
+          {
+            "day": "3",
+            "month": "Nov.",
+            "title": "Deutschlandticket",
+            "meta": "Girokonto · monatlich",
+            "value": "− 58,00 €"
+          }
+        ]
+      }
+    },
+    {
+      "button": {
+        "label": "Oktober in Geldos ansehen",
+        "url": "https://geldos.app/",
+        "mso_width": 260
+      }
+    }
+  ],
+  "footer": {
+    "reason": "Du erhältst die Monatsübersicht, weil du sie in Geldos eingeschaltet hast.",
+    "links": [
+      {
+        "label": "Monatsübersicht abbestellen",
+        "url": "https://geldos.app/einstellungen/benachrichtigungen"
+      },
+      {
+        "label": "Datenschutz",
+        "url": "https://geldos.app/datenschutz"
+      },
+      {
+        "label": "Impressum",
+        "url": "https://geldos.app/impressum"
+      }
+    ],
+    "address": "Geldos · [Anschrift einfügen]"
+  }
+}

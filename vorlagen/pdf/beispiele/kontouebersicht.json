@@ -1,0 +1,230 @@
+{
+  "lang": "de",
+  "title": "Kontoübersicht Girokonto · Oktober 2026",
+  "brand": {
+    "name": "Geldos"
+  },
+  "kicker": "Kontoübersicht · Oktober 2026",
+  "headline": "Girokonto",
+  "subline": "Hauptkonto von Corgi, 1. bis 31. Oktober 2026",
+  "blocks": [
+    {
+      "hero": {
+        "label": "Kontostand am 31. Oktober",
+        "value": "2.244,12 €",
+        "delta": "+ 1.825,11 € seit Monatsanfang",
+        "items": [
+          {
+            "label": "Anfangssaldo",
+            "value": "419,01 €"
+          },
+          {
+            "label": "Eingänge",
+            "value": "+ 3.250,00 €"
+          },
+          {
+            "label": "Abgänge",
+            "value": "− 1.424,89 €"
+          }
+        ]
+      }
+    },
+    {
+      "columns": {
+        "title": "Wie hat sich der Kontostand entwickelt?",
+        "caption": "Kontostand am Ende jedes Tages. Am 1. kam das Gehalt, danach sinkt er langsam.",
+        "ticks": [
+          {
+            "label": "0 €",
+            "pct": 0,
+            "base": true
+          },
+          {
+            "label": "1.000 €",
+            "pct": 33.33,
+            "base": false
+          },
+          {
+            "label": "2.000 €",
+            "pct": 66.67,
+            "base": false
+          },
+          {
+            "label": "3.000 €",
+            "pct": 100,
+            "base": false
+          }
+        ],
+        "bars": [
+          {
+            "pct": 99.3,
+            "x": "1.",
+            "value": "2.979,01 €",
+            "start": true
+          },
+          {
+            "pct": 99.3
+          },
+          {
+            "pct": 97.37
+          },
+          {
+            "pct": 94.5
+          },
+          {
+            "pct": 92.69
+          },
+          {
+            "pct": 92.69
+          },
+          {
+            "pct": 92.69
+          },
+          {
+            "pct": 92.69,
+            "x": "8."
+          },
+          {
+            "pct": 92.69
+          },
+          {
+            "pct": 87.69
+          },
+          {
+            "pct": 87.69
+          },
+          {
+            "pct": 87.69
+          },
+          {
+            "pct": 87.69
+          },
+          {
+            "pct": 87.69
+          },
+          {
+            "pct": 86.52,
+            "x": "15."
+          },
+          {
+            "pct": 86.52
+          },
+          {
+            "pct": 86.52
+          },
+          {
+            "pct": 85.92
+          },
+          {
+            "pct": 85.92
+          },
+          {
+            "pct": 85.92
+          },
+          {
+            "pct": 85.92
+          },
+          {
+            "pct": 85.92,
+            "x": "22."
+          },
+          {
+            "pct": 85.92
+          },
+          {
+            "pct": 77.62
+          },
+          {
+            "pct": 77.62
+          },
+          {
+            "pct": 74.8
+          },
+          {
+            "pct": 74.8
+          },
+          {
+            "pct": 74.8
+          },
+          {
+            "pct": 74.8
+          },
+          {
+            "pct": 74.8
+          },
+          {
+            "pct": 74.8,
+            "x": "31.",
+            "value": "2.244,12 €",
+            "end": true
+          }
+        ]
+      }
+    },
+    {
+      "split": {
+        "title": "Wohin ist das Geld gegangen?",
+        "caption": "Abgänge im Oktober nach Kategorie, 1.424,89 € insgesamt",
+        "segments": [
+          {
+            "label": "Wohnen",
+            "value": "690,00 €",
+            "pct": 48.42,
+            "share": "48 %",
+            "color": "1",
+            "show_share": true
+          },
+          {
+            "label": "Haushalt",
+            "value": "249,00 €",
+            "pct": 17.48,
+            "share": "17 %",
+            "color": "2",
+            "show_share": true
+          },
+          {
+            "label": "Sparen",
+            "value": "150,00 €",
+            "pct": 10.53,
+            "share": "11 %",
+            "color": "3",
+            "show_share": true
+          },
+          {
+            "label": "Mobilität",
+            "value": "144,00 €",
+            "pct": 10.11,
+            "share": "10 %",
+            "color": "4",
+            "show_share": true
+          },
+          {
+            "label": "Lebensmittel",
+            "value": "139,00 €",
+            "pct": 9.76,
+            "share": "10 %",
+            "color": "5",
+            "show_share": true
+          },
+          {
+            "label": "Sonstiges",
+            "sub": "Sport, Abos",
+            "value": "52,89 €",
+            "pct": 3.71,
+            "share": "4 %",
+            "color": "other",
+            "show_share": false
+          }
+        ]
+      }
+    },
+    {
+      "note": "Geteilte Ausgaben zählen hier mit dem vollen Betrag, den du bezahlt hast; deinen Anteil verrechnet Geldos beim Ausgleich. Diese Übersicht ist kein Kontoauszug deiner Bank."
+    }
+  ],
+  "footer": {
+    "left": "Geldos · Erstellt am 01.11.2026",
+    "page": "Seite",
+    "of": "von"
+  }
+}

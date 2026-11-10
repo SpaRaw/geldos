@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" data-theme="{{#light}}light{{/light}}{{^light}}dark{{/light}}">
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Geldos Dokument · Nocturne für den Bildschirm. A4, dunkel (Standard) oder hell ("light": true).
+   Für Chromium (Puppeteer/Playwright/Gotenberg) und WeasyPrint. Alle Diagramme sind reines HTML/CSS:
+   das Backend liefert nur Prozentwerte, kein JavaScript nötig. */
+@page {
+  size: A4;
+  margin: 16mm 18mm 18mm 18mm;
+  background: {{#light}}#fcfcfe{{/light}}{{^light}}#161826{{/light}};
+  @bottom-left {
+    content: "{{footer.left}}";
+    font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 9pt; color: {{#light}}#595d6c{{/light}}{{^light}}#9397ab{{/light}}; vertical-align: top; padding-top: 5mm;
+  }
+  @bottom-right {
+    content: "{{footer.page}} " counter(page) " {{footer.of}} " counter(pages);
+    font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 9pt; color: {{#light}}#595d6c{{/light}}{{^light}}#9397ab{{/light}}; vertical-align: top; padding-top: 5mm;
+  }
+}
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: {{#light}}#fcfcfe{{/light}}{{^light}}#161826{{/light}}; }
+body { margin: 0; }
+
+/* Farben: Nocturne-Rampen. Diagrammfarben c1–c6 sind auf Farbsehschwäche geprüft (Reihenfolge nicht ändern). */
+.gd {
+  --page: #161826; --card: #232532; --edge: #3f424d; --grid: #34364a; --axis: #75798c;
+  --ink: #e9e9ed; --ink-2: #b2b6ca; --ink-3: #9397ab; --accent: #9184d9; --accent-ink: #d2cefd;
+  --lit: #2b2741; --mark: #232532;
+  --c1: #9184d9; --c2: #d95926; --c3: #199e70; --c4: #c98500; --c5: #d55181; --c6: #3987e5; --c-other: #75798c;
+  --on-fill: #ffffff; --on-c4: #ffffff;
+  font-family: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--ink); font-size: 13px; line-height: 1.5; font-weight: 400;
+}
+[data-theme="light"] .gd {
+  --page: #fcfcfe; --card: #f3f5fe; --edge: #e4e7f5; --grid: #dfe2f0; --axis: #9397ab;
+  --ink: #161826; --ink-2: #3f424d; --ink-3: #595d6c; --accent: #6250d6; --accent-ink: #5d5294;
+  --lit: #e7e5fe; --mark: #161826;
+  --c1: #6250d6; --c2: #eb6834; --c3: #1baf7a; --c4: #eda100; --c5: #e87ba4; --c6: #2a78d6; --c-other: #9397ab;
+  --on-fill: #ffffff; --on-c4: #161826;
+}
+.gd *, .gd *::before, .gd *::after { box-sizing: border-box; }
+.gd p, .gd h1, .gd h2, .gd ul { margin: 0; padding: 0; }
+.gd ul { list-style: none; }
+.c-1 { background: var(--c1); } .c-2 { background: var(--c2); } .c-3 { background: var(--c3); }
+.c-4 { background: var(--c4); } .c-5 { background: var(--c5); } .c-6 { background: var(--c6); } .c-other { background: var(--c-other); }
+
+/* Kopf */
+.gd-head { position: relative; display: flex; align-items: center; gap: 10px; }
+.gd-mark { position: relative; width: 26px; height: 26px; border-radius: 7px; background: var(--mark); box-shadow: 0 0 0 1px var(--edge); display: flex; align-items: center; justify-content: center; }
+.gd-ring { width: 13px; height: 13px; border: 2px solid #9184d9; border-top-color: #3f424d; border-radius: 50%; transform: rotate(-45deg); box-shadow: 0 0 6px rgba(145,132,217,.6); }
+.gd-word { position: relative; font-size: 17px; line-height: 1; font-weight: 500; letter-spacing: -0.01em; }
+.gd-title { position: relative; margin-top: 24px; }
+.gd-kicker { margin-bottom: 6px !important; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-ink); }
+.gd h1 { font-size: 34px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
+.gd-sub { margin-top: 6px !important; font-size: 14px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+
+/* Karten */
+.gd-card { margin-top: 12px; padding: 16px 22px 18px; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px var(--edge); break-inside: avoid; }
+.gd h2 { font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: -0.005em; }
+.gd-cap { margin-top: 2px !important; font-size: 12px; line-height: 16px; color: var(--ink-3); }
+
+/* Hero */
+.gd-hero { margin-top: 18px; display: flex; gap: 24px; padding: 18px 24px 20px; border-radius: 14px; background: linear-gradient(160deg, var(--lit), var(--card) 70%); box-shadow: 0 0 0 1px var(--edge); break-inside: avoid; }
+.gd-hero-main { flex: 1 1 auto; min-width: 0; }
+.gd-label { font-size: 12px; line-height: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); }
+.gd-figure { margin-top: 4px !important; font-size: 46px; line-height: 1.05; font-weight: 500; letter-spacing: -0.03em; white-space: nowrap; }
+.gd-delta { margin-top: 8px !important; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--accent-ink); }
+.gd-hero .gd-cap { margin-top: 6px !important; font-size: 13px; color: var(--ink-2); }
+.gd-hero-side { flex: 0 0 200px; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding-left: 24px; border-left: 1px solid var(--edge); }
+.gd-hero-side:empty { display: none; }
+.gd-side-l { font-size: 12px; line-height: 16px; color: var(--ink-3); }
+.gd-side-v { font-size: 17px; line-height: 22px; font-weight: 500; white-space: nowrap; }
+
+/* Säulen (Verlauf, eine Reihe) */
+.gd-plot { position: relative; height: 200px; margin-top: 12px; }
+.gd-ticks, .gd-bars { position: absolute; left: 62px; right: 0; top: 26px; bottom: 24px; }
+.gd-tick { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--grid); }
+.gd-tick span { position: absolute; right: calc(100% + 10px); top: -8px; font-size: 12px; line-height: 16px; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gd-tick.is-base { border-top-color: var(--axis); }
+.gd-bars { display: flex; align-items: flex-end; }
+.gd-slot { position: relative; flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.gd-bar { position: relative; width: 10px; border-radius: 4px 4px 0 0; background: var(--c1); }
+.gd-bar.is-muted { background: var(--c-other); }
+.gd-bar-v { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; color: var(--ink); }
+.gd-bar-v.is-start { left: 0; transform: none; }
+.gd-bar-v.is-end { left: auto; right: 0; transform: none; }
+.gd-x { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: 12px; line-height: 16px; color: var(--ink-3); white-space: nowrap; }
+
+/* Aufteilung (ein Ganzes in Teilen) */
+.gd-seg { display: flex; gap: 2px; height: 28px; margin-top: 16px; }
+.gd-seg-b { min-width: 4px; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; overflow: visible; }
+.gd-seg-b span { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--on-fill); white-space: nowrap; }
+.gd-seg-b.c-4 span { color: var(--on-c4); }
+.gd-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 24px; margin-top: 12px !important; }
+.gd-legend li { display: flex; align-items: baseline; gap: 10px; padding: 3px 0; font-size: 13px; line-height: 18px; }
+.gd-sw { flex: none; width: 10px; height: 10px; border-radius: 3px; transform: translateY(1px); }
+.gd-lg-name { flex: 1 1 auto; min-width: 0; }
+.gd-lg-sub { display: block; color: var(--ink-3); font-size: 12px; line-height: 16px; }
+.gd-lg-val { font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Abweichung von null (Salden) */
+.gd-div { margin-top: 12px; }
+.gd-div-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1fr) 160px; align-items: stretch; }
+.gd-div-name { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; padding: 6px 0; }
+.gd-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.gd-div-neg, .gd-div-pos { display: flex; align-items: center; padding: 6px 0; }
+.gd-div-neg { justify-content: flex-end; }
+.gd-div-pos { border-left: 1px solid var(--axis); }
+.gd-div-bar { height: 14px; }
+.gd-div-neg .gd-div-bar { border-radius: 4px 0 0 4px; }
+.gd-div-pos .gd-div-bar { border-radius: 0 4px 4px 0; }
+.gd-div-val { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 13px; line-height: 18px; white-space: nowrap; }
+.gd-div-word { color: var(--ink-3); }
+.gd-div-num { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Überweisungen */
+.gd-tx { margin-top: 12px !important; display: flex; flex-direction: column; gap: 5px; }
+.gd-tx li { display: flex; align-items: center; gap: 12px; padding: 6px 11px; border-radius: 10px; border: 1px solid var(--edge); }
+.gd-tx li.is-mine { border-color: var(--accent); }
+.gd-pair { flex: none; display: flex; align-items: center; gap: 6px; }
+.gd-av { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: var(--on-fill); }
+.gd-av.c-4 { color: var(--on-c4); }
+.gd-arrow { font-size: 13px; color: var(--ink-3); }
+.gd-tx-who { flex: 1 1 auto; min-width: 0; }
+.gd-tx-names { display: block; font-size: 13px; line-height: 18px; }
+.gd-tx-sub { display: block; font-size: 12px; line-height: 16px; color: var(--ink-3); }
+.gd-tx-val { font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gd-chip { flex: none; min-width: 64px; text-align: center; padding: 1px 8px; border-radius: 6px; font-size: 12px; line-height: 16px; color: var(--ink-2); border: 1px solid var(--edge); }
+.gd-tx li.is-mine .gd-chip { color: var(--accent-ink); border-color: var(--accent); }
+
+/* Text */
+.gd-text { margin-top: 14px !important; max-width: 560px; font-size: 13px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.gd-note { margin-top: 16px !important; max-width: 600px; font-size: 12px; line-height: 1.55; color: var(--ink-3); text-wrap: pretty; }
+</style>
+</head>
+<body>
+<main class="gd">
+<header class="gd-head"><span class="gd-mark"><span class="gd-ring"></span></span><span class="gd-word">{{brand.name}}</span></header>
+
+<section class="gd-title">
+{{#kicker}}<p class="gd-kicker">{{.}}</p>{{/kicker}}
+<h1>{{headline}}</h1>
+{{#subline}}<p class="gd-sub">{{.}}</p>{{/subline}}
+</section>
+
+{{#blocks}}
+{{#hero}}<section class="gd-hero"><div class="gd-hero-main"><p class="gd-label">{{label}}</p><p class="gd-figure">{{value}}</p>{{#delta}}<p class="gd-delta">{{.}}</p>{{/delta}}{{#caption}}<p class="gd-cap">{{.}}</p>{{/caption}}</div><div class="gd-hero-side">{{#items}}<div><p class="gd-side-l">{{label}}</p><p class="gd-side-v">{{value}}</p></div>{{/items}}</div></section>{{/hero}}
+{{#columns}}<section class="gd-card"><h2>{{title}}</h2>{{#caption}}<p class="gd-cap">{{.}}</p>{{/caption}}<div class="gd-plot"><div class="gd-ticks">{{#ticks}}<div class="gd-tick{{#base}} is-base{{/base}}" style="bottom:{{pct}}%"><span>{{label}}</span></div>{{/ticks}}</div><div class="gd-bars">{{#bars}}<div class="gd-slot"><div class="gd-bar{{#muted}} is-muted{{/muted}}" style="height:{{pct}}%">{{#value}}<span class="gd-bar-v{{#start}} is-start{{/start}}{{#end}} is-end{{/end}}">{{.}}</span>{{/value}}</div>{{#x}}<span class="gd-x">{{.}}</span>{{/x}}</div>{{/bars}}</div></div></section>{{/columns}}
+{{#split}}<section class="gd-card"><h2>{{title}}</h2>{{#caption}}<p class="gd-cap">{{.}}</p>{{/caption}}<div class="gd-seg">{{#segments}}<div class="gd-seg-b c-{{color}}" style="flex:{{pct}} 1 0">{{#show_share}}<span>{{share}}</span>{{/show_share}}</div>{{/segments}}</div><ul class="gd-legend">{{#segments}}<li><span class="gd-sw c-{{color}}"></span><span class="gd-lg-name">{{label}}{{#sub}}<span class="gd-lg-sub">{{.}}</span>{{/sub}}</span><span class="gd-lg-val">{{value}}</span></li>{{/segments}}</ul></section>{{/split}}
+{{#diverging}}<section class="gd-card"><h2>{{title}}</h2>{{#caption}}<p class="gd-cap">{{.}}</p>{{/caption}}<div class="gd-div">{{#rows}}<div class="gd-div-row"><span class="gd-div-name"><span class="gd-dot c-{{color}}"></span>{{name}}</span><span class="gd-div-neg">{{#neg}}<span class="gd-div-bar c-{{color}}" style="width:{{pct}}%"></span>{{/neg}}</span><span class="gd-div-pos">{{#pos}}<span class="gd-div-bar c-{{color}}" style="width:{{pct}}%"></span>{{/pos}}</span><span class="gd-div-val"><span class="gd-div-word">{{word}}</span><span class="gd-div-num">{{value}}</span></span></div>{{/rows}}</div></section>{{/diverging}}
+{{#transfers}}<section class="gd-card"><h2>{{title}}</h2>{{#caption}}<p class="gd-cap">{{.}}</p>{{/caption}}<ul class="gd-tx">{{#items}}<li class="{{#highlight}}is-mine{{/highlight}}"><span class="gd-pair"><span class="gd-av c-{{from_color}}" title="{{from}}">{{from_initial}}</span><span class="gd-arrow">→</span><span class="gd-av c-{{to_color}}" title="{{to}}">{{to_initial}}</span></span><span class="gd-tx-who"><span class="gd-tx-names">{{label}}</span>{{#sub}}<span class="gd-tx-sub">{{.}}</span>{{/sub}}</span><span class="gd-tx-val">{{value}}</span><span class="gd-chip">{{status}}</span></li>{{/items}}</ul></section>{{/transfers}}
+{{#text}}<p class="gd-text">{{.}}</p>{{/text}}
+{{#note}}<p class="gd-note">{{.}}</p>{{/note}}
+{{/blocks}}
+</main>
+</body>
+</html>
