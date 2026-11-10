@@ -1,0 +1,44 @@
+{
+  "lang": "de",
+  "subject": "Dein Geldos-Code: 482913",
+  "preheader": "Gib den Code in der App ein. Er gilt 10 Minuten.",
+  "brand": {
+    "name": "Geldos",
+    "url": "https://geldos.app",
+    "logo_url": null
+  },
+  "kicker": "Anmeldung",
+  "headline": "Dein Anmeldecode",
+  "blocks": [
+    {
+      "text": "Hallo Corgi, gib diesen Code in Geldos ein, um die Anmeldung abzuschließen."
+    },
+    {
+      "code": {
+        "value": "482 913",
+        "caption": "Gilt bis 11:24 Uhr und nur einmal."
+      }
+    },
+    {
+      "note": "Du hast dich nicht angemeldet? Dann ignoriere diese E-Mail und ändere dein Passwort. Geldos fragt nie per E-Mail oder Telefon nach deinem Code."
+    }
+  ],
+  "footer": {
+    "reason": "Du erhältst diese E-Mail, weil sich jemand mit corgi@example.com bei Geldos anmelden möchte.",
+    "links": [
+      {
+        "label": "Hilfe",
+        "url": "https://geldos.app/hilfe"
+      },
+      {
+        "label": "Datenschutz",
+        "url": "https://geldos.app/datenschutz"
+      },
+      {
+        "label": "Impressum",
+        "url": "https://geldos.app/impressum"
+      }
+    ],
+    "address": "Geldos · [Anschrift einfügen]"
+  }
+}

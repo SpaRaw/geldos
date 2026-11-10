@@ -1,0 +1,158 @@
+{
+  "lang": "de",
+  "title": "Gruppenabrechnung Gardasee · Oktober 2026",
+  "brand": {
+    "name": "Geldos"
+  },
+  "kicker": "Gruppenabrechnung",
+  "headline": "Gardasee",
+  "subline": "4 Personen, 4. bis 5. Oktober 2026, automatischer Ausgleich am 31. Oktober",
+  "blocks": [
+    {
+      "hero": {
+        "label": "Zusammen ausgegeben",
+        "value": "872,40 €",
+        "caption": "4 Buchungen von 3 Personen",
+        "items": [
+          {
+            "label": "Pro Person im Schnitt",
+            "value": "218,10 €"
+          },
+          {
+            "label": "Zum Ausgleich",
+            "value": "3 Überweisungen"
+          }
+        ]
+      }
+    },
+    {
+      "split": {
+        "title": "Wer hat bezahlt?",
+        "caption": "Wer wie viel ausgelegt hat. Minla hat nichts ausgelegt.",
+        "segments": [
+          {
+            "label": "Paul",
+            "value": "640,00 €",
+            "pct": 73.36,
+            "share": "73 %",
+            "color": "3",
+            "show_share": true
+          },
+          {
+            "label": "Corgi (du)",
+            "value": "140,40 €",
+            "pct": 16.09,
+            "share": "16 %",
+            "color": "1",
+            "show_share": true
+          },
+          {
+            "label": "Jule",
+            "value": "92,00 €",
+            "pct": 10.55,
+            "share": "11 %",
+            "color": "4",
+            "show_share": true
+          }
+        ]
+      }
+    },
+    {
+      "diverging": {
+        "title": "Wer bekommt, wer zahlt?",
+        "caption": "Bezahlt minus eigener Anteil. Rechts bekommt Geld zurück, links muss zahlen.",
+        "rows": [
+          {
+            "name": "Paul",
+            "color": "3",
+            "pos": true,
+            "neg": false,
+            "pct": 100,
+            "word": "bekommt",
+            "value": "435,50 €"
+          },
+          {
+            "name": "Corgi (du)",
+            "color": "1",
+            "pos": false,
+            "neg": true,
+            "pct": 18.88,
+            "word": "zahlt",
+            "value": "82,23 €"
+          },
+          {
+            "name": "Jule",
+            "color": "4",
+            "pos": false,
+            "neg": true,
+            "pct": 30,
+            "word": "zahlt",
+            "value": "130,64 €"
+          },
+          {
+            "name": "Minla",
+            "color": "2",
+            "pos": false,
+            "neg": true,
+            "pct": 51.12,
+            "word": "zahlt",
+            "value": "222,63 €"
+          }
+        ]
+      }
+    },
+    {
+      "transfers": {
+        "title": "So wird ausgeglichen",
+        "caption": "3 Überweisungen gleichen alles aus",
+        "items": [
+          {
+            "label": "Du an Paul",
+            "from": "Corgi",
+            "from_initial": "C",
+            "from_color": "1",
+            "to": "Paul",
+            "to_initial": "P",
+            "to_color": "3",
+            "value": "82,23 €",
+            "status": "Offen",
+            "highlight": true,
+            "sub": "per PayPal.me/paulk möglich"
+          },
+          {
+            "label": "Minla an Paul",
+            "from": "Minla",
+            "from_initial": "M",
+            "from_color": "2",
+            "to": "Paul",
+            "to_initial": "P",
+            "to_color": "3",
+            "value": "222,63 €",
+            "status": "Offen",
+            "highlight": false
+          },
+          {
+            "label": "Jule an Paul",
+            "from": "Jule",
+            "from_initial": "J",
+            "from_color": "4",
+            "to": "Paul",
+            "to_initial": "P",
+            "to_color": "3",
+            "value": "130,64 €",
+            "status": "Offen",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "note": "Übrige Cent-Beträge werden reihum verteilt. Sobald Paul eine Zahlung bestätigt, bucht Geldos sie als Ausgleich im Zielkonto."
+    }
+  ],
+  "footer": {
+    "left": "Geldos · Erstellt am 31.10.2026 für die Gruppe Gardasee",
+    "page": "Seite",
+    "of": "von"
+  }
+}

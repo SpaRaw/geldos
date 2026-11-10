@@ -1,0 +1,87 @@
+{
+  "lang": "de",
+  "subject": "Gardasee: Der Ausgleich steht",
+  "preheader": "Du schuldest Paul 82,23 €. Drei Überweisungen gleichen alles aus.",
+  "brand": {
+    "name": "Geldos",
+    "url": "https://geldos.app",
+    "logo_url": null
+  },
+  "kicker": "Gardasee · Automatischer Ausgleich",
+  "headline": "Der Ausgleich für Gardasee steht",
+  "blocks": [
+    {
+      "text": "Geldos hat die Gruppe am 31. Oktober abgerechnet. Drei Überweisungen gleichen alles aus, eine davon ist deine."
+    },
+    {
+      "amount": {
+        "label": "Du schuldest Paul",
+        "value": "82,23 €",
+        "caption": "Du hast 140,40 € bezahlt, dein Anteil ist 222,63 €."
+      }
+    },
+    {
+      "list": {
+        "title": "Überweisungen",
+        "items": [
+          {
+            "initial": "C",
+            "title": "Du an Paul",
+            "meta": "Offen",
+            "value": "82,23 €",
+            "highlight": true
+          },
+          {
+            "initial": "M",
+            "title": "Minla an Paul",
+            "meta": "zwischen anderen Mitgliedern",
+            "value": "222,63 €"
+          },
+          {
+            "initial": "J",
+            "title": "Jule an Paul",
+            "meta": "zwischen anderen Mitgliedern",
+            "value": "130,64 €"
+          }
+        ]
+      }
+    },
+    {
+      "button": {
+        "label": "In Geldos ausgleichen",
+        "url": "https://geldos.app/shared/trip",
+        "mso_width": 230,
+        "secondary": {
+          "label": "Mit PayPal.me zahlen",
+          "url": "https://paypal.me/paulk/82.23EUR",
+          "mso_width": 220
+        }
+      }
+    },
+    {
+      "note": "Nach der Zahlung markierst du sie in Geldos als bezahlt. Sobald Paul den Erhalt bestätigt, wird der Ausgleich auf deinem Girokonto gebucht."
+    }
+  ],
+  "footer": {
+    "reason": "Du erhältst diese E-Mail, weil du Mitglied der Gruppe Gardasee bist.",
+    "links": [
+      {
+        "label": "Benachrichtigungen verwalten",
+        "url": "https://geldos.app/einstellungen/benachrichtigungen"
+      },
+      {
+        "label": "Hilfe",
+        "url": "https://geldos.app/hilfe"
+      },
+      {
+        "label": "Datenschutz",
+        "url": "https://geldos.app/datenschutz"
+      },
+      {
+        "label": "Impressum",
+        "url": "https://geldos.app/impressum"
+      }
+    ],
+    "address": "Geldos · [Anschrift einfügen]"
+  }
+}
