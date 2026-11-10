@@ -14,11 +14,16 @@ final readonly class SettlementPaymentPolicy
 {
     public function markPaid(User $user, SettlementPayment $settlementPayment): bool
     {
-        return $settlementPayment->from_user_id === $user->id;
+        return $settlementPayment->from_user_id === $user->id && $this->isMember($user, $settlementPayment);
     }
 
     public function confirm(User $user, SettlementPayment $settlementPayment): bool
     {
-        return $settlementPayment->to_user_id === $user->id;
+        return $settlementPayment->to_user_id === $user->id && $this->isMember($user, $settlementPayment);
+    }
+
+    private function isMember(User $user, SettlementPayment $settlementPayment): bool
+    {
+        return $settlementPayment->settlement->sharedAccount->hasMember($user);
     }
 }
