@@ -24,6 +24,6 @@ final readonly class SettlementPaymentPolicy
 
     private function isMember(User $user, SettlementPayment $settlementPayment): bool
     {
-        return $settlementPayment->settlement->sharedAccount->hasMember($user);
+        return $settlementPayment->loadMissing('settlement.sharedAccount')->settlement->sharedAccount->hasMember($user);
     }
 }
