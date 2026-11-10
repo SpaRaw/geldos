@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Database;
 
+use App\Models\Settlement;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
 use App\Models\User;
@@ -87,13 +88,8 @@ final class ClosedBookColumnsTest extends TestCase
 
         self::assertSame(0, Artisan::call('migrate', ['--path' => self::MIGRATION]));
 
-        $expected = $members->pluck('id')->sort()->values()->all();
-
         foreach ([$first, $latest] as $settlement) {
-            self::assertEquals(
-                $expected,
-                DB::table('settlement_members')->where('settlement_id', $settlement)->orderBy('user_id')->pluck('user_id')->all(),
-            );
+            self::assertSame($members->modelKeys(), Settlement::query()->findOrFail($settlement)->members()->get()->modelKeys());
         }
     }
 
