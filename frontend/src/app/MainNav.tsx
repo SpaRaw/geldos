@@ -15,6 +15,11 @@ interface AddProps {
 const addOutline =
   "border-primary bg-background text-primary hover:bg-primary/10 active:bg-primary/20 dark:bg-background";
 
+// The raised FAB must stay opaque so the nav divider never shows through. The outline variant's
+// `dark:hover:bg-input/50` is translucent, so hover and active set opaque fills for dark too.
+const fabOutline =
+  "relative z-10 border-primary bg-background text-primary hover:bg-brand-900 active:bg-brand-800 dark:bg-background dark:hover:bg-brand-900 dark:active:bg-brand-800";
+
 /** The `+` sits in the middle of the tab bar: after the second of four items. */
 const addPosition = 2;
 
@@ -126,7 +131,7 @@ export function BottomNav({ onAdd }: AddProps): JSX.Element {
                   onClick={onAdd}
                   className={cn(
                     "-mt-3.5 size-13.5 rounded-full glow-primary",
-                    addOutline,
+                    fabOutline,
                   )}
                 >
                   <PlusIcon aria-hidden="true" className="size-6.5" />
