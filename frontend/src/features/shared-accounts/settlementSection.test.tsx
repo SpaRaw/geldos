@@ -148,6 +148,7 @@ describe("settings sheet: Ausgleich section", () => {
     expect(
       await within(sheet).findByText(
         /Wird zum Monatsende berechnet, alle werden benachrichtigt/,
+        { selector: "p" },
       ),
     ).toBeVisible();
     expect(
