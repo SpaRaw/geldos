@@ -27,6 +27,8 @@ final class ReplaceSharedPotMigrationTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const string PATH = 'database/migrations/2026_11_12_090000_replace_shared_pot_with_bank_account_switch.php';
+
     public function test_the_schema_has_the_switch_and_no_kasse(): void
     {
         self::assertTrue(Schema::hasColumn('shared_accounts', 'has_bank_account'));
@@ -106,7 +108,6 @@ final class ReplaceSharedPotMigrationTest extends TestCase
 
     public function test_it_is_reversible(): void
     {
-
         $this->rollback();
 
         self::assertTrue(Schema::hasTable('shared_pots'));
@@ -123,8 +124,6 @@ final class ReplaceSharedPotMigrationTest extends TestCase
     {
         return new Split(SplitMode::Equal, [SplitParticipant::equalShare($user->id)]);
     }
-
-    private const string PATH = 'database/migrations/2026_11_12_090000_replace_shared_pot_with_bank_account_switch.php';
 
     private function rollback(): void
     {
