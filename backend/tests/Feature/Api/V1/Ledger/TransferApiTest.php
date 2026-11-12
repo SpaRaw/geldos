@@ -52,6 +52,8 @@ final class TransferApiTest extends TestCase
             'amount_cents' => 2_500,
             'booked_on' => '2026-03-05',
             'description' => 'Sparen',
+            'payment_method' => null,
+            'card_digits' => null,
             'category' => null,
             'shared_pot_movement_id' => null,
             'is_refund' => false,

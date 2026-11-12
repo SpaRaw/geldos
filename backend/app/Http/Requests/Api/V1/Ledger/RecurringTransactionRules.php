@@ -17,7 +17,7 @@ final readonly class RecurringTransactionRules
     /**
      * @return array<string, list<mixed>>
      */
-    public static function forCreate(Exists $ownActiveAccount): array
+    public static function forCreate(Exists $ownActiveAccount, int $accountId = 0): array
     {
         return [
             'account_id' => [
@@ -27,6 +27,7 @@ final readonly class RecurringTransactionRules
                 $ownActiveAccount,
             ],
             ...self::schedule(),
+            ...TransactionRules::paymentMethod($accountId),
         ];
     }
 
@@ -101,11 +102,11 @@ final readonly class RecurringTransactionRules
      *
      * @return array<string, list<mixed>>
      */
-    public static function forUpdate(Exists $ownActiveAccount): array
+    public static function forUpdate(Exists $ownActiveAccount, int $accountId = 0): array
     {
         $rules = array_map(
             static fn(array $rules): array => ['sometimes', ...$rules],
-            self::forCreate($ownActiveAccount),
+            self::forCreate($ownActiveAccount, $accountId),
         );
         $rules['end_on'] = ['bail', 'sometimes', 'nullable', 'string', 'date_format:Y-m-d'];
 

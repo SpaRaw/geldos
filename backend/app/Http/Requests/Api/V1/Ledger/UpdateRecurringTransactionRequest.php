@@ -34,7 +34,9 @@ final class UpdateRecurringTransactionRequest extends FormRequest
             return RecurringTransactionRules::forUpdateShared($rule->shared_account_id, $this->input('split.mode'));
         }
 
-        return RecurringTransactionRules::forUpdate($this->ownActiveAccount());
+        $accountId = $this->input('account_id', $rule instanceof RecurringTransaction ? $rule->account_id : null);
+
+        return RecurringTransactionRules::forUpdate($this->ownActiveAccount(), is_int($accountId) ? $accountId : 0);
     }
 
     /**

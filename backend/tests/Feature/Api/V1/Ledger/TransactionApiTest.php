@@ -70,6 +70,8 @@ final class TransactionApiTest extends TestCase
             'amount_cents' => 1_250,
             'booked_on' => '2026-03-05',
             'description' => 'Wocheneinkauf',
+            'payment_method' => 'cash',
+            'card_digits' => null,
             'category' => ['id' => $category->id, 'name' => 'Lebensmittel'],
             'shared_pot_movement_id' => null,
             'is_refund' => false,

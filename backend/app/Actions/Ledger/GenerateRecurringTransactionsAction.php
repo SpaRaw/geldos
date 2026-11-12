@@ -75,6 +75,8 @@ final readonly class GenerateRecurringTransactionsAction
                     'booked_on' => $bookedOn,
                     'description' => $rule->description,
                     'category_id' => $rule->category_id,
+                    'payment_method' => $rule->payment_method,
+                    'card_digits' => $rule->card_digits,
                 ]);
                 $transaction->user_id = $rule->user_id;
                 $transaction->recurring_transaction_id = $rule->id;

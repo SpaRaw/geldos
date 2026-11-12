@@ -24,7 +24,7 @@ final readonly class UpdateRecurringTransactionAction
      */
     public function handle(RecurringTransaction $rule, array $changes): RecurringTransaction
     {
-        $rule->fill($changes);
+        $rule->fill(PaymentAttributes::applyTo($changes));
 
         if (array_key_exists('paid_by', $changes)) {
             $rule->paid_from_pot = false;
