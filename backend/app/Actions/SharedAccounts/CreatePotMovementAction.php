@@ -79,7 +79,7 @@ final readonly class CreatePotMovementAction
             $this->lock->handle($sharedAccount->id);
             $this->activePot->handle($sharedAccount->id);
 
-            $draft->shared_pot_id = $sharedAccount->pot()->firstOrFail()->id;
+            $draft->shared_account_id = $sharedAccount->id;
             $draft->user_id = $booker->id;
             $draft->account_id = $account->id;
             $draft->save();

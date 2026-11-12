@@ -56,7 +56,6 @@ final readonly class RecurringTransactionRules
         return [
             ...self::schedule(),
             ...SharedTransactionRules::payerAndSplit($sharedAccountId, $splitMode),
-            ...SharedTransactionRules::payerOrPot($sharedAccountId),
             'split' => ['required', 'array'],
         ];
     }

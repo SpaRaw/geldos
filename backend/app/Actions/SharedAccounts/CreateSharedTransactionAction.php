@@ -8,7 +8,6 @@ use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Money;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
-use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Split;
 use App\Models\Account;
@@ -31,7 +30,6 @@ final readonly class CreateSharedTransactionAction
         private ReplaceSharesAction $replaceShares,
         private MirrorSharedTransactionAction $mirror,
         private LockSharedAccount $lock,
-        private EnsurePotIsActive $activePot,
     ) {}
 
     /**
@@ -114,37 +112,10 @@ final readonly class CreateSharedTransactionAction
     }
 
     /**
-     * GEM-17: books an expense or income paid by the shared pot. It moves the pot balance, not the members' nets, and
-     * has no private mirror. Participants must be members of the account; the caller validates that.
-     *
-     * @throws InvalidSplit
-     * @throws PotNotActive
-     * @throws SplitSumMismatch
-     */
-    public function handleFromPot(
-        User $creator,
-        SharedAccount $sharedAccount,
-        TransactionType $type,
-        Money $amount,
-        CarbonImmutable $bookedOn,
-        string $description,
-        int $categoryId,
-        Split $split,
-    ): SharedTransaction {
-        return $this->persistFromPot(
-            $this->draft($sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split),
-            $creator,
-            $sharedAccount,
-            $split,
-        );
-    }
-
-    /**
      * Books one occurrence of a shared recurring rule as the rule's creator. The unique index on
      * (recurring_transaction_id, booked_on) stops a duplicate.
      *
      * @throws InvalidSplit
-     * @throws PotNotActive
      * @throws SplitSumMismatch
      * @throws UniqueConstraintViolationException when the occurrence is already booked
      */
@@ -166,26 +137,7 @@ final readonly class CreateSharedTransactionAction
 
         $creator = $rule->user ?? $rule->user()->firstOrFail();
 
-        return $rule->paid_from_pot
-            ? $this->persistFromPot($draft, $creator, $sharedAccount, $split)
-            : $this->persist($draft, $creator, $sharedAccount, $split);
-    }
-
-    /**
-     * @throws InvalidSplit
-     * @throws PotNotActive
-     * @throws SplitSumMismatch
-     */
-    private function persistFromPot(SharedTransaction $draft, User $creator, SharedAccount $sharedAccount, Split $split): SharedTransaction
-    {
-        return $this->database->transaction(function () use ($draft, $creator, $sharedAccount, $split): SharedTransaction {
-            $this->lock->handle($sharedAccount->id);
-            $this->activePot->handle($sharedAccount->id);
-
-            $draft->paid_from_pot = true;
-
-            return $this->persist($draft, $creator, $sharedAccount, $split);
-        });
+        return $this->persist($draft, $creator, $sharedAccount, $split);
     }
 
     private function draft(
@@ -233,7 +185,7 @@ final readonly class CreateSharedTransactionAction
 
     /**
      * NOT-01: everyone concerned hears about a new entry. An open entry concerns every member, since any of them may
-     * have paid it. A pot entry concerns its participants, since nobody paid it personally.
+     * have paid it.
      */
     private function notifyAffectedMembers(User $creator, SharedAccount $sharedAccount, SharedTransaction $sharedTransaction): void
     {

@@ -10,6 +10,6 @@ final class PotNotActive extends DomainException
 {
     public static function create(): self
     {
-        return new self('The shared account has no active pot.');
+        return new self('The shared account has no bank account switched on.');
     }
 }

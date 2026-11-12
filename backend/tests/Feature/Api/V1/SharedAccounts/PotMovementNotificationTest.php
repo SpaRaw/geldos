@@ -119,7 +119,7 @@ final class PotMovementNotificationTest extends TestCase
         $anna = $this->member($shared);
 
         if ($withPot) {
-            $shared->pot()->create(['opening_balance_cents' => 0]);
+            $shared->update(['has_bank_account' => true]);
         }
 
         return [$me, $anna, $shared];

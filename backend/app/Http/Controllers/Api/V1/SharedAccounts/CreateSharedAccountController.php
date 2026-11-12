@@ -21,6 +21,7 @@ final readonly class CreateSharedAccountController
         $sharedAccount = $this->createSharedAccount->handle(
             creator: $user,
             name: $request->string('name')->toString(),
+            hasBankAccount: $request->boolean('has_bank_account'),
             memberIds: $request->memberIds(),
         );
 

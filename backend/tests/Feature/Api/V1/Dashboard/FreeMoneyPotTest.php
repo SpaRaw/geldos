@@ -43,7 +43,7 @@ final class FreeMoneyPotTest extends TestCase
 
     public function test_a_payout_raises_free_money_and_the_net_may_be_negative(): void
     {
-        [$me, , $shared] = $this->pair(openingCents: 50_000);
+        [$me, , $shared] = $this->pair();
         $this->move($me, $shared, 'contribution', 1_000, '2026-05-01');
         $this->move($me, $shared, 'payout', 4_000, '2026-05-02');
 
@@ -89,14 +89,6 @@ final class FreeMoneyPotTest extends TestCase
         $this->move($me, $shared, 'contribution', 100_000, '2026-05-01');
         $this->actingAs($me)->postJson("/api/v1/shared-accounts/{$shared->id}/transactions", [
             'type' => 'expense',
-            'amount_cents' => 120_000,
-            'booked_on' => '2026-05-02',
-            'category_id' => $category->id,
-            'paid_from_pot' => true,
-            'split' => $split,
-        ])->assertCreated();
-        $this->actingAs($me)->postJson("/api/v1/shared-accounts/{$shared->id}/transactions", [
-            'type' => 'expense',
             'amount_cents' => 10_000,
             'booked_on' => '2026-05-03',
             'category_id' => $category->id,
@@ -130,7 +122,7 @@ final class FreeMoneyPotTest extends TestCase
     /**
      * @return array{User, User, SharedAccount}
      */
-    private function pair(int $openingCents = 0): array
+    private function pair(): array
     {
         $me = User::factory()->createOne();
         $anna = User::factory()->createOne();
@@ -141,7 +133,7 @@ final class FreeMoneyPotTest extends TestCase
             $shared->members()->attach($member->id, ['joined_at' => now()]);
         }
 
-        $shared->pot()->create(['opening_balance_cents' => $openingCents]);
+        $shared->update(['has_bank_account' => true]);
 
         return [$me, $anna, $shared];
     }

@@ -17,10 +17,10 @@ final readonly class CreateSharedAccountAction
     /**
      * @param list<int> $memberIds friends of the creator, already validated
      */
-    public function handle(User $creator, string $name, array $memberIds): SharedAccount
+    public function handle(User $creator, string $name, bool $hasBankAccount, array $memberIds): SharedAccount
     {
-        $sharedAccount = $this->database->transaction(static function () use ($creator, $name, $memberIds): SharedAccount {
-            $sharedAccount = SharedAccount::query()->create(['name' => $name]);
+        $sharedAccount = $this->database->transaction(static function () use ($creator, $name, $hasBankAccount, $memberIds): SharedAccount {
+            $sharedAccount = SharedAccount::query()->create(['name' => $name, 'has_bank_account' => $hasBankAccount]);
             $joinedAt = Date::now();
 
             $memberships = [];

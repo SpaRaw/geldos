@@ -42,7 +42,7 @@ final class CreateSharedTransactionRequest extends FormRequest
     }
 
     /**
-     * Only my own payment has a mirror of mine: not another member's, not the pot's and not an open entry's.
+     * Only my own payment has a mirror of mine: not another member's and not an open entry's.
      *
      * @return list<callable(Validator): void>
      */
@@ -55,7 +55,7 @@ final class CreateSharedTransactionRequest extends FormRequest
 
             $payer = $this->has('paid_by') ? $this->input('paid_by') : $this->user()?->getAuthIdentifier();
 
-            if ($this->boolean('paid_from_pot') || $payer === null || $payer !== $this->user()?->getAuthIdentifier()) {
+            if ($payer === null || $payer !== $this->user()?->getAuthIdentifier()) {
                 $validator->errors()->add('mirror_account_id', Lang::string('shared_accounts.mirror_account_needs_own_payment'));
             }
         }];

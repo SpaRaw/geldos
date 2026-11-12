@@ -4,25 +4,27 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\SharedAccounts\PotMovementKind;
 use App\Domain\SharedAccounts\SettlementMode;
 use Carbon\CarbonImmutable;
 use Database\Factories\SharedAccountFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasManyThrough;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Fluent;
 
 /**
  * @property int $id
  * @property string $name
  * @property SettlementMode $settlement_mode
+ * @property bool $has_bank_account GEM-23: the real shared bank account is tracked, so Einzahlung and Auszahlung are allowed
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
-#[Fillable(['name', 'settlement_mode'])]
+#[Fillable(['name', 'settlement_mode', 'has_bank_account'])]
 final class SharedAccount extends Model
 {
     /** @use HasFactory<SharedAccountFactory> */
@@ -35,6 +37,7 @@ final class SharedAccount extends Model
      */
     protected $attributes = [
         'settlement_mode' => 'manual',
+        'has_bank_account' => false,
     ];
 
     /**
@@ -58,26 +61,45 @@ final class SharedAccount extends Model
     }
 
     /**
-     * @return HasOne<SharedPot, $this>
+     * Einzahlungen and Auszahlungen of this account's bank account (GEM-18). Scopes the route binding of `{movement}`.
+     *
+     * @return HasMany<SharedPotMovement, $this>
      */
-    public function pot(): HasOne
+    public function movements(): HasMany
     {
-        return $this->hasOne(SharedPot::class);
+        return $this->hasMany(SharedPotMovement::class);
     }
 
     /**
-     * Contributions and payouts of this account's pot (GEM-18). Scopes the route binding of `{movement}`.
-     *
-     * @return HasManyThrough<SharedPotMovement, SharedPot, $this>
+     * The bank balance in cents. A model loaded without {@see self::withBankBalance()} asks the database once.
      */
-    public function movements(): HasManyThrough
+    public function bankBalanceCents(): int
     {
-        return $this->hasManyThrough(SharedPotMovement::class, SharedPot::class);
+        if (! array_key_exists('bank_balance_cents', $this->attributes)) {
+            $this->setRawAttributes([...$this->attributes, 'bank_balance_cents' => self::query()->withBankBalance()->findOrFail($this->id)->getAttribute('bank_balance_cents')], true);
+        }
+
+        return new Fluent($this->attributes)->integer('bank_balance_cents');
     }
 
     public function hasMember(User $user): bool
     {
         return $this->members()->whereKey($user->id)->exists();
+    }
+
+    /**
+     * GEM-23: adds `bank_balance_cents`, Einzahlungen minus Auszahlungen, without a query per account.
+     *
+     * @param Builder<SharedAccount> $query
+     */
+    public function scopeWithBankBalance(Builder $query): void
+    {
+        $query->addSelect([
+            'shared_accounts.*',
+            'bank_balance_cents' => SharedPotMovement::query()
+                ->selectRaw('COALESCE(SUM(CASE WHEN kind = ? THEN amount_cents ELSE -amount_cents END), 0)', [PotMovementKind::Contribution->value])
+                ->whereColumn('shared_pot_movements.shared_account_id', 'shared_accounts.id'),
+        ]);
     }
 
     /**
@@ -87,6 +109,7 @@ final class SharedAccount extends Model
     {
         return [
             'settlement_mode' => SettlementMode::class,
+            'has_bank_account' => 'boolean',
         ];
     }
 }

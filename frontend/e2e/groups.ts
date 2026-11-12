@@ -40,7 +40,7 @@ export async function createGroup({
 
   const created = await owner.post(api("/api/v1/shared-accounts"), {
     headers: await csrfHeaders(owner, origin),
-    data: { name, member_ids: [member.id] },
+    data: { name, member_ids: [member.id], has_bank_account: false },
   });
   if (!created.ok()) {
     throw new Error(`Creating the group failed: ${String(created.status())}`);

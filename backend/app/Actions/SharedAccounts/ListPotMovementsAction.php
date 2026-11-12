@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Actions\SharedAccounts;
 
 use App\Models\SharedAccount;
-use App\Models\SharedPot;
 use App\Models\SharedPotMovement;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -18,8 +17,7 @@ final readonly class ListPotMovementsAction
      */
     public function handle(SharedAccount $sharedAccount, string $from, string $to, int $perPage): LengthAwarePaginator
     {
-        return SharedPotMovement::query()
-            ->whereIn('shared_pot_id', SharedPot::query()->where('shared_account_id', $sharedAccount->id)->select('id'))
+        return $sharedAccount->movements()
             ->when($from !== '', static fn($query) => $query->whereDate('booked_on', '>=', $from))
             ->when($to !== '', static fn($query) => $query->whereDate('booked_on', '<=', $to))
             ->orderByDesc('booked_on')

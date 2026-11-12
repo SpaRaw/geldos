@@ -25,9 +25,7 @@ return [
     'pot_contribution_description' => 'Einzahlung in die Kasse von :name',
     'pot_payout_description' => 'Auszahlung aus der Kasse von :name',
     'mirror_account_needs_own_payment' => 'Das Konto der Karte zählt nur, wenn du selbst bezahlt hast.',
-    'pot_already_active' => 'Dieses Gemeinschaftskonto hat bereits eine aktive Gemeinschaftskasse.',
-    'pot_not_active' => 'Dieses Gemeinschaftskonto hat keine aktive Gemeinschaftskasse.',
-    'pot_has_running_rules' => 'Die Kasse lässt sich nicht ausschalten, solange eine wiederkehrende Buchung aus ihr läuft. Beende diese zuerst.',
+    'bank_account_off' => 'Einzahlungen und Auszahlungen brauchen das gemeinsame Bankkonto. Schalte es in den Gruppeneinstellungen ein.',
+    'bank_account_rules_running' => 'Das gemeinsame Bankkonto lässt sich nicht ausschalten, solange eine wiederkehrende Einzahlung oder Auszahlung läuft. Beende oder lösche sie zuerst.',
     'pot_money_blocks_last_member' => 'Du bist das letzte Mitglied. Bring die Kasse erst auf 0 €, dann kannst du austreten.',
-    'pot_balance_not_zero' => 'Die Gemeinschaftskasse kann nur bei einem Kassenstand von 0 € deaktiviert werden.',
 ];

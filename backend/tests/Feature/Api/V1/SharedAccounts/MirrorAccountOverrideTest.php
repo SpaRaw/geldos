@@ -95,7 +95,7 @@ final class MirrorAccountOverrideTest extends TestCase
     public function test_it_needs_me_as_payer(array $payer): void
     {
         [$me, $anna, $shared] = $this->pair();
-        $shared->pot()->create(['opening_balance_cents' => 0]);
+        $shared->update(['has_bank_account' => true]);
         $payer = array_map(static fn(mixed $value): mixed => $value === 'anna' ? $anna->id : $value, $payer);
 
         $this->actingAs($me)->postJson($this->url($shared), [
@@ -113,7 +113,6 @@ final class MirrorAccountOverrideTest extends TestCase
     {
         return [
             'another member' => [['paid_by' => 'anna']],
-            'the pot' => [['paid_by' => null, 'paid_from_pot' => true]],
             'an open payer' => [['paid_by' => null]],
         ];
     }

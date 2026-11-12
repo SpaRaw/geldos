@@ -16,7 +16,7 @@ use Override;
 final class SharedAccountResource extends JsonResource
 {
     /**
-     * @return array{id: int, name: string, settlement_mode: string, members: AnonymousResourceCollection}
+     * @return array{id: int, name: string, settlement_mode: string, has_bank_account: bool, bank_balance_cents: int, members: AnonymousResourceCollection}
      */
     #[Override]
     public function toArray(Request $request): array
@@ -25,6 +25,8 @@ final class SharedAccountResource extends JsonResource
             'id' => $this->resource->id,
             'name' => $this->resource->name,
             'settlement_mode' => $this->resource->settlement_mode->value,
+            'has_bank_account' => $this->resource->has_bank_account,
+            'bank_balance_cents' => $this->resource->bankBalanceCents(),
             'members' => MemberResource::collection($this->resource->members),
         ];
     }

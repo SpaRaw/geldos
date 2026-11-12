@@ -25,7 +25,6 @@ use LogicException;
  * @property int|null $account_id
  * @property int|null $shared_account_id
  * @property int|null $paid_by
- * @property bool $paid_from_pot
  * @property PotMovementKind|null $pot_movement_kind set on a rule that books contributions or payouts (GEM-18)
  * @property SplitMode|null $split_mode
  * @property list<array{user_id: int, value: int}>|null $split_participants
@@ -45,14 +44,11 @@ use LogicException;
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
-#[Fillable(['account_id', 'shared_account_id', 'paid_by', 'paid_from_pot', 'pot_movement_kind', 'split_mode', 'split_participants', 'type', 'amount_cents', 'description', 'category_id', 'interval', 'start_on', 'end_on', 'payment_method', 'card_digits'])]
+#[Fillable(['account_id', 'shared_account_id', 'paid_by', 'pot_movement_kind', 'split_mode', 'split_participants', 'type', 'amount_cents', 'description', 'category_id', 'interval', 'start_on', 'end_on', 'payment_method', 'card_digits'])]
 final class RecurringTransaction extends Model
 {
     /** @use HasFactory<RecurringTransactionFactory> */
     use HasFactory;
-
-    /** @var array<string, mixed> */
-    protected $attributes = ['paid_from_pot' => false];
 
     /**
      * @return BelongsTo<User, $this>
@@ -140,7 +136,6 @@ final class RecurringTransaction extends Model
         return [
             'type' => TransactionType::class,
             'amount_cents' => 'integer',
-            'paid_from_pot' => 'boolean',
             'pot_movement_kind' => PotMovementKind::class,
             'split_mode' => SplitMode::class,
             'split_participants' => 'array',

@@ -13,6 +13,7 @@ use App\Models\SharedAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\SeedsBankBalance;
 use Tests\TestCase;
 
 /**
@@ -24,6 +25,7 @@ use Tests\TestCase;
 final class LeaveWithPotTest extends TestCase
 {
     use RefreshDatabase;
+    use SeedsBankBalance;
 
     public function test_a_member_leaves_while_money_stays_in_the_pot(): void
     {
@@ -32,8 +34,8 @@ final class LeaveWithPotTest extends TestCase
         $this->actingAs($me)->deleteJson($this->url($shared))->assertNoContent();
 
         self::assertFalse($shared->hasMember($me));
-        $this->actingAs($anna)->getJson("/api/v1/shared-accounts/{$shared->id}/pot")
-            ->assertJsonPath('data.balance_cents', 150_000);
+        $this->actingAs($anna)->getJson("/api/v1/shared-accounts/{$shared->id}")
+            ->assertJsonPath('data.bank_balance_cents', 150_000);
     }
 
     public function test_the_last_member_cannot_leave_money_in_the_pot(): void
@@ -88,11 +90,20 @@ final class LeaveWithPotTest extends TestCase
         $this->actingAs($me)->deleteJson($this->url($shared))->assertNoContent();
     }
 
-    public function test_the_last_member_leaves_a_switched_off_pot(): void
+    public function test_the_last_member_cannot_leave_money_in_a_switched_off_bank_account(): void
     {
         [$me, $anna, $shared] = $this->pair(openingCents: 500);
         $shared->members()->detach($anna->id);
-        $shared->pot()->update(['deactivated_at' => now()]);
+        $shared->update(['has_bank_account' => false]);
+
+        $this->actingAs($me)->deleteJson($this->url($shared))->assertUnprocessable();
+    }
+
+    public function test_the_last_member_leaves_a_switched_off_empty_bank_account(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $shared->members()->detach($anna->id);
+        $shared->update(['has_bank_account' => false]);
 
         $this->actingAs($me)->deleteJson($this->url($shared))->assertNoContent();
     }
@@ -117,8 +128,10 @@ final class LeaveWithPotTest extends TestCase
         }
 
         if ($withPot) {
-            $shared->pot()->create(['opening_balance_cents' => $openingCents]);
+            $shared->update(['has_bank_account' => true]);
         }
+
+        $this->seedBankBalance($shared, $me, $openingCents);
 
         return [$me, $anna, $shared];
     }

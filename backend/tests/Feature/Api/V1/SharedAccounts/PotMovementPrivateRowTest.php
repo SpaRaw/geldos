@@ -73,7 +73,7 @@ final class PotMovementPrivateRowTest extends TestCase
         $main = Account::factory()->main()->for($me)->createOne();
         $shared = SharedAccount::factory()->createOne();
         $shared->members()->attach($me->id, ['joined_at' => now()]);
-        $shared->pot()->create(['opening_balance_cents' => 0]);
+        $shared->update(['has_bank_account' => true]);
 
         return [$me, $shared, $main];
     }

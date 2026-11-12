@@ -33,7 +33,7 @@ final readonly class ListAccountTransactionsAction
         array $categoryIds = [],
     ): CursorPaginator {
         return Transaction::query()
-            ->with(['category', 'sharedTransaction:id,shared_account_id', 'sharedPotMovement:id,shared_pot_id', 'sharedPotMovement.pot:id,shared_account_id'])
+            ->with(['category', 'sharedTransaction:id,shared_account_id', 'sharedPotMovement:id,shared_account_id'])
             ->where('user_id', $account->user_id)
             ->where(static function (Builder $query) use ($account): void {
                 $query->where('account_id', $account->id)->orWhere('counter_account_id', $account->id);

@@ -23,6 +23,7 @@ final class UpdateSharedAccountRequest extends FormRequest
     {
         return [
             'name' => ['bail', 'sometimes', 'required', 'string', 'max:' . SharedAccountLimits::NAME_MAX_LENGTH],
+            'has_bank_account' => ['bail', 'sometimes', 'required', 'boolean:strict'],
             'settlement_mode' => ['sometimes', 'required', Rule::enum(SettlementMode::class)],
         ];
     }
