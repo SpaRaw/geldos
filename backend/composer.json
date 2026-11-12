@@ -6,10 +6,12 @@
     "license": "proprietary",
     "require": {
         "php": "^8.5",
+        "dompdf/dompdf": "^3.1",
         "intervention/image": "^4.4",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
+        "mustache/mustache": "^3.2",
         "pragmarx/google2fa": "^9.1"
     },
     "require-dev": {

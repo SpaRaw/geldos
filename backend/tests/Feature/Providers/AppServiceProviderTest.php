@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Providers;
 
+use App\Documents\PdfDocumentRenderer;
 use App\Domain\Friendship\FriendToken;
 use App\Domain\Friendship\FriendTokenHasher;
 use App\Http\RateLimiting\LoginRateLimit;
@@ -120,6 +121,21 @@ final class AppServiceProviderTest extends TestCase
         $this->expectException(LogicException::class);
 
         $this->app->make(StatefulGuard::class);
+    }
+
+    public function test_pdf_renderer_is_a_singleton_reading_from_resources(): void
+    {
+        $renderer = $this->app->make(PdfDocumentRenderer::class);
+
+        self::assertSame($renderer, $this->app->make(PdfDocumentRenderer::class));
+        $chroot = $renderer->pdfOptions()->getChroot();
+        self::assertCount(1, $chroot);
+
+        foreach ($chroot as $dir) {
+            self::assertIsString($dir);
+            self::assertSame(realpath(resource_path()), realpath($dir));
+        }
+        self::assertStringStartsWith('%PDF-', $renderer->render(['headline' => 'Test', 'title' => 'T']));
     }
 
     /**
