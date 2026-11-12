@@ -19,3 +19,6 @@ Schedule::command('ledger:generate-recurring')->dailyAt('00:05')->timezone('Euro
 // After the recurring run of the same midnight, so the new month's settlement sees the freshly booked
 // transactions. Month-end settlement of automatic-mode shared accounts (GEM-08).
 Schedule::command('shared:auto-settle')->monthlyOn(1, '00:30')->timezone('Europe/Berlin')->withoutOverlapping(60);
+
+// Before the auto-settlement and after the recurring run: month-end close of every active private account (ABS-02).
+Schedule::command('ledger:close-accounts')->monthlyOn(1, '00:15')->timezone('Europe/Berlin')->withoutOverlapping(60);

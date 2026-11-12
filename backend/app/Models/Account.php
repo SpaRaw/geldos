@@ -67,6 +67,14 @@ final class Account extends Model
     }
 
     /**
+     * @return HasMany<AccountClosing, $this>
+     */
+    public function closings(): HasMany
+    {
+        return $this->hasMany(AccountClosing::class);
+    }
+
+    /**
      * @return HasMany<AccountCardDigit, $this>
      */
     public function cardDigits(): HasMany

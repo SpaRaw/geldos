@@ -16,6 +16,7 @@ use App\Domain\Identity\Exceptions\TooManyTwoFactorAttempts;
 use App\Domain\Identity\Exceptions\TwoFactorAlreadyEnabled;
 use App\Domain\Identity\Exceptions\UnreadableAvatarImage;
 use App\Domain\Ledger\Exceptions\AccountIsArchived;
+use App\Domain\Ledger\Exceptions\BookIsClosed;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use App\Domain\SharedAccounts\Exceptions\BalanceNotSettled;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
@@ -72,7 +73,7 @@ return Application::configure(basePath: \dirname(__DIR__))
             static fn(Request $request): bool => $request->is('api/*') || $request->expectsJson(),
         );
 
-        $exceptions->dontReport([MainAccountCannotBeArchived::class, AccountIsArchived::class]);
+        $exceptions->dontReport([MainAccountCannotBeArchived::class, AccountIsArchived::class, BookIsClosed::class]);
 
         $exceptions->render(
             static function (AccountIsArchived $exception): JsonResponse {
@@ -80,6 +81,17 @@ return Application::configure(basePath: \dirname(__DIR__))
 
                 return new JsonResponse(
                     ['message' => $message, 'errors' => ['account' => [$message]]],
+                    Response::HTTP_UNPROCESSABLE_ENTITY,
+                );
+            },
+        );
+
+        $exceptions->render(
+            static function (BookIsClosed $exception): JsonResponse {
+                $message = __('ledger.book_closed');
+
+                return new JsonResponse(
+                    ['message' => $message, 'errors' => ['transaction' => [$message]]],
                     Response::HTTP_UNPROCESSABLE_ENTITY,
                 );
             },
