@@ -303,44 +303,29 @@ final class SettlementPaymentApiTest extends TestCase
         self::assertSame('2026-11-02 09:30:00', SettlementPayment::query()->findOrFail($payment->id)->confirmed_at?->format('Y-m-d H:i:s'));
     }
 
-    public function test_one_confirmed_payment_moves_the_balances_and_leaves_the_other_open(): void
+    public function test_the_closed_book_leaves_zero_nets_and_payment_progress_changes_nothing(): void
     {
         [$a, $b, $c, $shared] = $this->trio();
         $this->book($shared, $a, 9_000, [$a->id => 3_000, $b->id => 3_000, $c->id => 3_000]);
         $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
         $fromB = SettlementPayment::query()->where('from_user_id', $b->id)->sole();
+        $zeroNets = [
+            'members' => [
+                ['user_id' => $a->id, 'net_cents' => 0],
+                ['user_id' => $b->id, 'net_cents' => 0],
+                ['user_id' => $c->id, 'net_cents' => 0],
+            ],
+            'debts' => [],
+            'open_entry_count' => 0,
+        ];
+
+        $this->actingAs($c)->getJson("/api/v1/shared-accounts/{$shared->id}/balances")->assertOk()->assertExactJson(['data' => $zeroNets]);
+
         $this->actingAs($b)->postJson("/api/v1/settlement-payments/{$fromB->id}/paid")->assertOk();
+        $this->actingAs($c)->getJson("/api/v1/shared-accounts/{$shared->id}/balances")->assertOk()->assertExactJson(['data' => $zeroNets]);
+
         $this->actingAs($a)->postJson("/api/v1/settlement-payments/{$fromB->id}/confirm")->assertOk();
-
-        $this->actingAs($c)->getJson("/api/v1/shared-accounts/{$shared->id}/balances")
-            ->assertOk()
-            ->assertExactJson(['data' => [
-                'members' => [
-                    ['user_id' => $a->id, 'net_cents' => 3_000],
-                    ['user_id' => $b->id, 'net_cents' => 0],
-                    ['user_id' => $c->id, 'net_cents' => -3_000],
-                ],
-                'debts' => [
-                    ['from_user_id' => $c->id, 'to_user_id' => $a->id, 'cents' => 3_000],
-                ],
-                'open_entry_count' => 0,
-            ]]);
-    }
-
-    public function test_a_paid_but_unconfirmed_payment_does_not_change_the_balances(): void
-    {
-        [$a, $b, $c, $shared] = $this->trio();
-        $this->book($shared, $a, 9_000, [$a->id => 3_000, $b->id => 3_000, $c->id => 3_000]);
-        $this->actingAs($a)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
-        $fromB = SettlementPayment::query()->where('from_user_id', $b->id)->sole();
-        $this->actingAs($b)->postJson("/api/v1/settlement-payments/{$fromB->id}/paid")->assertOk();
-
-        $this->actingAs($c)->getJson("/api/v1/shared-accounts/{$shared->id}/balances")
-            ->assertOk()
-            ->assertJsonPath('data.members.0.net_cents', 6_000)
-            ->assertJsonPath('data.members.1.net_cents', -3_000)
-            ->assertJsonPath('data.members.2.net_cents', -3_000)
-            ->assertJsonCount(2, 'data.debts');
+        $this->actingAs($c)->getJson("/api/v1/shared-accounts/{$shared->id}/balances")->assertOk()->assertExactJson(['data' => $zeroNets]);
     }
 
     public function test_after_every_payment_is_confirmed_all_nets_are_zero_and_a_new_settlement_is_allowed(): void

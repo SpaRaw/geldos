@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 
@@ -113,6 +113,28 @@ describe("settlement sheet start", () => {
 
     expect(await screen.findByText("Alles ausgeglichen")).toBeVisible();
     expect(screen.getByRole("button", { name: "Ausgleichen" })).toBeDisabled();
+  });
+
+  it("keeps the settlement button enabled while payments are open although the debts are settled", async () => {
+    mockSettlement({ open: [iPay] });
+    server.use(
+      http.get("/api/v1/shared-accounts/10/balances", () =>
+        HttpResponse.json({
+          data: {
+            members: [{ user_id: 1, net_cents: 0 }],
+            debts: [],
+            open_entry_count: 0,
+          },
+        }),
+      ),
+    );
+    renderRoute("/shared/10");
+
+    expect(await screen.findByText("Alles ausgeglichen")).toBeVisible();
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Ausgleichen" })).toBeEnabled();
+    });
   });
 });
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\SharedAccounts;
 
 use App\Actions\SharedAccounts\TriggerSettlementAction;
-use App\Domain\SharedAccounts\Exceptions\NothingToSettle;
 use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockSettlement;
 use App\Domain\SharedAccounts\Exceptions\OpenSettlementPayments;
 use App\Domain\SharedAccounts\Exceptions\UnbalancedLedger;
@@ -21,7 +20,6 @@ final readonly class TriggerSettlementController
     public function __construct(private TriggerSettlementAction $triggerSettlement) {}
 
     /**
-     * @throws NothingToSettle
      * @throws OpenEntriesBlockSettlement
      * @throws OpenSettlementPayments
      * @throws UnbalancedLedger

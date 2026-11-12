@@ -11,7 +11,7 @@ return [
     'unbalanced_ledger' => 'Die Salden dieses Kontos sind inkonsistent.',
     'balance_not_settled' => 'Du kannst erst austreten, wenn dein Saldo 0 € beträgt.',
     'open_payments_block_leave' => 'Du kannst erst austreten, wenn alle deine Ausgleichszahlungen bestätigt sind.',
-    'nothing_to_settle' => 'Nichts auszugleichen: alle Salden sind null.',
+    'book_closed' => 'Diese Buchung gehört zu einem abgeschlossenen Buch. Erfasse eine Korrektur als neue Buchung.',
     'open_settlement_payments' => 'Es gibt offene Zahlungen. Bestätige sie, bevor ein neuer Ausgleich startet.',
     'payment_already_paid' => 'Diese Zahlung ist bereits als bezahlt markiert.',
     'payment_not_paid' => 'Der Zahler hat diese Zahlung noch nicht als bezahlt markiert.',

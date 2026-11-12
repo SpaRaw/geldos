@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actions\SharedAccounts;
 
-use App\Domain\SharedAccounts\Exceptions\NothingToSettle;
 use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockSettlement;
 use App\Domain\SharedAccounts\Exceptions\OpenSettlementPayments;
 use App\Domain\SharedAccounts\Exceptions\UnbalancedLedger;
@@ -29,7 +28,6 @@ final readonly class TriggerSettlementAction
      * A member starts the settlement by hand. Every open entry must be claimed first (GEM-14); the automatic run
      * settles without them instead.
      *
-     * @throws NothingToSettle
      * @throws OpenEntriesBlockSettlement
      * @throws OpenSettlementPayments
      * @throws UnbalancedLedger
@@ -45,7 +43,7 @@ final readonly class TriggerSettlementAction
         $settlement = new Settlement();
         $settlement->triggered_by = $trigger->id;
 
-        $payments = $this->storeSettlement->handle($sharedAccount, $settlement);
+        $payments = $this->storeSettlement->handle($sharedAccount, $settlement, BookWindow::wholeOpenBook());
 
         $this->database->connection()->afterCommit(static fn() => Notification::send(
             $sharedAccount->members()->whereKeyNot($trigger->id)->get(),

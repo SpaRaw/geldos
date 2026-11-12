@@ -14,6 +14,7 @@ use App\Actions\SharedAccounts\MirrorSharedTransactionAction;
 use App\Actions\SharedAccounts\ReleaseSharedTransactionClaimAction;
 use App\Actions\SharedAccounts\TriggerSettlementAction;
 use App\Actions\SharedAccounts\UpdateSharedTransactionAction;
+use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
 use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockLeave;
 use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockSettlement;
@@ -273,6 +274,9 @@ final class OpenPayerTest extends TestCase
         $this->actingAs($ben)->deleteJson($this->claimUrl($shared, $entry))->assertForbidden();
     }
 
+    /**
+     * @throws BookClosed
+     */
     public function test_releasing_a_claim_that_is_gone_already_changes_nothing(): void
     {
         [$me, $anna, $ben, $shared] = $this->trio();
@@ -320,6 +324,7 @@ final class OpenPayerTest extends TestCase
     }
 
     /**
+     * @throws BookClosed
      * @throws ClaimedPayerIsFixed
      * @throws OpenPayerNeedsExpense
      * @throws PotNotActive
@@ -343,6 +348,7 @@ final class OpenPayerTest extends TestCase
     }
 
     /**
+     * @throws BookClosed
      * @throws PotNotActive
      */
     public function test_a_claim_between_authorization_and_delete_wins(): void
@@ -434,18 +440,23 @@ final class OpenPayerTest extends TestCase
         $this->actingAs($anna)->postJson("/api/v1/shared-accounts/{$shared->id}/settlements")->assertCreated();
     }
 
-    public function test_automatic_settlement_ignores_open_entries(): void
+    public function test_automatic_settlement_ignores_open_entries_and_leaves_them_in_the_open_book(): void
     {
-        Date::setTestNow('2026-04-01 00:30:00');
+        Date::setTestNow('2026-03-20 12:00:00');
         [$me, $anna, , $shared] = $this->trio();
         $shared->update(['settlement_mode' => 'automatic']);
         $this->actingAs($me)->postJson($this->url($shared), $this->payload($me, $anna))->assertCreated();
-        $this->bookOpen($me, $anna, $shared);
+        $closedEntry = SharedTransaction::query()->sole();
+        $openEntry = $this->bookOpen($me, $anna, $shared);
 
+        Date::setTestNow('2026-04-01 00:30:00');
         self::assertSame(0, Artisan::call('shared:auto-settle'));
 
-        $payment = Settlement::query()->sole()->payments()->sole();
+        $settlement = Settlement::query()->sole();
+        $payment = $settlement->payments()->sole();
         self::assertSame([$anna->id, $me->id, 500], [$payment->from_user_id, $payment->to_user_id, $payment->amount_cents]);
+        self::assertSame($settlement->id, $closedEntry->refresh()->settlement_id);
+        self::assertNull($openEntry->refresh()->settlement_id);
     }
 
     public function test_a_member_with_a_share_in_an_open_entry_cannot_leave(): void

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Balances, SharedAccount } from "@/features/shared-accounts/api";
 import { SettlementSheet } from "@/features/shared-accounts/SettlementSheet";
+import { useOpenSettlementPayments } from "@/features/shared-accounts/settlementQueries";
 import { toSupportedLanguage } from "@/i18n";
 import { formatCents } from "@/lib/money";
 
@@ -83,12 +84,14 @@ export function GroupBalanceCard({
     return [];
   });
 
+  const openPayments = useOpenSettlementPayments(account.id);
   const settled = balances.debts.length === 0;
+  const nothingToOpen = settled && (openPayments.data?.length ?? 0) === 0;
   const settleButton = (
     <Button
       type="button"
       variant="outline"
-      disabled={settled}
+      disabled={nothingToOpen}
       className="h-11 w-full border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20"
     >
       {t("sharedAccounts.settlement.button")}
