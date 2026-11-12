@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { expect, test } from "./fixtures.ts";
 import { createGroup } from "./groups.ts";
+import { openGroupSettings } from "./groupSettings.ts";
 
 test.describe("shared expense", () => {
   test("books a group expense with a typed split, shows balances, and only the booker can delete it", async ({
@@ -61,9 +62,14 @@ test.describe("shared expense", () => {
 
     await expect(row).toContainText("Du hast bezahlt");
     await expect(row).toContainText("Dein Anteil 7,00");
+    // GEM-05/06: the net shows in the title row, the debt line lives in the group settings.
+    await expect(page.getByText("+3,00")).toBeVisible();
+    const settings = await openGroupSettings(page);
     await expect(
-      page.getByText(`${friend.username} schuldet dir 3,00`),
+      settings.getByText(`${friend.username} schuldet dir 3,00`),
     ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(settings).toBeHidden();
 
     // The other member sees the entry but cannot change it.
     await friendPage.goto(`/shared/${String(groupId)}`);

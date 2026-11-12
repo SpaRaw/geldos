@@ -6,6 +6,7 @@ import { z } from "zod";
 import { mainAccountId } from "./accounts.ts";
 import { expect, test } from "./fixtures.ts";
 import { createGroup } from "./groups.ts";
+import { openGroupSettings } from "./groupSettings.ts";
 import { api } from "./origins.ts";
 import { csrfHeaders } from "./session.ts";
 
@@ -134,7 +135,10 @@ test.describe("shared pot journey", () => {
     // Rent from the pot: pot 800, no private row, no debt.
     await bookExpense(page, { amount: "1200", category: rent, fromPot: true });
     await expect(page.getByText(/^800,00\s€$/u)).toBeVisible();
-    await expect(page.getByText(/schuldet dir/u)).toHaveCount(0);
+    const noDebt = await openGroupSettings(page);
+    await expect(noDebt.getByText(/schuldet dir/u)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(noDebt).toBeHidden();
     expect(await privateRows(requestA, origin, mainA)).toBe(1);
     expect(await balanceOf(requestA, origin, mainA)).toBe(-100_000);
 
@@ -144,14 +148,19 @@ test.describe("shared pot journey", () => {
       category: groceries,
       fromPot: false,
     });
+    const debtA = await openGroupSettings(page);
     await expect(
-      page.getByText(`${userB.username} schuldet dir 50,00`),
+      debtA.getByText(`${userB.username} schuldet dir 50,00`),
     ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(debtA).toBeHidden();
     await expect(page.getByText(/^800,00\s€$/u)).toBeVisible();
     expect(await balanceOf(requestA, origin, mainA)).toBe(-110_000);
     await pageB.reload();
     await expect(
-      pageB.getByText(`Du schuldest ${userA.username} 50,00`),
+      (await openGroupSettings(pageB)).getByText(
+        `Du schuldest ${userA.username} 50,00`,
+      ),
     ).toBeVisible();
 
     // A's dashboard: own shares in the chart, contribution in free money.
