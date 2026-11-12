@@ -56,6 +56,7 @@ final class TransferApiTest extends TestCase
             'shared_pot_movement_id' => null,
             'is_refund' => false,
             'can_edit' => true,
+            'closed' => false,
             'created_at' => $transfer->created_at->toJSON(),
         ]]);
         self::assertSame($user->id, $transfer->user_id);

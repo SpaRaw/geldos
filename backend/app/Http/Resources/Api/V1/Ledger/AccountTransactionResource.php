@@ -18,7 +18,7 @@ use Override;
 final class AccountTransactionResource extends JsonResource
 {
     /**
-     * @return array{id: int, account_id: int, counter_account_id: int|null, shared_account_id: int|null, type: string, amount_cents: int, booked_on: string, description: string|null, category: array{id: int, name: string}|null, shared_pot_movement_id: int|null, is_refund: bool, can_edit: bool, created_at: string, direction: string}
+     * @return array{id: int, account_id: int, counter_account_id: int|null, shared_account_id: int|null, type: string, amount_cents: int, booked_on: string, description: string|null, category: array{id: int, name: string}|null, shared_pot_movement_id: int|null, is_refund: bool, can_edit: bool, closed: bool, created_at: string, direction: string}
      */
     #[Override]
     public function toArray(Request $request): array

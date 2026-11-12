@@ -257,6 +257,7 @@ final class ListAccountTransactionsTest extends TestCase
             'shared_pot_movement_id' => null,
             'is_refund' => false,
             'can_edit' => true,
+            'closed' => false,
             'created_at' => $transaction->created_at->toJSON(),
             'direction' => 'out',
         ]);

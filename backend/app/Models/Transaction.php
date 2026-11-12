@@ -27,6 +27,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $settlement_payment_id set on the rows a confirmed settlement payment books into the private accounts
  * @property int|null $shared_pot_movement_id set on the row a contribution or payout books into the private account
  * @property bool $is_refund
+ * @property int|null $account_closing_id closing of the book of `account_id`; set means the row is read-only (ABS-03)
+ * @property int|null $counter_account_closing_id closing of the book of `counter_account_id` (transfers)
  * @property-read SharedTransaction|null $sharedTransaction
  * @property-read SharedPotMovement|null $sharedPotMovement
  * @property-read Category|null $category
@@ -47,6 +49,11 @@ final class Transaction extends Model
     protected $attributes = [
         'is_refund' => false,
     ];
+
+    public function isClosed(): bool
+    {
+        return $this->account_closing_id !== null || $this->counter_account_closing_id !== null;
+    }
 
     /**
      * @return BelongsTo<User, $this>
