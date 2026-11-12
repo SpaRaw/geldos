@@ -182,10 +182,30 @@ final class SettlementPaymentApiTest extends TestCase
 
         $this->actingAs($a)->postJson("/api/v1/settlement-payments/{$payment->id}/confirm")->assertForbidden();
         self::assertNull(SettlementPayment::query()->findOrFail($payment->id)->confirmed_at);
+    }
 
-        $other = $this->openPayment($shared, $b, User::factory()->createOne(), 500);
-        $shared->members()->detach($other->from_user_id);
-        $this->actingAs(User::query()->findOrFail($other->from_user_id))->postJson("/api/v1/settlement-payments/{$other->id}/paid")->assertForbidden();
+    public function test_a_former_member_payer_cannot_mark_paid(): void
+    {
+        [$a, $b, , $shared] = $this->trio();
+        $payment = $this->openPayment($shared, $a, $b, 1_500);
+        $shared->members()->detach($b->id);
+
+        $this->actingAs($b)->postJson("/api/v1/settlement-payments/{$payment->id}/paid")->assertForbidden();
+
+        self::assertNull(SettlementPayment::query()->findOrFail($payment->id)->paid_at);
+    }
+
+    public function test_a_former_member_recipient_cannot_confirm_and_nothing_is_booked(): void
+    {
+        [$a, $b, , $shared] = $this->trio();
+        $payment = $this->openPayment($shared, $b, $a, 1_500);
+        $this->actingAs($a)->postJson("/api/v1/settlement-payments/{$payment->id}/paid")->assertOk();
+        $shared->members()->detach($b->id);
+
+        $this->actingAs($b)->postJson("/api/v1/settlement-payments/{$payment->id}/confirm")->assertForbidden();
+
+        self::assertNull(SettlementPayment::query()->findOrFail($payment->id)->confirmed_at);
+        self::assertSame(0, Transaction::query()->where('settlement_payment_id', $payment->id)->count());
     }
 
     public function test_confirming_twice_books_exactly_two_mirror_rows_and_one_notification(): void

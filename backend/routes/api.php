@@ -312,13 +312,13 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->name('shared-accounts.settlement-payments.index');
             Route::post('/settlement-payments/{settlementPayment}/paid', MarkSettlementPaymentPaidController::class)
                 ->whereNumber('settlementPayment')
-                ->can('markPaid', 'settlementPayment')
                 ->middleware('throttle:10,1,settlement-payment-paid')
+                ->can('markPaid', 'settlementPayment')
                 ->name('settlement-payments.paid');
             Route::post('/settlement-payments/{settlementPayment}/confirm', ConfirmSettlementPaymentController::class)
                 ->whereNumber('settlementPayment')
-                ->can('confirm', 'settlementPayment')
                 ->middleware('throttle:10,1,settlement-payment-confirm')
+                ->can('confirm', 'settlementPayment')
                 ->name('settlement-payments.confirm');
             Route::get('/shared-accounts/{sharedAccount}/transactions', ListSharedTransactionsController::class)
                 ->whereNumber('sharedAccount')
