@@ -60,7 +60,7 @@ describe("group screen", () => {
       screen.getByRole("button", { name: "Erneut versuchen" }),
     );
 
-    expect(await screen.findByText("Du schuldest ben 15,00 €")).toBeVisible();
+    expect(await screen.findByText("−20,00 €")).toBeVisible();
   });
 
   it("words the member strip for me, others and zero", async () => {
@@ -106,79 +106,6 @@ describe("group screen", () => {
     );
   });
 
-  it("lists my debt lines and the transfer count", async () => {
-    mockGroup();
-    renderRoute("/shared/10");
-
-    expect(await screen.findByText("Du schuldest ben 15,00 €")).toBeVisible();
-    expect(screen.getByText("Du schuldest cleo 5,00 €")).toBeVisible();
-    expect(
-      screen.getByText("2 Überweisungen gleichen alles aus."),
-    ).toBeVisible();
-  });
-
-  it("shows what others owe me and ignores debts between others", async () => {
-    mockGroup({
-      balances: {
-        members: [
-          { user_id: 1, net_cents: 1000 },
-          { user_id: 2, net_cents: -1500 },
-          { user_id: 3, net_cents: 500 },
-        ],
-        debts: [
-          { from_user_id: 2, to_user_id: 1, cents: 1000 },
-          { from_user_id: 2, to_user_id: 3, cents: 500 },
-        ],
-        open_entry_count: 0,
-      },
-    });
-    renderRoute("/shared/10");
-
-    expect(await screen.findByText("ben schuldet dir 10,00 €")).toBeVisible();
-    expect(screen.queryByText(/cleo/, { selector: "p" })).toBeNull();
-    expect(
-      screen.getByText("2 Überweisungen gleichen alles aus."),
-    ).toBeVisible();
-  });
-
-  it("uses the singular for one transfer", async () => {
-    mockGroup({
-      balances: {
-        members: [
-          { user_id: 1, net_cents: -100 },
-          { user_id: 2, net_cents: 100 },
-          { user_id: 3, net_cents: 0 },
-        ],
-        debts: [{ from_user_id: 1, to_user_id: 2, cents: 100 }],
-        open_entry_count: 0,
-      },
-    });
-    renderRoute("/shared/10");
-
-    expect(
-      await screen.findByText("1 Überweisung gleicht alles aus."),
-    ).toBeVisible();
-  });
-
-  it("shows the all-settled state without debts", async () => {
-    mockGroup({
-      balances: {
-        members: [
-          { user_id: 1, net_cents: 0 },
-          { user_id: 2, net_cents: 0 },
-          { user_id: 3, net_cents: 0 },
-        ],
-        debts: [],
-        open_entry_count: 0,
-      },
-    });
-    renderRoute("/shared/10");
-
-    expect(await screen.findByText("Alles ausgeglichen")).toBeVisible();
-    expect(screen.queryByText(/Überweisung/)).toBeNull();
-    expect(screen.getByRole("button", { name: "Ausgleichen" })).toBeDisabled();
-  });
-
   it("retries the balances after an error", async () => {
     mockGroup();
     let fail = true;
@@ -200,7 +127,7 @@ describe("group screen", () => {
       screen.getByRole("button", { name: "Erneut versuchen" }),
     );
 
-    expect(await screen.findByText("Du schuldest ben 15,00 €")).toBeVisible();
+    expect(await screen.findByText("−20,00 €")).toBeVisible();
   });
 
   it("shows a skeleton while loading", async () => {
@@ -208,5 +135,41 @@ describe("group screen", () => {
     renderRoute("/shared/10");
 
     expect(await screen.findByTestId("shared-account-skeleton")).toBeVisible();
+  });
+
+  it.each([
+    { net: -2000, text: "−20,00 €" },
+    { net: 1000, text: "+10,00 €" },
+    { net: 0, text: "0,00 €" },
+  ])("shows my net $text in the title row", async ({ net, text }) => {
+    mockGroup({
+      balances: {
+        members: [
+          { user_id: 1, net_cents: net },
+          { user_id: 2, net_cents: -net },
+          { user_id: 3, net_cents: 0 },
+        ],
+        debts: [],
+        open_entry_count: 0,
+      },
+    });
+    renderRoute("/shared/10");
+
+    const row = await screen.findByTestId("group-title-row");
+    const shown = await within(row).findByText(text);
+
+    expect(within(row).getByRole("heading", { name: "Urlaub" })).toBeVisible();
+    expect(shown).toHaveClass("tabular-nums");
+  });
+
+  it("has no Ausgleichen button or debt lines on the overview", async () => {
+    mockGroup();
+    renderRoute("/shared/10");
+
+    await screen.findByText("−20,00 €");
+
+    expect(screen.queryByRole("button", { name: "Ausgleichen" })).toBeNull();
+    expect(screen.queryByText(/Du schuldest/)).toBeNull();
+    expect(screen.queryByText(/Überweisung/)).toBeNull();
   });
 });

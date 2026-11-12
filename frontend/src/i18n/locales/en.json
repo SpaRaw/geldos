@@ -255,7 +255,11 @@
       "enabledToast": "Two-factor login turned on.",
       "disabledToast": "Two-factor login turned off.",
       "rowLabel": "Two-factor",
-      "state": { "off": "Off", "totp": "App", "email": "Email" },
+      "state": {
+        "off": "Off",
+        "totp": "App",
+        "email": "Email"
+      },
       "title": "Two-factor login",
       "totp": "Authenticator app",
       "email": "Email code",
@@ -398,7 +402,8 @@
       "openEntriesManual_one": "{{count}} entry without a payer does not count yet. A settlement is possible once it is claimed.",
       "openEntriesManual_other": "{{count}} entries without a payer do not count yet. A settlement is possible once all are claimed.",
       "openEntriesAutomatic_one": "{{count}} entry without a payer does not count yet. The automatic settlement leaves it out.",
-      "openEntriesAutomatic_other": "{{count}} entries without a payer do not count yet. The automatic settlement leaves them out."
+      "openEntriesAutomatic_other": "{{count}} entries without a payer do not count yet. The automatic settlement leaves them out.",
+      "netLabel": "My balance"
     },
     "leave": {
       "potBalance": "The pot holds {{amount}}. It stays in the pot when you leave.",
@@ -433,7 +438,9 @@
       "markedPaidToast": "Marked as paid.",
       "confirmedToast": "Receipt confirmed.",
       "newTab": "(opens in a new tab)",
-      "loadError": "The settlement could not be loaded."
+      "loadError": "The settlement could not be loaded.",
+      "section": "Settlement",
+      "automaticInfo": "The automatic settlement runs at month end. No manual settling needed."
     },
     "settings": {
       "title": "Group settings",

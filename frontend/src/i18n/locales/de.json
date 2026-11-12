@@ -255,7 +255,11 @@
       "enabledToast": "Zwei-Faktor-Anmeldung eingeschaltet.",
       "disabledToast": "Zwei-Faktor-Anmeldung ausgeschaltet.",
       "rowLabel": "Zwei-Faktor",
-      "state": { "off": "Aus", "totp": "App", "email": "E-Mail" },
+      "state": {
+        "off": "Aus",
+        "totp": "App",
+        "email": "E-Mail"
+      },
       "title": "Zwei-Faktor-Anmeldung",
       "totp": "Authenticator-App",
       "email": "E-Mail-Code",
@@ -398,7 +402,8 @@
       "openEntriesManual_one": "{{count}} Eintrag ohne Zahler zählt noch nicht. Ein Ausgleich ist erst möglich, wenn er übernommen ist.",
       "openEntriesManual_other": "{{count}} Einträge ohne Zahler zählen noch nicht. Ein Ausgleich ist erst möglich, wenn alle übernommen sind.",
       "openEntriesAutomatic_one": "{{count}} Eintrag ohne Zahler zählt noch nicht. Der automatische Ausgleich lässt ihn aus.",
-      "openEntriesAutomatic_other": "{{count}} Einträge ohne Zahler zählen noch nicht. Der automatische Ausgleich lässt sie aus."
+      "openEntriesAutomatic_other": "{{count}} Einträge ohne Zahler zählen noch nicht. Der automatische Ausgleich lässt sie aus.",
+      "netLabel": "Mein Saldo"
     },
     "leave": {
       "potBalance": "In der Kasse liegen {{amount}}. Das bleibt in der Kasse, wenn du austrittst.",
@@ -433,7 +438,9 @@
       "markedPaidToast": "Als bezahlt markiert.",
       "confirmedToast": "Erhalt bestätigt.",
       "newTab": "(öffnet in neuem Tab)",
-      "loadError": "Ausgleich konnte nicht geladen werden."
+      "loadError": "Ausgleich konnte nicht geladen werden.",
+      "section": "Ausgleich",
+      "automaticInfo": "Der automatische Ausgleich läuft am Monatsende. Manuell ausgleichen ist nicht nötig."
     },
     "settings": {
       "title": "Gruppeneinstellungen",

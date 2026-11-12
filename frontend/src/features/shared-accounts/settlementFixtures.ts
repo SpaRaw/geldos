@@ -129,12 +129,14 @@ export function mockSettlement(
   };
 }
 
-/** Opens the group screen and taps the balance card button. `name` is the button label (German by default). */
+/** Opens the group screen, then the settings sheet, and taps the Ausgleichen button there. */
 export async function openSheet(
   button = "Ausgleichen",
   title = "Ausgleich · Urlaub",
+  settings = "Gruppeneinstellungen",
 ): Promise<HTMLElement> {
   renderRoute("/shared/10");
+  await userEvent.click(await screen.findByRole("button", { name: settings }));
   await userEvent.click(await screen.findByRole("button", { name: button }));
 
   return screen.findByRole("dialog", { name: title });

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { expect, test } from "./fixtures.ts";
 import { createGroup } from "./groups.ts";
+import { openGroupSettings, openSettlementSheet } from "./groupSettings.ts";
 
 test.describe("settlement", () => {
   test("calculates the settlement, the payer marks it as paid and the recipient confirms the receipt", async ({
@@ -36,13 +37,14 @@ test.describe("settlement", () => {
     await expense.getByRole("button", { name: "Speichern" }).click();
 
     await expect(page.getByText("Buchung gespeichert.")).toBeVisible();
+    await expect(page.getByText("+5,00")).toBeVisible();
+    const settings = await openGroupSettings(page);
     await expect(
-      page.getByText(`${friend.username} schuldet dir 5,00`),
+      settings.getByText(`${friend.username} schuldet dir 5,00`),
     ).toBeVisible();
 
     // The owner starts the settlement: the friend pays, so the owner waits for the payment.
-    await page.getByRole("button", { name: "Ausgleichen" }).click();
-    const ownerSheet = page.getByRole("dialog", { name: /^Ausgleich · / });
+    const ownerSheet = await openSettlementSheet(page);
     const incoming = ownerSheet
       .getByRole("listitem")
       .filter({ hasText: `${friend.username} → Du` });
@@ -54,13 +56,11 @@ test.describe("settlement", () => {
     ).toBeDisabled();
     await page.keyboard.press("Escape");
     await expect(ownerSheet).toBeHidden();
+    await page.keyboard.press("Escape");
 
     // The friend finds the same open payment (no second settlement) and marks it as paid.
     await friendPage.goto(`/shared/${String(groupId)}`);
-    await friendPage.getByRole("button", { name: "Ausgleichen" }).click();
-    const friendSheet = friendPage.getByRole("dialog", {
-      name: /^Ausgleich · /,
-    });
+    const friendSheet = await openSettlementSheet(friendPage);
     const outgoing = friendSheet
       .getByRole("listitem")
       .filter({ hasText: `Du → ${owner.username}` });
@@ -76,7 +76,7 @@ test.describe("settlement", () => {
     ).toHaveCount(0);
 
     // The owner confirms the receipt, which settles the group.
-    await page.getByRole("button", { name: "Ausgleichen" }).click();
+    await openSettlementSheet(page);
     await expect(incoming).toContainText("Als bezahlt markiert");
     await incoming.getByRole("button", { name: "Erhalt bestätigen" }).click();
 
