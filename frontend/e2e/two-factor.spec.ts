@@ -28,7 +28,7 @@ test.describe("email two-factor login", () => {
     await submitLogin(page, user);
     await expect(challenge(page)).toBeVisible();
 
-    const text = await waitForMailText(page.request, user.email, "Anmeldecode");
+    const text = await waitForMailText(page.request, user.email, "Geldos-Code");
     const code = /\b\d{6}\b/u.exec(text)?.[0];
     expect(code).toBeDefined();
 

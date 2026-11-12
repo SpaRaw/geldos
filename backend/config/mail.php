@@ -113,4 +113,16 @@ return [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Footer Address
+    |--------------------------------------------------------------------------
+    |
+    | Legal address line at the bottom of every Geldos mail (see
+    | resources/mail/geldos-email.mustache). Set it per environment.
+    |
+    */
+
+    'footer_address' => env('MAIL_FOOTER_ADDRESS', 'Geldos'),
 ];
