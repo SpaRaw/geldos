@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Documents\PdfDocumentRenderer;
 use App\Domain\Friendship\FriendQrSigner;
 use App\Domain\Friendship\FriendTokenHasher;
 use App\Http\FrontendOrigin;
@@ -47,6 +48,14 @@ final class AppServiceProvider extends ServiceProvider
             FriendQrSigner::class,
             static fn(Application $app): FriendQrSigner => FriendQrSigner::fromAppKey(
                 $app->make(Config::class)->string('app.key'),
+            ),
+        );
+
+        $this->app->singleton(
+            PdfDocumentRenderer::class,
+            static fn(): PdfDocumentRenderer => new PdfDocumentRenderer(
+                resource_path(),
+                storage_path('framework/cache/dompdf'),
             ),
         );
 
