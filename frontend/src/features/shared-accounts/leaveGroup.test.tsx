@@ -307,15 +307,13 @@ describe("leaving a group from the settings sheet", () => {
 
   it("explains a failed check instead of offering the button, and retries", async () => {
     mockLeaveContext(settled);
-    let attempts = 0;
+    let failing = true;
     server.use(
-      http.get("/api/v1/shared-accounts/10/settlement-payments", () => {
-        attempts += 1;
-
-        return attempts === 1
+      http.get("/api/v1/shared-accounts/10/settlement-payments", () =>
+        failing
           ? HttpResponse.json({ message: "boom" }, { status: 500 })
-          : HttpResponse.json({ data: [] });
-      }),
+          : HttpResponse.json({ data: [] }),
+      ),
     );
     const { sheet } = await openSheet();
 
@@ -326,6 +324,7 @@ describe("leaving a group from the settings sheet", () => {
       within(sheet).queryByRole("button", { name: "Gruppe verlassen" }),
     ).not.toBeInTheDocument();
 
+    failing = false;
     await userEvent.click(
       within(sheet).getByRole("button", { name: "Erneut versuchen" }),
     );
