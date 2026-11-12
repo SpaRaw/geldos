@@ -255,11 +255,7 @@
       "enabledToast": "Zwei-Faktor-Anmeldung eingeschaltet.",
       "disabledToast": "Zwei-Faktor-Anmeldung ausgeschaltet.",
       "rowLabel": "Zwei-Faktor",
-      "state": {
-        "off": "Aus",
-        "totp": "App",
-        "email": "E-Mail"
-      },
+      "state": { "off": "Aus", "totp": "App", "email": "E-Mail" },
       "title": "Zwei-Faktor-Anmeldung",
       "totp": "Authenticator-App",
       "email": "E-Mail-Code",
@@ -440,7 +436,7 @@
       "newTab": "(öffnet in neuem Tab)",
       "loadError": "Ausgleich konnte nicht geladen werden.",
       "section": "Ausgleich",
-      "automaticInfo": "Der automatische Ausgleich läuft am Monatsende. Manuell ausgleichen ist nicht nötig."
+      "automaticInfo": "Wird zum Monatsende berechnet, alle werden benachrichtigt."
     },
     "settings": {
       "title": "Gruppeneinstellungen",

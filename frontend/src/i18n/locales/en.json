@@ -255,11 +255,7 @@
       "enabledToast": "Two-factor login turned on.",
       "disabledToast": "Two-factor login turned off.",
       "rowLabel": "Two-factor",
-      "state": {
-        "off": "Off",
-        "totp": "App",
-        "email": "Email"
-      },
+      "state": { "off": "Off", "totp": "App", "email": "Email" },
       "title": "Two-factor login",
       "totp": "Authenticator app",
       "email": "Email code",
@@ -440,7 +436,7 @@
       "newTab": "(opens in a new tab)",
       "loadError": "The settlement could not be loaded.",
       "section": "Settlement",
-      "automaticInfo": "The automatic settlement runs at month end. No manual settling needed."
+      "automaticInfo": "Calculated at month end, everyone gets notified."
     },
     "settings": {
       "title": "Group settings",

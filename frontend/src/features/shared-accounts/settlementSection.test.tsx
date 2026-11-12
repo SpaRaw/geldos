@@ -147,7 +147,7 @@ describe("settings sheet: Ausgleich section", () => {
 
     expect(
       await within(sheet).findByText(
-        /Der automatische Ausgleich läuft am Monatsende/,
+        /Wird zum Monatsende berechnet, alle werden benachrichtigt/,
       ),
     ).toBeVisible();
     expect(
