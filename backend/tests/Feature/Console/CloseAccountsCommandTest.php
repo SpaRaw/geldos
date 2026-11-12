@@ -13,6 +13,7 @@ use App\Models\Transaction;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Event as ScheduledEvent;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Date;
@@ -95,6 +96,43 @@ final class CloseAccountsCommandTest extends TestCase
         );
     }
 
+    public function test_a_skipped_run_yields_one_closing_per_missed_month(): void
+    {
+        $account = Account::factory()->createOne();
+        $october = $this->row($account, TransactionType::Income, 300, '2026-10-12 10:00:00');
+        $november = $this->row($account, TransactionType::Income, 200, '2026-11-12 10:00:00');
+        $december = $this->row($account, TransactionType::Income, 100, '2026-12-12 10:00:00');
+
+        $this->travelToBerlin('2027-01-01 00:15:00');
+        Artisan::call('ledger:close-accounts');
+
+        self::assertSame(
+            ['2026-10-01', '2026-11-01', '2026-12-01'],
+            AccountClosing::query()->orderBy('period')->pluck('period')->all(),
+        );
+        self::assertSame($this->closingId('2026-10-01'), $october->refresh()->account_closing_id);
+        self::assertSame($this->closingId('2026-11-01'), $november->refresh()->account_closing_id);
+        self::assertSame($this->closingId('2026-12-01'), $december->refresh()->account_closing_id);
+    }
+
+    public function test_a_failing_account_is_reported_and_the_others_still_close(): void
+    {
+        $this->travelToBerlin('2026-12-01 00:15:00');
+        $broken = Account::factory()->createOne(['opening_balance_cents' => PHP_INT_MAX]);
+        Transaction::factory()->income()->createOne([
+            'account_id' => $broken->id,
+            'user_id' => $broken->user_id,
+            'amount_cents' => 5,
+            'created_at' => '2026-11-10 10:00:00',
+        ]);
+        $healthy = Account::factory()->createOne();
+        $this->mock(ExceptionHandler::class)->shouldReceive('report')->once();
+
+        Artisan::call('ledger:close-accounts');
+
+        self::assertSame([$healthy->id], AccountClosing::query()->pluck('account_id')->all());
+    }
+
     public function test_a_transfer_is_closed_on_both_sides(): void
     {
         $this->travelToBerlin('2026-12-01 00:15:00');
@@ -131,6 +169,11 @@ final class CloseAccountsCommandTest extends TestCase
         self::assertSame('15 0 1 * *', $event->expression);
         self::assertSame('Europe/Berlin', $event->timezone);
         self::assertTrue($event->withoutOverlapping);
+    }
+
+    private function closingId(string $period): int
+    {
+        return AccountClosing::query()->where('period', $period)->sole()->id;
     }
 
     private function travelToBerlin(string $time): void

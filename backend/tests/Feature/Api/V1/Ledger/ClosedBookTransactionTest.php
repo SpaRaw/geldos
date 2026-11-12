@@ -58,7 +58,9 @@ final class ClosedBookTransactionTest extends TestCase
             'counter_account_closing_id' => $closing->id,
         ]);
 
-        $this->actingAs($user)->patchJson("/api/v1/transactions/{$transfer->id}", ['amount_cents' => 5])->assertUnprocessable();
+        $this->actingAs($user)->patchJson("/api/v1/transactions/{$transfer->id}", ['amount_cents' => 5])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', __('ledger.book_closed'));
         $this->actingAs($user)->deleteJson("/api/v1/transactions/{$transfer->id}")->assertUnprocessable();
         $this->actingAs($user)->getJson("/api/v1/accounts/{$from->id}/transactions")
             ->assertOk()
