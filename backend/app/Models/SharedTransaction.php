@@ -41,17 +41,11 @@ final class SharedTransaction extends Model
     /** @use HasFactory<SharedTransactionFactory> */
     use HasFactory;
 
-<<<<<<< HEAD
-    /** @var array<string, mixed> */
-    protected $attributes = ['paid_from_pot' => false];
-
     public function isClosed(): bool
     {
         return $this->settlement_id !== null;
     }
 
-=======
->>>>>>> 93898e4 (feat(shared-accounts): replace the Kasse with the bank account switch (#310))
     public function isOpen(): bool
     {
         return $this->paid_by === null;
