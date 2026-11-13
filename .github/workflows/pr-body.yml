@@ -2,6 +2,7 @@ name: PR body
 
 # A PR must name its ticket so GitHub closes the issue on merge.
 # The bare template line `Closes #` (no number) fails this check.
+# Dependabot PRs are skipped: they cannot carry a ticket link.
 # No `synchronize`: a push does not change the body, and every run bills a full Actions minute.
 on:
   pull_request:
@@ -12,6 +13,7 @@ permissions: {}
 jobs:
   closes-issue:
     name: Links an issue (Closes #n)
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Check for Closes/Fixes/Resolves #<number>
