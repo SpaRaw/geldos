@@ -14,7 +14,17 @@ test.describe("settings in the profile sheet", () => {
     await sheet.getByRole("button", { name: "Speichern" }).click();
     await expect(page.getByText("Einstellungen gespeichert.")).toBeVisible();
 
+    // The UI switches language before the server answers. Reloading earlier
+    // would abort the in-flight PATCH, so wait for the stored locale.
+    const localeSaved = page.waitForResponse(
+      (response) =>
+        response.request().method() === "PATCH" &&
+        response.url().endsWith("/settings") &&
+        response.request().postData()?.includes('"locale":"en"') === true &&
+        response.ok(),
+    );
     await sheet.getByRole("button", { name: "English" }).click();
+    await localeSaved;
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
     // The server locale wins over whatever the browser remembered.
