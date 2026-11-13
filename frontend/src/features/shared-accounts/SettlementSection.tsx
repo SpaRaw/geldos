@@ -89,15 +89,14 @@ function SettlementBody({
     return [];
   });
 
-  const openPayments = useOpenSettlementPayments(account.id);
+  const openCount = useOpenSettlementPayments(account.id).data?.length ?? 0;
   const settled = balances.debts.length === 0;
-  const nothingToOpen = settled && (openPayments.data?.length ?? 0) === 0;
   const manual = account.settlement_mode === "manual";
   const settleButton = (
     <Button
       type="button"
       variant="outline"
-      disabled={nothingToOpen}
+      disabled={settled && openCount === 0}
       className="h-11 w-full border-primary bg-transparent text-primary hover:bg-primary/10 active:bg-primary/20"
     >
       {t("sharedAccounts.settlement.button")}

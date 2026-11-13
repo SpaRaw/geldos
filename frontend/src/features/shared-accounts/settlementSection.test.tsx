@@ -109,6 +109,7 @@ describe("settings sheet: Ausgleich section", () => {
     const sheet = await openSettings();
 
     expect(await within(sheet).findByText("Alles ausgeglichen")).toBeVisible();
+
     await waitFor(() => {
       expect(
         within(sheet).getByRole("button", { name: "Ausgleichen" }),
