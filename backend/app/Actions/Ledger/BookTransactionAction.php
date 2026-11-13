@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Ledger;
 
 use App\Domain\Ledger\Exceptions\AccountIsArchived;
+use App\Domain\Ledger\PaymentMethod;
 use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Money;
 use App\Models\Account;
@@ -25,6 +26,8 @@ final readonly class BookTransactionAction
         CarbonImmutable $bookedOn,
         string $description,
         int $categoryId,
+        PaymentMethod $paymentMethod = PaymentMethod::Cash,
+        string $cardDigits = '',
     ): Transaction {
         if ($account->archived_at !== null) {
             throw AccountIsArchived::create();
@@ -36,6 +39,7 @@ final readonly class BookTransactionAction
             'booked_on' => $bookedOn,
             'description' => $description === '' ? null : $description,
             'category_id' => $categoryId,
+            ...PaymentAttributes::for($paymentMethod, $cardDigits),
         ]);
 
         $transaction->user()->associate($creator);

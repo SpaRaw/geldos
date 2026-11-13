@@ -9,15 +9,30 @@ use App\Domain\Ledger\TransactionLimits;
 use App\Domain\Ledger\TransactionType;
 use App\Domain\SharedAccounts\PotMovementKind;
 use App\Http\Requests\Api\V1\SharedAccounts\SharedTransactionRules;
+use App\Models\Account;
+use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 
 final readonly class RecurringTransactionRules
 {
     /**
+     * The account id for the card check: only an own active account. Any other id yields 0, so the
+     * card_digits error cannot reveal which digits a foreign account holds.
+     */
+    public static function ownActiveAccountId(Request $request, mixed $accountId): int
+    {
+        if (! is_int($accountId)) {
+            return 0;
+        }
+
+        return Account::query()->where('user_id', $request->user()?->id)->whereNull('archived_at')->whereKey($accountId)->value('id') === null ? 0 : $accountId;
+    }
+
+    /**
      * @return array<string, list<mixed>>
      */
-    public static function forCreate(Exists $ownActiveAccount): array
+    public static function forCreate(Exists $ownActiveAccount, int $accountId = 0): array
     {
         return [
             'account_id' => [
@@ -27,6 +42,7 @@ final readonly class RecurringTransactionRules
                 $ownActiveAccount,
             ],
             ...self::schedule(),
+            ...TransactionRules::paymentMethod($accountId),
         ];
     }
 
@@ -101,12 +117,13 @@ final readonly class RecurringTransactionRules
      *
      * @return array<string, list<mixed>>
      */
-    public static function forUpdate(Exists $ownActiveAccount): array
+    public static function forUpdate(Exists $ownActiveAccount, int $accountId = 0): array
     {
         $rules = array_map(
             static fn(array $rules): array => ['sometimes', ...$rules],
-            self::forCreate($ownActiveAccount),
+            array_diff_key(self::forCreate($ownActiveAccount, $accountId), ['card_digits' => true]),
         );
+        $rules['card_digits'] = TransactionRules::cardDigitsRules($accountId);
         $rules['end_on'] = ['bail', 'sometimes', 'nullable', 'string', 'date_format:Y-m-d'];
 
         return $rules;

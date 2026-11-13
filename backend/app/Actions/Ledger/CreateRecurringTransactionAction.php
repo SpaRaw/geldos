@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Ledger;
 
+use App\Domain\Ledger\PaymentMethod;
 use App\Domain\Ledger\RecurrenceInterval;
 use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Money;
@@ -23,6 +24,8 @@ final readonly class CreateRecurringTransactionAction
         RecurrenceInterval $interval,
         CarbonImmutable $startOn,
         string $endOn,
+        PaymentMethod $paymentMethod = PaymentMethod::Cash,
+        string $cardDigits = '',
     ): RecurringTransaction {
         $rule = $user->recurringTransactions()->create([
             'account_id' => $accountId,
@@ -33,6 +36,7 @@ final readonly class CreateRecurringTransactionAction
             'interval' => $interval,
             'start_on' => $startOn,
             'end_on' => $endOn === '' ? null : CarbonImmutable::parse($endOn),
+            ...PaymentAttributes::for($paymentMethod, $cardDigits),
         ]);
 
         return $rule->load('category');

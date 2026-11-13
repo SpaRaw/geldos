@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\SharedAccounts;
 
+use App\Domain\Ledger\PaymentMethod;
 use App\Models\Account;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
@@ -43,6 +44,7 @@ final readonly class MirrorSharedTransactionAction
             'booked_on' => $sharedTransaction->booked_on,
             'description' => $sharedTransaction->description,
             'category_id' => $sharedTransaction->category_id,
+            'payment_method' => PaymentMethod::Cash,
         ]);
         $mirror->user()->associate($payer);
 

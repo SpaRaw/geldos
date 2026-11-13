@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Ledger\PaymentMethod;
 use App\Domain\Ledger\TransactionType;
 use Carbon\CarbonImmutable;
 use Database\Factories\TransactionFactory;
@@ -29,13 +30,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $is_refund
  * @property int|null $account_closing_id closing of the book of `account_id`; set means the row is read-only (ABS-03)
  * @property int|null $counter_account_closing_id closing of the book of `counter_account_id` (transfers)
+ * @property PaymentMethod|null $payment_method null on transfers and pot movements (TRA-06)
+ * @property string|null $card_digits snapshot of the card ending when paid by card
  * @property-read SharedTransaction|null $sharedTransaction
  * @property-read SharedPotMovement|null $sharedPotMovement
  * @property-read Category|null $category
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
-#[Fillable(['type', 'amount_cents', 'booked_on', 'description', 'category_id'])]
+#[Fillable(['type', 'amount_cents', 'booked_on', 'description', 'category_id', 'payment_method', 'card_digits'])]
 final class Transaction extends Model
 {
     /** @use HasFactory<TransactionFactory> */
@@ -105,6 +108,7 @@ final class Transaction extends Model
             'amount_cents' => 'integer',
             'booked_on' => 'immutable_date',
             'is_refund' => 'boolean',
+            'payment_method' => PaymentMethod::class,
         ];
     }
 }

@@ -131,6 +131,14 @@ final class MirrorSharedTransactionTest extends TestCase
         self::assertSame($withOneMirror, $this->countListQueries($me, $account));
     }
 
+    public function test_the_mirror_is_paid_in_cash_for_now(): void
+    {
+        [$me, , $shared] = $this->pair();
+        $id = $this->createShared($me, $shared, $me, 1_000);
+
+        $this->assertDatabaseHas('transactions', ['shared_transaction_id' => $id, 'payment_method' => 'cash', 'card_digits' => null]);
+    }
+
     public function test_update_changes_the_mirror(): void
     {
         [$me, , $shared] = $this->pair();

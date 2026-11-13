@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\SharedAccounts;
 
+use App\Domain\Ledger\PaymentMethod;
 use App\Domain\Ledger\TransactionType;
 use App\Models\SettlementPayment;
 use App\Models\SharedAccount;
@@ -46,6 +47,7 @@ final readonly class MirrorSettlementPaymentAction
             'type' => $type,
             'amount_cents' => $payment->amount_cents,
             'booked_on' => $bookedOn,
+            'payment_method' => PaymentMethod::Cash,
             'description' => trans()->string('shared_accounts.settlement_description', ['name' => $sharedAccount->name], $owner->preferredLocale()),
         ]);
         $transaction->user()->associate($owner);

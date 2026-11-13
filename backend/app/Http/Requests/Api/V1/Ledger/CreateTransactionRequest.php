@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Api\V1\Ledger;
 
+use App\Models\Account;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class CreateTransactionRequest extends FormRequest
@@ -18,6 +19,11 @@ final class CreateTransactionRequest extends FormRequest
      */
     public function rules(): array
     {
-        return TransactionRules::forCreate();
+        $account = $this->route('account');
+
+        return [
+            ...TransactionRules::forCreate(),
+            ...TransactionRules::paymentMethod($account instanceof Account ? $account->id : 0),
+        ];
     }
 }

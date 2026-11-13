@@ -34,7 +34,9 @@ final class UpdateRecurringTransactionRequest extends FormRequest
             return RecurringTransactionRules::forUpdateShared($rule->shared_account_id, $this->input('split.mode'));
         }
 
-        return RecurringTransactionRules::forUpdate($this->ownActiveAccount());
+        $accountId = $this->input('account_id', $rule instanceof RecurringTransaction ? $rule->account_id : null);
+
+        return RecurringTransactionRules::forUpdate($this->ownActiveAccount(), RecurringTransactionRules::ownActiveAccountId($this, $accountId));
     }
 
     /**
@@ -58,6 +60,8 @@ final class UpdateRecurringTransactionRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $validator): void {
+            TransactionRules::requireMethodWithDigits($validator, $this);
+
             $rule = $this->route('recurringTransaction');
 
             if (! $rule instanceof RecurringTransaction || $validator->errors()->hasAny(['start_on', 'end_on'])) {

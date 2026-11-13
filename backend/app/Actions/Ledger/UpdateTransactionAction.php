@@ -20,7 +20,7 @@ final readonly class UpdateTransactionAction
             throw BookIsClosed::create();
         }
 
-        $transaction->update($changes);
+        $transaction->update(PaymentAttributes::applyTo($changes));
 
         return $transaction->load('category');
     }

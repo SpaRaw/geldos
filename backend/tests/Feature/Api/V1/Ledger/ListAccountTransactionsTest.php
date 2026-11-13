@@ -253,6 +253,8 @@ final class ListAccountTransactionsTest extends TestCase
             'amount_cents' => 1_250,
             'booked_on' => '2026-03-05',
             'description' => 'Rent',
+            'payment_method' => null,
+            'card_digits' => null,
             'category' => ['id' => $category->id, 'name' => 'Miete'],
             'shared_pot_movement_id' => null,
             'is_refund' => false,
