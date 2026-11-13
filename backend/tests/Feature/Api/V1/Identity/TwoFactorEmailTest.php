@@ -131,23 +131,53 @@ final class TwoFactorEmailTest extends TestCase
 
     public function test_the_mail_is_sent_under_the_locale_of_the_user(): void
     {
-        // Real notification channel with the array mailer, no faked locale.
-        $this->app->forgetInstance(ChannelManager::class);
-        $user = $this->userWithEmailTwoFactor();
-        $user->locale = Locale::De;
-        $user->save();
+        $message = $this->sentMailFor(Locale::De);
+        $code = $this->codeIn($message->getSubject() ?? '');
 
-        $this->login($user)->assertOk();
+        self::assertSame("Dein Geldos-Code: {$code}", $message->getSubject());
+        self::assertStringContainsString('<html lang="de"', $this->htmlOf($message));
+        self::assertStringContainsString($code, $this->htmlOf($message));
+        self::assertStringContainsString('Dein Anmeldecode', $this->htmlOf($message));
+    }
 
-        $transport = $this->app->make('mailer')->getSymfonyTransport();
-        self::assertInstanceOf(ArrayTransport::class, $transport);
-        $sent = $transport->messages()->last();
-        self::assertInstanceOf(SentMessage::class, $sent);
-        $message = $sent->getOriginalMessage();
-        self::assertInstanceOf(Email::class, $message);
-        self::assertSame('Dein Geldos-Anmeldecode', $message->getSubject());
-        self::assertMatchesRegularExpression('/Dein Anmeldecode lautet/', $message->toString());
-        self::assertMatchesRegularExpression('/\b\d{6}\b/', $message->toString());
+    public function test_an_english_user_gets_the_english_mail(): void
+    {
+        $message = $this->sentMailFor(Locale::En);
+        $code = $this->codeIn($message->getSubject() ?? '');
+
+        self::assertSame("Your Geldos code: {$code}", $message->getSubject());
+        self::assertStringContainsString('<html lang="en"', $this->htmlOf($message));
+        self::assertStringContainsString('Your login code', $this->htmlOf($message));
+    }
+
+    public function test_the_text_part_carries_the_code_without_markup(): void
+    {
+        $message = $this->sentMailFor(Locale::De);
+        $code = $this->codeIn($message->getSubject() ?? '');
+        $text = $message->getTextBody();
+
+        self::assertIsString($text);
+        self::assertStringContainsString($code, $text);
+        self::assertSame($text, strip_tags($text));
+    }
+
+    public function test_the_mail_loads_no_external_font_and_links_the_app(): void
+    {
+        $html = $this->htmlOf($this->sentMailFor(Locale::De));
+
+        self::assertStringNotContainsString('fonts.googleapis.com', $html);
+        self::assertStringContainsString('/fonts/inter/inter-latin-wght-normal.woff2', $html);
+        self::assertStringContainsString('href="http://app.geldos.test"', $html);
+        self::assertStringNotContainsString('[Anschrift einfügen]', $html);
+    }
+
+    public function test_markup_in_the_username_is_escaped(): void
+    {
+        $message = $this->sentMailFor(Locale::De, '<script>alert(1)</script>');
+        $html = $this->htmlOf($message);
+
+        self::assertStringNotContainsString('<script>', $html);
+        self::assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
     }
 
     public function test_the_correct_code_logs_in_once(): void
@@ -355,10 +385,46 @@ final class TwoFactorEmailTest extends TestCase
         $translator = $this->app->make('translator');
 
         foreach (['en', 'de'] as $locale) {
-            foreach (['two_factor_email_unverified', 'two_factor_mail.subject', 'two_factor_mail.greeting', 'two_factor_mail.intro', 'two_factor_mail.expiry', 'two_factor_mail.outro'] as $key) {
+            foreach (['two_factor_email_unverified'] as $key) {
                 self::assertTrue($translator->has("auth.{$key}", $locale, false), "{$locale} {$key}");
             }
         }
+    }
+
+    private function sentMailFor(Locale $locale, string $username = 'corgi'): Email
+    {
+        // Real notification channel with the array mailer, no faked locale.
+        $this->app->forgetInstance(ChannelManager::class);
+        $user = $this->userWithEmailTwoFactor();
+        $user->locale = $locale;
+        $user->username = $username;
+        $user->save();
+
+        $this->login($user)->assertOk();
+
+        $transport = $this->app->make('mailer')->getSymfonyTransport();
+        self::assertInstanceOf(ArrayTransport::class, $transport);
+        $sent = $transport->messages()->last();
+        self::assertInstanceOf(SentMessage::class, $sent);
+        $message = $sent->getOriginalMessage();
+        self::assertInstanceOf(Email::class, $message);
+
+        return $message;
+    }
+
+    private function htmlOf(Email $message): string
+    {
+        $html = $message->getHtmlBody();
+        self::assertIsString($html);
+
+        return $html;
+    }
+
+    private function codeIn(string $subject): string
+    {
+        self::assertSame(1, preg_match('/\b(\d{6})\b/', $subject, $matches));
+
+        return $matches[1];
     }
 
     private function userWithEmailTwoFactor(): User

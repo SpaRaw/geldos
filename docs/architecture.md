@@ -66,6 +66,17 @@ test/           setup, msw server, render helpers
 - UI: shadcn/ui, mobile-first, WCAG AA. Every string through `t()`.
 - Imports: `@/` alias only. Features must not import each other's internals. Share code via `lib/` or `components/`.
 
+## Mail (`backend/app/Notifications/Mail`)
+
+All app mails use one template, `backend/resources/mail/geldos-email.mustache` (copy of `vorlagen/email/geldos-email.html`; only the Google Fonts link is replaced by `@font-face` for Inter from `public/fonts/inter/` on the API host, system fonts as fallback).
+
+- A notification builds a `GeldosMail` (subject, preheader, kicker, headline, `MailBlock` list, footer reason/links) from `lang/{de,en}/mail.php` in the user's locale, then `GeldosMailRenderer::mailable()` returns a `GeldosMailable` with an HTML part (`mustache/mustache`) and a text part (multipart/alternative).
+- Blocks (`Blocks/`): `TextBlock`, `HtmlBlock`, `CodeBlock`, `AmountBlock`, `StatsBlock`, `ListBlock`, `ProgressBlock`, `ButtonBlock`, `NoteBlock`. Each gives its template data and its text form. New block: new class plus a section in the template.
+- Escaping: Mustache `{{x}}` escapes everything (quotes too). Only `HtmlBlock` is raw: pass markup the server builds, `e()` every user value inside.
+- Money and dates arrive formatted (cents formatted by the backend, never floats).
+- Brand URL = `FRONTEND_URL` (`app.frontend_url`), footer address = `mail.footer_address` (`MAIL_FOOTER_ADDRESS`), brand name = `APP_NAME`.
+- Mails that carry secrets (2FA code) are not queued.
+
 ## Security decisions
 
 ### User enumeration (#109)

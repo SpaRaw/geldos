@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>{{subject}}</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+  /* Geldos E-Mail · Nocturne (dunkel). Alle Farben stammen aus den Nocturne-Rampen. */
+  :root { color-scheme: dark; supported-color-schemes: dark; }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('{{fonts_url}}/inter-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('{{fonts_url}}/inter-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  body { margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #161826; }
+  a { color: #d2cefd; }
+  .gm-btn:hover { background-color: #2b2741 !important; }
+  .gm-btn2:hover { background-color: #232532 !important; }
+  @media (max-width: 620px) {
+    .gm-pad { padding-left: 20px !important; padding-right: 20px !important; }
+    .gm-h1 { font-size: 24px !important; line-height: 30px !important; }
+    .gm-amount { font-size: 30px !important; line-height: 36px !important; }
+    .gm-stat { padding-right: 8px !important; }
+    .gm-statv { font-size: 15px !important; }
+    .gm-btncell { display: block !important; padding: 10px 0 0 0 !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background-color:#161826;">
+<div style="display:none;max-height:0;max-width:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#161826;opacity:0;">{{preheader}}&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+<!-- geldos:email:start -->
+<table class="gm" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#161826" style="width:100%;background-color:#161826;background-image:radial-gradient(110% 420px at 0% 0%, #2b2741, rgba(22,24,38,0) 62%);">
+<tr><td align="center" style="padding:0;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;margin:0 auto;">
+
+<!-- Kopf: Wortmarke -->
+<tr><td class="gm-pad" style="padding:36px 40px 0 40px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+{{#brand.logo_url}}<td style="padding:0;"><a href="{{brand.url}}" style="text-decoration:none;"><img src="{{brand.logo_url}}" width="112" alt="{{brand.name}}" style="display:block;border:0;width:112px;height:auto;"></a></td>{{/brand.logo_url}}
+{{^brand.logo_url}}<!--[if !mso]><!--><td style="padding:0 10px 0 0;vertical-align:middle;"><div style="width:11px;height:11px;border:2.5px solid #9184d9;border-top-color:#3f424d;border-radius:50%;transform:rotate(-45deg);box-shadow:0 0 10px rgba(145,132,217,0.45);"></div></td><!--<![endif]--><td style="padding:0;vertical-align:middle;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:22px;font-weight:500;letter-spacing:-0.2px;color:#e9e9ed;"><a href="{{brand.url}}" style="color:#e9e9ed;text-decoration:none;">{{brand.name}}</a></td>{{/brand.logo_url}}
+</tr></table>
+</td></tr>
+
+<!-- Titel: Kicker + Überschrift -->
+<tr><td class="gm-pad" style="padding:44px 40px 0 40px;">
+{{#kicker}}<div style="padding:0 0 10px 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;line-height:16px;letter-spacing:1.1px;text-transform:uppercase;color:#9184d9;">{{.}}</div>{{/kicker}}
+<h1 class="gm-h1" style="margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:28px;line-height:34px;font-weight:500;letter-spacing:-0.4px;color:#e9e9ed;">{{headline}}</h1>
+</td></tr>
+
+<!-- Bausteine: jeder Eintrag in "blocks" hat genau einen Schlüssel -->
+{{#blocks}}
+{{#text}}<tr><td class="gm-pad" style="padding:16px 40px 0 40px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#cfd3e5;">{{.}}</td></tr>{{/text}}
+{{#html}}<tr><td class="gm-pad" style="padding:16px 40px 0 40px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#cfd3e5;">{{{.}}}</td></tr>{{/html}}
+{{#code}}<tr><td class="gm-pad" style="padding:24px 40px 0 40px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#232532" style="width:100%;background-color:#232532;border:1px solid #3f424d;border-radius:8px;border-collapse:separate;">
+<tr><td style="padding:22px 24px;">
+<div style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:36px;line-height:42px;font-weight:500;letter-spacing:6px;color:#e9e9ed;font-variant-numeric:tabular-nums;">{{value}}</div>
+{{#caption}}<div style="padding:8px 0 0 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:18px;color:#9397ab;">{{.}}</div>{{/caption}}
+</td></tr></table>
+</td></tr>{{/code}}
+{{#amount}}<tr><td class="gm-pad" style="padding:24px 40px 0 40px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#232532" style="width:100%;background-color:#232532;background-image:linear-gradient(160deg, #2b2741, #232532 70%);border:1px solid #3f424d;border-radius:8px;border-collapse:separate;">
+<tr><td style="padding:20px 24px 22px 24px;">
+<div style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;line-height:16px;letter-spacing:1.1px;text-transform:uppercase;color:#9184d9;">{{label}}</div>
+<div class="gm-amount" style="padding:6px 0 0 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:34px;line-height:40px;font-weight:500;letter-spacing:-0.7px;color:#e9e9ed;font-variant-numeric:tabular-nums;">{{value}}</div>
+{{#caption}}<div style="padding:4px 0 0 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:18px;color:#b2b6ca;">{{.}}</div>{{/caption}}
+{{#pct}}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:16px 0 0 0;"><tr><td bgcolor="#3f424d" style="height:3px;background-color:#3f424d;border-radius:2px;font-size:0;line-height:0;"><table role="presentation" width="{{.}}%" cellpadding="0" cellspacing="0" border="0" style="width:{{.}}%;"><tr><td bgcolor="#9184d9" style="height:3px;background-color:#9184d9;border-radius:2px;font-size:0;line-height:0;box-shadow:0 0 8px rgba(145,132,217,0.6);">&nbsp;</td></tr></table></td></tr></table>{{/pct}}
+</td></tr></table>
+</td></tr>{{/amount}}
+{{#stats}}<tr><td class="gm-pad" style="padding:20px 40px 0 40px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;"><tr>
+{{#items}}<td class="gm-stat" valign="top" style="padding:0 16px 0 0;vertical-align:top;">
+<div style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;color:#9397ab;">{{label}}</div>
+<div class="gm-statv" style="padding:4px 0 0 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:22px;font-weight:500;color:#e9e9ed;font-variant-numeric:tabular-nums;white-space:nowrap;">{{value}}</div>
+{{#caption}}<div style="padding:2px 0 0 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;color:#9397ab;">{{.}}</div>{{/caption}}
+</td>{{/items}}
+</tr></table>
+</td></tr>{{/stats}}
+{{#list}}{{#title}}<tr><td class="gm-pad" style="padding:30px 40px 8px 40px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;letter-spacing:1px;text-transform:uppercase;color:#b2b6ca;">{{.}}</td></tr>{{/title}}
+{{#items}}<tr><td class="gm-pad" style="padding:0 40px 6px 40px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;border-radius:8px;{{#highlight}}border:1px solid #5d5294;background-color:#1b1c2d;{{/highlight}}">
+<tr>
+{{#initial}}<td width="44" valign="middle" style="width:44px;padding:{{#highlight}}11px 0 11px 13px{{/highlight}}{{^highlight}}12px 0 12px 0{{/highlight}};vertical-align:middle;"><div style="width:30px;height:30px;border:1px solid #5d5294;border-radius:50%;background-color:#2b2741;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:30px;font-weight:500;text-align:center;color:#e7e5fe;">{{.}}</div></td>{{/initial}}
+{{#day}}<td width="44" valign="middle" style="width:44px;padding:{{#highlight}}11px 0 11px 13px{{/highlight}}{{^highlight}}12px 0 12px 0{{/highlight}};vertical-align:middle;"><div style="width:32px;text-align:center;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:17px;font-weight:500;color:#e9e9ed;">{{day}}</div><div style="width:32px;text-align:center;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:10px;line-height:13px;letter-spacing:0.6px;text-transform:uppercase;color:#d2cefd;">{{month}}</div></td>{{/day}}
+<td valign="middle" style="padding:{{#highlight}}11px 0 11px 0{{/highlight}}{{^highlight}}12px 0 12px 0{{/highlight}};vertical-align:middle;">
+<div style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#e9e9ed;">{{title}}</div>
+{{#meta}}<div style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:17px;color:#9397ab;">{{.}}</div>{{/meta}}
+</td>
+<td align="right" valign="middle" style="padding:{{#highlight}}11px 13px 11px 12px{{/highlight}}{{^highlight}}12px 0 12px 12px{{/highlight}};vertical-align:middle;text-align:right;white-space:nowrap;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;font-weight:500;font-variant-numeric:tabular-nums;color:{{#positive}}#d2cefd{{/positive}}{{^positive}}#e9e9ed{{/positive}};">{{value}}</td>
+</tr></table>
+{{^highlight}}<div style="height:1px;line-height:1px;font-size:0;background-color:#2a2c3a;background-image:linear-gradient(to right, rgba(42,44,58,0), #2a2c3a 8%, #2a2c3a 92%, rgba(42,44,58,0));">&nbsp;</div>{{/highlight}}
+</td></tr>{{/items}}{{/list}}
+{{#progress}}{{#title}}<tr><td class="gm-pad" style="padding:30px 40px 4px 40px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;letter-spacing:1px;text-transform:uppercase;color:#b2b6ca;">{{.}}</td></tr>{{/title}}
+{{#items}}<tr><td class="gm-pad" style="padding:12px 40px 4px 40px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;"><tr>
+<td style="padding:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#e9e9ed;">{{label}}</td>
+<td align="right" style="padding:0 0 0 12px;text-align:right;white-space:nowrap;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#b2b6ca;font-variant-numeric:tabular-nums;">{{value}}</td>
+</tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:8px 0 0 0;"><tr><td bgcolor="#3f424d" style="height:3px;background-color:#3f424d;border-radius:2px;font-size:0;line-height:0;"><table role="presentation" width="{{pct}}%" cellpadding="0" cellspacing="0" border="0" style="width:{{pct}}%;"><tr><td bgcolor="#9184d9" style="height:3px;background-color:#9184d9;border-radius:2px;font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr></table>
+{{#meta}}<div style="padding:7px 0 0 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:17px;color:#9397ab;">{{.}}</div>{{/meta}}
+</td></tr>{{/items}}{{/progress}}
+{{#button}}<tr><td class="gm-pad" style="padding:30px 40px 0 40px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td class="gm-btncell" style="padding:0;">
+<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{url}}" style="height:44px;v-text-anchor:middle;width:{{#mso_width}}{{.}}{{/mso_width}}{{^mso_width}}240{{/mso_width}}px;" arcsize="18%" strokecolor="#9184d9" strokeweight="1px" fillcolor="#161826"><w:anchorlock/><center style="color:#9184d9;font-family:'Segoe UI',Arial,sans-serif;font-size:15px;">{{label}}</center></v:roundrect><![endif]-->
+<!--[if !mso]><!--><a class="gm-btn" href="{{url}}" style="display:inline-block;padding:12px 20px;border:1px solid #9184d9;border-radius:8px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;font-weight:500;color:#9184d9;text-decoration:none;">{{label}}</a><!--<![endif]-->
+</td>
+{{#secondary}}<td class="gm-btncell" style="padding:0 0 0 10px;">
+<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{url}}" style="height:44px;v-text-anchor:middle;width:{{#mso_width}}{{.}}{{/mso_width}}{{^mso_width}}220{{/mso_width}}px;" arcsize="18%" strokecolor="#383946" strokeweight="1px" fillcolor="#161826"><w:anchorlock/><center style="color:#e9e9ed;font-family:'Segoe UI',Arial,sans-serif;font-size:15px;">{{label}}</center></v:roundrect><![endif]-->
+<!--[if !mso]><!--><a class="gm-btn2" href="{{url}}" style="display:inline-block;padding:12px 20px;border:1px solid #383946;border-radius:8px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;font-weight:500;color:#e9e9ed;text-decoration:none;">{{label}}</a><!--<![endif]-->
+</td>{{/secondary}}
+</tr></table>
+</td></tr>{{/button}}
+{{#note}}<tr><td class="gm-pad" style="padding:32px 40px 0 40px;">
+<div style="height:1px;line-height:1px;font-size:0;background-color:#383946;background-image:linear-gradient(to right, rgba(56,57,70,0), #383946 8%, #383946 92%, rgba(56,57,70,0));">&nbsp;</div>
+<div style="padding:16px 0 0 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#b2b6ca;">{{.}}</div>
+</td></tr>{{/note}}
+{{/blocks}}
+
+<!-- Fuß -->
+<tr><td class="gm-pad" style="padding:52px 40px 44px 40px;">
+<div style="height:1px;line-height:1px;font-size:0;background-color:#383946;background-image:linear-gradient(to right, rgba(56,57,70,0), #383946 8%, #383946 92%, rgba(56,57,70,0));">&nbsp;</div>
+{{#footer.reason}}<div style="padding:20px 0 0 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#9397ab;">{{.}}</div>{{/footer.reason}}
+<div style="padding:12px 0 0 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;">{{#footer.links}}<a href="{{url}}" style="display:inline-block;white-space:nowrap;color:#cfd3e5;text-decoration:underline;text-underline-offset:2px;margin:0 14px 4px 0;">{{label}}</a>{{/footer.links}}</div>
+{{#footer.address}}<div style="padding:12px 0 0 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#9397ab;">{{.}}</div>{{/footer.address}}
+</td></tr>
+
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table>
+<!-- geldos:email:end -->
+</body>
+</html>
