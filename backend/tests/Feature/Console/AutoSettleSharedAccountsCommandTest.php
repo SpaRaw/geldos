@@ -153,6 +153,23 @@ final class AutoSettleSharedAccountsCommandTest extends TestCase
         self::assertSame([1_000], $settlement->payments()->pluck('amount_cents')->all());
     }
 
+    public function test_an_entry_without_payer_stays_open_when_the_book_closes(): void
+    {
+        Date::setTestNow('2026-11-01 00:30:00');
+        [$a, $b, , $shared] = $this->automaticTrio();
+        $paid = $this->book($shared, $a, 1_000, [$b->id => 1_000]);
+        $unpaid = $this->book($shared, $a, 600, [$a->id => 300, $b->id => 300]);
+        $unpaid->paid_by = null;
+        $unpaid->save();
+
+        Artisan::call('shared:auto-settle');
+
+        $settlement = Settlement::query()->sole();
+        self::assertSame($settlement->id, $paid->refresh()->settlement_id);
+        self::assertNull($unpaid->refresh()->settlement_id);
+        self::assertSame([1_000], $settlement->payments()->pluck('amount_cents')->all());
+    }
+
     public function test_it_skips_accounts_with_open_payments(): void
     {
         Date::setTestNow('2026-10-01 00:30:00');
