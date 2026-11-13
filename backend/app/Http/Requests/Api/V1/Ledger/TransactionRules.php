@@ -8,7 +8,10 @@ use App\Domain\Ledger\PaymentMethod;
 use App\Domain\Ledger\TransactionLimits;
 use App\Domain\Ledger\TransactionType;
 use App\Http\Rules\CardDigit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 final readonly class TransactionRules
 {
@@ -63,6 +66,17 @@ final readonly class TransactionRules
             new CardDigit(),
             Rule::exists('account_card_digits', 'digits')->where('account_id', $accountId),
         ];
+    }
+
+    /**
+     * An update that names card_digits, even as null, must also name the method. Otherwise the stored
+     * method would stay while its digits change. Skipped where the request has no payment rules.
+     */
+    public static function requireMethodWithDigits(Validator $validator, Request $request): void
+    {
+        if (array_key_exists('card_digits', $validator->getRules()) && $request->exists('card_digits') && ! $request->exists('payment_method')) {
+            $validator->errors()->add('card_digits', Lang::string('ledger.card_digits_need_method'));
+        }
     }
 
     /**

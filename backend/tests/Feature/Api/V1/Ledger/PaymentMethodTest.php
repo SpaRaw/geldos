@@ -316,6 +316,23 @@ final class PaymentMethodTest extends TestCase
             ->assertJsonValidationErrors(['card_digits']);
     }
 
+    public function test_null_digits_without_a_method_are_rejected_on_update(): void
+    {
+        [$user, $account] = $this->setUpOwn();
+        $transaction = Transaction::factory()->for($user)->for($account)->createOne(['payment_method' => PaymentMethod::Card, 'card_digits' => '0042']);
+        $rule = RecurringTransaction::factory()->for($user)->for($account)->createOne(['payment_method' => PaymentMethod::Card, 'card_digits' => '0042']);
+
+        $this->actingAs($user)->patchJson("/api/v1/transactions/{$transaction->id}", ['card_digits' => null])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['card_digits']);
+        $this->actingAs($user)->patchJson("/api/v1/recurring-transactions/{$rule->id}", ['card_digits' => null])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['card_digits']);
+
+        self::assertSame('0042', $transaction->refresh()->card_digits);
+        self::assertSame('0042', $rule->refresh()->card_digits);
+    }
+
     public function test_recurring_create_gives_no_oracle_for_digits_on_a_foreign_account(): void
     {
         [$user, , $category] = $this->setUpOwn();
