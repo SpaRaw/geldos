@@ -36,7 +36,7 @@ final class UpdateRecurringTransactionRequest extends FormRequest
 
         $accountId = $this->input('account_id', $rule instanceof RecurringTransaction ? $rule->account_id : null);
 
-        return RecurringTransactionRules::forUpdate($this->ownActiveAccount(), is_int($accountId) ? $accountId : 0);
+        return RecurringTransactionRules::forUpdate($this->ownActiveAccount(), RecurringTransactionRules::ownActiveAccountId($this, $accountId));
     }
 
     /**

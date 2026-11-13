@@ -288,6 +288,73 @@ final class PaymentMethodTest extends TestCase
             ->assertOk();
     }
 
+    public function test_responses_have_the_exact_data_shape(): void
+    {
+        [$user, $account, $category] = $this->setUpOwn();
+        $transactionKeys = ['account_id', 'amount_cents', 'booked_on', 'can_edit', 'card_digits', 'category', 'closed', 'counter_account_id', 'created_at', 'description', 'id', 'is_refund', 'payment_method', 'shared_account_id', 'shared_pot_movement_id', 'type'];
+        $ruleKeys = ['account_id', 'amount_cents', 'card_digits', 'category', 'created_at', 'description', 'end_on', 'id', 'interval', 'next_on', 'paid_by', 'paid_from_pot', 'payment_method', 'pot_movement_kind', 'shared_account_id', 'split', 'start_on', 'type'];
+
+        $transaction = $this->actingAs($user)->postJson("/api/v1/accounts/{$account->id}/transactions", $this->payload($category, ['payment_method' => 'card', 'card_digits' => '0042']))->assertCreated();
+        $created = $this->actingAs($user)->postJson('/api/v1/recurring-transactions', $this->rulePayload($account, $category, ['payment_method' => 'card', 'card_digits' => '0042']))->assertCreated();
+        $patched = $this->actingAs($user)->patchJson('/api/v1/recurring-transactions/' . RecurringTransaction::query()->sole()->id, ['payment_method' => 'transfer'])->assertOk();
+
+        $this->assertDataKeys($transactionKeys, $transaction->json('data'));
+        $this->assertDataKeys($ruleKeys, $created->json('data'));
+        $this->assertDataKeys($ruleKeys, $patched->json('data'));
+        self::assertSame(['card', '0042'], [$transaction->json('data.payment_method'), $transaction->json('data.card_digits')]);
+        self::assertSame(['card', '0042'], [$created->json('data.payment_method'), $created->json('data.card_digits')]);
+        self::assertSame(['transfer', null], [$patched->json('data.payment_method'), $patched->json('data.card_digits')]);
+    }
+
+    public function test_transaction_update_to_card_without_digits_is_rejected(): void
+    {
+        [$user, $account] = $this->setUpOwn();
+        $transaction = Transaction::factory()->for($user)->for($account)->createOne(['payment_method' => PaymentMethod::Card, 'card_digits' => '0042']);
+
+        $this->actingAs($user)->patchJson("/api/v1/transactions/{$transaction->id}", ['payment_method' => 'card'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['card_digits']);
+    }
+
+    public function test_recurring_create_gives_no_oracle_for_digits_on_a_foreign_account(): void
+    {
+        [$user, , $category] = $this->setUpOwn();
+        $foreign = Account::factory()->createOne();
+        $foreign->cardDigits()->create(['digits' => '7777']);
+        $own = $this->actingAs($user)->postJson('/api/v1/recurring-transactions', $this->rulePayload($foreign, $category, ['payment_method' => 'card', 'card_digits' => '0001']));
+        $leak = $this->actingAs($user)->postJson('/api/v1/recurring-transactions', $this->rulePayload($foreign, $category, ['payment_method' => 'card', 'card_digits' => '7777']));
+
+        $leak->assertUnprocessable();
+        self::assertSame($own->json('errors'), $leak->json('errors'));
+    }
+
+    public function test_recurring_update_gives_no_oracle_for_digits_on_a_foreign_account(): void
+    {
+        [$user, $account] = $this->setUpOwn();
+        $foreign = Account::factory()->createOne();
+        $foreign->cardDigits()->create(['digits' => '7777']);
+        $rule = RecurringTransaction::factory()->for($user)->for($account)->createOne();
+
+        $unknown = $this->actingAs($user)->patchJson("/api/v1/recurring-transactions/{$rule->id}", ['account_id' => $foreign->id, 'payment_method' => 'card', 'card_digits' => '0001']);
+        $leak = $this->actingAs($user)->patchJson("/api/v1/recurring-transactions/{$rule->id}", ['account_id' => $foreign->id, 'payment_method' => 'card', 'card_digits' => '7777']);
+
+        $leak->assertUnprocessable();
+        self::assertSame($unknown->json('errors'), $leak->json('errors'));
+    }
+
+    public function test_update_with_only_digits_or_a_card_without_digits_is_rejected(): void
+    {
+        [$user, $account] = $this->setUpOwn();
+        $rule = RecurringTransaction::factory()->for($user)->for($account)->createOne(['payment_method' => PaymentMethod::Card, 'card_digits' => '0042']);
+
+        $this->actingAs($user)->patchJson("/api/v1/recurring-transactions/{$rule->id}", ['card_digits' => '0042'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['card_digits']);
+        $this->actingAs($user)->patchJson("/api/v1/recurring-transactions/{$rule->id}", ['payment_method' => 'card'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['card_digits']);
+    }
+
     public function test_migration_backfills_cash_for_income_and_expense_only(): void
     {
         self::assertTrue(Schema::hasColumn('transactions', 'payment_method'));
@@ -304,6 +371,17 @@ final class PaymentMethodTest extends TestCase
         self::assertSame('cash', Transaction::query()->findOrFail($expense->id)->getRawOriginal('payment_method'));
         self::assertNull(Transaction::query()->findOrFail($transfer->id)->getRawOriginal('payment_method'));
         self::assertSame('cash', RecurringTransaction::query()->findOrFail($rule->id)->getRawOriginal('payment_method'));
+    }
+
+    /**
+     * @param list<string> $expected
+     */
+    private function assertDataKeys(array $expected, mixed $data): void
+    {
+        self::assertIsArray($data);
+        $keys = array_keys($data);
+        sort($keys);
+        self::assertSame($expected, $keys);
     }
 
     /**

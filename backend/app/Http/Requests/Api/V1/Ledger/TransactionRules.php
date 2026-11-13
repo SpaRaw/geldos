@@ -37,15 +37,31 @@ final readonly class TransactionRules
     public static function paymentMethod(int $accountId): array
     {
         return [
-            'payment_method' => ['bail', 'nullable', 'string', Rule::enum(PaymentMethod::class)],
-            'card_digits' => [
-                'bail',
-                'nullable',
-                'prohibited_unless:payment_method,' . PaymentMethod::Card->value,
-                'required_if:payment_method,' . PaymentMethod::Card->value,
-                new CardDigit(),
-                Rule::exists('account_card_digits', 'digits')->where('account_id', $accountId),
-            ],
+            'payment_method' => self::methodRules(),
+            'card_digits' => self::cardDigitsRules($accountId),
+        ];
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    public static function methodRules(): array
+    {
+        return ['bail', 'nullable', 'string', Rule::enum(PaymentMethod::class)];
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    public static function cardDigitsRules(int $accountId): array
+    {
+        return [
+            'bail',
+            'nullable',
+            'prohibited_unless:payment_method,' . PaymentMethod::Card->value,
+            'required_if:payment_method,' . PaymentMethod::Card->value,
+            new CardDigit(),
+            Rule::exists('account_card_digits', 'digits')->where('account_id', $accountId),
         ];
     }
 
@@ -73,15 +89,16 @@ final readonly class TransactionRules
 
     /**
      * Update rules for the payment of a private income or expense on the given account.
+     * Only the method is optional: a card sent without digits must fail, even though digits are stored.
      *
      * @return array<string, list<mixed>>
      */
     public static function forUpdatePayment(int $accountId): array
     {
-        return array_map(
-            static fn(array $rules): array => ['sometimes', ...$rules],
-            self::paymentMethod($accountId),
-        );
+        return [
+            'payment_method' => ['sometimes', ...self::methodRules()],
+            'card_digits' => self::cardDigitsRules($accountId),
+        ];
     }
 
     /**

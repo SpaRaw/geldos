@@ -21,7 +21,7 @@ final class CreateRecurringTransactionRequest extends FormRequest
      */
     public function rules(): array
     {
-        return RecurringTransactionRules::forCreate($this->ownActiveAccount(), is_int($this->input('account_id')) ? $this->integer('account_id') : 0);
+        return RecurringTransactionRules::forCreate($this->ownActiveAccount(), RecurringTransactionRules::ownActiveAccountId($this, $this->input('account_id')));
     }
 
     /**
