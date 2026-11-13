@@ -18,6 +18,7 @@ import {
   useUpdateSharedAccount,
 } from "@/features/shared-accounts/queries";
 import { RadioOption } from "@/features/shared-accounts/RadioOption";
+import { SettlementSection } from "@/features/shared-accounts/SettlementSection";
 import {
   MembersSection,
   TargetAccountSection,
@@ -153,6 +154,7 @@ function SettingsBody({
   return (
     <>
       <SettingsForm account={account.data} onDone={onDone} />
+      <SettlementSection account={account.data} />
       <MembersSection account={account.data} onDone={onDone} />
       <TargetAccountSection account={account.data} onDone={onDone} />
       <LeaveGroupSection account={account.data} onDone={onDone} />

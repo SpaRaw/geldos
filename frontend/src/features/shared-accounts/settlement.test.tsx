@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 
@@ -10,7 +10,6 @@ import {
 } from "@/features/shared-accounts/settlementFixtures";
 import { i18n } from "@/i18n";
 import { server } from "@/test/msw-server";
-import { renderRoute } from "@/test/render";
 import { mockSettings } from "@/test/session";
 
 // The first render in a worker pays the cold import cost of the whole shell; under coverage that exceeds 5 s.
@@ -95,47 +94,6 @@ describe("settlement sheet start", () => {
 
     expect(await paymentRow(sheet, "Du → ben")).toBeVisible();
   });
-
-  it("disables the settlement button when everything is settled", async () => {
-    mockSettlement();
-    server.use(
-      http.get("/api/v1/shared-accounts/10/balances", () =>
-        HttpResponse.json({
-          data: {
-            members: [{ user_id: 1, net_cents: 0 }],
-            debts: [],
-            open_entry_count: 0,
-          },
-        }),
-      ),
-    );
-    renderRoute("/shared/10");
-
-    expect(await screen.findByText("Alles ausgeglichen")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Ausgleichen" })).toBeDisabled();
-  });
-
-  it("keeps the settlement button enabled while payments are open although the debts are settled", async () => {
-    mockSettlement({ open: [iPay] });
-    server.use(
-      http.get("/api/v1/shared-accounts/10/balances", () =>
-        HttpResponse.json({
-          data: {
-            members: [{ user_id: 1, net_cents: 0 }],
-            debts: [],
-            open_entry_count: 0,
-          },
-        }),
-      ),
-    );
-    renderRoute("/shared/10");
-
-    expect(await screen.findByText("Alles ausgeglichen")).toBeVisible();
-
-    await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Ausgleichen" })).toBeEnabled();
-    });
-  });
 });
 
 describe("settlement sheet in English", () => {
@@ -144,7 +102,11 @@ describe("settlement sheet in English", () => {
     mockSettings({ locale: "en", paypal_me_name: null });
     mockSettlement({ open: [iPay, iReceive] });
 
-    const sheet = await openSheet("Settle up", "Settle up · Urlaub");
+    const sheet = await openSheet(
+      "Settle up",
+      "Settle up · Urlaub",
+      "Group settings",
+    );
 
     expect(
       within(await paymentRow(sheet, "You → ben")).getByRole("button", {

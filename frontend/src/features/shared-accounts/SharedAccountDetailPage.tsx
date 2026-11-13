@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentUser } from "@/features/identity/queries";
 import type { SharedAccount } from "@/features/shared-accounts/api";
-import { GroupBalanceCard } from "@/features/shared-accounts/GroupBalanceCard";
 import { GroupMemberStrip } from "@/features/shared-accounts/GroupMemberStrip";
 import { GroupTransactionList } from "@/features/shared-accounts/GroupTransactionList";
+import { GroupNet } from "@/features/shared-accounts/GroupNet";
 import { PotCard } from "@/features/shared-accounts/PotCard";
 import {
   useSharedAccount,
@@ -31,7 +31,6 @@ function DetailSkeleton(): JSX.Element {
         <Skeleton className="h-6 w-32" />
       </div>
       <Skeleton className="h-24 w-full" />
-      <Skeleton className="h-28 w-full" />
     </section>
   );
 }
@@ -69,23 +68,37 @@ function ModeTag({ mode, memberCount }: ModeTagProps): JSX.Element {
   );
 }
 
+interface TitleRowProps {
+  readonly name: string;
+  readonly accountId: number;
+  readonly meId: number | null;
+}
+
+/** GEM-05: group name left, my net right, on one line. */
+function TitleRow({ name, accountId, meId }: TitleRowProps): JSX.Element {
+  return (
+    <div
+      data-testid="group-title-row"
+      className="flex w-full items-baseline justify-between gap-3"
+    >
+      <h2 className="font-heading text-lg font-medium">{name}</h2>
+      {meId === null ? null : <GroupNet accountId={accountId} meId={meId} />}
+    </div>
+  );
+}
+
 interface GroupBodyProps {
   readonly account: SharedAccount;
   readonly meId: number;
 }
 
-/** Strip + card come from the balances query. */
+/** The member strip comes from the balances query. */
 function BalancesSection({ account, meId }: GroupBodyProps): JSX.Element {
   const { t } = useTranslation();
   const balances = useSharedBalances(account.id);
 
   if (balances.isPending) {
-    return (
-      <>
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-28 w-full" />
-      </>
-    );
+    return <Skeleton className="h-24 w-full" />;
   }
 
   if (balances.isError) {
@@ -106,18 +119,11 @@ function BalancesSection({ account, meId }: GroupBodyProps): JSX.Element {
   }
 
   return (
-    <>
-      <GroupMemberStrip
-        members={account.members}
-        balances={balances.data}
-        meId={meId}
-      />
-      <GroupBalanceCard
-        account={account}
-        balances={balances.data}
-        meId={meId}
-      />
-    </>
+    <GroupMemberStrip
+      members={account.members}
+      balances={balances.data}
+      meId={meId}
+    />
   );
 }
 
@@ -141,9 +147,64 @@ function GroupBody({ account, meId }: GroupBodyProps): JSX.Element {
   );
 }
 
-/** Group screen (design 2g): mode tag, member strip, balance card, transactions. */
-export function SharedAccountDetailPage(): JSX.Element {
+interface GroupContentProps {
+  readonly account: SharedAccount;
+  readonly meId: number | null;
+  readonly retryUser: () => void;
+}
+
+/** The body needs the signed-in user; without it the screen offers a retry. */
+function GroupContent({
+  account,
+  meId,
+  retryUser,
+}: GroupContentProps): JSX.Element {
   const { t } = useTranslation();
+
+  if (meId === null) {
+    return (
+      <div className="flex flex-col items-start gap-2">
+        <p role="alert">{t("errors.generic")}</p>
+        <Button variant="outline" className="h-11" onClick={retryUser}>
+          {t("common.retry")}
+        </Button>
+      </div>
+    );
+  }
+
+  return <GroupBody account={account} meId={meId} />;
+}
+
+interface AccountErrorProps {
+  readonly error: Error;
+  readonly retry: () => void;
+}
+
+function AccountError({ error, retry }: AccountErrorProps): JSX.Element {
+  const { t } = useTranslation();
+  const missing = isAxiosError(error) && error.response?.status === NOT_FOUND;
+
+  return (
+    <section className="flex flex-col items-start gap-2">
+      <p role="alert">
+        {missing
+          ? t("sharedAccounts.detail.notFound")
+          : t("sharedAccounts.detail.error")}
+      </p>
+      {missing ? null : (
+        <Button variant="outline" className="h-11" onClick={retry}>
+          {t("common.retry")}
+        </Button>
+      )}
+      <Link to="/shared" className="text-sm underline">
+        {t("sharedAccounts.detail.back")}
+      </Link>
+    </section>
+  );
+}
+
+/** Group screen (design 2g): name and my net, mode tag, member strip, transactions. */
+export function SharedAccountDetailPage(): JSX.Element {
   const params = useParams();
   const id = Number(params["id"]);
   const account = useSharedAccount(id);
@@ -154,62 +215,36 @@ export function SharedAccountDetailPage(): JSX.Element {
   }
 
   if (account.isError) {
-    const missing =
-      isAxiosError(account.error) &&
-      account.error.response?.status === NOT_FOUND;
-
     return (
-      <section className="flex flex-col items-start gap-2">
-        <p role="alert">
-          {missing
-            ? t("sharedAccounts.detail.notFound")
-            : t("sharedAccounts.detail.error")}
-        </p>
-        {missing ? null : (
-          <Button
-            variant="outline"
-            className="h-11"
-            onClick={() => {
-              void account.refetch();
-            }}
-          >
-            {t("common.retry")}
-          </Button>
-        )}
-        <Link to="/shared" className="text-sm underline">
-          {t("sharedAccounts.detail.back")}
-        </Link>
-      </section>
+      <AccountError
+        error={account.error}
+        retry={() => {
+          void account.refetch();
+        }}
+      />
     );
   }
 
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-col items-start gap-1">
-        <h2 className="font-heading text-lg font-medium">
-          {account.data.name}
-        </h2>
+        <TitleRow
+          name={account.data.name}
+          accountId={account.data.id}
+          meId={user.data?.id ?? null}
+        />
         <ModeTag
           mode={account.data.settlement_mode}
           memberCount={account.data.members.length}
         />
       </div>
-      {user.data === null || user.data === undefined ? (
-        <div className="flex flex-col items-start gap-2">
-          <p role="alert">{t("errors.generic")}</p>
-          <Button
-            variant="outline"
-            className="h-11"
-            onClick={() => {
-              void user.refetch();
-            }}
-          >
-            {t("common.retry")}
-          </Button>
-        </div>
-      ) : (
-        <GroupBody account={account.data} meId={user.data.id} />
-      )}
+      <GroupContent
+        account={account.data}
+        meId={user.data?.id ?? null}
+        retryUser={() => {
+          void user.refetch();
+        }}
+      />
     </section>
   );
 }

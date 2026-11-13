@@ -5,6 +5,7 @@ import type { Page } from "@playwright/test";
 import { mainAccountId } from "./accounts.ts";
 import { expect, test } from "./fixtures.ts";
 import { createGroup } from "./groups.ts";
+import { openGroupSettings, openSettlementSheet } from "./groupSettings.ts";
 
 /** Books an equally split group expense through the sheet (the form's default split). */
 async function bookExpense(
@@ -28,8 +29,7 @@ async function bookExpense(
 
 /** The payer opens the settlement sheet and marks the open payment as paid. */
 async function markPaid(page: Page, to: string): Promise<void> {
-  await page.getByRole("button", { name: "Ausgleichen" }).click();
-  const sheet = page.getByRole("dialog", { name: /^Ausgleich · / });
+  const sheet = await openSettlementSheet(page);
   const outgoing = sheet
     .getByRole("listitem")
     .filter({ hasText: `Du → ${to}` });
@@ -41,8 +41,7 @@ async function markPaid(page: Page, to: string): Promise<void> {
 
 /** The recipient opens the settlement sheet and confirms the receipt, which settles the group. */
 async function confirmReceipt(page: Page, from: string): Promise<void> {
-  await page.getByRole("button", { name: "Ausgleichen" }).click();
-  const sheet = page.getByRole("dialog", { name: /^Ausgleich · / });
+  const sheet = await openSettlementSheet(page);
   const incoming = sheet
     .getByRole("listitem")
     .filter({ hasText: `${from} → Du` });
@@ -56,8 +55,11 @@ async function confirmReceipt(page: Page, from: string): Promise<void> {
 /** A settled group shows no debt line any more. */
 async function expectBalanceZero(page: Page, debt: RegExp): Promise<void> {
   await page.reload();
-  await expect(page.getByRole("button", { name: "Ausgleichen" })).toBeVisible();
-  await expect(page.getByText(debt)).toHaveCount(0);
+  const settings = await openGroupSettings(page);
+  await expect(
+    settings.getByRole("button", { name: "Ausgleichen" }),
+  ).toBeVisible();
+  await expect(settings.getByText(debt)).toHaveCount(0);
 }
 
 test.describe("shared expense settlement journey", () => {
@@ -91,12 +93,18 @@ test.describe("shared expense settlement journey", () => {
     // A books 90 EUR; B sees what they owe A.
     await page.goto(`/shared/${String(groupId)}`);
     await bookExpense(page, { amount: "90", category, description });
+    await expect(page.getByText("+45,00")).toBeVisible();
     await expect(
-      page.getByText(`${userB.username} schuldet dir 45,00`),
+      (await openGroupSettings(page)).getByText(
+        `${userB.username} schuldet dir 45,00`,
+      ),
     ).toBeVisible();
     await pageB.goto(`/shared/${String(groupId)}`);
+    await expect(pageB.getByText("−45,00")).toBeVisible();
     await expect(
-      pageB.getByText(`Du schuldest ${userA.username} 45,00`),
+      (await openGroupSettings(pageB)).getByText(
+        `Du schuldest ${userA.username} 45,00`,
+      ),
     ).toBeVisible();
 
     // B marks the payment as paid, A confirms the receipt, balances are 0.

@@ -398,7 +398,8 @@
       "openEntriesManual_one": "{{count}} Eintrag ohne Zahler zählt noch nicht. Ein Ausgleich ist erst möglich, wenn er übernommen ist.",
       "openEntriesManual_other": "{{count}} Einträge ohne Zahler zählen noch nicht. Ein Ausgleich ist erst möglich, wenn alle übernommen sind.",
       "openEntriesAutomatic_one": "{{count}} Eintrag ohne Zahler zählt noch nicht. Der automatische Ausgleich lässt ihn aus.",
-      "openEntriesAutomatic_other": "{{count}} Einträge ohne Zahler zählen noch nicht. Der automatische Ausgleich lässt sie aus."
+      "openEntriesAutomatic_other": "{{count}} Einträge ohne Zahler zählen noch nicht. Der automatische Ausgleich lässt sie aus.",
+      "netLabel": "Mein Saldo"
     },
     "leave": {
       "potBalance": "In der Kasse liegen {{amount}}. Das bleibt in der Kasse, wenn du austrittst.",
@@ -433,7 +434,9 @@
       "markedPaidToast": "Als bezahlt markiert.",
       "confirmedToast": "Erhalt bestätigt.",
       "newTab": "(öffnet in neuem Tab)",
-      "loadError": "Ausgleich konnte nicht geladen werden."
+      "loadError": "Ausgleich konnte nicht geladen werden.",
+      "section": "Ausgleich",
+      "automaticInfo": "Wird zum Monatsende berechnet, alle werden benachrichtigt."
     },
     "settings": {
       "title": "Gruppeneinstellungen",

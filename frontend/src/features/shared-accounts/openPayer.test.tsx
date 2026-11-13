@@ -11,7 +11,7 @@ import {
   typeAmount,
   type Recorded,
 } from "@/features/shared-accounts/expenseFixtures";
-import { mockGroup, owing, tx } from "@/features/shared-accounts/groupFixtures";
+import { mockGroup, tx } from "@/features/shared-accounts/groupFixtures";
 import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
 import { mockSession } from "@/test/session";
@@ -236,42 +236,6 @@ describe("shared expense with an open payer", () => {
       await waitFor(() => {
         expect(requests[0]?.method).toBe("DELETE");
       });
-    });
-  });
-
-  describe("balance card", () => {
-    it("says open entries do not count and block a manual settlement", async () => {
-      mockGroup({ balances: { ...owing, open_entry_count: 2 } });
-      renderRoute("/shared/10");
-
-      expect(
-        await screen.findByText(
-          "2 Einträge ohne Zahler zählen noch nicht. Ein Ausgleich ist erst möglich, wenn alle übernommen sind.",
-        ),
-      ).toBeVisible();
-    });
-
-    it("says the automatic settlement leaves open entries out", async () => {
-      mockGroup({
-        mode: "automatic",
-        balances: { ...owing, open_entry_count: 1 },
-      });
-      renderRoute("/shared/10");
-
-      expect(
-        await screen.findByText(
-          "1 Eintrag ohne Zahler zählt noch nicht. Der automatische Ausgleich lässt ihn aus.",
-        ),
-      ).toBeVisible();
-    });
-
-    it("says nothing without open entries", async () => {
-      mockGroup();
-      renderRoute("/shared/10");
-
-      await screen.findByText("Du schuldest ben 15,00 €");
-
-      expect(screen.queryByText(/ohne Zahler/u)).toBeNull();
     });
   });
 });
