@@ -6,6 +6,7 @@ namespace App\Documents\Charts;
 
 use App\Documents\Formatting\AmountFormatter;
 use App\Domain\Identity\Locale;
+use InvalidArgumentException;
 
 /**
  * Builds the `rows` of a diverging block (vorlagen/README.md): pct = |saldo| / largest |saldo| * 100.
@@ -18,10 +19,14 @@ final readonly class DivergingBuilder
     /**
      * @param list<Balance> $balances
      *
+     * @throws InvalidArgumentException
+     *
      * @return list<array{name: string, color: string, pos: bool, neg: bool, pct: float, value: string}>
      */
     public function build(array $balances, Locale $locale): array
     {
+        array_map(static fn(Balance $balance) => ChartLimits::assertWithin($balance->cents), $balances);
+
         $largest = max([0, ...array_map(static fn(Balance $balance): int => abs($balance->cents), $balances)]);
         $rows = [];
 

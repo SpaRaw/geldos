@@ -6,6 +6,7 @@ namespace App\Documents\Charts;
 
 use App\Documents\Formatting\AmountFormatter;
 use App\Domain\Identity\Locale;
+use InvalidArgumentException;
 
 /**
  * Builds `ticks` and `bars` of a columns block (vorlagen/README.md). The axis spans from the lowest bar (or zero)
@@ -26,6 +27,8 @@ final readonly class ColumnsBuilder
      * @param list<int> $values one value per bar, int cents
      * @param array<int, string> $xLabels label per bar index; bars without an entry get none
      *
+     * @throws InvalidArgumentException
+     *
      * @return array{ticks: list<array{label: string, pct: float, base: bool}>, bars: list<array{pct: float, x?: string, value?: string, start?: true, end?: true}>}
      */
     public function build(array $values, array $xLabels, Locale $locale): array
@@ -33,6 +36,8 @@ final readonly class ColumnsBuilder
         if ($values === []) {
             return ['ticks' => [], 'bars' => []];
         }
+
+        array_map(ChartLimits::assertWithin(...), $values);
 
         $low = min(0, ...$values);
         $high = max(0, ...$values);

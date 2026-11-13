@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Documents\Charts;
 
 use App\Documents\Charts\Balance;
+use App\Documents\Charts\ChartLimits;
 use App\Documents\Charts\ColumnsBuilder;
 use App\Documents\Charts\DivergingBuilder;
 use App\Documents\Charts\PersonColors;
@@ -13,8 +14,10 @@ use App\Documents\Charts\SplitPart;
 use App\Documents\Formatting\AmountFormatter;
 use App\Documents\Formatting\PercentFormatter;
 use App\Domain\Identity\Locale;
+use InvalidArgumentException;
 use JsonException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(SplitBuilder::class)]
@@ -23,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Balance::class)]
 #[CoversClass(ColumnsBuilder::class)]
 #[CoversClass(PersonColors::class)]
+#[CoversClass(ChartLimits::class)]
 final class ChartBuildersTest extends TestCase
 {
     private const string EXAMPLES = __DIR__ . '/../../../../../vorlagen/pdf/beispiele';
@@ -242,6 +246,56 @@ final class ChartBuildersTest extends TestCase
         self::assertSame(['1', '2', '3', '4', '5', '6', 'other'], array_map($colors->for(...), ['a', 'b', 'c', 'd', 'e', 'f', 'g']));
         self::assertSame('1', $colors->for('a'));
         self::assertSame('other', $colors->for('unknown'));
+    }
+
+    /**
+     * @return array<string, array{int}>
+     */
+    public static function extremes(): array
+    {
+        return [
+            'int max' => [PHP_INT_MAX],
+            'int min' => [PHP_INT_MIN],
+            'just above limit' => [ChartLimits::MAX_CENTS + 1],
+            'just below negative limit' => [-ChartLimits::MAX_CENTS - 1],
+        ];
+    }
+
+    #[DataProvider('extremes')]
+    public function test_split_rejects_extreme_amounts(int $cents): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->splitBuilder()->byRank([new SplitPart('a', 'A', $cents), new SplitPart('b', 'B', 1)], Locale::De, 'Sonstiges');
+    }
+
+    #[DataProvider('extremes')]
+    public function test_diverging_rejects_extreme_amounts(int $cents): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new DivergingBuilder(new AmountFormatter())->build([new Balance('A', $cents, '1')], Locale::De);
+    }
+
+    #[DataProvider('extremes')]
+    public function test_columns_rejects_extreme_amounts(int $cents): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->columnsBuilder()->build([1, $cents], [], Locale::De);
+    }
+
+    public function test_builders_accept_the_limit_itself(): void
+    {
+        $max = ChartLimits::MAX_CENTS;
+
+        $segments = $this->splitBuilder()->byRank([new SplitPart('a', 'A', $max), new SplitPart('b', 'B', $max)], Locale::En, 'Other');
+        $rows = new DivergingBuilder(new AmountFormatter())->build([new Balance('A', $max, '1'), new Balance('B', -$max, '2')], Locale::En);
+        $columns = $this->columnsBuilder()->build([-$max, $max], [], Locale::En);
+
+        self::assertSame([50.0, 50.0], array_column($segments, 'pct'));
+        self::assertSame([100.0, 100.0], array_column($rows, 'pct'));
+        self::assertSame([0.0, 100.0], array_column($columns['bars'], 'pct'));
     }
 
     private function splitBuilder(): SplitBuilder

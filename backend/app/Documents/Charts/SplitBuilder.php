@@ -8,6 +8,7 @@ use App\Documents\Formatting\AmountFormatter;
 use App\Documents\Formatting\PercentFormatter;
 use App\Domain\Identity\Locale;
 use Closure;
+use InvalidArgumentException;
 
 /**
  * Builds the `segments` of a split block (vorlagen/README.md). Zero parts drop out. At most 6 parts stay: with more,
@@ -33,6 +34,8 @@ final readonly class SplitBuilder
      *
      * @param list<SplitPart> $parts
      *
+     * @throws InvalidArgumentException
+     *
      * @return list<Segment>
      */
     public function byRank(array $parts, Locale $locale, string $otherLabel): array
@@ -45,6 +48,8 @@ final readonly class SplitBuilder
      *
      * @param list<SplitPart> $parts
      *
+     * @throws InvalidArgumentException
+     *
      * @return list<Segment>
      */
     public function byPerson(array $parts, Locale $locale, string $otherLabel, PersonColors $colors): array
@@ -56,10 +61,14 @@ final readonly class SplitBuilder
      * @param list<SplitPart> $parts
      * @param Closure(SplitPart, int): string $colorOf
      *
+     * @throws InvalidArgumentException
+     *
      * @return list<Segment>
      */
     private function build(array $parts, Locale $locale, string $otherLabel, Closure $colorOf): array
     {
+        array_map(static fn(SplitPart $part) => ChartLimits::assertWithin($part->cents), $parts);
+
         $parts = array_values(array_filter($parts, static fn(SplitPart $part): bool => $part->cents > 0));
         usort($parts, static fn(SplitPart $a, SplitPart $b): int => $b->cents <=> $a->cents);
 
