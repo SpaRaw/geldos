@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { PaymentFields } from "@/features/ledger/api";
 import { ensureCsrfCookie, http } from "@/lib/api/http";
 
 /**
@@ -35,7 +36,7 @@ export interface RecurringChange {
 }
 
 /** What quick add sends for a new rule (`CreateRecurringTransactionRequest`). Empty `description` and `end_on` are left out. */
-export interface CreateRecurringInput {
+export interface CreateRecurringInput extends PaymentFields {
   readonly account_id: number;
   readonly type: Recurring["type"];
   readonly amount_cents: number;

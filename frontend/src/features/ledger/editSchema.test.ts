@@ -1,6 +1,7 @@
 import {
   editDefaults,
   editTransactionSchema,
+  withChangedPayment,
 } from "@/features/ledger/editSchema";
 import { txRow } from "@/test/transactions";
 
@@ -19,6 +20,8 @@ describe(editDefaults, () => {
       booked_on: "2026-05-15",
       description: "Rewe",
       category_id: 7,
+      payment_method: "cash",
+      card_digits: "",
     });
     expect(editDefaults(row, "en").amount_cents).toBe("1234.56");
   });
@@ -40,6 +43,8 @@ describe(editTransactionSchema, () => {
     booked_on: "2026-05-15",
     description: "  Rewe  ",
     category_id: 7,
+    payment_method: "cash" as const,
+    card_digits: "",
   };
 
   it("turns an expense into the PATCH fields with a trimmed description", () => {
@@ -49,6 +54,7 @@ describe(editTransactionSchema, () => {
       booked_on: "2026-05-15",
       description: "Rewe",
       category_id: 7,
+      payment_method: "cash",
     });
   });
 
@@ -85,5 +91,46 @@ describe(editTransactionSchema, () => {
         message: "Bitte eine Kategorie wählen.",
       },
     ]);
+  });
+});
+
+describe("payment of an edit", () => {
+  const stored = {
+    type: "expense" as const,
+    amount_cents: "12,50",
+    booked_on: "2026-05-15",
+    description: "Rewe",
+    category_id: 7,
+    payment_method: "card" as const,
+    card_digits: "1234",
+  };
+
+  it("sends the card with its digits", () => {
+    expect(editTransactionSchema("de").parse(stored)).toMatchObject({
+      payment_method: "card",
+      card_digits: "1234",
+    });
+  });
+
+  it("requires four digits with a card", () => {
+    const result = editTransactionSchema("de").safeParse({
+      ...stored,
+      card_digits: "",
+    });
+
+    expect(result.error?.issues).toMatchObject([
+      { path: ["card_digits"], message: "Bitte eine Karte wählen." },
+    ]);
+  });
+
+  it("drops an unchanged payment, keeps a changed one", () => {
+    const fields = editTransactionSchema("de").parse(stored);
+
+    expect(withChangedPayment(fields, stored)).not.toHaveProperty(
+      "payment_method",
+    );
+    expect(
+      withChangedPayment(fields, { ...stored, payment_method: "cash" }),
+    ).toMatchObject({ payment_method: "card", card_digits: "1234" });
   });
 });

@@ -1,4 +1,5 @@
 import {
+  paymentDefaults,
   repeatDefaults,
   transactionSchema,
   type TransactionInputValues,
@@ -10,6 +11,7 @@ const expense: TransactionInputValues = {
   booked_on: "2026-11-05",
   description: "",
   category_id: 7,
+  ...paymentDefaults,
   account_id: "1",
   to_account_id: "",
   ...repeatDefaults,

@@ -13,6 +13,9 @@ const transactionSchema = z.object({
   amount_cents: z.number(),
   booked_on: z.string(),
   description: z.string().nullable(),
+  /** `null` on a shared-account mirror; on an own booking `null` counts as cash. */
+  payment_method: z.enum(["cash", "transfer", "card"]).nullable(),
+  card_digits: z.string().nullable(),
   category: z.object({ id: z.number(), name: z.string() }).nullable(),
   /** The server decides: only the creator may edit, and never a shared-account mirror. */
   can_edit: z.boolean(),

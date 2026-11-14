@@ -33,9 +33,11 @@ import type { AccountTransaction } from "@/features/accounts/transactionsApi";
 import {
   editDefaults,
   editTransactionSchema,
+  withChangedPayment,
   type EditInputValues,
 } from "@/features/ledger/editSchema";
 import { primaryOutline } from "@/features/ledger/formStyles";
+import { PaymentOptions } from "@/features/ledger/PaymentOptions";
 import { OptionGroup } from "@/features/ledger/OptionGroup";
 import { useUpdateTransaction } from "@/features/ledger/queries";
 import { accountRows } from "@/features/ledger/accountRows";
@@ -60,6 +62,8 @@ const fields: readonly Path<EditInputValues>[] = [
   "booked_on",
   "description",
   "category_id",
+  "payment_method",
+  "card_digits",
 ];
 
 /** An income can become an expense and back; a transfer keeps its type. */
@@ -89,7 +93,13 @@ function useEditForm(
     }
 
     try {
-      await update.mutateAsync({ id: transaction.id, fields: parsed.data });
+      await update.mutateAsync({
+        id: transaction.id,
+        fields: withChangedPayment(
+          parsed.data,
+          editDefaults(transaction, language),
+        ),
+      });
       toast.success(t("ledger.edit.success"));
       onDone();
     } catch (error) {
@@ -158,6 +168,32 @@ function CategoryField({
           <FormMessage />
         </FormItem>
       )}
+    />
+  );
+}
+
+function PaymentField({
+  form,
+  cards,
+}: {
+  readonly form: UseFormReturn<EditInputValues>;
+  readonly cards: readonly string[];
+}): JSX.Element {
+  const { errors } = form.formState;
+
+  return (
+    <PaymentOptions
+      choice={{
+        method: form.watch("payment_method"),
+        digits: form.watch("card_digits"),
+      }}
+      cards={cards}
+      error={errors.card_digits?.message ?? errors.payment_method?.message}
+      onChange={(choice) => {
+        form.setValue("payment_method", choice.method, { shouldDirty: true });
+        form.setValue("card_digits", choice.digits, { shouldDirty: true });
+        form.clearErrors(["payment_method", "card_digits"]);
+      }}
     />
   );
 }
@@ -252,6 +288,15 @@ export function EditTransactionForm({
           type="date"
           label={t("ledger.fields.date")}
         />
+        {transfer ? null : (
+          <PaymentField
+            form={form}
+            cards={
+              accounts.find((a) => a.id === transaction.account_id)
+                ?.card_digits ?? []
+            }
+          />
+        )}
         <DetailList rows={accountRows(transaction, accounts, t)} />
         <EditFooter
           pending={form.formState.isSubmitting}

@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 
 import type { Account } from "@/features/accounts/api";
 import type { AccountTransaction } from "@/features/accounts/transactionsApi";
+import { paymentLabel } from "@/features/ledger/paymentLabel";
 import { toSupportedLanguage, type SupportedLanguage } from "@/i18n";
 import { formatCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -132,6 +133,7 @@ export function TransactionRow({
   const counter =
     accounts.find((candidate) => candidate.id === counterId)?.name ?? "";
   const { title, subtitle } = rowText(transaction, counter, t);
+  const payment = paymentLabel(transaction, t);
 
   // The whole row is the touch target: an own row opens the edit form, any other one its details.
   return (
@@ -149,9 +151,17 @@ export function TransactionRow({
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-medium">{title}</span>
-          {subtitle === null ? null : (
-            <span className="truncate text-xs text-muted-foreground">
-              {subtitle}
+          {subtitle === null && payment === null ? null : (
+            <span className="flex gap-1 text-xs text-muted-foreground">
+              {subtitle === null ? null : (
+                <span className="truncate">{subtitle}</span>
+              )}
+              {subtitle === null || payment === null ? null : (
+                <span aria-hidden>·</span>
+              )}
+              {payment === null ? null : (
+                <span className="shrink-0">{payment}</span>
+              )}
             </span>
           )}
         </span>

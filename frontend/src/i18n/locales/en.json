@@ -676,9 +676,16 @@
       "description": "Description",
       "date": "Date",
       "account": "Account",
+      "payment": "Payment method",
       "amountPlaceholder": "0.00",
       "from": "From",
       "to": "To"
+    },
+    "payment": {
+      "cash": "Cash",
+      "transfer": "Bank transfer",
+      "card": "Card {{digits}}",
+      "noCards": "Add cards in the account settings to pick them here."
     },
     "quickAdd": {
       "title": "New transaction",
@@ -709,6 +716,7 @@
       "dateRequired": "Please choose a date.",
       "descriptionTooLong": "The description may have at most 255 characters.",
       "categoryRequired": "Please choose a category.",
+      "cardRequired": "Please choose a card.",
       "accountRequired": "Please choose an account.",
       "targetRequired": "Please choose a different target account."
     },
