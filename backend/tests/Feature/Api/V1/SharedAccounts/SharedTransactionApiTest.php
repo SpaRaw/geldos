@@ -62,7 +62,7 @@ final class SharedTransactionApiTest extends TestCase
     use RefreshDatabase;
 
     private const array RESOURCE_SHAPE = [
-        'id', 'shared_account_id', 'type', 'amount_cents', 'booked_on', 'description', 'paid_by', 'paid_from_pot', 'claimed', 'closed', 'created_by',
+        'id', 'shared_account_id', 'type', 'amount_cents', 'booked_on', 'description', 'paid_by', 'claimed', 'closed', 'created_by',
         'can_edit', 'can_claim', 'can_release', 'created_at',
         'category' => ['id', 'name'],
         'split' => ['mode', 'shares' => ['*' => ['user_id', 'share_cents', 'input_value']]],
@@ -320,7 +320,7 @@ final class SharedTransactionApiTest extends TestCase
             ->assertJsonStructure(['data' => ['*' => self::RESOURCE_SHAPE]]);
         $item = $this->actingAs($anna)->getJson("/api/v1/shared-accounts/{$shared->id}/transactions")->json('data.0');
         self::assertIsArray($item);
-        self::assertEqualsCanonicalizing(['id', 'shared_account_id', 'type', 'amount_cents', 'booked_on', 'description', 'paid_by', 'paid_from_pot', 'claimed', 'closed', 'created_by', 'can_edit', 'can_claim', 'can_release', 'created_at', 'category', 'split'], array_keys($item));
+        self::assertEqualsCanonicalizing(['id', 'shared_account_id', 'type', 'amount_cents', 'booked_on', 'description', 'paid_by', 'claimed', 'closed', 'created_by', 'can_edit', 'can_claim', 'can_release', 'created_at', 'category', 'split'], array_keys($item));
         $this->actingAs($me)->getJson("/api/v1/shared-accounts/{$shared->id}/transactions?per_page=2&page=2")
             ->assertJsonPath('data.0.id', $old->id)
             ->assertJsonPath('data.0.can_edit', true);

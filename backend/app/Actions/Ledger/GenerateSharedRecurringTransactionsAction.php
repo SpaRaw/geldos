@@ -7,7 +7,6 @@ namespace App\Actions\Ledger;
 use App\Actions\SharedAccounts\CreateSharedTransactionAction;
 use App\Domain\Ledger\RecurrenceSchedule;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
-use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Split;
 use App\Domain\SharedAccounts\SplitParticipant;
@@ -27,7 +26,7 @@ final readonly class GenerateSharedRecurringTransactionsAction
     /**
      * Books all due occurrences of shared rules through the shared transaction use case (mirror included).
      * Safe to re-run: booked occurrences are skipped and the unique index stops a concurrent duplicate.
-     * An occurrence that can no longer be booked (member left, split no longer valid, pot off) is logged and skipped.
+     * An occurrence that can no longer be booked (member left, split no longer valid) is logged and skipped.
      *
      * @return int number of shared transactions created
      */
@@ -53,7 +52,7 @@ final readonly class GenerateSharedRecurringTransactionsAction
     {
         $split = $rule->split();
 
-        if (($rule->paid_by === null && ! $rule->paid_from_pot) || ! $this->everyoneIsMember($rule, $split)) {
+        if ($rule->paid_by === null || ! $this->everyoneIsMember($rule, $split)) {
             $this->logger->warning('Skipped shared recurring rule: creator, payer or participant is no longer a member.', [
                 'recurring_transaction_id' => $rule->id,
             ]);
@@ -93,8 +92,8 @@ final readonly class GenerateSharedRecurringTransactionsAction
             $this->createSharedTransaction->handleRecurring($rule, $split, $bookedOn);
         } catch (UniqueConstraintViolationException) {
             return false;
-        } catch (InvalidSplit|PotNotActive|SplitSumMismatch $invalid) {
-            $this->logger->warning('Skipped shared recurring booking: split is invalid or the pot is off.', [
+        } catch (InvalidSplit|SplitSumMismatch $invalid) {
+            $this->logger->warning('Skipped shared recurring booking: split is invalid.', [
                 'recurring_transaction_id' => $rule->id,
                 'booked_on' => $bookedOn->toDateString(),
                 'reason' => $invalid->getMessage(),

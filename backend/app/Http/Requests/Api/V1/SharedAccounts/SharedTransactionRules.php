@@ -19,7 +19,7 @@ final readonly class SharedTransactionRules
     {
         return [
             ...TransactionRules::forCreate(),
-            ...self::payerSplitAndPot($sharedAccountId, $splitMode),
+            ...self::payerAndSplit($sharedAccountId, $splitMode, payerMayBeOpen: true),
             'split' => ['required', 'array'],
         ];
     }
@@ -33,7 +33,7 @@ final readonly class SharedTransactionRules
     {
         return [
             ...TransactionRules::forUpdate(),
-            ...self::payerSplitAndPot($sharedAccountId, $splitMode),
+            ...self::payerAndSplit($sharedAccountId, $splitMode, payerMayBeOpen: true),
             'split' => ['required_with:amount_cents', 'array', 'min:1'],
         ];
     }
@@ -53,30 +53,6 @@ final readonly class SharedTransactionRules
             'split.participants' => ['bail', 'required_with:split', 'array', 'min:1', 'max:' . (SharedAccountLimits::MAX_INVITEES + 1)],
             'split.participants.*.user_id' => ['bail', 'required', 'integer:strict', 'distinct', $member],
             'split.participants.*.value' => self::valueRules($splitMode),
-        ];
-    }
-
-    /**
-     * @return array<string, list<mixed>>
-     */
-    public static function payerOrPot(int $sharedAccountId, bool $payerMayBeOpen = false): array
-    {
-        return [
-            'paid_by' => ['sometimes', ...($payerMayBeOpen ? ['nullable'] : []), 'bail', 'prohibited_if_accepted:paid_from_pot', 'integer:strict', self::member($sharedAccountId)],
-            'paid_from_pot' => ['sometimes', 'bail', 'boolean:strict'],
-        ];
-    }
-
-    /**
-     * GEM-17: an entry is paid by the pot or by a member, never by both.
-     *
-     * @return array<string, list<mixed>>
-     */
-    private static function payerSplitAndPot(int $sharedAccountId, mixed $splitMode): array
-    {
-        return [
-            ...self::payerAndSplit($sharedAccountId, $splitMode, payerMayBeOpen: true),
-            ...self::payerOrPot($sharedAccountId, payerMayBeOpen: true),
         ];
     }
 

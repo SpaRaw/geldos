@@ -19,6 +19,7 @@ use App\Domain\Ledger\Exceptions\AccountIsArchived;
 use App\Domain\Ledger\Exceptions\BookIsClosed;
 use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use App\Domain\SharedAccounts\Exceptions\BalanceNotSettled;
+use App\Domain\SharedAccounts\Exceptions\BankAccountRulesRunning;
 use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
@@ -28,9 +29,6 @@ use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
 use App\Domain\SharedAccounts\Exceptions\OpenPaymentsBlockLeave;
 use App\Domain\SharedAccounts\Exceptions\OpenSettlementPayments;
 use App\Domain\SharedAccounts\Exceptions\PayerAlreadySet;
-use App\Domain\SharedAccounts\Exceptions\PotAlreadyActive;
-use App\Domain\SharedAccounts\Exceptions\PotBalanceNotZero;
-use App\Domain\SharedAccounts\Exceptions\PotHasRunningRules;
 use App\Domain\SharedAccounts\Exceptions\PotMoneyBlocksLastMember;
 use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SettlementPaymentAlreadyConfirmed;
@@ -135,27 +133,15 @@ return Application::configure(basePath: \dirname(__DIR__))
             ]),
         );
         $exceptions->map(
-            PotAlreadyActive::class,
-            static fn(): ValidationException => ValidationException::withMessages([
-                'pot' => Lang::string('shared_accounts.pot_already_active'),
-            ]),
-        );
-        $exceptions->map(
             PotNotActive::class,
             static fn(): ValidationException => ValidationException::withMessages([
-                'pot' => Lang::string('shared_accounts.pot_not_active'),
+                'has_bank_account' => Lang::string('shared_accounts.bank_account_off'),
             ]),
         );
         $exceptions->map(
-            PotHasRunningRules::class,
+            BankAccountRulesRunning::class,
             static fn(): ValidationException => ValidationException::withMessages([
-                'pot' => Lang::string('shared_accounts.pot_has_running_rules'),
-            ]),
-        );
-        $exceptions->map(
-            PotBalanceNotZero::class,
-            static fn(): ValidationException => ValidationException::withMessages([
-                'pot' => Lang::string('shared_accounts.pot_balance_not_zero'),
+                'has_bank_account' => Lang::string('shared_accounts.bank_account_rules_running'),
             ]),
         );
         $exceptions->map(

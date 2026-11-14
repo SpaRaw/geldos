@@ -25,6 +25,7 @@ use App\Policies\TransactionPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\SeedsBankBalance;
 use Tests\TestCase;
 
 /**
@@ -46,6 +47,7 @@ use Tests\TestCase;
 final class PotMovementTest extends TestCase
 {
     use RefreshDatabase;
+    use SeedsBankBalance;
 
     public function test_guests_are_rejected(): void
     {
@@ -186,7 +188,7 @@ final class PotMovementTest extends TestCase
 
         $this->actingAs($me)->postJson($this->url($shared), $this->payload())
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['pot']);
+            ->assertJsonValidationErrors(['has_bank_account']);
 
         self::assertSame(0, Transaction::query()->count());
     }
@@ -252,7 +254,7 @@ final class PotMovementTest extends TestCase
 
     public function test_movements_stay_out_of_income_expense_and_category_stats(): void
     {
-        [$me, , $shared] = $this->pair(openingCents: 5_000);
+        [$me, , $shared] = $this->pair();
         $this->actingAs($me)->postJson($this->url($shared), $this->payload(['booked_on' => '2026-05-05']))->assertCreated();
         $this->actingAs($me)->postJson($this->url($shared), $this->payload(['kind' => 'payout', 'amount_cents' => 500, 'booked_on' => '2026-05-06']))->assertCreated();
 
@@ -282,9 +284,9 @@ final class PotMovementTest extends TestCase
 
     private function assertPotBalance(User $viewer, SharedAccount $shared, int $cents): void
     {
-        $this->actingAs($viewer)->getJson("/api/v1/shared-accounts/{$shared->id}/pot")
+        $this->actingAs($viewer)->getJson("/api/v1/shared-accounts/{$shared->id}")
             ->assertOk()
-            ->assertJsonPath('data.balance_cents', $cents);
+            ->assertJsonPath('data.bank_balance_cents', $cents);
     }
 
     private function mainAccount(User $user): Account
@@ -327,8 +329,10 @@ final class PotMovementTest extends TestCase
         }
 
         if ($withPot) {
-            $shared->pot()->create(['opening_balance_cents' => $openingCents]);
+            $shared->update(['has_bank_account' => true]);
         }
+
+        $this->seedBankBalance($shared, $me, $openingCents);
 
         return [$me, $anna, $shared];
     }

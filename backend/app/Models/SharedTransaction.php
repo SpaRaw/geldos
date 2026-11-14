@@ -21,8 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $shared_account_id
  * @property int|null $settlement_id null while the booking is in the open book (ABS-01)
  * @property int $created_by
- * @property int|null $paid_by null while the payer is open (GEM-10) or when the pot paid
- * @property bool $paid_from_pot true when the shared pot paid (GEM-17)
+ * @property int|null $paid_by null while the payer is open (GEM-10)
  * @property CarbonImmutable|null $claimed_at set when a member claimed the open entry (GEM-12)
  * @property TransactionType $type
  * @property int $amount_cents
@@ -42,9 +41,6 @@ final class SharedTransaction extends Model
     /** @use HasFactory<SharedTransactionFactory> */
     use HasFactory;
 
-    /** @var array<string, mixed> */
-    protected $attributes = ['paid_from_pot' => false];
-
     public function isClosed(): bool
     {
         return $this->settlement_id !== null;
@@ -52,7 +48,7 @@ final class SharedTransaction extends Model
 
     public function isOpen(): bool
     {
-        return $this->paid_by === null && ! $this->paid_from_pot;
+        return $this->paid_by === null;
     }
 
     /**
@@ -96,13 +92,13 @@ final class SharedTransaction extends Model
     }
 
     /**
-     * GEM-10: nobody paid yet and the pot did not pay either.
+     * GEM-10: nobody paid yet.
      *
      * @param Builder<SharedTransaction> $query
      */
     public function scopeOpen(Builder $query): void
     {
-        $query->whereNull('paid_by')->where('paid_from_pot', false);
+        $query->whereNull('paid_by');
     }
 
     /**
@@ -125,7 +121,6 @@ final class SharedTransaction extends Model
             'amount_cents' => 'integer',
             'booked_on' => 'immutable_date',
             'claimed_at' => 'immutable_datetime',
-            'paid_from_pot' => 'boolean',
             'split_mode' => SplitMode::class,
         ];
     }

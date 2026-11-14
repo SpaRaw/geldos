@@ -25,7 +25,7 @@ final class TransactionResource extends JsonResource
         $sharedAccountId = $this->resource->shared_transaction_id === null ? null : $this->resource->sharedTransaction?->shared_account_id;
 
         if ($this->resource->shared_pot_movement_id !== null) {
-            $sharedAccountId = $this->resource->sharedPotMovement?->pot?->shared_account_id;
+            $sharedAccountId = $this->resource->sharedPotMovement?->shared_account_id;
         }
 
         $closed = $this->resource->isClosed();

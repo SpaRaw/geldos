@@ -12,7 +12,6 @@ use App\Domain\SharedAccounts\Exceptions\PotMoneyBlocksLastMember;
 use App\Domain\SharedAccounts\Exceptions\UnbalancedLedger;
 use App\Models\SettlementPayment;
 use App\Models\SharedAccount;
-use App\Models\SharedPot;
 use App\Models\SharedTransaction;
 use App\Models\User;
 use Illuminate\Database\DatabaseManager;
@@ -59,7 +58,7 @@ final readonly class LeaveSharedAccountAction
                 throw OpenEntriesBlockLeave::create();
             }
 
-            if ($sharedAccount->members()->count() === 1 && $this->activePotHoldsMoney($sharedAccount)) {
+            if ($sharedAccount->members()->count() === 1 && $this->bankAccountHoldsMoney($sharedAccount)) {
                 throw PotMoneyBlocksLastMember::create();
             }
 
@@ -70,11 +69,9 @@ final readonly class LeaveSharedAccountAction
     /**
      * @throws MoneyOverflow
      */
-    private function activePotHoldsMoney(SharedAccount $sharedAccount): bool
+    private function bankAccountHoldsMoney(SharedAccount $sharedAccount): bool
     {
-        $pot = SharedPot::query()->where('shared_account_id', $sharedAccount->id)->whereNull('deactivated_at')->first();
-
-        return $pot !== null && ! $this->computePotBalance->handle($pot)->isZero();
+        return ! $this->computePotBalance->handle($sharedAccount)->isZero();
     }
 
     private function hasShareInOpenEntry(User $member, SharedAccount $sharedAccount): bool

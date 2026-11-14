@@ -11,10 +11,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * GEM-18: a contribution to or payout from a shared pot. Its private row in `transactions` follows it (VER-07).
+ * GEM-18: an Einzahlung to or Auszahlung from the shared bank account. Its private row in `transactions` follows it (VER-07).
  *
  * @property int $id
- * @property int $shared_pot_id
+ * @property int $shared_account_id
  * @property int $user_id
  * @property int $account_id
  * @property PotMovementKind $kind
@@ -29,11 +29,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 final class SharedPotMovement extends Model
 {
     /**
-     * @return BelongsTo<SharedPot, $this>
+     * @return BelongsTo<SharedAccount, $this>
      */
-    public function pot(): BelongsTo
+    public function sharedAccount(): BelongsTo
     {
-        return $this->belongsTo(SharedPot::class, 'shared_pot_id');
+        return $this->belongsTo(SharedAccount::class);
     }
 
     /**

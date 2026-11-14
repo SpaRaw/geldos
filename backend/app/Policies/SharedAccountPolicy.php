@@ -47,7 +47,7 @@ final readonly class SharedAccountPolicy
     }
 
     /**
-     * GEM-16: every member switches the shared pot on and off.
+     * GEM-23: every member books Einzahlungen and Auszahlungen.
      */
     public function managePot(User $user, SharedAccount $sharedAccount): bool
     {

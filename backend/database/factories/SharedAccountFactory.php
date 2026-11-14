@@ -19,6 +19,12 @@ final class SharedAccountFactory extends Factory
     {
         return [
             'name' => fake()->words(2, true),
+            'has_bank_account' => false,
         ];
+    }
+
+    public function withBankAccount(): self
+    {
+        return $this->state(['has_bank_account' => true]);
     }
 }

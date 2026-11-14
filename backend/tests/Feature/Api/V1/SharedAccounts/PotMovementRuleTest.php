@@ -74,7 +74,6 @@ final class PotMovementRuleTest extends TestCase
             ->assertJsonPath('data.type', 'expense')
             ->assertJsonPath('data.category', null)
             ->assertJsonPath('data.split', null)
-            ->assertJsonPath('data.paid_from_pot', false)
             ->assertJsonPath('data.shared_account_id', $shared->id)
             ->assertJsonPath('data.account_id', $this->mainAccount($me)->id);
     }
@@ -107,7 +106,7 @@ final class PotMovementRuleTest extends TestCase
 
         $this->actingAs($me)->postJson($this->url($shared), $this->payload())
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['pot']);
+            ->assertJsonValidationErrors(['has_bank_account']);
     }
 
     public function test_the_generator_books_movement_and_private_row_once(): void
@@ -179,7 +178,7 @@ final class PotMovementRuleTest extends TestCase
     {
         [$me, , $shared] = $this->pair();
         $this->rule($me, $shared);
-        $shared->pot()->update(['deactivated_at' => now()]);
+        $shared->update(['has_bank_account' => false]);
         $this->mock(LoggerInterface::class, static function (MockInterface $logger): void {
             $logger->shouldIgnoreMissing();
             $logger->shouldReceive('warning')->atLeast()->once();
@@ -222,25 +221,11 @@ final class PotMovementRuleTest extends TestCase
         $this->actingAs($me)->deleteJson($url)->assertNoContent();
     }
 
-    public function test_a_running_rule_blocks_deactivating_the_pot(): void
-    {
-        [$me, , $shared] = $this->pair();
-        $rule = $this->rule($me, $shared, ['start_on' => '2026-06-01']);
-
-        $this->actingAs($me)->deleteJson("/api/v1/shared-accounts/{$shared->id}/pot")
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['pot']);
-
-        $rule->delete();
-
-        $this->actingAs($me)->deleteJson("/api/v1/shared-accounts/{$shared->id}/pot")->assertNoContent();
-    }
-
     private function assertBalance(User $viewer, SharedAccount $shared, int $cents): void
     {
-        $this->actingAs($viewer)->getJson("/api/v1/shared-accounts/{$shared->id}/pot")
+        $this->actingAs($viewer)->getJson("/api/v1/shared-accounts/{$shared->id}")
             ->assertOk()
-            ->assertJsonPath('data.balance_cents', $cents);
+            ->assertJsonPath('data.bank_balance_cents', $cents);
     }
 
     private function mainAccount(User $user): Account
@@ -294,7 +279,7 @@ final class PotMovementRuleTest extends TestCase
         }
 
         if ($withPot) {
-            $shared->pot()->create(['opening_balance_cents' => 0]);
+            $shared->update(['has_bank_account' => true]);
         }
 
         return [$me, $anna, $shared];

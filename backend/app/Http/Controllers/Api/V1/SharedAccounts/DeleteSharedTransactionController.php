@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Api\V1\SharedAccounts;
 
 use App\Actions\SharedAccounts\DeleteSharedTransactionAction;
 use App\Domain\SharedAccounts\Exceptions\BookClosed;
-use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
 use App\Models\User;
@@ -19,7 +18,6 @@ final readonly class DeleteSharedTransactionController
 
     /**
      * @throws BookClosed
-     * @throws PotNotActive
      */
     public function __invoke(SharedAccount $sharedAccount, SharedTransaction $transaction, #[CurrentUser] User $user): Response
     {

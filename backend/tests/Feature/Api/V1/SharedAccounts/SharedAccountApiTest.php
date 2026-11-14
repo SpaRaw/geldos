@@ -63,7 +63,7 @@ final class SharedAccountApiTest extends TestCase
 
         $response = $this->actingAs($creator)->postJson('/api/v1/shared-accounts', [
             'name' => 'Flat',
-            'member_ids' => [$first->id, $second->id],
+            'has_bank_account' => false, 'member_ids' => [$first->id, $second->id],
         ]);
 
         $response->assertCreated()
@@ -87,7 +87,7 @@ final class SharedAccountApiTest extends TestCase
 
         $this->actingAs($creator)->postJson('/api/v1/shared-accounts', [
             'name' => 'Flat',
-            'member_ids' => [$first->id, $second->id],
+            'has_bank_account' => false, 'member_ids' => [$first->id, $second->id],
         ])->assertCreated();
 
         $shared = SharedAccount::query()->firstOrFail();
@@ -116,7 +116,7 @@ final class SharedAccountApiTest extends TestCase
 
         $this->actingAs($creator)->postJson('/api/v1/shared-accounts', [
             'name' => 'Flat',
-            'member_ids' => [$stranger->id],
+            'has_bank_account' => false, 'member_ids' => [$stranger->id],
         ])->assertUnprocessable();
 
         Notification::assertNothingSent();
@@ -129,7 +129,7 @@ final class SharedAccountApiTest extends TestCase
 
         $this->actingAs($creator)->postJson('/api/v1/shared-accounts', [
             'name' => 'Flat',
-            'member_ids' => [$stranger->id],
+            'has_bank_account' => false, 'member_ids' => [$stranger->id],
         ])->assertUnprocessable()->assertJsonValidationErrors(['member_ids.0']);
 
         $this->assertDatabaseCount('shared_accounts', 0);
@@ -143,7 +143,7 @@ final class SharedAccountApiTest extends TestCase
 
         $this->actingAs($creator)->postJson('/api/v1/shared-accounts', [
             'name' => 'Flat',
-            'member_ids' => [$pending->id],
+            'has_bank_account' => false, 'member_ids' => [$pending->id],
         ])->assertUnprocessable()->assertJsonValidationErrors(['member_ids.0']);
     }
 
@@ -153,16 +153,16 @@ final class SharedAccountApiTest extends TestCase
         $friend = $this->friendOf($creator);
         $this->actingAs($creator);
 
-        $this->postJson('/api/v1/shared-accounts', [])->assertJsonValidationErrors(['name', 'member_ids']);
-        $this->postJson('/api/v1/shared-accounts', ['name' => str_repeat('a', 51), 'member_ids' => [$friend->id]])
+        $this->postJson('/api/v1/shared-accounts', [])->assertJsonValidationErrors(['name', 'member_ids', 'has_bank_account']);
+        $this->postJson('/api/v1/shared-accounts', ['name' => str_repeat('a', 51), 'has_bank_account' => false, 'member_ids' => [$friend->id]])
             ->assertJsonValidationErrors(['name']);
-        $this->postJson('/api/v1/shared-accounts', ['name' => 'x', 'member_ids' => []])
+        $this->postJson('/api/v1/shared-accounts', ['name' => 'x', 'has_bank_account' => false, 'member_ids' => []])
             ->assertJsonValidationErrors(['member_ids']);
-        $this->postJson('/api/v1/shared-accounts', ['name' => 'x', 'member_ids' => [$friend->id, $friend->id]])
+        $this->postJson('/api/v1/shared-accounts', ['name' => 'x', 'has_bank_account' => false, 'member_ids' => [$friend->id, $friend->id]])
             ->assertJsonValidationErrors(['member_ids.0']);
-        $this->postJson('/api/v1/shared-accounts', ['name' => 'x', 'member_ids' => [$creator->id]])
+        $this->postJson('/api/v1/shared-accounts', ['name' => 'x', 'has_bank_account' => false, 'member_ids' => [$creator->id]])
             ->assertJsonValidationErrors(['member_ids.0']);
-        $this->postJson('/api/v1/shared-accounts', ['name' => 'x', 'member_ids' => [999_999]])
+        $this->postJson('/api/v1/shared-accounts', ['name' => 'x', 'has_bank_account' => false, 'member_ids' => [999_999]])
             ->assertJsonValidationErrors(['member_ids.0']);
     }
 
@@ -276,7 +276,7 @@ final class SharedAccountApiTest extends TestCase
     public function test_non_integer_member_ids_are_rejected(): void
     {
         $this->actingAs(User::factory()->createOne())
-            ->postJson('/api/v1/shared-accounts', ['name' => 'x', 'member_ids' => ['abc', 1.5]])
+            ->postJson('/api/v1/shared-accounts', ['name' => 'x', 'has_bank_account' => false, 'member_ids' => ['abc', 1.5]])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['member_ids.0', 'member_ids.1']);
     }

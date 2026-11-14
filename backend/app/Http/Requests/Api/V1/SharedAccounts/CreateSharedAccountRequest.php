@@ -27,6 +27,7 @@ final class CreateSharedAccountRequest extends FormRequest
 
         return [
             'name' => ['bail', 'required', 'string', 'max:' . SharedAccountLimits::NAME_MAX_LENGTH],
+            'has_bank_account' => ['bail', 'required', 'boolean:strict'],
             'member_ids' => ['bail', 'required', 'array', 'min:1', 'max:' . SharedAccountLimits::MAX_INVITEES],
             'member_ids.*' => ['bail', 'integer:strict', 'distinct', 'exists:users,id', ...$friendRule],
         ];

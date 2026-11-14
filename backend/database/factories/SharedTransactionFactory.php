@@ -27,7 +27,6 @@ final class SharedTransactionFactory extends Factory
             'shared_account_id' => SharedAccount::factory(),
             'created_by' => User::factory(),
             'paid_by' => static fn(array $attributes): mixed => $attributes['created_by'] ?? User::factory(),
-            'paid_from_pot' => false,
             'type' => TransactionType::Expense,
             'amount_cents' => 1_000,
             'booked_on' => Date::now()->toDateString(),
@@ -35,10 +34,5 @@ final class SharedTransactionFactory extends Factory
             'category_id' => Category::factory(),
             'split_mode' => SplitMode::Equal,
         ];
-    }
-
-    public function paidFromPot(): self
-    {
-        return $this->state(['paid_by' => null, 'paid_from_pot' => true]);
     }
 }

@@ -13,7 +13,6 @@ use App\Http\Requests\Api\V1\SharedAccounts\PotMovementRules;
 use App\Http\Requests\Api\V1\SharedAccounts\UpdatePotMovementRequest;
 use App\Models\Account;
 use App\Models\SharedAccount;
-use App\Models\SharedPot;
 use App\Models\SharedPotMovement;
 use App\Models\Transaction;
 use App\Models\User;
@@ -128,7 +127,7 @@ final class PotMovementEditTest extends TestCase
         [$me, , $shared] = $this->pair();
         $otherShared = SharedAccount::factory()->createOne();
         $otherShared->members()->attach($me->id, ['joined_at' => now()]);
-        $otherShared->pot()->create(['opening_balance_cents' => 0]);
+        $otherShared->update(['has_bank_account' => true]);
         $movement = $this->book($me, $shared);
 
         $this->actingAs($me)->patchJson($this->url($otherShared, $movement), ['amount_cents' => 1])->assertNotFound();
@@ -166,23 +165,23 @@ final class PotMovementEditTest extends TestCase
     {
         [$me, , $shared] = $this->pair();
         $movement = $this->book($me, $shared);
-        SharedPot::query()->where('shared_account_id', $shared->id)->update(['deactivated_at' => now()]);
+        $shared->update(['has_bank_account' => false]);
 
         $this->actingAs($me)->patchJson($this->url($shared, $movement), ['amount_cents' => 1])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['pot']);
+            ->assertJsonValidationErrors(['has_bank_account']);
         $this->actingAs($me)->deleteJson($this->url($shared, $movement))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['pot']);
+            ->assertJsonValidationErrors(['has_bank_account']);
 
         self::assertSame(1, SharedPotMovement::query()->count());
     }
 
     private function assertPotBalance(User $viewer, SharedAccount $shared, int $cents): void
     {
-        $this->actingAs($viewer)->getJson("/api/v1/shared-accounts/{$shared->id}/pot")
+        $this->actingAs($viewer)->getJson("/api/v1/shared-accounts/{$shared->id}")
             ->assertOk()
-            ->assertJsonPath('data.balance_cents', $cents);
+            ->assertJsonPath('data.bank_balance_cents', $cents);
     }
 
     private function book(User $booker, SharedAccount $shared): SharedPotMovement
@@ -220,7 +219,7 @@ final class PotMovementEditTest extends TestCase
             $shared->members()->attach($member->id, ['joined_at' => now()]);
         }
 
-        $shared->pot()->create(['opening_balance_cents' => 0]);
+        $shared->update(['has_bank_account' => true]);
 
         return [$me, $anna, $shared];
     }

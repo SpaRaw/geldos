@@ -147,8 +147,8 @@ const sharedTransactionSchema = z.object({
   category: z.object({ id: z.number(), name: z.string() }),
   /** `null` while the payer is open: nobody has claimed the expense yet (GEM-10). */
   paid_by: z.number().nullable(),
-  /** The shared pot paid: no member is the payer and the entry is not open (GEM-17). */
-  paid_from_pot: z.boolean(),
+  /** The API no longer sends it (Kasse removed, #310); the frontend drops the field in #320. */
+  paid_from_pot: z.boolean().default(false),
   /** A member claimed the open entry; the payer is then fixed and the claimer edits it (GEM-12, GEM-13). */
   claimed: z.boolean(),
   created_by: z.number(),
