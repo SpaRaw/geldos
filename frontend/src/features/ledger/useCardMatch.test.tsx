@@ -30,11 +30,6 @@ function mockGroups(): void {
         meta: { current_page: 1, last_page: 1, total: 1 },
       }),
     ),
-    http.get("/api/v1/shared-accounts/10/pot", () =>
-      HttpResponse.json({
-        data: { active: true, balance_cents: 0, card_digits: ["5678"] },
-      }),
-    ),
   );
 }
 
@@ -54,14 +49,14 @@ async function requestsDuring(
 }
 
 describe(useCardMatch, () => {
-  it("matches own accounts and pots", async () => {
+  it("matches own accounts only, with shared accounts present", async () => {
     mockGroups();
     const { result } = renderHook(useCardMatch, { wrapper });
 
-    await expect(result.current("5678")).resolves.toStrictEqual({
-      kind: "pot",
-      id: 10,
-    });
+    const seen = await requestsDuring(async () => result.current("1234"));
+
+    expect(seen.join(" ")).not.toContain("/shared-accounts");
+    await expect(result.current("5678")).resolves.toBeNull();
     await expect(result.current("1234")).resolves.toStrictEqual({
       kind: "account",
       id: main.id,

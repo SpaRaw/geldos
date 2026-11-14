@@ -187,13 +187,13 @@ function localIso(date: Date): string {
 }
 
 /**
- * The receipt date: the first date within the last year, so a future date or a year misread into the past
+ * The receipt date: the first date within the last 2 years (backlog receipts), so a future date or a year misread into the past
  * (`2020` for `2026`) is skipped. Plain date patterns first; only then the digits after a `Datum` label.
  */
 export function dateOf(lines: readonly string[], today: Date): string | null {
   const latest = localIso(today);
   const earliest = localIso(
-    new Date(today.getFullYear() - 1, today.getMonth(), today.getDate()),
+    new Date(today.getFullYear() - 2, today.getMonth(), today.getDate()),
   );
   const recent = (iso: string): boolean => iso >= earliest && iso <= latest;
 
