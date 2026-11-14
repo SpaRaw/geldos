@@ -22,6 +22,8 @@ export interface TxRow {
   can_edit: boolean;
   created_at: string;
   direction: "in" | "out";
+  payment_method: "cash" | "transfer" | "card" | null;
+  card_digits: string | null;
 }
 
 export const food = { id: 7, name: "Lebensmittel" };
@@ -43,6 +45,8 @@ export function txRow(overrides: Partial<TxRow> & { id: number }): TxRow {
     can_edit: true,
     created_at: "2026-05-15T08:00:00Z",
     direction: "out",
+    payment_method: null,
+    card_digits: null,
     ...overrides,
   };
 }

@@ -6,6 +6,7 @@ import type { Account } from "@/features/accounts/api";
 import { formatNumericDate } from "@/features/accounts/recurringDate";
 import type { AccountTransaction } from "@/features/accounts/transactionsApi";
 import { accountRows, type DetailRow } from "@/features/ledger/accountRows";
+import { paymentLabel } from "@/features/ledger/paymentLabel";
 import { toSupportedLanguage } from "@/i18n";
 import { formatCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -71,6 +72,10 @@ export function TransactionDetails({
       transaction.description ?? undefined,
     ),
     ...optionalRow(t("ledger.fields.category"), transaction.category?.name),
+    ...optionalRow(
+      t("ledger.fields.payment"),
+      paymentLabel(transaction, t) ?? undefined,
+    ),
     ...accountRows(transaction, accounts, t),
   ];
 

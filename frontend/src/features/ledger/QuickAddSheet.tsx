@@ -23,6 +23,7 @@ import {
   SubmitFooter,
   TypeField,
 } from "@/features/ledger/QuickAddFields";
+import { QuickAddPayment } from "@/features/ledger/QuickAddPayment";
 import { DateAndRepeatFields } from "@/features/ledger/RepeatFields";
 import {
   quickAddDefaults,
@@ -53,6 +54,8 @@ const fields = [
   "booked_on",
   "description",
   "category_id",
+  "payment_method",
+  "card_digits",
   "account_id",
   "to_account_id",
   "interval",
@@ -216,9 +219,14 @@ function useScanCard(
       void match(scan.cardDigits).then((hit) => {
         if (hit?.kind === "pot") {
           onPotScan({ sharedAccountId: hit.id, scan });
-        } else if (hit?.kind === "account") {
+        } else if (hit?.kind === "account" && scan.cardDigits !== null) {
           form.setValue("account_id", String(hit.id));
+          form.setValue("payment_method", "card");
+          form.setValue("card_digits", scan.cardDigits);
           setMatchedId(String(hit.id));
+        } else {
+          form.setValue("payment_method", "cash");
+          form.setValue("card_digits", "");
         }
       });
     },
@@ -285,6 +293,7 @@ function QuickAddForm({
             form.watch("account_id") === card.matchedId
           }
         />
+        {transfer ? null : <QuickAddPayment form={form} />}
         {transfer ? (
           <AccountChips
             control={form.control}

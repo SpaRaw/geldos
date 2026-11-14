@@ -676,9 +676,16 @@
       "description": "Beschreibung",
       "date": "Datum",
       "account": "Konto",
+      "payment": "Zahlungsart",
       "amountPlaceholder": "0,00",
       "from": "Von",
       "to": "Nach"
+    },
+    "payment": {
+      "cash": "Bar",
+      "transfer": "Überweisung",
+      "card": "Karte {{digits}}",
+      "noCards": "Karten fügst du in den Kontoeinstellungen hinzu."
     },
     "quickAdd": {
       "title": "Neue Transaktion",
@@ -709,6 +716,7 @@
       "dateRequired": "Bitte ein Datum wählen.",
       "descriptionTooLong": "Die Beschreibung darf höchstens 255 Zeichen haben.",
       "categoryRequired": "Bitte eine Kategorie wählen.",
+      "cardRequired": "Bitte eine Karte wählen.",
       "accountRequired": "Bitte ein Konto wählen.",
       "targetRequired": "Bitte ein anderes Zielkonto wählen."
     },

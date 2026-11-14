@@ -4,6 +4,15 @@ import { ensureCsrfCookie, http } from "@/lib/api/http";
 
 export type TransactionType = "expense" | "income";
 
+/** TRA-06: mirrors `App\Domain\Ledger\PaymentMethod`. */
+export type PaymentMethod = "cash" | "transfer" | "card";
+
+/** `card_digits` goes with the method `card` only. */
+export interface PaymentFields {
+  readonly payment_method: PaymentMethod;
+  readonly card_digits?: string | undefined;
+}
+
 /** Mirrors `TransactionResource` (the fields the quick-add flow needs). */
 export const transactionSchema = z.object({
   id: z.number(),
@@ -14,7 +23,7 @@ export type Transaction = z.infer<typeof transactionSchema>;
 const itemSchema = z.object({ data: transactionSchema });
 
 /** `description` is left out when empty. Mirrors `TransactionRules::forCreate`. */
-export interface CreateTransactionInput {
+export interface CreateTransactionInput extends PaymentFields {
   readonly account_id: number;
   readonly type: TransactionType;
   readonly amount_cents: number;
@@ -72,8 +81,14 @@ interface UpdateFields {
   readonly description: string | null;
 }
 
+/** Sent only when the user changed the payment: a card that left the account would be rejected. */
+export interface UpdatePayment {
+  readonly payment_method?: PaymentMethod | undefined;
+  readonly card_digits?: string | undefined;
+}
+
 /** Mirrors `TransactionRules::forUpdate` for an income or expense. */
-export interface UpdateTransactionFields extends UpdateFields {
+export interface UpdateTransactionFields extends UpdateFields, UpdatePayment {
   readonly type: TransactionType;
   readonly category_id: number;
 }

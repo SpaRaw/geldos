@@ -9,6 +9,8 @@ import { ISO_DATE } from "@/features/accounts/recurringDate";
 import type {
   BookingInput,
   CreateTransactionInput,
+  PaymentFields,
+  PaymentMethod,
 } from "@/features/ledger/api";
 import { i18n, type SupportedLanguage } from "@/i18n";
 import { amountCentsSchema } from "@/lib/money";
@@ -30,6 +32,10 @@ export interface TransactionInputValues {
   booked_on: string;
   description: string;
   category_id: number | null;
+  /** TRA-06. Not used by a transfer. */
+  payment_method: PaymentMethod;
+  /** Four digits with the method `card`, else empty. */
+  card_digits: string;
   account_id: string;
   to_account_id: string;
   /** Repeat toggle. Ignored for a transfer: rules exist for expenses and income only. */
@@ -50,6 +56,38 @@ export const repeatDefaults: RepeatValues = {
   interval: "monthly",
   end_on: "",
 };
+
+/** Cash, no card: part of the default values of a fresh form. */
+export const paymentDefaults: Pick<
+  TransactionInputValues,
+  "payment_method" | "card_digits"
+> = { payment_method: "cash", card_digits: "" };
+
+const CARD_DIGITS = /^\d{4}$/u;
+
+/**
+ * Mirrors `TransactionRules::paymentMethod`: digits go with the card only. Whether the card sits on the account is
+ * left to the API (422 on `card_digits`).
+ */
+export function paymentFields(
+  values: Pick<TransactionInputValues, "payment_method" | "card_digits">,
+  context: z.RefinementCtx,
+): PaymentFields | null {
+  if (values.payment_method !== "card") {
+    return { payment_method: values.payment_method };
+  }
+  if (!CARD_DIGITS.test(values.card_digits)) {
+    context.addIssue({
+      code: "custom",
+      path: ["card_digits"],
+      message: i18n.t("ledger.validation.cardRequired"),
+    });
+
+    return null;
+  }
+
+  return { payment_method: "card", card_digits: values.card_digits };
+}
 
 function message(key: ParseKeys): { error: () => string } {
   return { error: () => i18n.t(key) };
@@ -107,6 +145,8 @@ export function transactionSchema(
       booked_on: dateField(),
       description: descriptionField(),
       category_id: z.number().nullable(),
+      payment_method: z.enum(["cash", "transfer", "card"]),
+      card_digits: z.string(),
       account_id: z
         .string()
         .min(1, message("ledger.validation.accountRequired")),
@@ -162,8 +202,14 @@ export function transactionSchema(
         return z.NEVER;
       }
 
+      const payment = paymentFields(values, context);
+      if (payment === null) {
+        return z.NEVER;
+      }
+
       return bookingOrRule(
         {
+          ...payment,
           account_id: accountId,
           type: values.type,
           amount_cents: values.amount_cents,

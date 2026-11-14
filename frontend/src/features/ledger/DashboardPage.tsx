@@ -54,6 +54,10 @@ function ScanReceipt(): JSX.Element {
                 scan: scan.scan,
                 accountId: scan.accountId,
                 cardMatched: scan.accountId !== undefined,
+                cardDigits:
+                  scan.accountId === undefined
+                    ? undefined
+                    : (scan.scan.cardDigits ?? undefined),
               }
         }
       />

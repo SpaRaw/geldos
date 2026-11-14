@@ -152,6 +152,7 @@ describe("quick-add transaction", () => {
           booked_on: todayIso(),
           description: "Wocheneinkauf",
           category_id: 7,
+          payment_method: "cash",
         },
       },
     ]);

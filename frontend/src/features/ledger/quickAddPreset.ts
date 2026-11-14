@@ -1,5 +1,6 @@
 import { receiptValues } from "@/features/ledger/receiptValues";
 import {
+  paymentDefaults,
   repeatDefaults,
   type FormType,
   type TransactionInputValues,
@@ -17,6 +18,8 @@ export interface QuickAddPreset {
   readonly scan?: ReceiptScan | undefined;
   /** `accountId` was chosen by the card digits of `scan` (OCR-07). */
   readonly cardMatched?: boolean | undefined;
+  /** The card of `scan` that `accountId` has: quick add pays with it (TRA-06). */
+  readonly cardDigits?: string | undefined;
 }
 
 function idText(id: number | undefined): string {
@@ -37,6 +40,9 @@ export function quickAddDefaults(
     type: preset?.type ?? "expense",
     ...scanned,
     category_id: null,
+    ...(preset?.cardDigits === undefined
+      ? paymentDefaults
+      : { payment_method: "card", card_digits: preset.cardDigits }),
     account_id: idText(preset?.accountId),
     to_account_id: idText(preset?.toAccountId),
     ...repeatDefaults,
