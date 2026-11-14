@@ -50,6 +50,7 @@ final class EmailVerificationTest extends TestCase
         $mail = new VerifyEmailNotification()->toMail($user);
 
         self::assertSame(Lang::string('auth.verify_email.subject'), $mail->subject);
+        self::assertNotNull($mail->actionUrl);
         self::assertStringContainsString(
             '/api/v1/auth/verify-email/' . $user->id . '/' . sha1($user->email),
             $mail->actionUrl,
