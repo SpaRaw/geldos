@@ -292,7 +292,7 @@ final class PaymentMethodTest extends TestCase
     {
         [$user, $account, $category] = $this->setUpOwn();
         $transactionKeys = ['account_id', 'amount_cents', 'booked_on', 'can_edit', 'card_digits', 'category', 'closed', 'counter_account_id', 'created_at', 'description', 'id', 'is_refund', 'payment_method', 'shared_account_id', 'shared_pot_movement_id', 'type'];
-        $ruleKeys = ['account_id', 'amount_cents', 'card_digits', 'category', 'created_at', 'description', 'end_on', 'id', 'interval', 'next_on', 'paid_by', 'paid_from_pot', 'payment_method', 'pot_movement_kind', 'shared_account_id', 'split', 'start_on', 'type'];
+        $ruleKeys = ['account_id', 'amount_cents', 'card_digits', 'category', 'created_at', 'description', 'end_on', 'id', 'interval', 'next_on', 'paid_by', 'payment_method', 'pot_movement_kind', 'shared_account_id', 'split', 'start_on', 'type'];
 
         $transaction = $this->actingAs($user)->postJson("/api/v1/accounts/{$account->id}/transactions", $this->payload($category, ['payment_method' => 'card', 'card_digits' => '0042']))->assertCreated();
         $created = $this->actingAs($user)->postJson('/api/v1/recurring-transactions', $this->rulePayload($account, $category, ['payment_method' => 'card', 'card_digits' => '0042']))->assertCreated();
