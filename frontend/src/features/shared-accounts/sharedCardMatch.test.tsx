@@ -1,6 +1,5 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
 
 import {
   mockWrites,
@@ -13,7 +12,6 @@ import {
 import { mockGroup } from "@/features/shared-accounts/groupFixtures";
 import { scanReceipt } from "@/lib/receipt/ocr";
 import { cash, main, mockList } from "@/test/accounts";
-import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
 import { mockSession } from "@/test/session";
 
@@ -35,30 +33,10 @@ function scanned(cardDigits: string | null): void {
   });
 }
 
-/** Cash has card 1234, the pot of this group 5678, the pot of another group 9999. */
+/** Cash has card 1234. */
 function mockCards(): void {
   mockList([main, { ...cash, card_digits: ["1234"] }]);
-  mockGroup({
-    pot: { active: true, balance_cents: 100000, card_digits: ["5678"] },
-  });
-  server.use(
-    http.get("/api/v1/shared-accounts", () =>
-      HttpResponse.json({
-        data: [10, 20].map((id) => ({
-          id,
-          name: `Gruppe ${String(id)}`,
-          settlement_mode: "manual",
-          members: [],
-        })),
-        meta: { current_page: 1, last_page: 1, total: 2 },
-      }),
-    ),
-    http.get("/api/v1/shared-accounts/20/pot", () =>
-      HttpResponse.json({
-        data: { active: true, balance_cents: 0, card_digits: ["9999"] },
-      }),
-    ),
-  );
+  mockGroup();
 }
 
 async function scanInto(sheet: HTMLElement): Promise<void> {
@@ -173,8 +151,6 @@ describe("card match in the group form (OCR-07, VER-05)", () => {
   });
 
   it.each([
-    ["the pot of this group", "5678"],
-    ["the pot of another group", "9999"],
     ["no hit", "4444"],
     ["no card", null],
   ])("changes nothing for %s", async (_name, digits) => {

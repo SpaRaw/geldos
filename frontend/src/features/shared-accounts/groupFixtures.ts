@@ -20,13 +20,13 @@ export const owing = {
   open_entry_count: 0,
 } satisfies JsonBodyType;
 
+/** A group without a bank account, as the API sends it. */
+export const noBank = { has_bank_account: false, bank_balance_cents: 0 };
+
 export interface GroupMock {
   readonly mode?: string;
-  readonly pot?: {
-    active: boolean;
-    balance_cents: number;
-    card_digits?: string[];
-  };
+  /** A group with a bank account and its balance. */
+  readonly bank?: { readonly balance_cents: number };
   readonly balances?: JsonBodyType;
   readonly pages?: Record<number, JsonBodyType>;
   /** Unconfirmed settlement payments; none by default. */
@@ -45,6 +45,8 @@ export function mockGroup(options: GroupMock = {}): void {
           id: 10,
           name: "Urlaub",
           settlement_mode: options.mode ?? "manual",
+          has_bank_account: options.bank !== undefined,
+          bank_balance_cents: options.bank?.balance_cents ?? 0,
           members: [anna, ben, cleo],
         },
       }),
@@ -52,24 +54,11 @@ export function mockGroup(options: GroupMock = {}): void {
     http.get("/api/v1/shared-accounts/10/balances", () =>
       HttpResponse.json({ data: options.balances ?? owing }),
     ),
-    http.get("/api/v1/shared-accounts/10/pot", () =>
-      HttpResponse.json({
-        data: {
-          active: false,
-          balance_cents: 0,
-          card_digits: [],
-          ...options.pot,
-        },
-      }),
-    ),
     http.get("/api/v1/shared-accounts/10/pot/movements", () =>
       HttpResponse.json({
         data: [],
         meta: { current_page: 1, last_page: 1, total: 0 },
       }),
-    ),
-    http.get("/api/v1/shared-accounts/10/pot/months/:month", () =>
-      HttpResponse.json({ data: { members: [] } }),
     ),
     http.get("/api/v1/shared-accounts/10/settlement-payments", () =>
       HttpResponse.json({ data: options.openPayments ?? [] }),
@@ -91,7 +80,6 @@ export interface TxFixture {
   description: string | null;
   category: { id: number; name: string };
   paid_by: number | null;
-  paid_from_pot: boolean;
   claimed: boolean;
   created_by: number;
   split: {
@@ -126,7 +114,6 @@ export function tx(
     description,
     category: { id: 7, name: "Lebensmittel" },
     paid_by: paidBy,
-    paid_from_pot: false,
     claimed: false,
     created_by: paidBy,
     split: {

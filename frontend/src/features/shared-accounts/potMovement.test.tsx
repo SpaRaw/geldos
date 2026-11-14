@@ -42,7 +42,7 @@ describe("contribution and payout sheet (GEM-18, GEM-20)", () => {
     mockSession();
     prepareSheet();
     mockList([main, cash]);
-    mockGroup({ pot: { active: true, balance_cents: 5000, card_digits: [] } });
+    mockGroup({ bank: { balance_cents: 5000 } });
   });
 
   it("books a contribution on the preselected main account, dated today", async () => {
@@ -191,12 +191,19 @@ describe("contribution and payout sheet (GEM-18, GEM-20)", () => {
     expect(post.body()).toBeNull();
   });
 
-  it("refreshes the pot after saving", async () => {
+  it("refreshes the bank balance after saving", async () => {
     let balance = 5000;
     server.use(
-      http.get("/api/v1/shared-accounts/10/pot", () =>
+      http.get("/api/v1/shared-accounts/10", () =>
         HttpResponse.json({
-          data: { active: true, balance_cents: balance, card_digits: [] },
+          data: {
+            id: 10,
+            name: "Urlaub",
+            settlement_mode: "manual",
+            has_bank_account: true,
+            bank_balance_cents: balance,
+            members: [{ id: 1, username: "anna" }],
+          },
         }),
       ),
       http.post(movementsUrl, () => {

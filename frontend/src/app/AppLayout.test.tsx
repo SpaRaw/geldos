@@ -188,7 +188,14 @@ describe("app shell navigation", () => {
     server.use(
       http.get("/api/v1/shared-accounts/7", () =>
         HttpResponse.json({
-          data: { id: 7, name: "WG", settlement_mode: "manual", members: [] },
+          data: {
+            id: 7,
+            name: "WG",
+            settlement_mode: "manual",
+            has_bank_account: false,
+            bank_balance_cents: 0,
+            members: [],
+          },
         }),
       ),
     );

@@ -15,7 +15,6 @@ import {
 import { useCurrentUser } from "@/features/identity/queries";
 import type { SharedAccount } from "@/features/shared-accounts/api";
 import { PotMovementSheet } from "@/features/shared-accounts/PotMovementSheet";
-import { usePot } from "@/features/shared-accounts/potQueries";
 import { useLeaveSharedAccount } from "@/features/shared-accounts/queries";
 import { toSupportedLanguage } from "@/i18n";
 import { readValidationErrors } from "@/lib/forms/applyServerErrors";
@@ -29,7 +28,7 @@ interface LeaveGroupDialogProps {
 }
 
 /**
- * GEM-21: the money stays in the pot for the others, so the member sees the balance before leaving and can take a
+ * GEM-21: the money stays in the group's bank account for the others, so the member sees the balance before leaving and can take a
  * payout first. A negative balance holds nothing to pay out.
  */
 function PotNotice({
@@ -39,12 +38,11 @@ function PotNotice({
 }): JSX.Element | null {
   const { t, i18n } = useTranslation();
   const lang = toSupportedLanguage(i18n.resolvedLanguage);
-  const pot = usePot(account.id);
   const me = useCurrentUser().data?.id;
   const [payingOut, setPayingOut] = useState(false);
-  const balance = pot.data?.balance_cents ?? 0;
+  const balance = account.bank_balance_cents;
 
-  if (pot.data?.active !== true || balance === 0) {
+  if (!account.has_bank_account || balance === 0) {
     return null;
   }
 

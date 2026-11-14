@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 
 import {
   mockGroup,
+  noBank,
   owing,
   type PaymentFixture,
 } from "@/features/shared-accounts/groupFixtures";
@@ -66,11 +67,11 @@ export function mockSettlement(
           id: 10,
           name: "Urlaub",
           settlement_mode: "manual",
-          members: [
-            { id: 1, username: "anna" },
-            { id: 2, username: "ben" },
-            { id: 3, username: "cleo" },
-          ],
+          ...noBank,
+          members: ["anna", "ben", "cleo"].map((username, index) => ({
+            id: index + 1,
+            username,
+          })),
         },
       });
     }),

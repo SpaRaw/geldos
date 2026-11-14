@@ -31,10 +31,8 @@ export interface ExpenseInputValues {
   booked_on: string;
   description: string;
   category_id: number | null;
-  /** `null`: the payer is open (GEM-10), or the pot paid. */
+  /** `null`: the payer is open (GEM-10). */
   paid_by: number | null;
-  /** The shared pot paid (GEM-17). */
-  paid_from_pot: boolean;
   /** TRA-05: a new entry can become a rule that starts on `booked_on`. */
   repeat: boolean;
   interval: "monthly" | "yearly";
@@ -111,7 +109,6 @@ export function expenseSchema(
         ),
       category_id: z.number().nullable(),
       paid_by: z.number().nullable(),
-      paid_from_pot: z.boolean(),
       repeat: z.boolean(),
       interval: z.enum(["monthly", "yearly"]),
       end_on: z.string(),
@@ -158,9 +155,7 @@ export function expenseSchema(
         booked_on: values.booked_on,
         description: values.description === "" ? null : values.description,
         category_id: values.category_id,
-        ...(values.paid_from_pot
-          ? { paid_from_pot: true }
-          : { paid_by: values.paid_by }),
+        paid_by: values.paid_by,
         split: {
           mode: values.mode,
           participants: split.participants.map((entry) =>
@@ -190,7 +185,6 @@ export function newExpenseValues(
     description: "",
     category_id: null,
     paid_by: meId,
-    paid_from_pot: false,
     ...repeatOff,
     mode: "equal",
     shares: members.map((member) => ({
@@ -233,7 +227,6 @@ export function expenseValuesOf(
     description: transaction.description ?? "",
     category_id: transaction.category.id,
     paid_by: transaction.paid_by,
-    paid_from_pot: transaction.paid_from_pot,
     ...repeatOff,
     mode,
     shares: members.map((member) => {

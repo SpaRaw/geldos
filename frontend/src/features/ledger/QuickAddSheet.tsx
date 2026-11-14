@@ -17,7 +17,6 @@ import { AmountField } from "@/features/accounts/AmountField";
 import { useAccounts } from "@/features/accounts/queries";
 import { useCreateRecurring } from "@/features/accounts/recurringQueries";
 import { AccountChips } from "@/features/ledger/AccountChips";
-import { PotScanSheet, type PotScan } from "@/features/ledger/PotScanSheet";
 import {
   CategoryField,
   SubmitFooter,
@@ -69,31 +68,18 @@ export function QuickAddSheet({
   preset,
 }: QuickAddSheetProps): JSX.Element {
   const { t } = useTranslation();
-  const [potScan, setPotScan] = useState<PotScan | null>(null);
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <BottomSheet title={t("ledger.quickAdd.title")}>
-          <QuickAddForm
-            preset={preset}
-            onDone={() => {
-              onOpenChange(false);
-            }}
-            onPotScan={(next) => {
-              setPotScan(next);
-              onOpenChange(false);
-            }}
-          />
-        </BottomSheet>
-      </Dialog>
-      <PotScanSheet
-        potScan={potScan}
-        onClose={() => {
-          setPotScan(null);
-        }}
-      />
-    </>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <BottomSheet title={t("ledger.quickAdd.title")}>
+        <QuickAddForm
+          preset={preset}
+          onDone={() => {
+            onOpenChange(false);
+          }}
+        />
+      </BottomSheet>
+    </Dialog>
   );
 }
 
@@ -194,13 +180,12 @@ function useQuickAddForm(
 }
 
 /**
- * OCR-07: a scanned card of a private account preselects it, one of a pot leaves quick add for that group's form.
+ * OCR-07: a scanned card of a private account preselects it.
  * The returned id is the account chosen by the card, if any, so the field can say so.
  */
 function useScanCard(
   form: UseFormReturn<TransactionInputValues>,
   preset: QuickAddPreset | undefined,
-  onPotScan: (potScan: PotScan) => void,
 ): {
   readonly matchedId: string | null;
   readonly onCard: (scan: ReceiptScan) => void;
@@ -217,9 +202,7 @@ function useScanCard(
     onCard: (scan) => {
       setMatchedId(null);
       void match(scan.cardDigits).then((hit) => {
-        if (hit?.kind === "pot") {
-          onPotScan({ sharedAccountId: hit.id, scan });
-        } else if (hit?.kind === "account" && scan.cardDigits !== null) {
+        if (hit !== null && scan.cardDigits !== null) {
           form.setValue("account_id", String(hit.id));
           form.setValue("payment_method", "card");
           form.setValue("card_digits", scan.cardDigits);
@@ -235,17 +218,15 @@ function useScanCard(
 
 function QuickAddForm({
   onDone,
-  onPotScan,
   preset,
 }: {
   readonly onDone: () => void;
-  readonly onPotScan: (potScan: PotScan) => void;
   readonly preset: QuickAddPreset | undefined;
 }): JSX.Element {
   const { t } = useTranslation();
   const { form, language, onSubmit } = useQuickAddForm(onDone, preset);
   const [scan, setScan] = useState<ReceiptScan | null>(preset?.scan ?? null);
-  const card = useScanCard(form, preset, onPotScan);
+  const card = useScanCard(form, preset);
   const transfer = form.watch("type") === "transfer";
 
   return (

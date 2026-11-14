@@ -5,7 +5,6 @@ import { ReceiptScanButton } from "@/components/receipt/ReceiptScanButton";
 import { DashboardCategories } from "@/features/dashboard/DashboardCategories";
 import { DashboardFree } from "@/features/dashboard/DashboardFree";
 import { DashboardGoals } from "@/features/dashboard/DashboardGoals";
-import { PotScanSheet, type PotScan } from "@/features/ledger/PotScanSheet";
 import { QuickAddSheet } from "@/features/ledger/QuickAddSheet";
 import { useCardMatch } from "@/features/ledger/useCardMatch";
 import { useDocumentTitle } from "@/lib/hooks/useDocumentTitle";
@@ -19,23 +18,18 @@ interface PrivateScan {
 
 /**
  * OCR-05: scan a receipt straight from the dashboard; the quick-add sheet opens with the read values. OCR-07: a card
- * of a private account preselects it, a pot card opens that group's form with the pot as payer instead.
+ * of a private account preselects it.
  */
 function ScanReceipt(): JSX.Element {
   const match = useCardMatch();
   const [scan, setScan] = useState<PrivateScan | null>(null);
-  const [potScan, setPotScan] = useState<PotScan | null>(null);
 
   return (
     <>
       <ReceiptScanButton
         onScanned={(next) => {
           void match(next.cardDigits).then((hit) => {
-            if (hit?.kind === "pot") {
-              setPotScan({ sharedAccountId: hit.id, scan: next });
-            } else {
-              setScan({ scan: next, accountId: hit?.id });
-            }
+            setScan({ scan: next, accountId: hit?.id });
           });
         }}
       />
@@ -60,12 +54,6 @@ function ScanReceipt(): JSX.Element {
                     : (scan.scan.cardDigits ?? undefined),
               }
         }
-      />
-      <PotScanSheet
-        potScan={potScan}
-        onClose={() => {
-          setPotScan(null);
-        }}
       />
     </>
   );

@@ -17,6 +17,9 @@ export const sharedAccountSchema = z.object({
   id: z.number(),
   name: z.string(),
   settlement_mode: z.string(),
+  has_bank_account: z.boolean(),
+  /** Balance of the group's bank account in cents; 0 without one. */
+  bank_balance_cents: z.number(),
   members: z.array(memberSchema),
 });
 
@@ -147,8 +150,6 @@ const sharedTransactionSchema = z.object({
   category: z.object({ id: z.number(), name: z.string() }),
   /** `null` while the payer is open: nobody has claimed the expense yet (GEM-10). */
   paid_by: z.number().nullable(),
-  /** The API no longer sends it (Kasse removed, #310); the frontend drops the field in #320. */
-  paid_from_pot: z.boolean().default(false),
   /** A member claimed the open entry; the payer is then fixed and the claimer edits it (GEM-12, GEM-13). */
   claimed: z.boolean(),
   created_by: z.number(),
@@ -214,9 +215,10 @@ interface SharedTransactionValues {
   };
 }
 
-/** A member paid, the payer is open (`paid_by: null`, an expense only), or the shared pot paid (GEM-17). */
-export type PayerInput =
-  { readonly paid_by: number | null } | { readonly paid_from_pot: true };
+/** A member paid, or the payer is open (`paid_by: null`, an expense only). */
+export interface PayerInput {
+  readonly paid_by: number | null;
+}
 
 /** Body of `POST .../recurring-transactions`: a rule books on its schedule, so it has a start and no booking date (TRA-05). */
 export type SharedRecurringInput = Omit<SharedTransactionValues, "booked_on"> &

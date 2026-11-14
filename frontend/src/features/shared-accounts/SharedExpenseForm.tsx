@@ -70,11 +70,7 @@ function TypeField({
           onChange={(value) => {
             const type = types.find((option) => option === value) ?? "expense";
             field.onChange(type);
-            if (
-              type === "income" &&
-              form.getValues("paid_by") === null &&
-              !form.getValues("paid_from_pot")
-            ) {
+            if (type === "income" && form.getValues("paid_by") === null) {
               form.setValue("paid_by", meId);
             }
           }}
@@ -184,7 +180,7 @@ export function SharedExpenseForm(props: FormProps): JSX.Element {
   const { t } = useTranslation();
   const { account, meId, transaction, onDelete, hidden } = props;
   const { form, split, submit } = useExpenseForm(props);
-  const card = useSharedCardScan({ form, account, meId, preset: props.preset });
+  const card = useSharedCardScan({ form, meId });
   const [scan, setScan] = useState<ReceiptScan | null>(
     props.preset?.scan ?? null,
   );
