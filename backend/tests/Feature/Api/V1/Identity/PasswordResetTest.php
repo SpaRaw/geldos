@@ -16,6 +16,7 @@ use App\Notifications\PasswordResetLink;
 use App\Providers\AppServiceProvider;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -141,7 +142,10 @@ final class PasswordResetTest extends TestCase
         $this->postJson(self::FORGOT, ['email' => 'max@example.com'])->assertStatus(202);
 
         Notification::assertSentTo($user, ResetPassword::class, static function (ResetPassword $n) use ($user): bool {
-            $url = $n->toMail($user)->actionUrl;
+            $mail = $n->toMail($user);
+            self::assertInstanceOf(MailMessage::class, $mail);
+            $url = $mail->actionUrl;
+            self::assertNotNull($url);
 
             return str_starts_with($url, 'https://geldos.example/reset-password?token=')
                 && str_contains($url, '&email=max%40example.com');
