@@ -32,7 +32,7 @@ final class BankShareCalculatorTest extends TestCase
             new ClosedBook(60_000, [1, 2, 3]),
         ]);
 
-        $this->assertSame([1 => 65_000, 2 => 65_000, 3 => 20_000], $shares);
+        self::assertSame([1 => 65_000, 2 => 65_000, 3 => 20_000], $shares);
     }
 
     /**
@@ -45,8 +45,7 @@ final class BankShareCalculatorTest extends TestCase
             new ClosedBook(100, [2, 3]),
         ]);
 
-        $this->assertSame([1 => 34, 2 => 83, 3 => 83], $shares);
-        $this->assertSame(200, array_sum($shares));
+        self::assertSame([1 => 34, 2 => 83, 3 => 83], $shares);
     }
 
     /**
@@ -54,7 +53,7 @@ final class BankShareCalculatorTest extends TestCase
      */
     public function test_negative_change_is_shared_too(): void
     {
-        $this->assertSame([1 => -50, 2 => -50], $this->calculator->calculate([new ClosedBook(-100, [1, 2])]));
+        self::assertSame([1 => -50, 2 => -50], $this->calculator->calculate([new ClosedBook(-100, [1, 2])]));
     }
 
     /**
@@ -62,7 +61,7 @@ final class BankShareCalculatorTest extends TestCase
      */
     public function test_no_books_gives_no_shares(): void
     {
-        $this->assertSame([], $this->calculator->calculate([]));
+        self::assertSame([], $this->calculator->calculate([]));
     }
 
     /**

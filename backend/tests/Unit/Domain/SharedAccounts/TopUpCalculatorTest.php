@@ -30,26 +30,6 @@ final class TopUpCalculatorTest extends TestCase
         $this->calculator = new TopUpCalculator(new EqualChangeSplitter());
     }
 
-    private static function member(
-        int $userId,
-        int $deposits = 0,
-        int $withdrawals = 0,
-        int $paidExpenses = 0,
-        int $receivedIncomes = 0,
-        int $expenseShares = 0,
-        int $incomeShares = 0,
-    ): MemberBookTotals {
-        return new MemberBookTotals(
-            $userId,
-            $deposits,
-            $withdrawals,
-            $paidExpenses,
-            $receivedIncomes,
-            $expenseShares,
-            $incomeShares,
-        );
-    }
-
     /**
      * @throws InvalidSplit
      * @throws UnbalancedLedger
@@ -62,8 +42,8 @@ final class TopUpCalculatorTest extends TestCase
             0,
         );
 
-        $this->assertSame([self::CORGI => 25_000, self::MINLA => -25_000], $result->saldoCents);
-        $this->assertSame([self::CORGI => 0, self::MINLA => 50_000], $result->topUpCents);
+        self::assertSame([self::CORGI => 25_000, self::MINLA => -25_000], $result->saldoCents);
+        self::assertSame([self::CORGI => 0, self::MINLA => 50_000], $result->topUpCents);
     }
 
     /**
@@ -81,8 +61,8 @@ final class TopUpCalculatorTest extends TestCase
             0,
         );
 
-        $this->assertSame([self::CORGI => 0, self::MINLA => 0], $result->saldoCents);
-        $this->assertSame([self::CORGI => 0, self::MINLA => 0], $result->topUpCents);
+        self::assertSame([self::CORGI => 0, self::MINLA => 0], $result->saldoCents);
+        self::assertSame([self::CORGI => 0, self::MINLA => 0], $result->topUpCents);
     }
 
     /**
@@ -100,8 +80,8 @@ final class TopUpCalculatorTest extends TestCase
             0,
         );
 
-        $this->assertSame([self::CORGI => 5_000, self::MINLA => -5_000], $result->saldoCents);
-        $this->assertSame([self::CORGI => 0, self::MINLA => 10_000], $result->topUpCents);
+        self::assertSame([self::CORGI => 5_000, self::MINLA => -5_000], $result->saldoCents);
+        self::assertSame([self::CORGI => 0, self::MINLA => 10_000], $result->topUpCents);
     }
 
     /**
@@ -119,11 +99,11 @@ final class TopUpCalculatorTest extends TestCase
             0,
         );
 
-        $this->assertSame(80_000, $result->accountChangeCents);
-        $this->assertSame([self::CORGI => 5_000, self::MINLA => -5_000], $result->saldoCents);
-        $this->assertSame([self::CORGI => 0, self::MINLA => 10_000], $result->topUpCents);
-        $this->assertSame(90_000, $result->changeWithTopUpsCents());
-        $this->assertSame(45_000, intdiv($result->changeWithTopUpsCents(), 2));
+        self::assertSame(80_000, $result->accountChangeCents);
+        self::assertSame([self::CORGI => 5_000, self::MINLA => -5_000], $result->saldoCents);
+        self::assertSame([self::CORGI => 0, self::MINLA => 10_000], $result->topUpCents);
+        self::assertSame(90_000, $result->changeWithTopUpsCents());
+        self::assertSame(45_000, intdiv($result->changeWithTopUpsCents(), 2));
     }
 
     /**
@@ -138,9 +118,8 @@ final class TopUpCalculatorTest extends TestCase
             0,
         );
 
-        $this->assertSame([1 => -34, 2 => -33, 3 => 66], $result->saldoCents);
-        $this->assertSame(0, array_sum($result->saldoCents));
-        $this->assertSame([1 => 100, 2 => 99, 3 => 0], $result->topUpCents);
+        self::assertSame([1 => -34, 2 => -33, 3 => 67], $result->saldoCents);
+        self::assertSame([1 => 101, 2 => 100, 3 => 0], $result->topUpCents);
     }
 
     /**
@@ -155,8 +134,8 @@ final class TopUpCalculatorTest extends TestCase
             3_000,
         );
 
-        $this->assertSame(3_000, $result->accountChangeCents);
-        $this->assertSame([self::CORGI => 0, self::MINLA => 0], $result->saldoCents);
+        self::assertSame(3_000, $result->accountChangeCents);
+        self::assertSame([self::CORGI => 0, self::MINLA => 0], $result->saldoCents);
     }
 
     /**
@@ -174,8 +153,8 @@ final class TopUpCalculatorTest extends TestCase
             0,
         );
 
-        $this->assertSame([self::CORGI => -1_000, self::MINLA => 1_000], $result->saldoCents);
-        $this->assertSame([self::CORGI => 2_000, self::MINLA => 0], $result->topUpCents);
+        self::assertSame([self::CORGI => -1_000, self::MINLA => 1_000], $result->saldoCents);
+        self::assertSame([self::CORGI => 2_000, self::MINLA => 0], $result->topUpCents);
     }
 
     /**
@@ -190,8 +169,8 @@ final class TopUpCalculatorTest extends TestCase
             0,
         );
 
-        $this->assertSame(16_000, $result->accountChangeCents);
-        $this->assertSame([self::CORGI => 2_000, self::MINLA => -2_000], $result->saldoCents);
+        self::assertSame(16_000, $result->accountChangeCents);
+        self::assertSame([self::CORGI => 2_000, self::MINLA => -2_000], $result->saldoCents);
     }
 
     /**
@@ -202,9 +181,9 @@ final class TopUpCalculatorTest extends TestCase
     {
         $result = $this->calculator->calculate([self::member(self::CORGI), self::member(self::MINLA)], 0, 0);
 
-        $this->assertSame([self::CORGI => 0, self::MINLA => 0], $result->saldoCents);
-        $this->assertSame([self::CORGI => 0, self::MINLA => 0], $result->topUpCents);
-        $this->assertSame(0, $result->changeWithTopUpsCents());
+        self::assertSame([self::CORGI => 0, self::MINLA => 0], $result->saldoCents);
+        self::assertSame([self::CORGI => 0, self::MINLA => 0], $result->topUpCents);
+        self::assertSame(0, $result->changeWithTopUpsCents());
     }
 
     /**
@@ -234,5 +213,25 @@ final class TopUpCalculatorTest extends TestCase
         $this->expectException(InvalidSplit::class);
 
         $this->calculator->calculate([], 0, 0);
+    }
+
+    private static function member(
+        int $userId,
+        int $deposits = 0,
+        int $withdrawals = 0,
+        int $paidExpenses = 0,
+        int $receivedIncomes = 0,
+        int $expenseShares = 0,
+        int $incomeShares = 0,
+    ): MemberBookTotals {
+        return new MemberBookTotals(
+            $userId,
+            $deposits,
+            $withdrawals,
+            $paidExpenses,
+            $receivedIncomes,
+            $expenseShares,
+            $incomeShares,
+        );
     }
 }

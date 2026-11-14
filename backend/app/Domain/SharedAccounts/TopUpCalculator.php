@@ -39,24 +39,22 @@ final readonly class TopUpCalculator
             $accountChange += $member->depositsCents - $member->withdrawalsCents;
         }
 
-        $changeShares = $this->splitter->split($accountChange, array_map(
-            static fn(MemberBookTotals $member): int => $member->userId,
-            $members,
-        ));
+        usort($members, static fn(MemberBookTotals $a, MemberBookTotals $b): int => $a->userId <=> $b->userId);
 
-        $saldos = [];
+        $userIds = array_map(static fn(MemberBookTotals $member): int => $member->userId, $members);
+        $changeShares = array_values($this->splitter->split($accountChange, $userIds));
 
-        foreach ($members as $member) {
-            $saldos[$member->userId] = $member->depositsCents
+        $saldos = array_combine($userIds, array_map(
+            static fn(MemberBookTotals $member, int $changeShare): int => $member->depositsCents
                 - $member->withdrawalsCents
                 + $member->paidExpensesCents
                 - $member->receivedIncomesCents
                 - $member->ownExpenseSharesCents
                 + $member->ownIncomeSharesCents
-                - $changeShares[$member->userId];
-        }
-
-        ksort($saldos);
+                - $changeShare,
+            $members,
+            $changeShares,
+        ));
 
         $sum = array_sum($saldos);
 
@@ -64,7 +62,8 @@ final readonly class TopUpCalculator
             throw UnbalancedLedger::withSum($sum);
         }
 
-        $highest = max($saldos);
+        // The saldos sum to 0, so the highest is never negative.
+        $highest = max(0, ...$saldos);
 
         return new TopUpResult(
             $saldos,

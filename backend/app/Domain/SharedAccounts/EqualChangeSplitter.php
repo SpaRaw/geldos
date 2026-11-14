@@ -30,7 +30,7 @@ final readonly class EqualChangeSplitter
         $seen = [];
 
         foreach ($userIds as $userId) {
-            if (isset($seen[$userId])) {
+            if (array_key_exists($userId, $seen)) {
                 throw InvalidSplit::duplicateParticipant($userId);
             }
 
