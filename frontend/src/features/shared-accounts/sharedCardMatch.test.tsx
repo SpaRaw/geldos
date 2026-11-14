@@ -172,21 +172,8 @@ describe("card match in the group form (OCR-07, VER-05)", () => {
     expect(requests[0]?.body).not.toHaveProperty("mirror_account_id");
   });
 
-  it("makes this group's pot the payer", async () => {
-    scanned("5678");
-    renderRoute("/shared/10");
-
-    const sheet = await openNewExpense();
-    await scanInto(sheet);
-
-    await waitFor(() => {
-      expect(within(sheet).getByRole("radio", { name: "Kasse" })).toBeChecked();
-    });
-
-    expect(within(sheet).getByText(CARD_HINT)).toBeVisible();
-  });
-
   it.each([
+    ["the pot of this group", "5678"],
     ["the pot of another group", "9999"],
     ["no hit", "4444"],
     ["no card", null],

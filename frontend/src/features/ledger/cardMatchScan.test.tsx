@@ -27,9 +27,15 @@ function scanned(cardDigits: string | null): void {
   });
 }
 
-/** My accounts and one group whose pot has the card 5678. */
-function mockCards(cashDigits: string[] = ["1234"]): void {
-  mockList([main, { ...cash, card_digits: cashDigits }]);
+/** My accounts (cash has the card) and one shared account, whose pot card is never matched. */
+function mockCards(
+  cashDigits: string[] = ["1234"],
+  mainDigits: string[] = [],
+): void {
+  mockList([
+    { ...main, card_digits: mainDigits },
+    { ...cash, card_digits: cashDigits },
+  ]);
   mockGroup({
     pot: { active: true, balance_cents: 100000, card_digits: ["5678"] },
   });
@@ -77,38 +83,6 @@ async function openQuickAdd(): Promise<HTMLElement> {
   return sheet;
 }
 
-/** What the group form shows after a pot card was scanned. */
-async function potForm(): Promise<{
-  readonly potChecked: boolean;
-  readonly amount: string;
-  readonly description: string;
-  readonly hint: boolean;
-  readonly quickAddOpen: boolean;
-}> {
-  const form = await screen.findByRole("dialog", {
-    name: "Neue Gruppenbuchung",
-  });
-  const pot = await within(form).findByRole("radio", { name: "Kasse" });
-
-  return {
-    potChecked: pot.getAttribute("aria-checked") === "true",
-    amount: within(form).getByLabelText<HTMLInputElement>("Betrag").value,
-    description:
-      within(form).getByLabelText<HTMLInputElement>("Beschreibung").value,
-    hint: within(form).queryByText(CARD_HINT) !== null,
-    quickAddOpen:
-      screen.queryByRole("dialog", { name: "Neue Transaktion" }) !== null,
-  };
-}
-
-const potFormFromScan = {
-  potChecked: true,
-  amount: "42,00",
-  description: "REWE",
-  hint: true,
-  quickAddOpen: false,
-};
-
 describe("card match of a receipt scan (OCR-07)", () => {
   beforeEach(() => {
     mockSession();
@@ -147,22 +121,14 @@ describe("card match of a receipt scan (OCR-07)", () => {
     expect(within(sheet).queryByText(CARD_HINT)).not.toBeInTheDocument();
   });
 
-  it("leaves quick add for the group form on a pot card", async () => {
-    mockCards();
-    scanned("5678");
-    renderRoute("/");
-
-    await scanFrom(await openQuickAdd());
-
-    expect(await potForm()).toStrictEqual(potFormFromScan);
-  });
-
   it.each([
-    ["no card", null, ["1234"]],
-    ["no hit", "9999", ["1234"]],
-    ["several hits", "5678", ["5678"]],
-  ])("preselects nothing with %s", async (_name, digits, cashDigits) => {
-    mockCards(cashDigits);
+    { name: "no card", digits: null, cash: ["1234"], main: [] },
+    { name: "no hit", digits: "9999", cash: ["1234"], main: [] },
+    { name: "a pot card", digits: "5678", cash: ["1234"], main: [] },
+    { name: "several hits", digits: "5678", cash: ["5678"], main: ["5678"] },
+  ])("preselects nothing with $name", async (row) => {
+    const digits = row.digits;
+    mockCards(row.cash, row.main);
     scanned(digits);
     renderRoute("/");
 
@@ -198,16 +164,5 @@ describe("card match of a receipt scan (OCR-07)", () => {
     });
 
     expect(within(sheet).getByText(CARD_HINT)).toBeVisible();
-  });
-
-  it("opens the group form from the dashboard scan on a pot card", async () => {
-    mockCards();
-    scanned("5678");
-    renderRoute("/");
-    await screen.findByTestId("dashboard-free");
-
-    await scanFrom(document.body);
-
-    expect(await potForm()).toStrictEqual(potFormFromScan);
   });
 });
