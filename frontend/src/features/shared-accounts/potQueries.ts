@@ -11,87 +11,16 @@ import { recurringKey } from "@/features/accounts/recurringQueries";
 import { accountTransactionsKey } from "@/features/accounts/transactionsQueries";
 import { dashboardKey } from "@/features/ledger/queries";
 import {
-  activatePot,
   createPotMovement,
   createPotMovementRule,
-  deactivatePot,
   deletePotMovement,
-  fetchPot,
-  fetchPotMonth,
   fetchPotMovements,
-  replacePotCardDigits,
   updatePotMovement,
-  type Pot,
-  type PotMonthMember,
   type PotMovement,
   type PotMovementChange,
   type PotMovementInput,
   type PotMovementRuleInput,
 } from "@/features/shared-accounts/potApi";
-
-export function potKey(sharedAccountId: number): readonly unknown[] {
-  return ["shared-accounts", "pot", sharedAccountId];
-}
-
-export function usePot(sharedAccountId: number): UseQueryResult<Pot> {
-  return useQuery({
-    queryKey: potKey(sharedAccountId),
-    queryFn: async () => fetchPot(sharedAccountId),
-  });
-}
-
-export function useActivatePot(
-  sharedAccountId: number,
-): UseMutationResult<Pot, Error, number> {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (openingBalanceCents: number) =>
-      activatePot(sharedAccountId, openingBalanceCents),
-    onSuccess: (pot) => {
-      queryClient.setQueryData(potKey(sharedAccountId), pot);
-    },
-  });
-}
-
-export function useReplacePotCardDigits(
-  sharedAccountId: number,
-): UseMutationResult<Pot, Error, readonly string[]> {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (cardDigits: readonly string[]) =>
-      replacePotCardDigits(sharedAccountId, cardDigits),
-    onSuccess: (pot) => {
-      queryClient.setQueryData(potKey(sharedAccountId), pot);
-    },
-  });
-}
-
-export function useDeactivatePot(
-  sharedAccountId: number,
-): UseMutationResult<void, Error, void> {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async () => deactivatePot(sharedAccountId),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: potKey(sharedAccountId),
-      });
-    },
-  });
-}
-
-export function usePotMonth(
-  sharedAccountId: number,
-  month: string,
-): UseQueryResult<PotMonthMember[]> {
-  return useQuery({
-    queryKey: ["shared-accounts", "pot-month", sharedAccountId, month],
-    queryFn: async () => fetchPotMonth(sharedAccountId, month),
-  });
-}
 
 export function usePotMovements(
   sharedAccountId: number,

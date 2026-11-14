@@ -33,10 +33,10 @@ async function openConfirm(): Promise<HTMLElement> {
   return screen.findByRole("dialog", { name: "Gruppe verlassen?" });
 }
 
-function prepare(pot: { active: boolean; balance_cents: number }): void {
+function prepare(bank?: { balance_cents: number }): void {
   mockSession();
   prepareSheet();
-  mockGroup({ balances: settled, pot });
+  mockGroup({ balances: settled, ...(bank === undefined ? {} : { bank }) });
   mockList([main, cash]);
   server.use(
     http.get("/api/v1/savings-goals", () => HttpResponse.json({ data: [] })),
@@ -44,9 +44,9 @@ function prepare(pot: { active: boolean; balance_cents: number }): void {
   );
 }
 
-describe("leaving with money in the pot (GEM-21)", () => {
+describe("leaving with money in the bank account (GEM-21)", () => {
   it("shows the balance and offers a payout first", async () => {
-    prepare({ active: true, balance_cents: 150000 });
+    prepare({ balance_cents: 150000 });
     renderRoute("/shared/10");
 
     const confirm = await openConfirm();
@@ -63,7 +63,7 @@ describe("leaving with money in the pot (GEM-21)", () => {
   });
 
   it("shows a negative balance without offering a payout", async () => {
-    prepare({ active: true, balance_cents: -500 });
+    prepare({ balance_cents: -500 });
     renderRoute("/shared/10");
 
     const confirm = await openConfirm();
@@ -75,10 +75,10 @@ describe("leaving with money in the pot (GEM-21)", () => {
   });
 
   it.each([
-    ["an empty pot", { active: true, balance_cents: 0 }],
-    ["no active pot", { active: false, balance_cents: 0 }],
-  ])("says nothing about the pot with %s", async (_name, pot) => {
-    prepare(pot);
+    ["an empty bank account", { balance_cents: 0 }],
+    ["no bank account", undefined],
+  ])("says nothing about the balance with %s", async (_name, bank) => {
+    prepare(bank);
     renderRoute("/shared/10");
 
     const confirm = await openConfirm();
@@ -87,7 +87,7 @@ describe("leaving with money in the pot (GEM-21)", () => {
   });
 
   it("keeps the last member's 422 visible in the dialog", async () => {
-    prepare({ active: true, balance_cents: 500 });
+    prepare({ balance_cents: 500 });
     server.use(
       http.delete("/api/v1/shared-accounts/10/membership", () =>
         HttpResponse.json(

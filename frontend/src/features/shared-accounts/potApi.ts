@@ -2,47 +2,8 @@ import { z } from "zod";
 
 import { ensureCsrfCookie, http } from "@/lib/api/http";
 
-/** Mirrors `SharedPotResource`. An inactive pot reads as balance 0. */
-const potSchema = z.object({
-  active: z.boolean(),
-  balance_cents: z.number(),
-  /** GEM-22: card endings of the real shared bank card. Empty while the pot is inactive. */
-  card_digits: z.array(z.string()),
-});
-
-const itemSchema = z.object({ data: potSchema });
-
-export type Pot = z.infer<typeof potSchema>;
-
 function potUrl(sharedAccountId: number): string {
   return `/shared-accounts/${String(sharedAccountId)}/pot`;
-}
-
-export async function fetchPot(sharedAccountId: number): Promise<Pot> {
-  const response = await http.get<unknown>(potUrl(sharedAccountId));
-
-  return itemSchema.parse(response.data).data;
-}
-
-/** A start balance of 0 stays out of the request: the API defaults to it. */
-export async function activatePot(
-  sharedAccountId: number,
-  openingBalanceCents: number,
-): Promise<Pot> {
-  await ensureCsrfCookie();
-  const response = await http.post<unknown>(
-    potUrl(sharedAccountId),
-    openingBalanceCents === 0
-      ? {}
-      : { opening_balance_cents: openingBalanceCents },
-  );
-
-  return itemSchema.parse(response.data).data;
-}
-
-export async function deactivatePot(sharedAccountId: number): Promise<void> {
-  await ensureCsrfCookie();
-  await http.delete(potUrl(sharedAccountId));
 }
 
 export type PotMovementKind = "contribution" | "payout";
@@ -132,45 +93,4 @@ export async function deletePotMovement(
 ): Promise<void> {
   await ensureCsrfCookie();
   await http.delete(`${potUrl(sharedAccountId)}/movements/${String(id)}`);
-}
-
-const potMonthSchema = z.object({
-  data: z.object({
-    members: z.array(
-      z.object({
-        user_id: z.number(),
-        contribution_cents: z.number(),
-        payout_cents: z.number(),
-      }),
-    ),
-  }),
-});
-
-export type PotMonthMember = z.infer<
-  typeof potMonthSchema
->["data"]["members"][number];
-
-/** GEM-19: `month` is `YYYY-MM`. */
-export async function fetchPotMonth(
-  sharedAccountId: number,
-  month: string,
-): Promise<PotMonthMember[]> {
-  const response = await http.get<unknown>(
-    `${potUrl(sharedAccountId)}/months/${month}`,
-  );
-
-  return potMonthSchema.parse(response.data).data.members;
-}
-
-export async function replacePotCardDigits(
-  sharedAccountId: number,
-  cardDigits: readonly string[],
-): Promise<Pot> {
-  await ensureCsrfCookie();
-  const response = await http.put<unknown>(
-    `${potUrl(sharedAccountId)}/card-digits`,
-    { card_digits: cardDigits },
-  );
-
-  return itemSchema.parse(response.data).data;
 }

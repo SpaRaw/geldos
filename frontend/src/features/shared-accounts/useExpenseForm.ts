@@ -77,14 +77,12 @@ function mirrorAccountOf(
   input: ExpenseInputValues,
   meId: number,
 ): { readonly mirror_account_id?: number } {
-  return input.mirror_account_id !== "" &&
-    !input.paid_from_pot &&
-    input.paid_by === meId
+  return input.mirror_account_id !== "" && input.paid_by === meId
     ? { mirror_account_id: Number(input.mirror_account_id) }
     : {};
 }
 
-/** A scanned receipt fills amount, description and date. A pot card makes the pot the payer (OCR-07). */
+/** A scanned receipt fills amount, description and date. */
 function presetValues(
   values: ExpenseInputValues,
   preset: SharedExpensePreset | undefined,
@@ -98,7 +96,6 @@ function presetValues(
     ...values,
     ...receiptValues(preset.scan, lang),
     type: "expense",
-    ...(preset.fromPot ? { paid_by: null, paid_from_pot: true } : {}),
   };
 }
 

@@ -14,6 +14,8 @@ const trip = {
   id: 10,
   name: "Urlaub",
   settlement_mode: "manual",
+  has_bank_account: false,
+  bank_balance_cents: 0,
   members: [anna, ben],
 };
 

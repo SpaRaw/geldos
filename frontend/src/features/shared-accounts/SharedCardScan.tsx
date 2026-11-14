@@ -22,12 +22,12 @@ function MirrorAccountField({
 }): JSX.Element | null {
   const { t } = useTranslation();
   const accounts = useAccounts(false).data ?? [];
-  const [mirror, payer, fromPot] = useWatch({
+  const [mirror, payer] = useWatch({
     control: form.control,
-    name: ["mirror_account_id", "paid_by", "paid_from_pot"],
+    name: ["mirror_account_id", "paid_by"],
   });
 
-  if (mirror === "" || fromPot || payer !== meId) {
+  if (mirror === "" || payer !== meId) {
     return null;
   }
 
@@ -54,7 +54,7 @@ function MirrorAccountField({
   );
 }
 
-/** OCR-07: what the scanned card chose below the payer: the pot hint, or my account for the mirror. */
+/** OCR-07: my account for the mirror, chosen by the scanned card. */
 export function CardPayerHints({
   form,
   meId,
@@ -65,13 +65,10 @@ export function CardPayerHints({
   readonly card: SharedCardScan;
 }): JSX.Element {
   return (
-    <>
-      <CardHint shown={card.potHint} />
-      <MirrorAccountField
-        form={form}
-        meId={meId}
-        matchedAccountId={card.matchedAccountId}
-      />
-    </>
+    <MirrorAccountField
+      form={form}
+      meId={meId}
+      matchedAccountId={card.matchedAccountId}
+    />
   );
 }

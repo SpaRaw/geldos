@@ -66,7 +66,7 @@ describe("pot movements (GEM-16, GEM-18)", () => {
     mockSession();
     prepareSheet();
     mockList([main, cash]);
-    mockGroup({ pot: { active: true, balance_cents: 97500 } });
+    mockGroup({ bank: { balance_cents: 97500 } });
   });
 
   it("lists the movements of every member with kind, amount and date", async () => {

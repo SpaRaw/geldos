@@ -27,7 +27,7 @@ function scanned(cardDigits: string | null): void {
   });
 }
 
-/** My accounts (cash has the card) and one shared account, whose pot card is never matched. */
+/** My accounts (cash has the card) and one shared account, whose cards are never matched. */
 function mockCards(
   cashDigits: string[] = ["1234"],
   mainDigits: string[] = [],
@@ -36,9 +36,7 @@ function mockCards(
     { ...main, card_digits: mainDigits },
     { ...cash, card_digits: cashDigits },
   ]);
-  mockGroup({
-    pot: { active: true, balance_cents: 100000, card_digits: ["5678"] },
-  });
+  mockGroup();
   server.use(
     http.get("/api/v1/shared-accounts", () =>
       HttpResponse.json({

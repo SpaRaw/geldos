@@ -302,35 +302,6 @@
     },
     "pot": {
       "title": "Gemeinschaftskasse",
-      "description": "Bildet ein gemeinsames Bankkonto ab. Was die Kasse bezahlt, erzeugt keine Schulden.",
-      "loading": "Kasse wird geladen",
-      "loadError": "Die Kasse konnte nicht geladen werden.",
-      "negative": "Die Kasse ist im Minus. Buchungen bleiben möglich.",
-      "activate": "Kasse aktivieren",
-      "activateTitle": "Gemeinschaftskasse aktivieren",
-      "activateSubmit": "Aktivieren",
-      "activated": "Kasse aktiviert.",
-      "startBalance": "Startsaldo",
-      "startBalanceHint": "Optional: der aktuelle Stand des gemeinsamen Kontos. Später nicht änderbar.",
-      "deactivate": "Kasse ausschalten",
-      "deactivateTitle": "Kasse ausschalten?",
-      "deactivateDescription": "Das geht nur bei einem Kassenstand von 0 € und ohne laufende wiederkehrende Buchungen. Bestehende Buchungen bleiben erhalten.",
-      "deactivateSubmit": "Ausschalten",
-      "deactivated": "Kasse ausgeschaltet.",
-      "cancel": "Abbrechen",
-      "month": {
-        "title": "Beiträge im Monat",
-        "member": "Mitglied",
-        "in": "Eingezahlt",
-        "out": "Ausgezahlt",
-        "former": "Ehemaliges Mitglied",
-        "loading": "Beiträge werden geladen",
-        "loadError": "Die Beiträge konnten nicht geladen werden."
-      },
-      "cardDigits": {
-        "title": "Kartenendziffern der Kasse",
-        "description": "Damit erkennt Geldos die Kasse beim Scannen. Alle Mitglieder sehen und ändern sie."
-      },
       "movement": {
         "contribution": "Einzahlung",
         "payout": "Auszahlung",
@@ -385,7 +356,6 @@
       "loadMore": "Mehr laden",
       "loadingMore": "Lädt ...",
       "payerOpen": "Zahler offen",
-      "paidByPot": "Aus der Kasse",
       "recordedBy": "erfasst von {{name}}",
       "recordedByYou": "von dir erfasst",
       "recordedByFormer": "von einem ehemaligen Mitglied erfasst",
@@ -508,10 +478,7 @@
         "submit": "Löschen"
       },
       "openPayer": "Offen",
-      "potPayer": "Kasse",
       "mirrorAccount": "Privatkonto für diese Buchung",
-      "potPayerHint": "Aus der Gemeinschaftskasse: keine Schulden untereinander, keine Buchung im Privatkonto.",
-      "potGoesNegative": "Diese Buchung bringt die Kasse ins Minus. Speichern bleibt möglich.",
       "openPayerHint": "Noch kein Zahler. Die Buchung zählt erst, wenn ein Mitglied sie übernimmt.",
       "claimedByYou": "Du hast diesen Eintrag übernommen. Gib ihn zurück, um den Zahler zu ändern."
     }

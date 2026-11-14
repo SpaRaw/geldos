@@ -24,11 +24,7 @@ export function SharedRepeatFields({
       control={form.control}
       names={names}
       onToggle={(checked) => {
-        if (
-          checked &&
-          form.getValues("paid_by") === null &&
-          !form.getValues("paid_from_pot")
-        ) {
+        if (checked && form.getValues("paid_by") === null) {
           form.setValue("paid_by", meId);
         }
       }}

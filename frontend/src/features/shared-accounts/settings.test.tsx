@@ -3,24 +3,16 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 
 import { mockGroup as mockGroupScreen } from "@/features/shared-accounts/groupFixtures";
+import {
+  anna,
+  ben,
+  cleo,
+  group,
+} from "@/features/shared-accounts/settingsFixtures";
 import { cash, main, mockList as mockAccounts } from "@/test/accounts";
 import { server } from "@/test/msw-server";
 import { renderRoute } from "@/test/render";
 import { mockSession } from "@/test/session";
-
-const anna = { id: 1, username: "anna", target_account_id: null };
-const ben = { id: 2, username: "ben" };
-const cleo = { id: 3, username: "cleo" };
-
-function group(overrides: Record<string, unknown> = {}): unknown {
-  return {
-    id: 10,
-    name: "Urlaub",
-    settlement_mode: "manual",
-    members: [anna, ben],
-    ...overrides,
-  };
-}
 
 const goalAccount = { ...cash, id: 5, name: "Urlaubsziel" };
 

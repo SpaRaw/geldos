@@ -302,35 +302,6 @@
     },
     "pot": {
       "title": "Shared pot",
-      "description": "Stands for a joint bank account. What the pot pays creates no debt.",
-      "loading": "Loading the pot",
-      "loadError": "The pot could not be loaded.",
-      "negative": "The pot is below zero. Bookings stay possible.",
-      "activate": "Activate the pot",
-      "activateTitle": "Activate the shared pot",
-      "activateSubmit": "Activate",
-      "activated": "Pot activated.",
-      "startBalance": "Start balance",
-      "startBalanceHint": "Optional: the current balance of the joint account. It cannot be changed later.",
-      "deactivate": "Switch off the pot",
-      "deactivateTitle": "Switch off the pot?",
-      "deactivateDescription": "This only works at a balance of €0 with no recurring bookings running. Existing bookings stay.",
-      "deactivateSubmit": "Switch off",
-      "deactivated": "Pot switched off.",
-      "cancel": "Cancel",
-      "month": {
-        "title": "Contributions this month",
-        "member": "Member",
-        "in": "Paid in",
-        "out": "Paid out",
-        "former": "Former member",
-        "loading": "Loading contributions",
-        "loadError": "The contributions could not be loaded."
-      },
-      "cardDigits": {
-        "title": "Card digits of the pot",
-        "description": "This is how Geldos recognises the pot when scanning. All members see and change them."
-      },
       "movement": {
         "contribution": "Contribution",
         "payout": "Payout",
@@ -385,7 +356,6 @@
       "loadMore": "Load more",
       "loadingMore": "Loading ...",
       "payerOpen": "Payer open",
-      "paidByPot": "From the pot",
       "recordedBy": "recorded by {{name}}",
       "recordedByYou": "recorded by you",
       "recordedByFormer": "recorded by a former member",
@@ -508,10 +478,7 @@
         "submit": "Delete"
       },
       "openPayer": "Open",
-      "potPayer": "Pot",
       "mirrorAccount": "Private account for this entry",
-      "potPayerHint": "From the shared pot: no debt between members, no booking in a private account.",
-      "potGoesNegative": "This booking takes the pot below zero. You can still save it.",
       "openPayerHint": "No payer yet. The entry counts once a member claims it.",
       "claimedByYou": "You claimed this entry. Give it back to change the payer."
     }
