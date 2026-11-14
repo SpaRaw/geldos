@@ -25,7 +25,7 @@ export function useCardMatch(): (
         queryFn: async () => fetchAccounts(false),
       });
 
-      return matchCard(digits, accounts, []);
+      return matchCard(digits, accounts);
     } catch {
       return null;
     }
