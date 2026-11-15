@@ -29,6 +29,6 @@ final readonly class InviteSharedAccountMemberAction
             ),
         );
 
-        return $sharedAccount->load('members');
+        return $sharedAccount->load(['members', 'cards.holder']);
     }
 }

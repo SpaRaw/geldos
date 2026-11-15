@@ -34,7 +34,7 @@ final readonly class UpdateSharedAccountAction
 
             $sharedAccount->update($changes);
 
-            return $sharedAccount->load('members');
+            return $sharedAccount->load(['members', 'cards.holder']);
         });
     }
 }

@@ -11,6 +11,6 @@ final readonly class ShowSharedAccountController
 {
     public function __invoke(SharedAccount $sharedAccount): SharedAccountResource
     {
-        return new SharedAccountResource($sharedAccount->loadMissing('members'));
+        return new SharedAccountResource($sharedAccount->loadMissing(['members', 'cards.holder']));
     }
 }
