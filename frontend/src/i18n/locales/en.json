@@ -255,7 +255,11 @@
       "enabledToast": "Two-factor login turned on.",
       "disabledToast": "Two-factor login turned off.",
       "rowLabel": "Two-factor",
-      "state": { "off": "Off", "totp": "App", "email": "Email" },
+      "state": {
+        "off": "Off",
+        "totp": "App",
+        "email": "Email"
+      },
       "title": "Two-factor login",
       "totp": "Authenticator app",
       "email": "Email code",
@@ -481,6 +485,24 @@
       "mirrorAccount": "Private account for this entry",
       "openPayerHint": "No payer yet. The entry counts once a member claims it.",
       "claimedByYou": "You claimed this entry. Give it back to change the payer."
+    },
+    "cards": {
+      "title": "Cards",
+      "hint": "Cards of the shared bank account. Geldos uses them to recognise receipts.",
+      "list": "Group cards",
+      "empty": "No group cards yet.",
+      "digits": "Last 4 digits",
+      "holder": "Card holder",
+      "holderOf": "Card holder of {{digits}}",
+      "add": "Add card",
+      "remove": "Remove {{digits}}",
+      "submit": "Save cards",
+      "saved": "Cards saved.",
+      "validation": {
+        "invalid": "Enter exactly 4 digits.",
+        "duplicate": "These digits already exist.",
+        "tooMany": "At most 10 cards."
+      }
     }
   },
   "dashboard": {

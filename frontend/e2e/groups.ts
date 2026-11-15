@@ -16,6 +16,8 @@ interface GroupOfTwo {
   readonly name: string;
   /** Already a friend of the owner. */
   readonly friend: Credentials;
+  /** Group with a shared bank account (GEM-23). Defaults to none. */
+  readonly hasBankAccount?: boolean;
 }
 
 /** Creates a shared account of the signed-in owner and their friend through the API. Returns its id. */
@@ -24,6 +26,7 @@ export async function createGroup({
   origin,
   name,
   friend,
+  hasBankAccount = false,
 }: GroupOfTwo): Promise<number> {
   const friends = await owner.get(api("/api/v1/friends"), {
     headers: await csrfHeaders(owner, origin),
@@ -40,7 +43,7 @@ export async function createGroup({
 
   const created = await owner.post(api("/api/v1/shared-accounts"), {
     headers: await csrfHeaders(owner, origin),
-    data: { name, member_ids: [member.id], has_bank_account: false },
+    data: { name, member_ids: [member.id], has_bank_account: hasBankAccount },
   });
   if (!created.ok()) {
     throw new Error(`Creating the group failed: ${String(created.status())}`);

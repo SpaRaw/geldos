@@ -27,11 +27,13 @@ import {
   listInvitableFriends,
   listSharedAccounts,
   releaseSharedTransactionClaim,
+  replaceGroupCards,
   setTargetAccount,
   updateSharedAccount,
   updateSharedTransaction,
   type Balances,
   type CreateSharedAccountInput,
+  type GroupCardInput,
   type Member,
   type SharedAccount,
   type SharedTransaction,
@@ -108,6 +110,14 @@ export function useUpdateSharedAccount(
 ): UseMutationResult<SharedAccount, Error, UpdateSharedAccountInput> {
   return useInvalidatingMutation(async (input: UpdateSharedAccountInput) =>
     updateSharedAccount(id, input),
+  );
+}
+
+export function useReplaceGroupCards(
+  id: number,
+): UseMutationResult<SharedAccount, Error, readonly GroupCardInput[]> {
+  return useInvalidatingMutation(async (cards: readonly GroupCardInput[]) =>
+    replaceGroupCards(id, cards),
   );
 }
 
