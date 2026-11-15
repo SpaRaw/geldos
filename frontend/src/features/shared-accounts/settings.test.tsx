@@ -70,6 +70,8 @@ describe("shared account settings sheet", () => {
     expect(
       within(sheet).getByRole("radio", { name: /Automatisch/ }),
     ).not.toBeChecked();
+    expect(within(sheet).getByRole("radio", { name: /^Nein/ })).toBeChecked();
+    expect(within(sheet).getByRole("radio", { name: /^Ja/ })).not.toBeChecked();
   });
 
   it("opens from the pencil on a group card", async () => {
@@ -107,6 +109,7 @@ describe("shared account settings sheet", () => {
     await userEvent.click(
       within(sheet).getByRole("radio", { name: /Automatisch/ }),
     );
+    await userEvent.click(within(sheet).getByRole("radio", { name: /^Ja/ }));
     await userEvent.click(
       within(sheet).getByRole("button", { name: "Einstellungen speichern" }),
     );
@@ -115,6 +118,7 @@ describe("shared account settings sheet", () => {
       expect(body).toStrictEqual({
         name: "Reise",
         settlement_mode: "automatic",
+        has_bank_account: true,
       });
     });
 

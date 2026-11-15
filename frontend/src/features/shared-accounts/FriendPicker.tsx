@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useInvitableFriends } from "@/features/shared-accounts/queries";
-import type { CreateSharedAccountValues } from "@/features/shared-accounts/schemas";
+import type { CreateSharedAccountInputValues } from "@/features/shared-accounts/schemas";
 
 const NO_IDS: readonly number[] = [];
 
@@ -103,7 +103,7 @@ export function FriendPicker({
 export function FriendsField({
   control,
 }: {
-  readonly control: Control<CreateSharedAccountValues>;
+  readonly control: Control<CreateSharedAccountInputValues>;
 }): JSX.Element {
   const { t } = useTranslation();
 
