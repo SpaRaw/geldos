@@ -1,6 +1,7 @@
 import type { ParseKeys } from "i18next";
 import { z } from "zod";
 
+import { CARD_DIGITS_MAX_COUNT } from "@/features/accounts/schemas";
 import { i18n } from "@/i18n";
 
 const NAME_MAX = 50;
@@ -45,3 +46,30 @@ export type CreateSharedAccountValues = z.output<
 export type CreateSharedAccountInputValues = z.input<
   typeof createSharedAccountSchema
 >;
+
+/** Mirrors the `CardDigit` rule: exactly four ASCII digits, kept as text so leading zeros survive. */
+export const groupCardDigitsSchema = z
+  .string()
+  .regex(/^[0-9]{4}$/, message("sharedAccounts.cards.validation.invalid"));
+
+/** Mirrors `ReplaceSharedAccountCardsRequest`: the whole set at once, at most 10, distinct digits. */
+export const groupCardsSchema = z.object({
+  cards: z
+    .array(
+      z.object({
+        digits: groupCardDigitsSchema,
+        holder_id: z.number(),
+      }),
+    )
+    .max(
+      CARD_DIGITS_MAX_COUNT,
+      message("sharedAccounts.cards.validation.tooMany"),
+    )
+    .refine(
+      (cards) =>
+        new Set(cards.map((card) => card.digits)).size === cards.length,
+      message("sharedAccounts.cards.validation.duplicate"),
+    ),
+});
+
+export type GroupCardsValues = z.infer<typeof groupCardsSchema>;

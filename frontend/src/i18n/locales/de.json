@@ -255,7 +255,11 @@
       "enabledToast": "Zwei-Faktor-Anmeldung eingeschaltet.",
       "disabledToast": "Zwei-Faktor-Anmeldung ausgeschaltet.",
       "rowLabel": "Zwei-Faktor",
-      "state": { "off": "Aus", "totp": "App", "email": "E-Mail" },
+      "state": {
+        "off": "Aus",
+        "totp": "App",
+        "email": "E-Mail"
+      },
       "title": "Zwei-Faktor-Anmeldung",
       "totp": "Authenticator-App",
       "email": "E-Mail-Code",
@@ -489,6 +493,24 @@
       "mirrorAccount": "Privatkonto für diese Buchung",
       "openPayerHint": "Noch kein Zahler. Die Buchung zählt erst, wenn ein Mitglied sie übernimmt.",
       "claimedByYou": "Du hast diesen Eintrag übernommen. Gib ihn zurück, um den Zahler zu ändern."
+    },
+    "cards": {
+      "title": "Karten",
+      "hint": "Karten des gemeinsamen Bankkontos. Damit erkennt Geldos sie auf Belegen.",
+      "list": "Gruppenkarten",
+      "empty": "Noch keine Gruppenkarten.",
+      "digits": "Letzte 4 Ziffern",
+      "holder": "Karteninhaber",
+      "holderOf": "Karteninhaber von {{digits}}",
+      "add": "Karte hinzufügen",
+      "remove": "{{digits}} entfernen",
+      "submit": "Karten speichern",
+      "saved": "Karten gespeichert.",
+      "validation": {
+        "invalid": "Genau 4 Ziffern eingeben.",
+        "duplicate": "Diese Ziffern gibt es schon.",
+        "tooMany": "Höchstens 10 Karten."
+      }
     }
   },
   "dashboard": {

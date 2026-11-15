@@ -12,6 +12,7 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SharedAccount } from "@/features/shared-accounts/api";
+import { GroupCardsSection } from "@/features/shared-accounts/GroupCardsSection";
 import { BankAccountChoice } from "@/features/shared-accounts/BankAccountChoice";
 import { LeaveGroupSection } from "@/features/shared-accounts/LeaveGroupSection";
 import {
@@ -184,6 +185,9 @@ function SettingsBody({
       <SettingsForm account={account.data} onDone={onDone} />
       <SettingsBankSection account={account.data} />
       <SettlementSection account={account.data} />
+      {account.data.has_bank_account ? (
+        <GroupCardsSection account={account.data} onDone={onDone} />
+      ) : null}
       <MembersSection account={account.data} onDone={onDone} />
       <TargetAccountSection account={account.data} onDone={onDone} />
       <LeaveGroupSection account={account.data} onDone={onDone} />
