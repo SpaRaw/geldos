@@ -7,10 +7,12 @@ namespace App\Http\Controllers\Api\V1\SharedAccounts;
 use App\Actions\SharedAccounts\CreateSharedTransactionAction;
 use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Money;
+use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Http\Requests\Api\V1\SharedAccounts\CreateSharedTransactionRequest;
+use App\Http\Requests\Api\V1\SharedAccounts\SharedPaymentRules;
 use App\Http\Requests\Api\V1\SharedAccounts\SplitInput;
 use App\Http\Resources\Api\V1\SharedAccounts\SharedTransactionResource;
 use App\Models\SharedAccount;
@@ -25,6 +27,7 @@ final readonly class CreateSharedTransactionController
     public function __construct(private CreateSharedTransactionAction $createSharedTransaction) {}
 
     /**
+     * @throws CardUnavailable
      * @throws InvalidSplit
      * @throws OpenPayerNeedsExpense
      * @throws SplitSumMismatch
@@ -61,6 +64,7 @@ final readonly class CreateSharedTransactionController
                 $description,
                 $categoryId,
                 $split,
+                SharedPaymentRules::from($request),
             ),
         };
 

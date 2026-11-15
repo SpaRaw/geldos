@@ -45,7 +45,7 @@ final class RecurringTransactionResource extends JsonResource
             'type' => $this->resource->type->value,
             'amount_cents' => $this->resource->amount_cents,
             'description' => $this->resource->description,
-            'payment_method' => $this->resource->payment_method?->value,
+            'payment_method' => $this->resource->payment_method,
             'card_digits' => $this->resource->card_digits,
             'category' => $category === null ? null : ['id' => $category->id, 'name' => $category->name],
             'interval' => $this->resource->interval->value,

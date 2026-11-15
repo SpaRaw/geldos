@@ -15,6 +15,7 @@ use App\Actions\SharedAccounts\ReleaseSharedTransactionClaimAction;
 use App\Actions\SharedAccounts\TriggerSettlementAction;
 use App\Actions\SharedAccounts\UpdateSharedTransactionAction;
 use App\Domain\SharedAccounts\Exceptions\BookClosed;
+use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
 use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockLeave;
 use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockSettlement;
@@ -327,6 +328,7 @@ final class OpenPayerTest extends TestCase
      * @throws BookClosed
      * @throws ClaimedPayerIsFixed
      * @throws OpenPayerNeedsExpense
+     * @throws CardUnavailable
      * @throws PotNotActive
      */
     public function test_a_claim_between_authorization_and_update_wins(): void

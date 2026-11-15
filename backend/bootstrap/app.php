@@ -21,6 +21,7 @@ use App\Domain\Savings\Exceptions\AccountAlreadyLinked;
 use App\Domain\SharedAccounts\Exceptions\BalanceNotSettled;
 use App\Domain\SharedAccounts\Exceptions\BankAccountRulesRunning;
 use App\Domain\SharedAccounts\Exceptions\BookClosed;
+use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\OpenEntriesBlockLeave;
@@ -190,6 +191,12 @@ return Application::configure(basePath: \dirname(__DIR__))
             ClaimedPayerIsFixed::class,
             static fn(): ValidationException => ValidationException::withMessages([
                 'paid_by' => Lang::string('shared_accounts.claimed_payer_is_fixed'),
+            ]),
+        );
+        $exceptions->map(
+            CardUnavailable::class,
+            static fn(): ValidationException => ValidationException::withMessages([
+                'card_id' => Lang::string('shared_accounts.card_unavailable'),
             ]),
         );
         $exceptions->map(

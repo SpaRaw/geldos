@@ -28,4 +28,8 @@ return [
     'bank_account_off' => 'Contributions and payouts need the shared bank account. Switch it on in the group settings.',
     'bank_account_rules_running' => 'The shared bank account cannot be switched off while a recurring contribution or payout runs. Stop or delete it first.',
     'pot_money_blocks_last_member' => 'You are the last member. Bring the pot to 0 EUR first, then you can leave.',
+    'card_unavailable' => 'The card cannot be used for this account.',
+    'card_payer_is_owner' => 'The payer of a card booking is the owner of the card.',
+    'open_payer_needs_cash' => 'Only a cash booking can have an open payer.',
+    'card_excludes_mirror_account' => 'A card cannot book onto a scanned card account.',
 ];

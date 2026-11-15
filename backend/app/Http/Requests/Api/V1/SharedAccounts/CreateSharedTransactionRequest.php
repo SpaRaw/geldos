@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Api\V1\SharedAccounts;
 
+use App\Actions\SharedAccounts\MemberCards;
+use App\Domain\SharedAccounts\SharedPaymentMethod;
 use App\Models\SharedAccount;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Lang;
@@ -32,6 +34,7 @@ final class CreateSharedTransactionRequest extends FormRequest
                 $sharedAccount instanceof SharedAccount ? $sharedAccount->id : 0,
                 $this->input('split.mode'),
             ),
+            ...SharedPaymentRules::rules($sharedAccount instanceof SharedAccount ? $sharedAccount->id : 0),
             'mirror_account_id' => [
                 'sometimes',
                 'bail',
@@ -42,13 +45,32 @@ final class CreateSharedTransactionRequest extends FormRequest
     }
 
     /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return SharedPaymentRules::messages();
+    }
+
+    /**
      * Only my own payment has a mirror of mine: not another member's and not an open entry's.
      *
      * @return list<callable(Validator): void>
      */
     public function after(): array
     {
-        return [function (Validator $validator): void {
+        $sharedAccount = $this->route('sharedAccount');
+        $sharedAccountId = $sharedAccount instanceof SharedAccount ? $sharedAccount->id : 0;
+
+        return [function (Validator $validator) use ($sharedAccountId): void {
+            SharedPaymentRules::check($validator, $sharedAccountId, $this->container->make(MemberCards::class), ['paid_by' => $this->user()?->id, 'payment_method' => SharedPaymentMethod::Cash]);
+
+            if ($this->input('payment_method') === 'private_card' && $this->has('mirror_account_id') && ! $validator->errors()->has('mirror_account_id')) {
+                $validator->errors()->add('mirror_account_id', Lang::string('shared_accounts.card_excludes_mirror_account'));
+
+                return;
+            }
+
             if (! $this->has('mirror_account_id') || $validator->errors()->has('mirror_account_id')) {
                 return;
             }
