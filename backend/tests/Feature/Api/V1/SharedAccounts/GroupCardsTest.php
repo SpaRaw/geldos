@@ -260,17 +260,17 @@ final class GroupCardsTest extends TestCase
         Friendship::factory()->between($creator, $friend)->accepted()->createOne();
         Friendship::factory()->between($creator, $second)->accepted()->createOne();
 
-        $id = $this->actingAs($creator)
+        $this->actingAs($creator)
             ->postJson('/api/v1/shared-accounts', ['name' => 'Flat', 'member_ids' => [$friend->id], 'has_bank_account' => true])
             ->assertCreated()
-            ->assertJsonPath('data.cards', [])
-            ->json('data.id');
+            ->assertJsonPath('data.cards', []);
+        $created = SharedAccount::query()->firstOrFail();
         $card = new SharedAccountCard(['digits' => '0042']);
-        $card->shared_account_id = $id;
+        $card->shared_account_id = $created->id;
         $card->holder_id = $friend->id;
         $card->save();
 
-        $this->postJson("/api/v1/shared-accounts/{$id}/members", ['user_id' => $second->id])
+        $this->postJson("/api/v1/shared-accounts/{$created->id}/members", ['user_id' => $second->id])
             ->assertCreated()
             ->assertJsonPath('data.cards', [
                 ['id' => $card->id, 'digits' => '0042', 'holder' => ['id' => $friend->id, 'name' => $friend->username]],
