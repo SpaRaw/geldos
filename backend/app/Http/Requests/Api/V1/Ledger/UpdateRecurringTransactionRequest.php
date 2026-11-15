@@ -64,7 +64,17 @@ final class UpdateRecurringTransactionRequest extends FormRequest
 
             $rule = $this->route('recurringTransaction');
 
-            if (! $rule instanceof RecurringTransaction || $validator->errors()->hasAny(['start_on', 'end_on'])) {
+            if (! $rule instanceof RecurringTransaction) {
+                return;
+            }
+
+            $payerChanges = $this->has('paid_by') && $this->input('paid_by') !== $rule->paid_by;
+
+            if ($rule->isShared() && $rule->sharedPaymentMethod()->fixesPayer() && $payerChanges && ! $validator->errors()->has('paid_by')) {
+                $validator->errors()->add('paid_by', Lang::string('shared_accounts.card_payer_is_owner'));
+            }
+
+            if ($validator->errors()->hasAny(['start_on', 'end_on'])) {
                 return;
             }
 

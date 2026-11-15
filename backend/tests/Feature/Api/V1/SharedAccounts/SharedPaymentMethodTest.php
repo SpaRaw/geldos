@@ -383,6 +383,29 @@ final class SharedPaymentMethodTest extends TestCase
         self::assertSame(SharedPaymentMethod::Cash, SharedTransaction::query()->sole()->payment_method);
     }
 
+    public function test_a_card_rule_keeps_the_card_owner_as_payer_on_update(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $card = $this->card($anna, '1234');
+        $this->actingAs($me)->postJson($this->ruleUrl($shared), $this->ruleBody($me, $shared, ['payment_method' => 'private_card', 'card_id' => $card->id]))->assertCreated();
+        $rule = RecurringTransaction::query()->sole();
+
+        $this->actingAs($me)->patchJson("/api/v1/recurring-transactions/{$rule->id}", ['paid_by' => $me->id])
+            ->assertUnprocessable()->assertJsonValidationErrors(['paid_by']);
+        $this->actingAs($me)->patchJson("/api/v1/recurring-transactions/{$rule->id}", ['paid_by' => $anna->id, 'description' => 'Neu'])->assertOk();
+
+        self::assertSame($anna->id, $rule->refresh()->paid_by);
+    }
+
+    public function test_a_cash_rule_may_change_its_payer(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $this->actingAs($me)->postJson($this->ruleUrl($shared), $this->ruleBody($me, $shared))->assertCreated();
+        $rule = RecurringTransaction::query()->sole();
+
+        $this->actingAs($me)->patchJson("/api/v1/recurring-transactions/{$rule->id}", ['paid_by' => $anna->id])->assertOk();
+    }
+
     public function test_rule_cards_are_validated_like_booking_cards(): void
     {
         [$me, , $shared] = $this->pair();
