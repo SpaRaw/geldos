@@ -281,6 +281,14 @@
       "error": "Gemeinschaftskonten konnten nicht geladen werden.",
       "empty": "Noch keine Gemeinschaftskonten."
     },
+    "bankAccount": {
+      "label": "Gemeinsames Bankkonto",
+      "yes": "Ja",
+      "no": "Nein",
+      "yesHint": "Die Gruppe führt ein echtes Bankkonto, Einzahlungen und Auszahlungen werden gebucht.",
+      "noHint": "Ausgaben werden nur untereinander ausgeglichen.",
+      "required": "Wähle, ob die Gruppe ein gemeinsames Bankkonto hat."
+    },
     "create": {
       "open": "Gemeinschaftskonto erstellen",
       "title": "Neues Gemeinschaftskonto",

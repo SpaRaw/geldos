@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle, Plus } from "lucide-react";
 import { useState, type JSX } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch, type Control } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -14,25 +14,55 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Form } from "@/components/ui/form";
+import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { TextField } from "@/components/form/TextField";
+import { BankAccountChoice } from "@/features/shared-accounts/BankAccountChoice";
 import { FriendsField } from "@/features/shared-accounts/FriendPicker";
 import { useCreateSharedAccount } from "@/features/shared-accounts/queries";
 import {
   createSharedAccountSchema,
+  type CreateSharedAccountInputValues,
   type CreateSharedAccountValues,
 } from "@/features/shared-accounts/schemas";
 import { handleSubmitError } from "@/lib/forms/handleSubmitError";
 
-const fields = ["name", "member_ids"] as const;
+const fields = ["name", "has_bank_account", "member_ids"] as const;
+
+function BankAccountField({
+  control,
+}: {
+  readonly control: Control<CreateSharedAccountInputValues>;
+}): JSX.Element {
+  return (
+    <FormField
+      control={control}
+      name="has_bank_account"
+      render={({ field }) => (
+        <FormItem>
+          <BankAccountChoice value={field.value} onChange={field.onChange} />
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+}
 
 export function CreateSharedAccountDialog(): JSX.Element {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const create = useCreateSharedAccount();
-  const form = useForm<CreateSharedAccountValues>({
+  const form = useForm<
+    CreateSharedAccountInputValues,
+    unknown,
+    CreateSharedAccountValues
+  >({
     resolver: zodResolver(createSharedAccountSchema),
     defaultValues: { name: "", member_ids: [] },
+  });
+
+  const bankAccount = useWatch({
+    control: form.control,
+    name: "has_bank_account",
   });
 
   const onSubmit = async (values: CreateSharedAccountValues): Promise<void> => {
@@ -76,11 +106,12 @@ export function CreateSharedAccountDialog(): JSX.Element {
               autoComplete="off"
             />
             <FriendsField control={form.control} />
+            <BankAccountField control={form.control} />
             <DialogFooter>
               <Button
                 type="submit"
                 className="h-11"
-                disabled={create.isPending}
+                disabled={create.isPending || bankAccount === undefined}
                 aria-busy={create.isPending}
               >
                 {create.isPending ? (
