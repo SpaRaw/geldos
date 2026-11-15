@@ -61,6 +61,16 @@ final class SharedAccount extends Model
     }
 
     /**
+     * GEM-24: group cards by digits. Rows outlive the bank account switch; the resource hides them while it is off.
+     *
+     * @return HasMany<SharedAccountCard, $this>
+     */
+    public function cards(): HasMany
+    {
+        return $this->hasMany(SharedAccountCard::class)->orderBy('digits');
+    }
+
+    /**
      * Einzahlungen and Auszahlungen of this account's bank account (GEM-18). Scopes the route binding of `{movement}`.
      *
      * @return HasMany<SharedPotMovement, $this>

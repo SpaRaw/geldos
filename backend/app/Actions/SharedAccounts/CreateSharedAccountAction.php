@@ -31,7 +31,7 @@ final readonly class CreateSharedAccountAction
 
             $sharedAccount->members()->attach($memberships);
 
-            return $sharedAccount->load('members');
+            return $sharedAccount->load(['members', 'cards.holder']);
         });
 
         foreach ($sharedAccount->members as $member) {

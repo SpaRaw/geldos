@@ -20,7 +20,7 @@ final readonly class ListSharedAccountsAction
         return SharedAccount::query()
             ->whereHas('members', static fn($members) => $members->whereKey($user->id))
             ->withBankBalance()
-            ->with('members')
+            ->with(['members', 'cards.holder'])
             ->orderBy('name')
             ->orderBy('id')
             ->paginate($perPage);

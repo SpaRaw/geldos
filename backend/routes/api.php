@@ -78,6 +78,7 @@ use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedAccountsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedTransactionsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\MarkSettlementPaymentPaidController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ReleaseSharedTransactionClaimController;
+use App\Http\Controllers\Api\V1\SharedAccounts\ReplaceSharedAccountCardsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\SetTargetAccountController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountBalancesController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ShowSharedAccountController;
@@ -239,6 +240,11 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->whereNumber('sharedAccount')
                 ->can('invite', 'sharedAccount')
                 ->name('shared-accounts.members.store');
+            Route::put('/shared-accounts/{sharedAccount}/cards', ReplaceSharedAccountCardsController::class)
+                ->whereNumber('sharedAccount')
+                ->can('update', 'sharedAccount')
+                ->middleware('throttle:30,1,shared-account-cards')
+                ->name('shared-accounts.cards.replace');
             Route::patch('/shared-accounts/{sharedAccount}/membership', SetTargetAccountController::class)
                 ->whereNumber('sharedAccount')
                 ->can('update', 'sharedAccount')
