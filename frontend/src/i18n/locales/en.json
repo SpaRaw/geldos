@@ -285,6 +285,14 @@
       "error": "Could not load shared accounts.",
       "empty": "No shared accounts yet."
     },
+    "bankAccount": {
+      "label": "Shared bank account",
+      "yes": "Yes",
+      "no": "No",
+      "yesHint": "The group has a real bank account; deposits and withdrawals are booked.",
+      "noHint": "Expenses are only settled between members.",
+      "required": "Choose whether the group has a shared bank account."
+    },
     "create": {
       "open": "Create shared account",
       "title": "New shared account",

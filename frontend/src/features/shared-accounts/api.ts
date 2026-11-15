@@ -41,6 +41,7 @@ const friendsSchema = z.object({ data: z.array(memberSchema) });
 
 export interface CreateSharedAccountInput {
   readonly name: string;
+  readonly has_bank_account: boolean;
   readonly member_ids: readonly number[];
 }
 
@@ -71,6 +72,7 @@ export async function createSharedAccount(
 export interface UpdateSharedAccountInput {
   readonly name: string;
   readonly settlement_mode: "manual" | "automatic";
+  readonly has_bank_account: boolean;
 }
 
 export async function updateSharedAccount(

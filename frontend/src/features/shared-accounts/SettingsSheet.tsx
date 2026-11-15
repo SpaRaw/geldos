@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, type JSX, type ReactNode } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Control } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -13,6 +13,7 @@ import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SharedAccount } from "@/features/shared-accounts/api";
 import { GroupCardsSection } from "@/features/shared-accounts/GroupCardsSection";
+import { BankAccountChoice } from "@/features/shared-accounts/BankAccountChoice";
 import { LeaveGroupSection } from "@/features/shared-accounts/LeaveGroupSection";
 import {
   useSharedAccount,
@@ -30,12 +31,53 @@ import {
 } from "@/features/shared-accounts/schemas";
 import { handleSubmitError } from "@/lib/forms/handleSubmitError";
 
-const fields = ["name", "settlement_mode"] as const;
+const fields = ["name", "settlement_mode", "has_bank_account"] as const;
 const modes = ["manual", "automatic"] as const;
 
 interface BodyProps {
   readonly account: SharedAccount;
   readonly onDone: () => void;
+}
+
+function SettlementModeField({
+  control,
+}: {
+  readonly control: Control<UpdateSharedAccountValues>;
+}): JSX.Element {
+  const { t } = useTranslation();
+
+  return (
+    <FormField
+      control={control}
+      name="settlement_mode"
+      render={({ field }) => (
+        <FormItem>
+          <p id="settlement-mode-label" className="text-sm font-medium">
+            {t("sharedAccounts.settings.mode")}
+          </p>
+          <div
+            role="radiogroup"
+            aria-labelledby="settlement-mode-label"
+            className="flex flex-col gap-2"
+          >
+            {modes.map((mode) => (
+              <RadioOption
+                key={mode}
+                name="settlement_mode"
+                label={t(`sharedAccounts.settings.modes.${mode}`)}
+                hint={t(`sharedAccounts.settings.modeHints.${mode}`)}
+                checked={field.value === mode}
+                onSelect={() => {
+                  field.onChange(mode);
+                }}
+              />
+            ))}
+          </div>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
 }
 
 function SettingsForm({ account, onDone }: BodyProps): JSX.Element {
@@ -47,6 +89,7 @@ function SettingsForm({ account, onDone }: BodyProps): JSX.Element {
       name: account.name,
       settlement_mode:
         account.settlement_mode === "automatic" ? "automatic" : "manual",
+      has_bank_account: account.has_bank_account,
     },
   });
 
@@ -76,32 +119,16 @@ function SettingsForm({ account, onDone }: BodyProps): JSX.Element {
           label={t("sharedAccounts.create.name")}
           autoComplete="off"
         />
+        <SettlementModeField control={form.control} />
         <FormField
           control={form.control}
-          name="settlement_mode"
+          name="has_bank_account"
           render={({ field }) => (
             <FormItem>
-              <p id="settlement-mode-label" className="text-sm font-medium">
-                {t("sharedAccounts.settings.mode")}
-              </p>
-              <div
-                role="radiogroup"
-                aria-labelledby="settlement-mode-label"
-                className="flex flex-col gap-2"
-              >
-                {modes.map((mode) => (
-                  <RadioOption
-                    key={mode}
-                    name="settlement_mode"
-                    label={t(`sharedAccounts.settings.modes.${mode}`)}
-                    hint={t(`sharedAccounts.settings.modeHints.${mode}`)}
-                    checked={field.value === mode}
-                    onSelect={() => {
-                      field.onChange(mode);
-                    }}
-                  />
-                ))}
-              </div>
+              <BankAccountChoice
+                value={field.value}
+                onChange={field.onChange}
+              />
               <FormMessage />
             </FormItem>
           )}
