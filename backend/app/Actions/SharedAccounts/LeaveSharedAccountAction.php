@@ -26,7 +26,7 @@ final readonly class LeaveSharedAccountAction
     ) {}
 
     /**
-     * GEM-09: only the membership row goes. Booked transactions and shares keep the user reference.
+     * GEM-09: the membership row goes, and so do the group cards the member holds (GEM-24). Booked transactions and shares keep the user reference.
      * Leaving needs a zero net and no unconfirmed settlement payment of this group, as payer or recipient.
      * A share in an open entry blocks it too, because a later claim would give the former member a balance (GEM-15).
      * Pot money stays in the pot for the others, so it blocks only the last member (GEM-21). The check runs under the
@@ -62,6 +62,7 @@ final readonly class LeaveSharedAccountAction
                 throw PotMoneyBlocksLastMember::create();
             }
 
+            $sharedAccount->cards()->where('holder_id', $member->id)->delete();
             $sharedAccount->members()->detach($member->id);
         });
     }

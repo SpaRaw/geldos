@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\V1\SharedAccounts;
 
+use App\Actions\SharedAccounts\LeaveSharedAccountAction;
 use App\Actions\SharedAccounts\ReplaceSharedAccountCardsAction;
 use App\Domain\Identity\Locale;
+use App\Models\Friendship;
 use App\Models\SharedAccount;
 use App\Models\SharedAccountCard;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -18,6 +21,7 @@ use Tests\TestCase;
  * GEM-24: group cards with one holder each, kept in the group settings.
  */
 #[CoversClass(ReplaceSharedAccountCardsAction::class)]
+#[CoversClass(LeaveSharedAccountAction::class)]
 final class GroupCardsTest extends TestCase
 {
     use RefreshDatabase;
@@ -169,6 +173,118 @@ final class GroupCardsTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors(['cards.0.holder_id']);
         $this->actingAs($me)->putJson($this->url($shared), ['cards' => [['digits' => '1111']]])
             ->assertUnprocessable()->assertJsonValidationErrors(['cards.0.holder_id']);
+    }
+
+    public function test_a_string_holder_id_is_rejected_not_dropped(): void
+    {
+        [$me, , $shared] = $this->pair(on: true);
+        $kept = $this->card($shared, '1111', $me);
+
+        $this->actingAs($me)->putJson($this->url($shared), ['cards' => [['digits' => '1111', 'holder_id' => (string) $me->id]]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['cards.0.holder_id']);
+        self::assertNotNull(SharedAccountCard::query()->find($kept->id));
+    }
+
+    public function test_leaving_removes_the_cards_the_leaver_holds(): void
+    {
+        [$me, $anna, $shared] = $this->pair(on: true);
+        $mine = $this->card($shared, '1111', $me);
+        $hers = $this->card($shared, '2222', $anna);
+
+        $this->actingAs($me)->deleteJson("/api/v1/shared-accounts/{$shared->id}/membership")->assertNoContent();
+
+        self::assertNull(SharedAccountCard::query()->find($mine->id));
+        self::assertNotNull(SharedAccountCard::query()->find($hers->id));
+        $this->actingAs($anna)->getJson("/api/v1/shared-accounts/{$shared->id}")
+            ->assertJsonCount(1, 'data.cards')
+            ->assertJsonPath('data.cards.0.digits', '2222');
+    }
+
+    public function test_leaving_keeps_the_cards_of_other_groups(): void
+    {
+        [$me, , $shared] = $this->pair(on: true);
+        $other = SharedAccount::factory()->withBankAccount()->createOne();
+        $other->members()->attach($me->id, ['joined_at' => now()]);
+        $stays = $this->card($other, '1111', $me);
+
+        $this->actingAs($me)->deleteJson("/api/v1/shared-accounts/{$shared->id}/membership")->assertNoContent();
+
+        self::assertNotNull(SharedAccountCard::query()->find($stays->id));
+    }
+
+    public function test_the_card_shape_exposes_only_id_digits_and_a_holder_with_id_and_name(): void
+    {
+        [$me, , $shared] = $this->pair(on: true);
+        $card = $this->card($shared, '0042', $me);
+
+        $this->actingAs($me)->getJson("/api/v1/shared-accounts/{$shared->id}")
+            ->assertOk()
+            ->assertJsonPath('data.cards', [
+                ['id' => $card->id, 'digits' => '0042', 'holder' => ['id' => $me->id, 'name' => $me->username]],
+            ]);
+        $this->putJson($this->url($shared), ['cards' => [['digits' => '0042', 'holder_id' => $me->id]]])
+            ->assertOk()
+            ->assertJsonStructure(['data' => ['cards' => ['*' => ['id', 'digits', 'holder' => ['id', 'name']]]]])
+            ->assertJsonPath('data.cards', [
+                ['id' => $card->id, 'digits' => '0042', 'holder' => ['id' => $me->id, 'name' => $me->username]],
+            ]);
+    }
+
+    public function test_the_list_query_count_does_not_grow_with_cards_and_groups(): void
+    {
+        [$me, $anna, $shared] = $this->pair(on: true);
+        $this->card($shared, '1111', $me);
+        $this->actingAs($me);
+
+        DB::enableQueryLog();
+        $this->getJson('/api/v1/shared-accounts')->assertOk();
+        $single = count(DB::getQueryLog());
+
+        $this->card($shared, '2222', $anna);
+        $more = SharedAccount::factory()->withBankAccount()->createOne();
+        $more->members()->attach([$me->id => ['joined_at' => now()], $anna->id => ['joined_at' => now()]]);
+        $this->card($more, '3333', $anna);
+        $this->card($more, '4444', $me);
+        DB::flushQueryLog();
+        $this->getJson('/api/v1/shared-accounts')->assertOk()->assertJsonCount(2, 'data');
+
+        self::assertCount($single, DB::getQueryLog());
+    }
+
+    public function test_create_and_invite_responses_carry_the_cards(): void
+    {
+        $creator = User::factory()->createOne();
+        $friend = User::factory()->createOne();
+        $second = User::factory()->createOne();
+        Friendship::factory()->between($creator, $friend)->accepted()->createOne();
+        Friendship::factory()->between($creator, $second)->accepted()->createOne();
+
+        $id = $this->actingAs($creator)
+            ->postJson('/api/v1/shared-accounts', ['name' => 'Flat', 'member_ids' => [$friend->id], 'has_bank_account' => true])
+            ->assertCreated()
+            ->assertJsonPath('data.cards', [])
+            ->json('data.id');
+        $card = new SharedAccountCard(['digits' => '0042']);
+        $card->shared_account_id = $id;
+        $card->holder_id = $friend->id;
+        $card->save();
+
+        $this->postJson("/api/v1/shared-accounts/{$id}/members", ['user_id' => $second->id])
+            ->assertCreated()
+            ->assertJsonPath('data.cards', [
+                ['id' => $card->id, 'digits' => '0042', 'holder' => ['id' => $friend->id, 'name' => $friend->username]],
+            ]);
+    }
+
+    public function test_a_former_member_cannot_be_a_holder(): void
+    {
+        [$me, $anna, $shared] = $this->pair(on: true);
+        $this->actingAs($anna)->deleteJson("/api/v1/shared-accounts/{$shared->id}/membership")->assertNoContent();
+
+        $this->actingAs($me)->putJson($this->url($shared), ['cards' => [['digits' => '1111', 'holder_id' => $anna->id]]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['cards.0.holder_id']);
     }
 
     public function test_with_the_bank_account_off_it_is_422_in_both_languages(): void

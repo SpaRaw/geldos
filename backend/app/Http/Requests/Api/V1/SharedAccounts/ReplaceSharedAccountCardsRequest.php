@@ -35,7 +35,7 @@ final class ReplaceSharedAccountCardsRequest extends FormRequest
             'cards.*.holder_id' => [
                 'bail',
                 'required',
-                'integer',
+                'integer:strict',
                 Rule::exists('shared_account_members', 'user_id')
                     ->where('shared_account_id', $sharedAccount instanceof SharedAccount ? $sharedAccount->id : 0),
             ],
