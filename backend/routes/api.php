@@ -72,6 +72,7 @@ use App\Http\Controllers\Api\V1\SharedAccounts\DeletePotMovementController;
 use App\Http\Controllers\Api\V1\SharedAccounts\DeleteSharedTransactionController;
 use App\Http\Controllers\Api\V1\SharedAccounts\InviteSharedAccountMemberController;
 use App\Http\Controllers\Api\V1\SharedAccounts\LeaveSharedAccountController;
+use App\Http\Controllers\Api\V1\SharedAccounts\ListPaymentMethodsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListPotMovementsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSettlementPaymentsController;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListSharedAccountsController;
@@ -301,6 +302,11 @@ Route::prefix('v1')->name('api.v1.')->group(static function (): void {
                 ->middleware('throttle:10,1,settlement-payment-confirm')
                 ->can('confirm', 'settlementPayment')
                 ->name('settlement-payments.confirm');
+            Route::get('/shared-accounts/{sharedAccount}/payment-methods', ListPaymentMethodsController::class)
+                ->whereNumber('sharedAccount')
+                ->can('bookTransaction', 'sharedAccount')
+                ->middleware('throttle:60,1,shared-account-payment-methods')
+                ->name('shared-accounts.payment-methods.index');
             Route::get('/shared-accounts/{sharedAccount}/transactions', ListSharedTransactionsController::class)
                 ->whereNumber('sharedAccount')
                 ->can('view', 'sharedAccount')

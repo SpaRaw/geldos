@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $expense_total_cents only present when the query loaded the balance totals
  * @property int|null $transfers_in_total_cents only present when the query loaded the balance totals
  * @property int|null $transfers_out_total_cents only present when the query loaded the balance totals
+ * @property-read User $user
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */

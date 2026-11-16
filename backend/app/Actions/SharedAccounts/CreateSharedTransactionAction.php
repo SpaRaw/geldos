@@ -6,9 +6,12 @@ namespace App\Actions\SharedAccounts;
 
 use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Money;
+use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
+use App\Domain\SharedAccounts\SharedPayment;
+use App\Domain\SharedAccounts\SharedPaymentMethod;
 use App\Domain\SharedAccounts\Split;
 use App\Models\Account;
 use App\Models\RecurringTransaction;
@@ -30,11 +33,15 @@ final readonly class CreateSharedTransactionAction
         private ReplaceSharesAction $replaceShares,
         private MirrorSharedTransactionAction $mirror,
         private LockSharedAccount $lock,
+        private MemberCards $memberCards,
     ) {}
 
     /**
      * Payer and participants must be members of the account; the caller validates that.
      *
+     * TRA-07: a private card makes its owner the payer and mirrors to the card's account; `$paidBy` is then ignored.
+     *
+     * @throws CardUnavailable
      * @throws InvalidSplit
      * @throws SplitSumMismatch
      */
@@ -48,11 +55,21 @@ final readonly class CreateSharedTransactionAction
         string $description,
         int $categoryId,
         Split $split,
+        SharedPayment $payment,
     ): SharedTransaction {
         $draft = $this->draft($sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split);
         $draft->paid_by = $paidBy;
+        $draft->payment_method = $payment->method;
 
-        return $this->persist($draft, $creator, $sharedAccount, $split);
+        if (! $payment->usesCard()) {
+            return $this->persist($draft, $creator, $sharedAccount, $split, []);
+        }
+
+        $card = $this->memberCards->find($sharedAccount->id, $payment->cardId);
+        $draft->paid_by = $card->account->user_id;
+        $draft->card_digits = $card->digits;
+
+        return $this->persist($draft, $creator, $sharedAccount, $split, [$card->account]);
     }
 
     /**
@@ -74,7 +91,7 @@ final readonly class CreateSharedTransactionAction
         Account $mirrorAccount,
     ): SharedTransaction {
         return $this->database->transaction(function () use ($creator, $sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split, $mirrorAccount): SharedTransaction {
-            $created = $this->handle($creator, $sharedAccount, $creator->id, $type, $amount, $bookedOn, $description, $categoryId, $split);
+            $created = $this->handle($creator, $sharedAccount, $creator->id, $type, $amount, $bookedOn, $description, $categoryId, $split, SharedPayment::cash());
             $this->mirror->moveTo($created, $mirrorAccount);
 
             return $created;
@@ -108,6 +125,7 @@ final readonly class CreateSharedTransactionAction
             $creator,
             $sharedAccount,
             $split,
+            [],
         );
     }
 
@@ -132,12 +150,26 @@ final readonly class CreateSharedTransactionAction
             'split_mode' => $split->mode,
         ]);
         $draft->recurring_transaction_id = $rule->id;
+
+        $cardAccounts = [];
+        $draft->payment_method = $rule->sharedPaymentMethod();
+
+        if ($draft->payment_method->fixesPayer()) {
+            $cardAccount = $rule->cardAccount;
+
+            if ($cardAccount !== null && $cardAccount->archived_at === null && $cardAccount->user_id === $rule->paid_by) {
+                $cardAccounts = [$cardAccount];
+                $draft->card_digits = $rule->card_digits;
+            } else {
+                $draft->payment_method = SharedPaymentMethod::Cash;
+            }
+        }
         $draft->setRelation('category', $rule->category);
         $draft->setRelation('payer', $rule->payer);
 
         $creator = $rule->user ?? $rule->user()->firstOrFail();
 
-        return $this->persist($draft, $creator, $sharedAccount, $split);
+        return $this->persist($draft, $creator, $sharedAccount, $split, $cardAccounts);
     }
 
     private function draft(
@@ -156,16 +188,22 @@ final readonly class CreateSharedTransactionAction
             'description' => $description === '' ? null : $description,
             'category_id' => $categoryId,
             'split_mode' => $split->mode,
+            'payment_method' => SharedPaymentMethod::Cash,
         ]);
     }
 
     /**
+     * `$cardAccounts` holds the account of the chosen private card, or nothing: the mirror then goes to the payer's target
+     * account (VER-05).
+     *
+     * @param list<Account> $cardAccounts
+     *
      * @throws InvalidSplit
      * @throws SplitSumMismatch
      */
-    private function persist(SharedTransaction $draft, User $creator, SharedAccount $sharedAccount, Split $split): SharedTransaction
+    private function persist(SharedTransaction $draft, User $creator, SharedAccount $sharedAccount, Split $split, array $cardAccounts): SharedTransaction
     {
-        $created = $this->database->transaction(function () use ($draft, $creator, $sharedAccount, $split): SharedTransaction {
+        $created = $this->database->transaction(function () use ($draft, $creator, $sharedAccount, $split, $cardAccounts): SharedTransaction {
             $this->lock->handle($sharedAccount->id);
 
             $draft->creator()->associate($creator);
@@ -174,6 +212,10 @@ final readonly class CreateSharedTransactionAction
 
             $this->replaceShares->handle($draft, $split);
             $this->mirror->handle($draft);
+
+            foreach ($cardAccounts as $cardAccount) {
+                $this->mirror->moveTo($draft, $cardAccount);
+            }
 
             return $draft->loadMissing(['category', 'shares']);
         });

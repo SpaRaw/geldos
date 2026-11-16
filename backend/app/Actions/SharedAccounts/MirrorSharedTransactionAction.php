@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actions\SharedAccounts;
 
-use App\Domain\Ledger\PaymentMethod;
 use App\Models\Account;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
@@ -21,6 +20,7 @@ final readonly class MirrorSharedTransactionAction
      * Creates the mirror or brings it in line with the shared transaction. An existing mirror stays on the account it was
      * booked to; only a new mirror or a changed payer resolves the payer's current target account (VER-05).
      * While the payer is open nobody has paid yet, and the pot pays no private account, so there is no mirror (GEM-11, GEM-17): an existing one is removed.
+     * TRA-07: the payment method and the card digits of the mirror follow the shared booking.
      */
     public function handle(SharedTransaction $sharedTransaction): void
     {
@@ -44,7 +44,8 @@ final readonly class MirrorSharedTransactionAction
             'booked_on' => $sharedTransaction->booked_on,
             'description' => $sharedTransaction->description,
             'category_id' => $sharedTransaction->category_id,
-            'payment_method' => PaymentMethod::Cash,
+            'payment_method' => $sharedTransaction->payment_method->mirrorMethod(),
+            'card_digits' => $sharedTransaction->card_digits,
         ]);
         $mirror->user()->associate($payer);
 
@@ -56,7 +57,7 @@ final readonly class MirrorSharedTransactionAction
     }
 
     /**
-     * OCR-07: the mirror of a new expense goes to the account of the scanned card instead of the target account. Call
+     * OCR-07, TRA-07: the mirror goes to the account of the scanned or chosen card instead of the target account. Call
      * it right after `handle()`, in the same database transaction. Later edits keep it there, like any mirror.
      */
     public function moveTo(SharedTransaction $sharedTransaction, Account $account): void

@@ -28,4 +28,8 @@ return [
     'bank_account_off' => 'Einzahlungen und Auszahlungen brauchen das gemeinsame Bankkonto. Schalte es in den Gruppeneinstellungen ein.',
     'bank_account_rules_running' => 'Das gemeinsame Bankkonto lässt sich nicht ausschalten, solange eine wiederkehrende Einzahlung oder Auszahlung läuft. Beende oder lösche sie zuerst.',
     'pot_money_blocks_last_member' => 'Du bist das letzte Mitglied. Bring die Kasse erst auf 0 €, dann kannst du austreten.',
+    'card_unavailable' => 'Diese Karte kann für dieses Konto nicht verwendet werden.',
+    'card_payer_is_owner' => 'Zahler einer Kartenbuchung ist der Besitzer der Karte.',
+    'open_payer_needs_cash' => 'Nur eine Barbuchung kann ohne Zahler gebucht werden.',
+    'card_excludes_mirror_account' => 'Eine Karte kann nicht zusätzlich auf ein gescanntes Kartenkonto buchen.',
 ];

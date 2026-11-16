@@ -8,9 +8,11 @@ use App\Actions\Ledger\CreateSharedRecurringTransactionAction;
 use App\Domain\Ledger\RecurrenceInterval;
 use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Money;
+use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Http\Requests\Api\V1\Ledger\CreateSharedRecurringTransactionRequest;
+use App\Http\Requests\Api\V1\SharedAccounts\SharedPaymentRules;
 use App\Http\Requests\Api\V1\SharedAccounts\SplitInput;
 use App\Http\Resources\Api\V1\Ledger\RecurringTransactionResource;
 use App\Models\SharedAccount;
@@ -25,6 +27,7 @@ final readonly class CreateSharedRecurringTransactionController
     public function __construct(private CreateSharedRecurringTransactionAction $createSharedRecurringTransaction) {}
 
     /**
+     * @throws CardUnavailable
      * @throws InvalidSplit
      * @throws SplitSumMismatch
      */
@@ -39,7 +42,7 @@ final readonly class CreateSharedRecurringTransactionController
         $endOn = $request->string('end_on')->toString();
         $split = SplitInput::from($request);
 
-        $rule = $this->createSharedRecurringTransaction->handle($user, $sharedAccount, $request->integer('paid_by', $user->id), $type, $amount, $description, $categoryId, $interval, $startOn, $endOn, $split);
+        $rule = $this->createSharedRecurringTransaction->handle($user, $sharedAccount, $request->integer('paid_by', $user->id), $type, $amount, $description, $categoryId, $interval, $startOn, $endOn, $split, SharedPaymentRules::from($request));
 
         return new RecurringTransactionResource($rule)->response()->setStatusCode(Response::HTTP_CREATED);
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Ledger\TransactionType;
+use App\Domain\SharedAccounts\SharedPaymentMethod;
 use App\Domain\SharedAccounts\SplitMode;
 use Carbon\CarbonImmutable;
 use Database\Factories\SharedTransactionFactory;
@@ -30,12 +31,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $category_id
  * @property SplitMode $split_mode
  * @property int|null $recurring_transaction_id
+ * @property SharedPaymentMethod $payment_method
+ * @property string|null $card_digits snapshot of the card ending when paid by a private card
  * @property-read Category $category
  * @property-read Collection<int, SharedTransactionShare> $shares
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
-#[Fillable(['type', 'amount_cents', 'booked_on', 'description', 'category_id', 'paid_by', 'split_mode'])]
+#[Fillable(['type', 'amount_cents', 'booked_on', 'description', 'category_id', 'paid_by', 'split_mode', 'payment_method', 'card_digits'])]
 final class SharedTransaction extends Model
 {
     /** @use HasFactory<SharedTransactionFactory> */
@@ -122,6 +125,7 @@ final class SharedTransaction extends Model
             'booked_on' => 'immutable_date',
             'claimed_at' => 'immutable_datetime',
             'split_mode' => SplitMode::class,
+            'payment_method' => SharedPaymentMethod::class,
         ];
     }
 }

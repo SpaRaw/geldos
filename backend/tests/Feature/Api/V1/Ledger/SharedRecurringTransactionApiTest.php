@@ -74,7 +74,7 @@ final class SharedRecurringTransactionApiTest extends TestCase
             'type' => 'expense',
             'amount_cents' => 80_000,
             'description' => 'Miete',
-            'payment_method' => null,
+            'payment_method' => 'cash',
             'card_digits' => null,
             'category' => ['id' => $category->id, 'name' => 'Miete'],
             'interval' => 'monthly',
