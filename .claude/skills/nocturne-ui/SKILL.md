@@ -1,6 +1,6 @@
 ---
 name: nocturne-ui
-description: "Implement Geldos frontend UI exactly like the approved Nocturne design (docs/design). Use for every frontend ticket that adds or changes visible UI, and in the `ui` review gate."
+description: "Implement Geldos frontend UI exactly like the approved Nocturne design (docs/design). Use for every ticket that adds or changes visible UI, and when reviewing one."
 ---
 
 # Nocturne UI: build it like the design
@@ -46,5 +46,5 @@ Phosphor (`@phosphor-icons/react`), regular weight; `fill` weight only for the a
 - Settle-up mode is required when creating a group; editable later only in group settings (gear). Zielkonto lives in group settings.
 - Recurring: monthly/yearly, start, optional end; listed under Konten → Wiederkehrend with next date; pencil edits amount/interval/end or stops it.
 
-## Review checklist (gate `ui`, in addition to ui-designer's)
+## Review checklist (dev self-check and `code` gate, for UI changes)
 Matches screens.md layout and copy · tokens/ramps only · weights ≤ 500 · outlined primary · rule-fade separators · pencil pattern · Phosphor icons · glow only on the hero mark · DE + EN strings · 320 px width without overflow.

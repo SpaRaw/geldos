@@ -14,15 +14,19 @@ usage() {
 Usage: ./task <command> [args]
 
   setup      Install deps and env (idempotent; run first in every fresh worktree)
-  check      ALL quality gates = Definition of Done gate. Must be green before a PR.
+  check      Definition of Done gate for the areas this branch changes against origin/main
+             (backend, frontend or both, same rule as CI). Must be green before a PR.
+             ./task check --all runs every gate regardless of the diff.
   be-check   Backend: pint --test, phpstan max, phpunit + coverage >= 90 %
   fe-check   Frontend: tsc, eslint, prettier, vitest + coverage >= 90 %, build
-  fix        Auto-fix style: pint, eslint --fix, prettier
+  fix        Auto-fix style (pint, eslint --fix, prettier) on the files this branch changes.
+             ./task fix --all formats the whole repo.
   test       Fast loop: backend + frontend tests
   be-test    Backend tests, e.g. ./task be-test --filter=AccountTest
   fe-test    Frontend tests, e.g. ./task fe-test src/features/accounts
+             or only tests affected by the branch: ./task fe-test --changed origin/main
   stan       PHPStan only
-  graph      Rebuild the graphify knowledge graph (AST only, no LLM)
+  graph      Rebuild the graphify knowledge graph (AST only, no LLM). Setup builds it; the main checkout's git hooks refresh it.
   e2e        Playwright vs Laravel + built SPA, e.g. E2E_PORT=8110 ./task e2e e2e/x.spec.ts
   artisan    php artisan in Docker, e.g. ./task artisan make:model Account -mf
   dev        Start MySQL, Mailpit, API (:8000), then Vite (:5173)
@@ -31,7 +35,8 @@ Usage: ./task <command> [args]
 TXT
 }
 
-# Knowledge graph (graphify). Agents query it before reading code; rebuilt by setup/fix/check.
+# Knowledge graph (graphify). Built by setup; graphify's git hooks refresh it in the main checkout (they skip
+# worktrees). check and fix do not rebuild it.
 # Optional in CI (not installed there): skipped when graphify is missing.
 graph() {
     if command -v graphify >/dev/null 2>&1; then
@@ -49,6 +54,60 @@ wait_for() {
         sleep 0.5
     done
     return 1
+}
+
+# Paths (repo-root relative) this branch changes against origin/main: committed, staged, unstaged and untracked.
+# Pass "d" to leave out deleted files. Fails when there is no origin/main to compare with.
+changed_files() {
+    local base filter=()
+    base="$(git merge-base origin/main HEAD 2>/dev/null)" || return 1
+    if [[ -n "${1:-}" ]]; then filter=(--diff-filter="$1"); fi
+    git diff --name-only "${filter[@]}" "$base"
+    git ls-files --others --exclude-standard
+}
+
+# Runs the gates of the changed areas, by the same rule as bin/ci-changes. No diff, no base or --all: everything.
+check() {
+    local changed backend=true frontend=true
+    if [[ "${1:-}" != "--all" ]] && changed="$(changed_files)" && [[ -n "$changed" ]]; then
+        backend=false
+        frontend=false
+        if grep -qE '^(task|bin/ci-changes|\.github/workflows/ci\.yml)$' <<<"$changed"; then
+            backend=true
+            frontend=true
+        fi
+        if grep -qE '^(backend|bin)/' <<<"$changed"; then backend=true; fi
+        if grep -qE '^frontend/' <<<"$changed"; then frontend=true; fi
+    fi
+    echo "check: backend=$backend frontend=$frontend (./task check --all runs both)" >&2
+    if [[ "$backend" == true ]]; then be_check; fi
+    if [[ "$frontend" == true ]]; then fe_check; fi
+}
+
+# Formats only the files this branch changes: seconds instead of minutes on the whole repo.
+fix() {
+    local changed
+    if [[ "${1:-}" == "--all" ]] || ! changed="$(changed_files d)"; then
+        (cd backend && "${composer[@]}" fix --quiet)
+        (cd frontend && npm run --silent fix)
+        return
+    fi
+    local php_files=() lint_files=() fe_files=()
+    mapfile -t php_files < <(grep -E '^backend/.*\.php$' <<<"$changed" | grep -vE '^backend/(bootstrap/cache|storage|vendor)/' | sed 's|^backend/||')
+    mapfile -t fe_files < <(grep -E '^frontend/' <<<"$changed" | sed 's|^frontend/||')
+    mapfile -t lint_files < <(grep -E '^frontend/.*\.(ts|tsx|js|jsx|mjs|cjs)$' <<<"$changed" | sed 's|^frontend/||')
+    if ((${#php_files[@]})); then
+        (cd backend && "${php[@]}" vendor/bin/pint --quiet "${php_files[@]}")
+    fi
+    # Prettier still runs when eslint finds something it cannot fix; the eslint failure is reported at the end.
+    local lint_status=0
+    if ((${#lint_files[@]})); then
+        (cd frontend && npx eslint --fix --no-warn-ignored "${lint_files[@]}") || lint_status=$?
+    fi
+    if ((${#fe_files[@]})); then
+        (cd frontend && npx prettier --write --ignore-unknown --log-level warn "${fe_files[@]}")
+    fi
+    return "$lint_status"
 }
 
 be_check() { (cd backend && "${composer[@]}" check 2>&1 | "$filter"); }
@@ -107,14 +166,10 @@ case "$command" in
         (cd frontend && npm ci --no-audit --no-fund --prefer-offline --loglevel=error)
         graph
         ;;
-    check) be_check && fe_check && graph ;;
+    check) check "$@" ;;
     be-check) be_check ;;
     fe-check) fe_check ;;
-    fix)
-        (cd backend && "${composer[@]}" fix --quiet)
-        (cd frontend && npm run --silent fix)
-        graph
-        ;;
+    fix) fix "$@" ;;
     test) be_test && fe_test ;;
     be-test) be_test "$@" ;;
     fe-test) fe_test "$@" ;;
