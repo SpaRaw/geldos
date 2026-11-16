@@ -29,9 +29,9 @@ done
 label prio:p0 b60205 "Blocker / foundation"
 label prio:p1 d93f0b "Must have for MVP"
 label prio:p2 fbca04 "Should have"
-label size:s c5def5 "<= 30 min"
-label size:m 90c2f5 "30-60 min"
-label size:l 1d76db "60-90 min (split if bigger)"
+label size:s c5def5 "Bundle of small fixes, <= 1 h"
+label size:m 90c2f5 "Vertical slice, 1-2 h"
+label size:l 1d76db "Vertical slice, 2-3 h (split by sub-feature if bigger)"
 label phase:mvp 0e8a16 "Requirements §4"
 label phase:2 bfd4f2 "Requirements §5"
 
@@ -42,7 +42,7 @@ label status:in-progress fbca04 "Agent working"
 label status:review 1d76db "Branch pushed, review gates running"
 label status:awaiting-merge 0e8a16 "Finished: PR open, owner merges"
 label status:blocked b60205 "Needs human or dependency"
-label needs:decision d876e3 "Spec gap: assumption taken, please confirm"
+label needs:decision d876e3 "Owner choice needed: see the Decision needed comment"
 label needs:e2e 0e8a16 "Needs Playwright journey"
 
 # roles (agent that implements)
@@ -51,12 +51,12 @@ for role in senior-developer mobile-app-builder ui-designer secops test-automati
 done
 
 # lanes
-for lane in 1 2 3 4 5; do
+for lane in 1 2 3; do
     label "lane:$lane" 5319e7 "Sprint lane $lane"
 done
 
-# review gates
-for gate in code security api ui; do
+# review gates (security runs only for security-relevant diffs: .claude/scripts/review-gates.sh)
+for gate in code security; do
     label "review:$gate-go" 0e8a16 "Gate $gate: GO"
     label "review:$gate-changes" d93f0b "Gate $gate: changes requested"
 done

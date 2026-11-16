@@ -33,17 +33,18 @@ E2E: `./task e2e` (Playwright, mobile + desktop, built SPA and Laravel API on se
 ## Agentic development (Claude Code)
 
 - `/plan-sprint [file | issues | text]` plans a sprint and runs it:
-  - Planning: the `project-manager` agent (Opus, xhigh effort) turns the input into deduplicated, labeled GitHub issues, a milestone and 5 lanes.
-  - Building: the `sprint-orchestrator` (Sonnet) runs 5 dev agents in parallel git worktrees, **one feature branch per ticket**. Each explores via the knowledge graph, works TDD and pushes its branch.
-  - Review: agents gate every ticket branch (`code`, `security`, `api`/`ui`) and post verdicts on the ticket.
+  - Planning: the `project-manager` agent (Opus, xhigh effort) turns the input into deduplicated, labeled GitHub issues, a milestone and 3 lanes. Tickets are vertical slices (migration + API + UI + tests); small fixes are bundled into one ticket.
+  - Building: the `sprint-orchestrator` (Sonnet) runs 3 dev agents in parallel git worktrees, **one feature branch per ticket**. Each works TDD, self-checks against the review checklists and pushes its branch.
+  - Review: one `code` review per ticket branch, plus a `security` review when the diff is security-relevant (`.claude/scripts/review-gates.sh` decides). Verdicts are posted on the ticket.
   - Finished ticket (all gates GO): a **PR from the feature branch into `main`** is created and assigned to you. CI runs on the PR; red CI goes back to the dev. Once it is green, you merge. Nothing auto-merges.
   - After merging: `/plan-sprint resume` rebases conflicting PRs and starts tickets that waited on merged work.
 - Agents: `.claude/agents/`. Roles are adapted from [agency-agents](https://github.com/msitarzewski/agency-agents). Workflows: `.claude/skills/{dev,review}-workflow`.
 - Token economy:
-  - [graphify](https://github.com/Graphify-Labs/graphify) knowledge graph: agents run `graphify query|explain|path|affected` instead of grepping and reading files. It is AST-only and local (no LLM, nothing leaves the machine). `./task setup|fix|check|graph` rebuild it in about 2 s, and a PreToolUse hook (`.claude/scripts/graphify-guard.sh`) steers Grep/Read to the graph. Requires `uv tool install graphifyy`. Open `graphify-out/graph.html` to browse it.
+  - [graphify](https://github.com/Graphify-Labs/graphify) knowledge graph: agents run `graphify query|explain|path|affected` for cross-file questions (callers, impact, how parts connect). It is AST-only and local (no LLM, nothing leaves the machine). `./task setup|graph` build it in about 2 s and graphify's git hooks keep it current in the main checkout, and a PreToolUse hook (`.claude/scripts/graphify-guard.sh`) reminds Grep/Glob searches of it. Requires `uv tool install graphifyy`. Open `graphify-out/graph.html` to browse it.
   - All agent text uses [caveman](https://github.com/JuliusBrussee/caveman) style (`.claude/skills/caveman`).
   - `laravel/pao` + `bin/agent-filter` compress tool output.
   - Fresh agents per issue keep context small.
+  - `./task fix` and `./task check` work on what the branch changes (`--all` for everything), so the gates cost seconds to minutes instead of a full-repo run each time.
 - Definition of Done: see [CLAUDE.md](CLAUDE.md).
 
 ## Deployment (Hetzner Managed Server, no SSH)

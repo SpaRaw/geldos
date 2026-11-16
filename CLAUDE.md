@@ -8,14 +8,15 @@ Caveman style for chat, agent reports, issue/PR text: terse, no filler, facts an
 
 ## Commands (repo root)
 - `./task setup`: first in every fresh worktree
-- `./task check`: ALL gates. Must be green before PR.
-- `./task fix`: pint, eslint --fix, prettier
-- `./task be-test --filter=X` / `./task fe-test src/features/x`: fast TDD loop
+- `./task check`: all gates of the areas the branch changes against `origin/main` (backend, frontend or both, like CI). Must be green before PR. `--all` runs everything.
+- `./task fix`: pint, eslint --fix, prettier on the changed files (`--all`: whole repo)
+- `./task be-test --filter=X` / `./task fe-test src/features/x`: fast TDD loop. Run `check` once when the work is complete, not after every edit.
 - `./task stan`, `./task e2e`, `./task artisan <cmd>`, `./task graph`
 - PHP runs in Docker via `bin/php`, `bin/composer`. Never use host `php` (8.3, missing ext).
 
 ## Rules
-- Graph first: explore code with `graphify query|explain|path|affected` before any grep or file read (see the graphify section below).
+- Main session coordinates: planning, decisions, short edits. Long implement, debug or PR-repair loops go to the matching role agent (Sonnet) with a self-contained prompt. One topic per session.
+- Cross-file questions (callers, impact, how parts connect): ask the graph (`graphify explain|affected|path|query`, see below). A file you already know: just read it.
 - TDD: failing test first, then minimal code, then refactor. No production code without a red test.
 - SOLID + layers in `docs/architecture.md` (phpat-enforced). Thin controllers, one Action per use case, pure Domain.
 - Money: `int` cents, `*_cents` BIGINT, EUR. Never float.
@@ -29,20 +30,20 @@ Caveman style for chat, agent reports, issue/PR text: terse, no filler, facts an
 ## Definition of Done (per issue)
 1. Tests written first, covering every AC.
 2. Code implemented and wired in the app (route, nav, provider or scheduler reachable).
-3. `./task check` green (pint, phpstan max, tsc, eslint, prettier, tests, coverage >= 90 %, build).
-4. Review gates on the ticket branch say GO: code (`senior-developer`), security (`secops`), plus `api-tester` (backend) and/or `ui-designer` (frontend).
+3. `./task check` green (pint, phpstan max, tsc, eslint, prettier, tests, coverage >= 90 %, build), plus `./task e2e` when backend or frontend code changed.
+4. Review gates on the ticket branch say GO: one `code` review (`senior-developer`, or `ui-designer` for frontend-only diffs), plus `security` (`secops`) when `.claude/scripts/review-gates.sh` asks for it (security label or security-relevant paths).
 5. Ticket finished, so a PR from its feature branch into `main` is created (`Closes #n`, assigned to the owner). CI runs on the PR and must be green; red CI goes back to the dev as a fix round. The owner merges. Nothing auto-merges.
 
 ## Git
-One branch per ticket: `<feat|fix|chore>/<issue>-<slug>`. Never two tickets on one branch. Conventional Commits. Never push to `main`. Dev agents push the branch. The PR is created only when the ticket is finished. Actions minutes are capped (GitHub Free): branch pushes run no CI. CI runs on PRs, on `main` (skipped when the PR already tested the merged tree) and on demand (`gh workflow run ci.yml --ref <branch>`), and only for the changed areas (`bin/ci-changes`). Sprint flow: `/plan-sprint`, then `/plan-sprint resume` after merging.
+One branch per ticket: `<feat|fix|chore>/<issue>-<slug>`. Never two tickets on one branch. A ticket is a vertical slice or a bundle of small fixes (one issue that closes them), not a layer. Conventional Commits. Never push to `main`. Dev agents push the branch. The PR is created only when the ticket is finished. Actions minutes are capped (GitHub Free): branch pushes run no CI. CI runs on PRs, on `main` (skipped when the PR already tested the merged tree) and on demand (`gh workflow run ci.yml --ref <branch>`), and only for the changed areas (`bin/ci-changes`). Sprint flow: `/plan-sprint`, then `/plan-sprint resume` after merging.
 
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
 
 Rules:
-- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- Use it for questions that span files: `graphify explain "<concept>"` (callers, imports, file:line), `graphify affected "<symbol>"` (impact of a change), `graphify path "<A>" "<B>"` (how two parts connect), `graphify query "<question>"` (where a topic lives). These return a scoped subgraph, usually much smaller than grep output. Put this hint into subagent prompts that explore unfamiliar code.
+- A file or symbol whose location you already know: read it directly. The graph is a shortcut, not a ritual.
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
-- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+- The graph is local and git-ignored. `./task setup` builds it; in the main checkout graphify's git hooks (commit, checkout, merge) keep it current. In a worktree it shows the code as of setup, which is what exploring existing code needs; `./task graph` refreshes it. No routine `graphify update` after edits.

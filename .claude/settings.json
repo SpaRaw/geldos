@@ -7,6 +7,7 @@
       "Bash(bin/php *)",
       "Bash(bin/composer *)",
       "Bash(.claude/scripts/gh-labels.sh)",
+      "Bash(.claude/scripts/review-gates.sh *)",
       "Bash(git status *)",
       "Bash(git diff *)",
       "Bash(git log *)",
@@ -59,21 +60,11 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|Grep",
+        "matcher": "Grep|Glob",
         "hooks": [
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/scripts/graphify-guard.sh search",
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "Read|Glob",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/scripts/graphify-guard.sh read",
             "timeout": 10
           }
         ]
