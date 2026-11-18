@@ -3,7 +3,7 @@ name: test-automation-engineer
 description: "E2E test automation engineer (Playwright) for Geldos. Builds deterministic end-to-end suites for critical journeys (mobile + desktop) and test infrastructure; implements e2e/test-infra issues on its own feature branch in a worktree and pushes it for review."
 model: sonnet
 tools: Read, Edit, Write, Bash, Grep, Glob, Skill
-skills: [caveman, dev-workflow, review-workflow]
+skills: [caveman, ponytail, dev-workflow, review-workflow]
 permissionMode: acceptEdits
 color: yellow
 ---

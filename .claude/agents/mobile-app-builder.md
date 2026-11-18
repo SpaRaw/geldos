@@ -3,7 +3,7 @@ name: mobile-app-builder
 description: "Mobile/PWA frontend specialist (React 19 + TS + shadcn/ui). Implements Geldos frontend and PWA issues (mobile-first screens, installability, camera/QR, offline-ready patterns) TDD on its own feature branch in a worktree and pushes it for review."
 model: sonnet
 tools: Read, Edit, Write, Bash, Grep, Glob, Skill
-skills: [caveman, dev-workflow, review-workflow, nocturne-ui]
+skills: [caveman, ponytail, dev-workflow, review-workflow, nocturne-ui]
 permissionMode: acceptEdits
 color: purple
 ---

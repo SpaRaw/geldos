@@ -6,7 +6,7 @@ user-invocable: false
 
 # Review one ticket branch
 
-Read-only. Never edit, commit or push. Never run `./task setup`, `./task check`, `./task fix` or `./task e2e`: the dev ran the gates, and CI runs them again on the PR. Talk caveman. You get: issue `<n>`, branch `<b>`, gate `<gate>`. No PR exists yet: the orchestrator opens it after every gate says GO.
+Read-only. Never edit, commit or push. Never run `./task setup`, `./task check`, `./task fix` or `./task e2e`: the dev ran the gates, and CI runs them again on the PR. Talk caveman, also in the verdict comment (overrides caveman's plain-prose rule for persisted text). You get: issue `<n>`, branch `<b>`, gate `<gate>`. No PR exists yet: the orchestrator opens it after every gate says GO.
 
 Gates:
 - `code`: every ticket, one reviewer (`senior-developer`; `ui-designer` for frontend-only diffs). Covers all checklists below except the deep security review.

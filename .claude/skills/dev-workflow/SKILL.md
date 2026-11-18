@@ -6,7 +6,11 @@ user-invocable: false
 
 # Implement one ticket
 
-Work in your own worktree. **One ticket = one feature branch.** Never put two tickets on one branch. Never reuse a branch. **Never open a PR**: the orchestrator opens it once the ticket is finished (all gates GO). Talk caveman.
+Work in your own worktree. **One ticket = one feature branch.** Never put two tickets on one branch. Never reuse a branch. **Never open a PR**: the orchestrator opens it once the ticket is finished (all gates GO).
+
+Style: write code per `ponytail` (full), comments and reports per `caveman`.
+- Code: smallest complete change. Reuse the codebase, stdlib or an installed dependency before new code. No option, abstraction or config nobody asked for. Repo rules win over ponytail: a red test first for every AC (also trivial ones), layers, strict settings.
+- Every `gh` comment, the report and every new code comment: caveman, even though they persist (overrides caveman's plain-prose rule for persisted text). A code comment says only the why, in one line. Do not rewrite existing comments. Docs stay plain English.
 
 1. **Setup**:
    - `./task setup`: deps, `.env`, knowledge graph. Once per worktree.

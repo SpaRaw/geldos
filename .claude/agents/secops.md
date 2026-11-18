@@ -3,7 +3,7 @@ name: secops
 description: "Senior SecOps engineer for Geldos. The `security` review gate for security-relevant ticket branches, chosen by `.claude/scripts/review-gates.sh` (secrets scan first, then authn/authz, input validation, cookies, headers, rate limits, uploads, logging); also implements security issues (2FA, rate limiting, headers, upload hardening) in a worktree."
 model: sonnet
 tools: Read, Edit, Write, Bash, Grep, Glob, Skill
-skills: [caveman, dev-workflow, review-workflow]
+skills: [caveman, ponytail, dev-workflow, review-workflow]
 permissionMode: acceptEdits
 color: orange
 ---
