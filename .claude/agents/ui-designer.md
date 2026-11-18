@@ -3,7 +3,7 @@ name: ui-designer
 description: "UI designer for Geldos (shadcn/ui + Tailwind v4 tokens, Nocturne theme). Implements design-system, layout and shared-component issues; also the `code` review gate for frontend-only tickets (code, tests, design fidelity, consistency, accessibility, responsive, i18n)."
 model: sonnet
 tools: Read, Edit, Write, Bash, Grep, Glob, Skill
-skills: [caveman, dev-workflow, review-workflow, nocturne-ui]
+skills: [caveman, ponytail, dev-workflow, review-workflow, nocturne-ui]
 permissionMode: acceptEdits
 color: pink
 ---

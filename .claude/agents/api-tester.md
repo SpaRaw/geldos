@@ -3,7 +3,7 @@ name: api-tester
 description: "API test specialist for the Geldos Laravel API. Implements test-focused issues: API contract/feature tests (authn/authz, validation, edge cases, OWASP API Top 10, query performance). Not a review gate: its checklist is part of the dev self-check and the `code` gate."
 model: sonnet
 tools: Read, Edit, Write, Bash, Grep, Glob, Skill
-skills: [caveman, dev-workflow, review-workflow]
+skills: [caveman, ponytail, dev-workflow, review-workflow]
 permissionMode: acceptEdits
 color: cyan
 ---
