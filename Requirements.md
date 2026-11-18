@@ -94,7 +94,11 @@ Stand: 2026-11-10. Die Verweise `(R…)` beziehen sich auf die Nummern der urspr
   - *Gruppenkarte,* angezeigt als „9876 – corgi“: Das Gemeinschaftskonto zahlt, der Karteninhaber wird vermerkt (GEM-25). Nur mit gemeinsamem Bankkonto.
   - *Private Karte eines Mitglieds,* angezeigt als „1234 – Minla privat“ (KON-09): Der Besitzer der Karte ist der Zahler. Die Spiegelung geht auf das Privatkonto dieser Karte statt auf sein Zielkonto (VER-05).
 
+  - *Gruppenkarte eines anderen Gemeinschaftskontos,* angezeigt als „5555 – Haushalt“: Nur Karten, deren Karteninhaber der Erfassende ist, aus seinen anderen Gemeinschaftskonten mit gemeinsamem Bankkonto. Im erfassenden Gemeinschaftskonto ist der Karteninhaber der Zahler, wie bei einer privaten Karte; es gibt keinen Spiegel ins Privatkonto. Im Gemeinschaftskonto der Karte entsteht dazu eine Ausgabe in voller Höhe, vom Gemeinschaftskonto bezahlt (GEM-25), mit derselben Beschreibung, Kategorie und demselben Datum. Bearbeiten und Löschen ändern diese Ausgabe mit. Andere Mitglieder sehen nur Kartenendziffern und Namen dieses Gemeinschaftskontos, nicht seine Buchungen. (Neu 2026-11-18)
+
   Bei einer Karte steht der Zahler damit fest und ist nicht änderbar. Die Liste zeigt die Zahlungsart an jeder Buchung.
+
+  **Standard** beim Erfassen ist eine Karte: zuerst eine Gruppenkarte dieses Gemeinschaftskontos, deren Karteninhaber der Erfassende ist, sonst seine erste private Karte (Zielkonto VER-05 zuerst), sonst „Bar“. (Geändert 2026-11-18, vorher „Bar“.)
 
 ### 4.5 Gemeinschaftskonten
 
