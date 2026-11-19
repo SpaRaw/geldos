@@ -65,7 +65,9 @@ final class CreateSharedTransactionRequest extends FormRequest
         return [function (Validator $validator) use ($sharedAccountId): void {
             SharedPaymentRules::check($validator, $sharedAccountId, $this->container->make(MemberCards::class), ['paid_by' => $this->user()?->id, 'payment_method' => SharedPaymentMethod::Cash]);
 
-            if ($this->input('payment_method') === 'private_card' && $this->has('mirror_account_id') && ! $validator->errors()->has('mirror_account_id')) {
+            $method = SharedPaymentMethod::tryFrom($this->string('payment_method')->toString());
+
+            if (($method?->usesCard() === true || $method?->paidByShared() === true) && $this->has('mirror_account_id') && ! $validator->errors()->has('mirror_account_id')) {
                 $validator->errors()->add('mirror_account_id', Lang::string('shared_accounts.card_excludes_mirror_account'));
 
                 return;

@@ -8,6 +8,7 @@ use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
+use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Models\SharedTransaction;
 use App\Models\User;
 use Illuminate\Database\DatabaseManager;
@@ -28,16 +29,17 @@ final readonly class UpdateSharedTransactionAction
      * @throws CardUnavailable
      * @throws ClaimedPayerIsFixed
      * @throws OpenPayerNeedsExpense
+     * @throws PotNotActive
      */
     public function handle(User $editor, SharedTransaction $sharedTransaction, array $changes): SharedTransaction
     {
         return $this->database->transaction(function () use ($editor, $sharedTransaction, $changes): SharedTransaction {
             $this->edit->lockAndAuthorize($editor, $sharedTransaction);
 
-            $cardAccounts = $this->edit->apply($sharedTransaction, $changes);
-            $this->edit->placeMirror($sharedTransaction, $cardAccounts);
+            $card = $this->edit->apply($editor, $sharedTransaction, $changes);
+            $this->edit->placeMirror($sharedTransaction, $card);
 
-            return $sharedTransaction->load(['category', 'shares']);
+            return $sharedTransaction->load(['category', 'shares', 'cardHolder']);
         });
     }
 }

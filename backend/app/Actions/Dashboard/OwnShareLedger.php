@@ -9,6 +9,7 @@ use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Exceptions\MoneyOverflow;
 use App\Domain\Shared\Money;
 use App\Domain\SharedAccounts\PotMovementKind;
+use App\Domain\SharedAccounts\SharedPaymentMethod;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -82,7 +83,7 @@ final readonly class OwnShareLedger
     private function total(User $user, CarbonImmutable $from, CarbonImmutable $to, TransactionType $type): Money
     {
         $private = $this->privateRows($user, $from, $to, $type)->sum('transactions.amount_cents');
-        $shared = $this->shareRows($user, $from, $to, $type)->sum('shared_transaction_shares.share_cents');
+        $shared = $this->shareRows($user, $from, $to, $type, withSharedPaid: false)->sum('shared_transaction_shares.share_cents');
 
         return Money::ofCents(new Fluent(['cents' => $private])->integer('cents'))
             ->plus(Money::ofCents(new Fluent(['cents' => $shared])->integer('cents')));
@@ -100,7 +101,7 @@ final readonly class OwnShareLedger
             ->selectRaw('categories.id as category_id, categories.name as category_name, SUM(transactions.amount_cents) as cents')
             ->groupBy('categories.id', 'categories.name')
             ->get();
-        $shared = $this->shareRows($user, $from, $to, $type)
+        $shared = $this->shareRows($user, $from, $to, $type, withSharedPaid: true)
             ->join('categories', 'categories.id', '=', 'shared_transactions.category_id')
             ->selectRaw('categories.id as category_id, categories.name as category_name, SUM(shared_transaction_shares.share_cents) as cents')
             ->groupBy('categories.id', 'categories.name')
@@ -140,14 +141,17 @@ final readonly class OwnShareLedger
     }
 
     /**
-     * Open entries are never counted.
+     * Open entries are never counted. The own share of a booking the shared account paid (GEM-25) counts in the category
+     * stats (VER-04, DAS-03), not in free money (DAS-01): `$withSharedPaid`.
      */
-    private function shareRows(User $user, CarbonImmutable $from, CarbonImmutable $to, TransactionType $type): Builder
+    private function shareRows(User $user, CarbonImmutable $from, CarbonImmutable $to, TransactionType $type, bool $withSharedPaid): Builder
     {
         return DB::table('shared_transaction_shares')
             ->join('shared_transactions', 'shared_transactions.id', '=', 'shared_transaction_shares.shared_transaction_id')
             ->where('shared_transaction_shares.user_id', $user->id)
-            ->whereNotNull('shared_transactions.paid_by')
+            ->where(static fn(Builder $paid): Builder => $withSharedPaid
+                ? $paid->whereNotNull('shared_transactions.paid_by')->orWhereIn('shared_transactions.payment_method', SharedPaymentMethod::paidBySharedValues())
+                : $paid->whereNotNull('shared_transactions.paid_by'))
             ->where('shared_transactions.type', $type->value)
             ->where('shared_transactions.booked_on', '>=', $from->toDateString())
             ->where('shared_transactions.booked_on', '<', $to->addDay()->toDateString());

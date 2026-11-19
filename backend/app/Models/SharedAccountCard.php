@@ -17,12 +17,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $digits
  * @property int $holder_id
  * @property User $holder
+ * @property SharedAccount $sharedAccount
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
 #[Fillable(['digits'])]
 final class SharedAccountCard extends Model
 {
+    /**
+     * @return BelongsTo<SharedAccount, $this>
+     */
+    public function sharedAccount(): BelongsTo
+    {
+        return $this->belongsTo(SharedAccount::class);
+    }
+
     /**
      * @return BelongsTo<User, $this>
      */

@@ -38,6 +38,7 @@ use LogicException;
  * @property string|null $payment_method `PaymentMethod` value on a private rule (TRA-06), `SharedPaymentMethod` value on a shared rule (TRA-07), null on pot movement rules
  * @property string|null $card_digits snapshot of the card ending when paid by card
  * @property int|null $card_account_id private account of the card of a shared rule, null once it is gone
+ * @property int|null $group_card_id group card of a shared rule paid with a group card or a card of another group, null once it is gone
  * @property-read User $user
  * @property-read Account|null $account
  * @property-read Account|null $cardAccount
@@ -46,7 +47,7 @@ use LogicException;
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
-#[Fillable(['account_id', 'shared_account_id', 'paid_by', 'pot_movement_kind', 'split_mode', 'split_participants', 'type', 'amount_cents', 'description', 'category_id', 'interval', 'start_on', 'end_on', 'payment_method', 'card_digits', 'card_account_id'])]
+#[Fillable(['account_id', 'shared_account_id', 'paid_by', 'pot_movement_kind', 'split_mode', 'split_participants', 'type', 'amount_cents', 'description', 'category_id', 'interval', 'start_on', 'end_on', 'payment_method', 'card_digits', 'card_account_id', 'group_card_id'])]
 final class RecurringTransaction extends Model
 {
     /** @use HasFactory<RecurringTransactionFactory> */

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\SharedAccounts;
 
 /**
- * The payment method of a shared booking or rule. `cardId` is the id of the `account_card_digits` row of a private card;
- * every other method has none (`NO_CARD`).
+ * The payment method of a shared booking or rule. `cardId` is the id of the card: an `account_card_digits` row for a private
+ * card, a `shared_account_cards` row for a group card; every other method has none (`NO_CARD`).
  */
 final readonly class SharedPayment
 {
@@ -24,6 +24,6 @@ final readonly class SharedPayment
 
     public function usesCard(): bool
     {
-        return $this->method->fixesPayer();
+        return $this->method->usesCard();
     }
 }

@@ -20,11 +20,14 @@ final readonly class MirrorSharedTransactionAction
      * Creates the mirror or brings it in line with the shared transaction. An existing mirror stays on the account it was
      * booked to; only a new mirror or a changed payer resolves the payer's current target account (VER-05).
      * While the payer is open nobody has paid yet, and the pot pays no private account, so there is no mirror (GEM-11, GEM-17): an existing one is removed.
-     * TRA-07: the payment method and the card digits of the mirror follow the shared booking.
+     * TRA-07: the payment method and the card digits of the mirror follow the shared booking. A booking the shared account
+     * pays or a card of another group has no mirror (GEM-25).
      */
     public function handle(SharedTransaction $sharedTransaction): void
     {
-        if ($sharedTransaction->paid_by === null) {
+        $mirrorMethod = $sharedTransaction->payment_method->mirrorMethod();
+
+        if ($sharedTransaction->paid_by === null || $mirrorMethod === null) {
             Transaction::query()->where('shared_transaction_id', $sharedTransaction->id)->delete();
 
             return;
@@ -44,7 +47,7 @@ final readonly class MirrorSharedTransactionAction
             'booked_on' => $sharedTransaction->booked_on,
             'description' => $sharedTransaction->description,
             'category_id' => $sharedTransaction->category_id,
-            'payment_method' => $sharedTransaction->payment_method->mirrorMethod(),
+            'payment_method' => $mirrorMethod,
             'card_digits' => $sharedTransaction->card_digits,
         ]);
         $mirror->user()->associate($payer);

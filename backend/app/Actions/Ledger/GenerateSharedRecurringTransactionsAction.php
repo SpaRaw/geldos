@@ -6,7 +6,10 @@ namespace App\Actions\Ledger;
 
 use App\Actions\SharedAccounts\CreateRecurringSharedTransactionAction;
 use App\Domain\Ledger\RecurrenceSchedule;
+use App\Domain\SharedAccounts\Exceptions\BookClosed;
+use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
+use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Split;
 use App\Domain\SharedAccounts\SplitParticipant;
@@ -52,7 +55,7 @@ final readonly class GenerateSharedRecurringTransactionsAction
     {
         $split = $rule->split();
 
-        if ($rule->paid_by === null || ! $this->everyoneIsMember($rule, $split)) {
+        if (($rule->paid_by === null && ! $rule->sharedPaymentMethod()->paidByShared()) || ! $this->everyoneIsMember($rule, $split)) {
             $this->logger->warning('Skipped shared recurring rule: creator, payer or participant is no longer a member.', [
                 'recurring_transaction_id' => $rule->id,
             ]);
@@ -91,6 +94,14 @@ final readonly class GenerateSharedRecurringTransactionsAction
         try {
             $this->createRecurring->handle($rule, $split, $bookedOn);
         } catch (UniqueConstraintViolationException) {
+            return false;
+        } catch (CardUnavailable|PotNotActive|BookClosed $unavailable) {
+            $this->logger->warning('Skipped shared recurring booking: card, bank account or linked group is unavailable.', [
+                'recurring_transaction_id' => $rule->id,
+                'booked_on' => $bookedOn->toDateString(),
+                'reason' => $unavailable->getMessage(),
+            ]);
+
             return false;
         } catch (InvalidSplit|SplitSumMismatch $invalid) {
             $this->logger->warning('Skipped shared recurring booking: split is invalid.', [

@@ -18,7 +18,7 @@ final readonly class ListSharedTransactionsAction
     public function handle(SharedAccount $sharedAccount, int $perPage): LengthAwarePaginator
     {
         return $sharedAccount->transactions()
-            ->with(['category', 'shares'])
+            ->with(['category', 'shares', 'cardHolder'])
             ->orderByDesc('booked_on')
             ->orderByDesc('id')
             ->paginate($perPage);

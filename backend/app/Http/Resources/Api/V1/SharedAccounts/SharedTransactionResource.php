@@ -17,9 +17,10 @@ final class SharedTransactionResource extends JsonResource
 {
     /**
      * `input_value` is cents in absolute mode and basis points (100 % = 10000) in percent mode.
-     * `paid_by` is null while the payer is open; every member may claim such an entry (GEM-10, GEM-12).
+     * `paid_by` is null while the payer is open; every member may claim such an entry (GEM-10, GEM-12). A booking the shared
+     * account paid has no payer either, and a group card shows its holder (GEM-25).
      *
-     * @return array{id: int, shared_account_id: int, type: string, amount_cents: int, booked_on: string, description: string|null, category: array{id: int, name: string}, paid_by: int|null, payment_method: string, card_digits: string|null, claimed: bool, closed: bool, created_by: int, split: array{mode: string, shares: list<array{user_id: int, share_cents: int, input_value: int|null}>}, can_edit: bool, can_claim: bool, can_release: bool, created_at: string}
+     * @return array{id: int, shared_account_id: int, type: string, amount_cents: int, booked_on: string, description: string|null, category: array{id: int, name: string}, paid_by: int|null, payment_method: string, card_digits: string|null, card_holder: array{id: int, name: string}|null, card_group: string|null, claimed: bool, closed: bool, created_by: int, split: array{mode: string, shares: list<array{user_id: int, share_cents: int, input_value: int|null}>}, can_edit: bool, can_claim: bool, can_release: bool, created_at: string}
      */
     #[Override]
     public function toArray(Request $request): array
@@ -37,6 +38,8 @@ final class SharedTransactionResource extends JsonResource
             'paid_by' => $this->resource->paid_by,
             'payment_method' => $this->resource->payment_method->value,
             'card_digits' => $this->resource->card_digits,
+            'card_holder' => $this->resource->cardHolder === null ? null : ['id' => $this->resource->cardHolder->id, 'name' => $this->resource->cardHolder->username],
+            'card_group' => $this->resource->card_group_name,
             'claimed' => $this->resource->claimed_at !== null,
             'closed' => $this->resource->isClosed(),
             'created_by' => $this->resource->created_by,

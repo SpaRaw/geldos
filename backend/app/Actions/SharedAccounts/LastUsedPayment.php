@@ -8,33 +8,49 @@ use App\Domain\SharedAccounts\SharedPayment;
 use App\Domain\SharedAccounts\SharedPaymentMethod;
 use App\Models\AccountCardDigit;
 use App\Models\SharedAccount;
+use App\Models\SharedAccountCard;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
 /**
  * TRA-07: the payment method of my latest booking in a group, the default of the next one. A card that is no longer
- * offered, or not unique, gives cash. The card is found among `$cards` by owner and ending, so no card outside the group leaks.
+ * offered, or not unique, gives cash. The card is found among the offered `$options` by its stored ending and owner, so
+ * no card outside the offer leaks.
  */
 final readonly class LastUsedPayment
 {
-    /**
-     * @param Collection<int, AccountCardDigit> $cards the member cards of the group, `account` loaded
-     */
-    public function handle(User $user, SharedAccount $sharedAccount, Collection $cards): SharedPayment
+    public function handle(User $user, SharedAccount $sharedAccount, PaymentOptions $options): SharedPayment
     {
         $latest = $sharedAccount->transactions()->where('created_by', $user->id)->latest('id')->first();
 
-        if ($latest === null || $latest->payment_method === SharedPaymentMethod::Cash) {
+        if ($latest === null) {
             return SharedPayment::cash();
         }
 
-        if (! $latest->payment_method->fixesPayer()) {
-            return new SharedPayment($latest->payment_method, SharedPayment::NO_CARD);
-        }
+        $method = $latest->payment_method;
 
-        $matches = $cards->filter(static fn(AccountCardDigit $card): bool => $card->digits === $latest->card_digits && $card->account->user_id === $latest->paid_by);
+        return match ($method) {
+            SharedPaymentMethod::Cash => SharedPayment::cash(),
+            SharedPaymentMethod::PrivateTransfer => new SharedPayment($method, SharedPayment::NO_CARD),
+            SharedPaymentMethod::SharedTransfer => $options->sharedTransfer ? new SharedPayment($method, SharedPayment::NO_CARD) : SharedPayment::cash(),
+            SharedPaymentMethod::PrivateCard => $this->only($method, $options->privateCards->filter(
+                static fn(AccountCardDigit $card): bool => $card->digits === $latest->card_digits && $card->account->user_id === $latest->paid_by,
+            )),
+            SharedPaymentMethod::GroupCard => $this->only($method, $options->groupCards->filter(
+                static fn(SharedAccountCard $card): bool => $card->digits === $latest->card_digits && $card->holder_id === $latest->card_holder_id,
+            )),
+            SharedPaymentMethod::ForeignGroupCard => $this->only($method, $options->foreignGroupCards->filter(
+                static fn(SharedAccountCard $card): bool => $card->digits === $latest->card_digits && $card->holder_id === $latest->paid_by && $card->sharedAccount->name === $latest->card_group_name,
+            )),
+        };
+    }
 
-        // Two accounts of the owner may share an ending: the stored booking does not say which, so no default.
-        return $matches->count() === 1 ? new SharedPayment($latest->payment_method, $matches->sole()->id) : SharedPayment::cash();
+    /**
+     * @param Collection<int, AccountCardDigit|SharedAccountCard> $matches
+     */
+    private function only(SharedPaymentMethod $method, Collection $matches): SharedPayment
+    {
+        // Two cards may share an ending: the stored booking does not say which, so no default.
+        return $matches->count() === 1 ? new SharedPayment($method, $matches->sole()->id) : SharedPayment::cash();
     }
 }

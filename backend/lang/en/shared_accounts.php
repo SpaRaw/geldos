@@ -31,5 +31,5 @@ return [
     'card_unavailable' => 'The card cannot be used for this account.',
     'card_payer_is_owner' => 'The payer of a card booking is the owner of the card.',
     'open_payer_needs_cash' => 'Only a cash booking can have an open payer.',
-    'card_excludes_mirror_account' => 'A card cannot book onto a scanned card account.',
+    'card_excludes_mirror_account' => 'A card or a booking from the shared account cannot book onto a scanned card account.',
 ];

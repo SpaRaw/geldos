@@ -67,7 +67,7 @@ final readonly class StoreSettlementAction
             $window->apply(SharedTransaction::query()
                 ->where('shared_account_id', $sharedAccount->id)
                 ->inOpenBook()
-                ->whereNotNull('paid_by')
+                ->notOpen()
                 ->toBase())
                 ->update(['settlement_id' => $settlement->id]);
 

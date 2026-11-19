@@ -12,12 +12,14 @@ use App\Domain\SharedAccounts\SharedPaymentMethod;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Lang;
+use Illuminate\Support\Fluent;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
  * TRA-07: `payment_method` and `card_id` of a shared booking or rule. `card_id` is the id of an `account_card_digits`
- * row. A card that is unknown, archived or not a member's gets one message, so the answer is no oracle (KON-09).
+ * row (private card) or of a `shared_account_cards` row (group card, card of another group). A card that is unknown,
+ * archived or not usable gets one message, so the answer is no oracle (KON-09); group cards are checked by the action.
  */
 final readonly class SharedPaymentRules
 {
@@ -26,21 +28,29 @@ final readonly class SharedPaymentRules
      */
     public static function rules(int $sharedAccountId): array
     {
+        $cardMethods = implode(',', array_map(
+            static fn(SharedPaymentMethod $method): string => $method->value,
+            array_filter(SharedPaymentMethod::cases(), static fn(SharedPaymentMethod $method): bool => $method->usesCard()),
+        ));
+
         return [
             'payment_method' => ['sometimes', 'bail', 'string', Rule::enum(SharedPaymentMethod::class)],
             'card_id' => [
                 'bail',
                 'sometimes',
-                'required_if:payment_method,' . SharedPaymentMethod::PrivateCard->value,
-                'prohibited_unless:payment_method,' . SharedPaymentMethod::PrivateCard->value,
+                'required_if:payment_method,' . $cardMethods,
+                'prohibited_unless:payment_method,' . $cardMethods,
                 'integer:strict',
-                Rule::exists('account_card_digits', 'id')->where(
-                    static fn(QueryBuilder $cards): QueryBuilder => $cards->whereIn('account_id', static fn(QueryBuilder $accounts): QueryBuilder => $accounts
-                        ->select('id')
-                        ->from('accounts')
-                        ->where('type', AccountType::Private->value)
-                        ->whereNull('archived_at')
-                        ->whereIn('user_id', static fn(QueryBuilder $members): QueryBuilder => $members->select('user_id')->from('shared_account_members')->where('shared_account_id', $sharedAccountId))),
+                Rule::when(
+                    static fn(Fluent $input): bool => $input->get('payment_method') === SharedPaymentMethod::PrivateCard->value,
+                    [Rule::exists('account_card_digits', 'id')->where(
+                        static fn(QueryBuilder $cards): QueryBuilder => $cards->whereIn('account_id', static fn(QueryBuilder $accounts): QueryBuilder => $accounts
+                            ->select('id')
+                            ->from('accounts')
+                            ->where('type', AccountType::Private->value)
+                            ->whereNull('archived_at')
+                            ->whereIn('user_id', static fn(QueryBuilder $members): QueryBuilder => $members->select('user_id')->from('shared_account_members')->where('shared_account_id', $sharedAccountId))),
+                    )],
                 ),
             ],
         ];
@@ -89,7 +99,13 @@ final readonly class SharedPaymentRules
         $payerGiven = array_key_exists('paid_by', $data);
         $payer = $payerGiven ? $data['paid_by'] : $current['paid_by'];
 
-        if (! $method->allowsOpenPayer() && $payer === null) {
+        if ($method->paidByShared()) {
+            return;
+        }
+
+        $openAllowed = $method->allowsOpenPayer() && ! $current['payment_method']->paidByShared();
+
+        if (! $openAllowed && $payer === null) {
             $errors->add('paid_by', Lang::string('shared_accounts.open_payer_needs_cash'));
 
             return;
@@ -100,7 +116,7 @@ final readonly class SharedPaymentRules
         }
 
         $cardId = $data['card_id'] ?? null;
-        $owner = is_int($cardId) ? $memberCards->find($sharedAccountId, $cardId)->account->user_id : $current['paid_by'];
+        $owner = $method === SharedPaymentMethod::PrivateCard && is_int($cardId) ? $memberCards->find($sharedAccountId, $cardId)->account->user_id : $current['paid_by'];
 
         if ($payer !== $owner) {
             $errors->add('paid_by', Lang::string('shared_accounts.card_payer_is_owner'));

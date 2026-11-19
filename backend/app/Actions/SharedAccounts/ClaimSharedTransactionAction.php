@@ -51,7 +51,7 @@ final readonly class ClaimSharedTransactionAction
             $sharedTransaction->save();
             $this->mirror->handle($sharedTransaction);
 
-            return $sharedTransaction->load(['category', 'shares']);
+            return $sharedTransaction->load(['category', 'shares', 'cardHolder']);
         });
 
         $this->database->connection()->afterCommit(fn() => $this->notify($claimer, $claimed));
