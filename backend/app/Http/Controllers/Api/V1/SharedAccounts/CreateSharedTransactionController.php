@@ -9,9 +9,11 @@ use App\Actions\SharedAccounts\CreateSharedTransactionAction;
 use App\Actions\SharedAccounts\CreateSharedTransactionOnAccountAction;
 use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Money;
+use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
+use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Http\Requests\Api\V1\SharedAccounts\CreateSharedTransactionRequest;
 use App\Http\Requests\Api\V1\SharedAccounts\SharedPaymentRules;
@@ -33,9 +35,11 @@ final readonly class CreateSharedTransactionController
     ) {}
 
     /**
+     * @throws BookClosed
      * @throws CardUnavailable
      * @throws InvalidSplit
      * @throws OpenPayerNeedsExpense
+     * @throws PotNotActive
      * @throws SplitSumMismatch
      */
     public function __invoke(CreateSharedTransactionRequest $request, SharedAccount $sharedAccount, #[CurrentUser] User $user): JsonResponse

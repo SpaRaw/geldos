@@ -61,11 +61,13 @@ final readonly class PersistSharedTransaction
      */
     public function handle(SharedTransaction $draft, User $creator, SharedAccount $sharedAccount, Split $split, ?ResolvedCard $card = null): SharedTransaction
     {
-        if ($card !== null) {
-            $draft->paid_by = $card->payerId;
+        $card ??= ResolvedCard::none();
+
+        if ($card->chosen) {
+            $draft->paid_by = $card->payerId === ResolvedCard::NONE ? null : $card->payerId;
             $draft->card_digits = $card->digits;
-            $draft->card_holder_id = $card->holderId;
-            $draft->card_group_name = $card->cardGroup?->name;
+            $draft->card_holder_id = $card->holderId === ResolvedCard::NONE ? null : $card->holderId;
+            $draft->card_group_name = $card->cardGroups[0]->name ?? null;
         }
 
         $created = $this->database->transaction(function () use ($draft, $creator, $sharedAccount, $split, $card): SharedTransaction {
@@ -82,12 +84,12 @@ final readonly class PersistSharedTransaction
             $this->replaceShares->handle($draft, $split);
             $this->mirror->handle($draft);
 
-            if ($card?->mirrorAccount !== null) {
-                $this->mirror->moveTo($draft, $card->mirrorAccount);
+            foreach ($card->mirrorAccounts as $mirrorAccount) {
+                $this->mirror->moveTo($draft, $mirrorAccount);
             }
 
-            if ($card?->cardGroup !== null) {
-                $this->linkedExpense->sync($draft, $card->cardGroup);
+            if ($card->cardGroups !== []) {
+                $this->linkedExpense->sync($draft, $card->cardGroups);
             }
 
             return $draft->loadMissing(['category', 'shares', 'cardHolder']);

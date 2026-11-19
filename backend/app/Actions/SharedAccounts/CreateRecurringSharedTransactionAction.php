@@ -46,13 +46,13 @@ final readonly class CreateRecurringSharedTransactionAction
         $creator = $rule->user ?? $rule->user()->firstOrFail();
         $draft->payment_method = $rule->sharedPaymentMethod();
         $draft->paid_by = $draft->payment_method->paidByShared() ? null : $rule->paid_by;
-        $card = null;
+        $card = ResolvedCard::none();
 
         if ($draft->payment_method === SharedPaymentMethod::PrivateCard) {
             $cardAccount = $rule->cardAccount;
 
             if ($cardAccount !== null && $cardAccount->archived_at === null && $cardAccount->user_id === $rule->paid_by) {
-                $card = new ResolvedCard($rule->card_digits ?? '', $rule->paid_by, $cardAccount, null, null);
+                $card = new ResolvedCard(true, $rule->card_digits ?? '', $rule->paid_by ?? ResolvedCard::NONE, ResolvedCard::NONE, [$cardAccount], []);
             } else {
                 $draft->payment_method = SharedPaymentMethod::Cash;
             }

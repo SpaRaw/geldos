@@ -14,6 +14,7 @@ use App\Domain\SharedAccounts\SplitMode;
 use App\Domain\SharedAccounts\SplitParticipant;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
+use App\Models\User;
 
 /**
  * TRA-07: a booking paid with a card of another group has an expense in that group, in full, paid by its group card.
@@ -48,17 +49,19 @@ final readonly class LinkedGroupExpense
 
     /**
      * Brings the linked expense in line with `$source`: replaces it, or removes it when `$source` no longer uses a card of
-     * another group. `$cardGroup` is the group of a newly chosen card; without it the group of the existing expense stays.
+     * another group. `$cardGroups` holds the group of a newly chosen card; empty, the group of the existing expense stays.
+     *
+     * @param list<SharedAccount> $cardGroups
      *
      * @throws BookClosed
      * @throws InvalidSplit
      * @throws PotNotActive
      * @throws SplitSumMismatch
      */
-    public function sync(SharedTransaction $source, ?SharedAccount $cardGroup): void
+    public function sync(SharedTransaction $source, array $cardGroups): void
     {
         $linked = SharedTransaction::query()->where('source_shared_transaction_id', $source->id)->first();
-        $groupId = $cardGroup?->id ?? $linked?->shared_account_id;
+        $groupId = $cardGroups !== [] ? $cardGroups[0]->id : $linked?->shared_account_id;
 
         if ($groupId === null) {
             return;
@@ -91,10 +94,10 @@ final readonly class LinkedGroupExpense
         $expense->source_shared_transaction_id = $source->id;
         $expense->save();
 
-        $members = SharedAccount::query()->findOrFail($groupId)->members()->pluck('users.id');
+        $members = SharedAccount::query()->findOrFail($groupId)->members()->get();
         $this->replaceShares->handle($expense, new Split(
             SplitMode::Equal,
-            $members->map(static fn(int $userId): SplitParticipant => SplitParticipant::equalShare($userId))->values()->all(),
+            array_values($members->map(static fn(User $member): SplitParticipant => SplitParticipant::equalShare($member->id))->all()),
         ));
     }
 

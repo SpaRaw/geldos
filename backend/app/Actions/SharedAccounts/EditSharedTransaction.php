@@ -59,17 +59,17 @@ final readonly class EditSharedTransaction
      * @throws OpenPayerNeedsExpense
      * @throws PotNotActive
      */
-    public function apply(User $editor, SharedTransaction $sharedTransaction, array $changes): ?ResolvedCard
+    public function apply(User $editor, SharedTransaction $sharedTransaction, array $changes): ResolvedCard
     {
         $wasPaidByShared = $sharedTransaction->payment_method->paidByShared();
         $method = SharedPaymentMethod::tryFrom(is_string($changes['payment_method'] ?? null) ? $changes['payment_method'] : '') ?? $sharedTransaction->payment_method;
         $cardId = $changes['card_id'] ?? null;
         unset($changes['card_id']);
-        $card = null;
+        $card = ResolvedCard::none();
 
         if (is_int($cardId)) {
             $card = $this->resolveCard->handle($editor, $sharedTransaction->sharedAccount()->firstOrFail(), new SharedPayment($method, $cardId));
-            $changes = [...$changes, 'paid_by' => $card->payerId, 'card_digits' => $card->digits, 'card_holder_id' => $card->holderId, 'card_group_name' => $card->cardGroup?->name];
+            $changes = [...$changes, 'paid_by' => $card->payerId === ResolvedCard::NONE ? null : $card->payerId, 'card_digits' => $card->digits, 'card_holder_id' => $card->holderId === ResolvedCard::NONE ? null : $card->holderId, 'card_group_name' => $card->cardGroups[0]->name ?? null];
         } elseif (array_key_exists('payment_method', $changes) && ! $method->usesCard()) {
             $changes = [...$changes, 'card_digits' => null, 'card_holder_id' => null, 'card_group_name' => null];
         }
@@ -107,14 +107,14 @@ final readonly class EditSharedTransaction
      * @throws PotNotActive
      * @throws SplitSumMismatch
      */
-    public function placeMirror(SharedTransaction $sharedTransaction, ?ResolvedCard $card): void
+    public function placeMirror(SharedTransaction $sharedTransaction, ResolvedCard $card): void
     {
         $this->mirror->handle($sharedTransaction);
 
-        if ($card?->mirrorAccount !== null) {
-            $this->mirror->moveTo($sharedTransaction, $card->mirrorAccount);
+        foreach ($card->mirrorAccounts as $mirrorAccount) {
+            $this->mirror->moveTo($sharedTransaction, $mirrorAccount);
         }
 
-        $this->linkedExpense->sync($sharedTransaction, $card?->cardGroup);
+        $this->linkedExpense->sync($sharedTransaction, $card->cardGroups);
     }
 }

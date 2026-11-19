@@ -6,6 +6,7 @@ namespace App\Actions\Ledger;
 
 use App\Actions\SharedAccounts\EnsurePotIsActive;
 use App\Actions\SharedAccounts\LockSharedAccount;
+use App\Actions\SharedAccounts\ResolvedCard;
 use App\Actions\SharedAccounts\ResolvePaymentCard;
 use App\Domain\Ledger\RecurrenceInterval;
 use App\Domain\Ledger\TransactionType;
@@ -71,9 +72,9 @@ final readonly class CreateSharedRecurringTransactionAction
 
         if ($payment->usesCard()) {
             $card = $this->resolveCard->handle($creator, $sharedAccount, $payment);
-            $attributes['paid_by'] = $card->payerId;
+            $attributes['paid_by'] = $card->payerId === ResolvedCard::NONE ? null : $card->payerId;
             $attributes['card_digits'] = $card->digits;
-            $attributes['card_account_id'] = $card->mirrorAccount?->id;
+            $attributes['card_account_id'] = $card->mirrorAccounts[0]->id ?? null;
             $attributes['group_card_id'] = $payment->method === SharedPaymentMethod::PrivateCard ? null : $payment->cardId;
         }
 

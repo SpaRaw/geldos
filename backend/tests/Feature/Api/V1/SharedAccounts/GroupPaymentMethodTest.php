@@ -11,6 +11,7 @@ use App\Actions\SharedAccounts\LinkedGroupExpense;
 use App\Actions\SharedAccounts\ListPaymentOptionsAction;
 use App\Actions\SharedAccounts\ResolvePaymentCard;
 use App\Domain\Ledger\TransactionType;
+use App\Domain\Shared\Exceptions\MoneyOverflow;
 use App\Domain\SharedAccounts\SharedPaymentMethod;
 use App\Http\Resources\Api\V1\SharedAccounts\PaymentMethodOptionsResource;
 use App\Http\Resources\Api\V1\SharedAccounts\SharedTransactionResource;
@@ -62,7 +63,7 @@ final class GroupPaymentMethodTest extends TestCase
         [$me, $anna, $shared] = $this->pair();
         $mine = $this->groupCard($shared, '1111', $me);
         $annas = $this->groupCard($shared, '2222', $anna);
-        $other = $this->group($me, $anna, name: 'Haushalt');
+        $other = $this->join($this->group($me, name: 'Haushalt'), $anna);
         $myForeign = $this->groupCard($other, '5555', $me);
         $this->groupCard($other, '6666', $anna);
         $off = $this->group($me, name: 'Aus', bank: false);
@@ -241,6 +242,9 @@ final class GroupPaymentMethodTest extends TestCase
         self::assertSame(-4_200, $this->balance($shared));
     }
 
+    /**
+     * @throws MoneyOverflow
+     */
     public function test_the_own_share_counts_in_category_stats_but_not_in_free_money(): void
     {
         [$me, , $shared] = $this->pair();
@@ -336,7 +340,7 @@ final class GroupPaymentMethodTest extends TestCase
     public function test_a_foreign_card_held_by_someone_else_is_refused(): void
     {
         [$me, $anna, $shared] = $this->pair();
-        $card = $this->groupCard($this->group($me, $anna), '5555', $anna);
+        $card = $this->groupCard($this->join($this->group($me), $anna), '5555', $anna);
 
         $this->actingAs($me)->postJson($this->url($shared), $this->body($me, $shared, ['payment_method' => 'foreign_group_card', 'card_id' => $card->id]))
             ->assertUnprocessable()->assertJsonValidationErrors(['card_id']);
@@ -468,7 +472,7 @@ final class GroupPaymentMethodTest extends TestCase
 
         $response = $this->actingAs($anna)->getJson($this->url($shared))->assertOk();
         $response->assertJsonPath('data.0.card_group', 'Haushalt');
-        self::assertStringNotContainsString((string) SharedTransaction::query()->where('shared_account_id', $groupA->id)->value('id') . '"', (string) $response->getContent());
+        $response->assertJsonMissing(['id' => SharedTransaction::query()->where('shared_account_id', $groupA->id)->sole()->id]);
         $this->actingAs($anna)->getJson($this->url($groupA))->assertForbidden();
     }
 
@@ -527,13 +531,17 @@ final class GroupPaymentMethodTest extends TestCase
     /**
      * Another group of the given members.
      */
-    private function group(User $first, ?User $second = null, string $name = 'Gruppe', bool $bank = true): SharedAccount
+    private function group(User $first, string $name = 'Gruppe', bool $bank = true): SharedAccount
     {
         $group = SharedAccount::factory()->createOne(['name' => $name, 'has_bank_account' => $bank]);
+        $group->members()->attach($first->id, ['joined_at' => now()]);
 
-        foreach (array_filter([$first, $second]) as $member) {
-            $group->members()->attach($member->id, ['joined_at' => now()]);
-        }
+        return $group;
+    }
+
+    private function join(SharedAccount $group, User $member): SharedAccount
+    {
+        $group->members()->attach($member->id, ['joined_at' => now()]);
 
         return $group;
     }

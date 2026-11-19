@@ -95,7 +95,7 @@ final readonly class GenerateSharedRecurringTransactionsAction
             $this->createRecurring->handle($rule, $split, $bookedOn);
         } catch (UniqueConstraintViolationException) {
             return false;
-        } catch (CardUnavailable|PotNotActive|BookClosed $unavailable) {
+        } catch (BookClosed|CardUnavailable|PotNotActive $unavailable) {
             $this->logger->warning('Skipped shared recurring booking: card, bank account or linked group is unavailable.', [
                 'recurring_transaction_id' => $rule->id,
                 'booked_on' => $bookedOn->toDateString(),

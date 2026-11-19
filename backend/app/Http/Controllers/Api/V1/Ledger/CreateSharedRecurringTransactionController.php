@@ -10,6 +10,7 @@ use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Money;
 use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
+use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Http\Requests\Api\V1\Ledger\CreateSharedRecurringTransactionRequest;
 use App\Http\Requests\Api\V1\SharedAccounts\SharedPaymentRules;
@@ -29,6 +30,7 @@ final readonly class CreateSharedRecurringTransactionController
     /**
      * @throws CardUnavailable
      * @throws InvalidSplit
+     * @throws PotNotActive
      * @throws SplitSumMismatch
      */
     public function __invoke(CreateSharedRecurringTransactionRequest $request, SharedAccount $sharedAccount, #[CurrentUser] User $user): JsonResponse

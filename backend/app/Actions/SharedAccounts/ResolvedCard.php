@@ -8,16 +8,29 @@ use App\Models\Account;
 use App\Models\SharedAccount;
 
 /**
- * What a chosen card decides for a booking (TRA-07). `payerId` is null when the shared account pays, `mirrorAccount`
- * is null when no private mirror is booked, `cardGroup` is set for a card of another group.
+ * What a chosen card decides for a booking (TRA-07). `payerId` is `NONE` when the shared account pays or no card is
+ * chosen, `mirrorAccounts` holds the card's private account or nothing (then no mirror is moved), `cardGroups` holds the
+ * group of a card of another group or nothing.
  */
 final readonly class ResolvedCard
 {
+    public const int NONE = 0;
+
+    /**
+     * @param list<Account> $mirrorAccounts
+     * @param list<SharedAccount> $cardGroups
+     */
     public function __construct(
+        public bool $chosen,
         public string $digits,
-        public ?int $payerId,
-        public ?Account $mirrorAccount,
-        public ?int $holderId,
-        public ?SharedAccount $cardGroup,
+        public int $payerId,
+        public int $holderId,
+        public array $mirrorAccounts,
+        public array $cardGroups,
     ) {}
+
+    public static function none(): self
+    {
+        return new self(false, '', self::NONE, self::NONE, [], []);
+    }
 }

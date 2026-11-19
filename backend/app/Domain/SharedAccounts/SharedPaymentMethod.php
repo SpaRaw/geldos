@@ -21,17 +21,23 @@ enum SharedPaymentMethod: string
     case ForeignGroupCard = 'foreign_group_card';
 
     /**
-     * The method of the payer's mirror booking (VER-05). Null: no mirror, because the shared account pays or the card
-     * belongs to another group.
+     * The method of the payer's mirror booking (VER-05); only meaningful while {@see self::mirrors()}.
      */
-    public function mirrorMethod(): ?PaymentMethod
+    public function mirrorMethod(): PaymentMethod
     {
         return match ($this) {
             self::Cash => PaymentMethod::Cash,
-            self::PrivateTransfer => PaymentMethod::Transfer,
-            self::PrivateCard => PaymentMethod::Card,
-            self::SharedTransfer, self::GroupCard, self::ForeignGroupCard => null,
+            self::PrivateTransfer, self::SharedTransfer => PaymentMethod::Transfer,
+            self::PrivateCard, self::GroupCard, self::ForeignGroupCard => PaymentMethod::Card,
         };
+    }
+
+    /**
+     * No mirror when the shared account pays or the card belongs to another group (GEM-25, TRA-07).
+     */
+    public function mirrors(): bool
+    {
+        return ! $this->paidByShared() && $this !== self::ForeignGroupCard;
     }
 
     /**

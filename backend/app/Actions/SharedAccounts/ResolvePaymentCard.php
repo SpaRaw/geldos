@@ -33,22 +33,30 @@ final readonly class ResolvePaymentCard
         };
     }
 
+    /**
+     * @throws CardUnavailable
+     */
     private function privateCard(SharedAccount $sharedAccount, int $cardId): ResolvedCard
     {
         $card = $this->memberCards->find($sharedAccount->id, $cardId);
 
-        return new ResolvedCard($card->digits, $card->account->user_id, $card->account, null, null);
+        return new ResolvedCard(true, $card->digits, $card->account->user_id, ResolvedCard::NONE, [$card->account], []);
     }
 
+    /**
+     * @throws CardUnavailable
+     */
     private function groupCard(SharedAccount $sharedAccount, int $cardId): ResolvedCard
     {
         $card = SharedAccountCard::query()->where('shared_account_id', $sharedAccount->id)->whereKey($cardId)->first() ?? throw CardUnavailable::create();
 
-        return new ResolvedCard($card->digits, null, null, $card->holder_id, null);
+        return new ResolvedCard(true, $card->digits, ResolvedCard::NONE, $card->holder_id, [], []);
     }
 
     /**
      * Only a card the actor holds in another group with a bank account switched on.
+     *
+     * @throws CardUnavailable
      */
     private function foreignGroupCard(User $actor, SharedAccount $sharedAccount, int $cardId): ResolvedCard
     {
@@ -60,6 +68,6 @@ final readonly class ResolvePaymentCard
             ->whereKey($cardId)
             ->first() ?? throw CardUnavailable::create();
 
-        return new ResolvedCard($card->digits, $actor->id, null, $actor->id, $card->sharedAccount);
+        return new ResolvedCard(true, $card->digits, $actor->id, $actor->id, [], [$card->sharedAccount]);
     }
 }

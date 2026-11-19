@@ -25,9 +25,7 @@ final readonly class MirrorSharedTransactionAction
      */
     public function handle(SharedTransaction $sharedTransaction): void
     {
-        $mirrorMethod = $sharedTransaction->payment_method->mirrorMethod();
-
-        if ($sharedTransaction->paid_by === null || $mirrorMethod === null) {
+        if ($sharedTransaction->paid_by === null || ! $sharedTransaction->payment_method->mirrors()) {
             Transaction::query()->where('shared_transaction_id', $sharedTransaction->id)->delete();
 
             return;
@@ -47,7 +45,7 @@ final readonly class MirrorSharedTransactionAction
             'booked_on' => $sharedTransaction->booked_on,
             'description' => $sharedTransaction->description,
             'category_id' => $sharedTransaction->category_id,
-            'payment_method' => $mirrorMethod,
+            'payment_method' => $sharedTransaction->payment_method->mirrorMethod(),
             'card_digits' => $sharedTransaction->card_digits,
         ]);
         $mirror->user()->associate($payer);
