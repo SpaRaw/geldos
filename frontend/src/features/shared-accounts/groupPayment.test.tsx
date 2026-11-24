@@ -181,6 +181,62 @@ describe("payment method of a group booking (TRA-07)", () => {
     });
   });
 
+  it("sends no card when two cards of the owner share the ending", async () => {
+    const entry = {
+      ...tx("Tanken", 2, [[2, 2000]]),
+      created_by: 1,
+      can_edit: true,
+      payment_method: "private_card",
+      card_digits: "1234",
+    };
+    const requests: Recorded[] = [];
+    mockGroup({
+      paymentMethods: {
+        private_cards: [bensCard, { ...bensCard, id: 56 }],
+        last_used: null,
+      },
+      pages: { 1: { data: [entry], meta: { current_page: 1, last_page: 1 } } },
+    });
+    mockWrites(requests);
+    renderRoute("/shared/10");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Buchung bearbeiten: Tanken" }),
+    );
+    const sheet = await screen.findByRole("dialog", {
+      name: "Buchung bearbeiten",
+    });
+    await within(payment(sheet)).findAllByRole("radio");
+    await saveAndWait(sheet, "Buchung aktualisiert.");
+
+    expect(requests[0]?.body).not.toHaveProperty("card_id");
+    expect(requests[0]?.body).not.toHaveProperty("payment_method");
+  });
+
+  it("hides the payment of a claimed entry", async () => {
+    const entry = {
+      ...tx("Tanken", 1, [[1, 2000]]),
+      can_edit: true,
+      claimed: true,
+    };
+    mockGroup({
+      pages: { 1: { data: [entry], meta: { current_page: 1, last_page: 1 } } },
+    });
+    renderRoute("/shared/10");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Buchung bearbeiten: Tanken" }),
+    );
+    const sheet = await screen.findByRole("dialog", {
+      name: "Buchung bearbeiten",
+    });
+    await within(sheet).findByLabelText("Betrag");
+
+    expect(
+      within(sheet).queryByRole("radiogroup", { name: "Zahlungsart" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("sends the method with a repeating rule", async () => {
     mockGroup({ paymentMethods: withCard });
     const requests: Recorded[] = [];

@@ -18,17 +18,17 @@ type Form = UseFormReturn<ExpenseInputValues>;
 
 const CARD_PREFIX = "card:";
 
-/** The card of a stored entry: same ending and owner, among the cards the group offers now. */
+/** The card of a stored entry: same ending and owner. Two matches are ambiguous, so none: the edit then keeps the card. */
 function cardOfEntry(
   options: PaymentOptions,
   entry: SharedTransaction,
 ): number | null {
-  return (
-    options.private_cards.find(
-      (card) =>
-        card.digits === entry.card_digits && card.owner.id === entry.paid_by,
-    )?.id ?? null
+  const matches = options.private_cards.filter(
+    (card) =>
+      card.digits === entry.card_digits && card.owner.id === entry.paid_by,
   );
+
+  return matches.length === 1 ? (matches[0]?.id ?? null) : null;
 }
 
 /** Applies my last used method to a new entry, or finds the card of a stored one, once the options are here. */

@@ -92,6 +92,17 @@ final class SharedPaymentMethodTest extends TestCase
             ->assertJsonPath('data.last_used', ['payment_method' => 'cash', 'card_id' => null]);
     }
 
+    public function test_last_used_is_cash_when_two_cards_of_the_owner_share_the_ending(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $first = $this->card($anna, '1234');
+        $this->card($anna, '1234');
+        $this->actingAs($me)->postJson($this->url($shared), $this->body($me, $shared, ['payment_method' => 'private_card', 'card_id' => $first->id]))->assertCreated();
+
+        $this->actingAs($me)->getJson($this->optionsUrl($shared))
+            ->assertJsonPath('data.last_used', ['payment_method' => 'cash', 'card_id' => null]);
+    }
+
     public function test_last_used_falls_back_to_cash_when_the_card_is_gone(): void
     {
         [$me, $anna, $shared] = $this->pair();

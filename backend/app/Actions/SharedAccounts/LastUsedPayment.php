@@ -13,7 +13,7 @@ use Illuminate\Support\Collection;
 
 /**
  * TRA-07: the payment method of my latest booking in a group, the default of the next one. A card that is no longer
- * offered gives cash. The card is found among `$cards` by owner and ending, so no card outside the group leaks.
+ * offered, or not unique, gives cash. The card is found among `$cards` by owner and ending, so no card outside the group leaks.
  */
 final readonly class LastUsedPayment
 {
@@ -32,8 +32,9 @@ final readonly class LastUsedPayment
             return new SharedPayment($latest->payment_method, SharedPayment::NO_CARD);
         }
 
-        $card = $cards->first(static fn(AccountCardDigit $card): bool => $card->digits === $latest->card_digits && $card->account->user_id === $latest->paid_by);
+        $matches = $cards->filter(static fn(AccountCardDigit $card): bool => $card->digits === $latest->card_digits && $card->account->user_id === $latest->paid_by);
 
-        return $card === null ? SharedPayment::cash() : new SharedPayment($latest->payment_method, $card->id);
+        // Two accounts of the owner may share an ending: the stored booking does not say which, so no default.
+        return $matches->count() === 1 ? new SharedPayment($latest->payment_method, $matches->sole()->id) : SharedPayment::cash();
     }
 }
