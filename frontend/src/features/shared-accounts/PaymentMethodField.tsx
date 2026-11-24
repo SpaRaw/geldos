@@ -5,9 +5,10 @@ import { useTranslation } from "react-i18next";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OptionGroup } from "@/features/ledger/OptionGroup";
 import type { SharedAccount } from "@/features/shared-accounts/groupApi";
-import type {
-  PaymentOptions,
-  PrivateCard,
+import {
+  CARD_METHODS,
+  type PaymentOptions,
+  type SharedPaymentMethod,
 } from "@/features/shared-accounts/paymentOptionsApi";
 import type { SharedTransaction } from "@/features/shared-accounts/transactionsApi";
 import { PayerField } from "@/features/shared-accounts/ExpensePayerField";
@@ -16,16 +17,75 @@ import { usePaymentOptions } from "@/features/shared-accounts/queries";
 
 type Form = UseFormReturn<ExpenseInputValues>;
 
-const CARD_PREFIX = "card:";
+/** One pickable card: its method, the payer it fixes (null: the group pays) and its chip label. */
+interface CardChoice {
+  readonly value: string;
+  readonly method: SharedPaymentMethod;
+  readonly id: number;
+  readonly payer: number | null;
+  readonly label: string;
+}
 
-/** The card of a stored entry: same ending and owner. Two matches are ambiguous, so none: the edit then keeps the card. */
+function useCardChoices(
+  options: PaymentOptions | undefined,
+  meId: number,
+): CardChoice[] {
+  const { t } = useTranslation();
+  if (options === undefined) {
+    return [];
+  }
+
+  return [
+    ...options.group_cards.map((card) => ({
+      value: `group:${String(card.id)}`,
+      method: "group_card" as const,
+      id: card.id,
+      payer: null,
+      label: t("sharedAccounts.expense.payment.groupCard", {
+        digits: card.digits,
+        name: card.holder.name,
+      }),
+    })),
+    ...options.private_cards.map((card) => ({
+      value: `private:${String(card.id)}`,
+      method: "private_card" as const,
+      id: card.id,
+      payer: card.owner.id,
+      label: t("sharedAccounts.expense.payment.privateCard", {
+        digits: card.digits,
+        name: card.owner.name,
+      }),
+    })),
+    ...options.foreign_group_cards.map((card) => ({
+      value: `foreign:${String(card.id)}`,
+      method: "foreign_group_card" as const,
+      id: card.id,
+      payer: meId,
+      label: t("sharedAccounts.expense.payment.groupCard", {
+        digits: card.digits,
+        name: card.group.name,
+      }),
+    })),
+  ];
+}
+
+/** The card of a stored entry: same method and ending (and payer for a private card). Two matches are ambiguous, so none: the edit then keeps the card. */
 function cardOfEntry(
+  choices: readonly CardChoice[],
   options: PaymentOptions,
   entry: SharedTransaction,
 ): number | null {
-  const matches = options.private_cards.filter(
-    (card) =>
-      card.digits === entry.card_digits && card.owner.id === entry.paid_by,
+  const digitsOf = (choice: CardChoice): string | undefined =>
+    [
+      ...options.group_cards,
+      ...options.private_cards,
+      ...options.foreign_group_cards,
+    ].find((card) => card.id === choice.id)?.digits;
+  const matches = choices.filter(
+    (choice) =>
+      choice.method === entry.payment_method &&
+      digitsOf(choice) === entry.card_digits &&
+      (choice.method !== "private_card" || choice.payer === entry.paid_by),
   );
 
   return matches.length === 1 ? (matches[0]?.id ?? null) : null;
@@ -35,6 +95,7 @@ function cardOfEntry(
 function useApplyOptions(
   form: Form,
   options: PaymentOptions | undefined,
+  choices: readonly CardChoice[],
   entry: SharedTransaction | null,
 ): void {
   const appliedRef = useRef(false);
@@ -46,59 +107,77 @@ function useApplyOptions(
     appliedRef.current = true;
 
     if (entry !== null) {
-      if (entry.payment_method === "private_card") {
-        form.setValue("card_id", cardOfEntry(options, entry));
+      if (CARD_METHODS.has(entry.payment_method)) {
+        form.setValue("card_id", cardOfEntry(choices, options, entry));
       }
 
       return;
     }
 
     const last = options.last_used;
-    const card = options.private_cards.find((own) => own.id === last?.card_id);
-    if (last?.payment_method === "private_card" && card !== undefined) {
-      form.setValue("payment_method", "private_card");
-      form.setValue("card_id", card.id);
-      form.setValue("paid_by", card.owner.id);
+    const card = choices.find(
+      (own) => own.method === last?.payment_method && own.id === last.card_id,
+    );
+    if (card !== undefined) {
+      pick(form, card);
     } else if (last?.payment_method === "private_transfer") {
       form.setValue("payment_method", "private_transfer");
+    } else if (
+      last?.payment_method === "shared_transfer" &&
+      options.shared_transfer
+    ) {
+      form.setValue("payment_method", "shared_transfer");
+      form.setValue("paid_by", null);
     }
-  }, [form, options, entry]);
+  }, [form, options, choices, entry]);
 }
 
-/** A card makes its owner the payer. Leaving a card makes me the payer again, and so does a method without an open payer. */
+function pick(form: Form, card: CardChoice): void {
+  form.setValue("payment_method", card.method);
+  form.setValue("card_id", card.id);
+  form.setValue("paid_by", card.payer);
+  form.setValue("mirror_account_id", "");
+}
+
+/** A card fixes its payer; the group pays a group card or shared transfer. Leaving those makes me the payer again. */
 function choose(
   form: Form,
-  cards: readonly PrivateCard[],
+  choices: readonly CardChoice[],
   meId: number,
 ): (value: string) => void {
   return (value) => {
-    const card = cards.find(
-      (own) => `${CARD_PREFIX}${String(own.id)}` === value,
-    );
+    const card = choices.find((own) => own.value === value);
     if (card !== undefined) {
-      form.setValue("payment_method", "private_card");
-      form.setValue("card_id", card.id);
-      form.setValue("paid_by", card.owner.id);
-      form.setValue("mirror_account_id", "");
+      pick(form, card);
 
       return;
     }
 
-    const wasCard = form.getValues("payment_method") === "private_card";
+    const was = form.getValues("payment_method");
+    form.setValue("card_id", null);
+    if (value === "shared_transfer") {
+      form.setValue("payment_method", "shared_transfer");
+      form.setValue("paid_by", null);
+      form.setValue("mirror_account_id", "");
+
+      return;
+    }
     form.setValue(
       "payment_method",
       value === "private_transfer" ? "private_transfer" : "cash",
     );
-    form.setValue("card_id", null);
-    if (wasCard || (value !== "cash" && form.getValues("paid_by") === null)) {
+    if (
+      (was !== "cash" && was !== "private_transfer") ||
+      (value !== "cash" && form.getValues("paid_by") === null)
+    ) {
       form.setValue("paid_by", meId);
     }
   };
 }
 
 /**
- * How the group booking was paid (TRA-07): cash, private transfer or a member's private card. A card fixes the
- * payer to its owner.
+ * How the group booking was paid (TRA-07): cash, private transfer, shared transfer, a group card, a member's private
+ * card or my card of another group. A card fixes the payer.
  */
 export function PaymentMethodField({
   form,
@@ -117,7 +196,8 @@ export function PaymentMethodField({
     control: form.control,
     name: ["payment_method", "card_id"],
   });
-  useApplyOptions(form, query.data, entry);
+  const choices = useCardChoices(query.data, meId);
+  useApplyOptions(form, query.data, choices, entry);
 
   if (entry?.claimed === true) {
     return null;
@@ -126,7 +206,9 @@ export function PaymentMethodField({
     return <Skeleton className="h-11 w-full" />;
   }
 
-  const cards = query.data?.private_cards ?? [];
+  const selected = choices.find(
+    (card) => card.method === method && card.id === cardId,
+  );
 
   return (
     <Controller
@@ -137,25 +219,28 @@ export function PaymentMethodField({
           label={t("sharedAccounts.expense.payment.label")}
           variant="chips"
           options={[
+            ...choices
+              .filter((card) => card.method === "group_card")
+              .map(({ value, label }) => ({ value, label })),
+            ...(query.data?.shared_transfer === true
+              ? [
+                  {
+                    value: "shared_transfer",
+                    label: t("sharedAccounts.expense.payment.sharedTransfer"),
+                  },
+                ]
+              : []),
             { value: "cash", label: t("sharedAccounts.expense.payment.cash") },
             {
               value: "private_transfer",
               label: t("sharedAccounts.expense.payment.transfer"),
             },
-            ...cards.map((card) => ({
-              value: `${CARD_PREFIX}${String(card.id)}`,
-              label: t("sharedAccounts.expense.payment.privateCard", {
-                digits: card.digits,
-                name: card.owner.name,
-              }),
-            })),
+            ...choices
+              .filter((card) => card.method !== "group_card")
+              .map(({ value, label }) => ({ value, label })),
           ]}
-          value={
-            method === "private_card"
-              ? `${CARD_PREFIX}${String(cardId)}`
-              : method
-          }
-          onChange={choose(form, cards, meId)}
+          value={CARD_METHODS.has(method) ? (selected?.value ?? "") : method}
+          onChange={choose(form, choices, meId)}
         />
       )}
     />

@@ -9,6 +9,10 @@ import type {
   SharedTransactionInput,
 } from "@/features/shared-accounts/transactionsApi";
 import {
+  CARD_METHODS,
+  paymentMethodSchema,
+} from "@/features/shared-accounts/api";
+import {
   SPLIT_MODES,
   basisPointsToPercentText,
   evaluateSplit,
@@ -93,13 +97,13 @@ function participantOf(
 function paymentOf(
   values: Pick<ExpenseInputValues, "payment_method" | "card_id">,
 ): PaymentInput {
-  if (values.payment_method !== "private_card") {
+  if (!CARD_METHODS.has(values.payment_method)) {
     return { payment_method: values.payment_method };
   }
 
   return values.card_id === null
     ? {}
-    : { payment_method: "private_card", card_id: values.card_id };
+    : { payment_method: values.payment_method, card_id: values.card_id };
 }
 
 /**
@@ -128,7 +132,7 @@ export function expenseSchema(
         ),
       category_id: z.number().nullable(),
       paid_by: z.number().nullable(),
-      payment_method: z.enum(["cash", "private_transfer", "private_card"]),
+      payment_method: paymentMethodSchema,
       card_id: z.number().nullable(),
       repeat: z.boolean(),
       interval: z.enum(["monthly", "yearly"]),

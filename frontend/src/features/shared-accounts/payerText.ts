@@ -44,6 +44,18 @@ export function useMethodText(
 ): string | null {
   const { t } = useTranslation();
 
+  if (transaction.payment_method === "shared_transfer") {
+    return t("sharedAccounts.expense.payment.sharedTransfer");
+  }
+  if (
+    transaction.payment_method === "group_card" ||
+    transaction.payment_method === "foreign_group_card"
+  ) {
+    return t("sharedAccounts.expense.payment.groupCard", {
+      digits: transaction.card_digits ?? "",
+      name: transaction.card_group ?? transaction.card_holder?.name ?? "",
+    });
+  }
   if (transaction.paid_by === null) {
     return null;
   }

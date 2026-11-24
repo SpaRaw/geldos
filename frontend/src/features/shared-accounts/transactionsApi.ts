@@ -25,6 +25,11 @@ const sharedTransactionSchema = z.object({
   payment_method: paymentMethodSchema,
   /** Card ending of a private card payment (TRA-07). */
   card_digits: z.string().nullable(),
+  card_holder: z
+    .object({ id: z.number(), name: z.string() })
+    .nullable()
+    .default(null),
+  card_group: z.string().nullable().default(null),
   /** A member claimed the open entry; the payer is then fixed and the claimer edits it (GEM-12, GEM-13). */
   claimed: z.boolean(),
   created_by: z.number(),

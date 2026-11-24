@@ -497,12 +497,15 @@
         "label": "Payment method",
         "cash": "Cash",
         "transfer": "Transfer (private)",
-        "privateCard": "{{digits}} – {{name}} private"
+        "privateCard": "{{digits}} – {{name}} private",
+        "groupCard": "{{digits}} – {{name}}",
+        "sharedTransfer": "Transfer from the shared account"
       },
       "openPayer": "Open",
       "mirrorAccount": "Private account for this entry",
       "openPayerHint": "No payer yet. The entry counts once a member claims it.",
-      "claimedByYou": "You claimed this entry. Give it back to change the payer."
+      "claimedByYou": "You claimed this entry. Give it back to change the payer.",
+      "paidByGroup": "Shared account"
     },
     "cards": {
       "title": "Cards",

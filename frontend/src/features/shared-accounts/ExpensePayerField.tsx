@@ -88,7 +88,17 @@ export function PayerField({
       member.id === meId ? t("sharedAccounts.expense.me") : member.username,
   }));
 
-  if (method === "private_card") {
+  if (method === "shared_transfer" || method === "group_card") {
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-medium">
+          {t("sharedAccounts.expense.paidBy")}
+        </p>
+        <p className="text-sm">{t("sharedAccounts.expense.paidByGroup")}</p>
+      </div>
+    );
+  }
+  if (method === "private_card" || method === "foreign_group_card") {
     return (
       <div className="flex flex-col gap-2">
         <p className="text-sm font-medium">
