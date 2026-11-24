@@ -59,10 +59,8 @@ final readonly class PersistSharedTransaction
      * @throws PotNotActive
      * @throws SplitSumMismatch
      */
-    public function handle(SharedTransaction $draft, User $creator, SharedAccount $sharedAccount, Split $split, ?ResolvedCard $card = null): SharedTransaction
+    public function handle(SharedTransaction $draft, User $creator, SharedAccount $sharedAccount, Split $split, ResolvedCard $card): SharedTransaction
     {
-        $card ??= ResolvedCard::none();
-
         if ($card->chosen) {
             $draft->paid_by = $card->payerId === ResolvedCard::NONE ? null : $card->payerId;
             $draft->card_digits = $card->digits;

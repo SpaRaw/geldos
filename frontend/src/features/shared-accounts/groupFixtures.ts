@@ -1,7 +1,7 @@
 import { http, HttpResponse, type JsonBodyType } from "msw";
 
 import { server } from "@/test/msw-server";
-import type { SharedPaymentMethod } from "@/features/shared-accounts/api";
+import type { SharedPaymentMethod } from "@/features/shared-accounts/paymentOptionsApi";
 
 const anna = { id: 1, username: "anna" };
 const ben = { id: 2, username: "ben" };

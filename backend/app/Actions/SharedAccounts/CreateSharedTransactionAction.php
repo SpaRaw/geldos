@@ -6,6 +6,7 @@ namespace App\Actions\SharedAccounts;
 
 use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Money;
+use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\PotNotActive;
@@ -31,6 +32,7 @@ final readonly class CreateSharedTransactionAction
      * of another group makes the holder the payer, without a mirror, and books the expense in that group. The shared account
      * pays with a transfer or a group card (GEM-25): no payer, no mirror.
      *
+     * @throws BookClosed
      * @throws CardUnavailable
      * @throws PotNotActive
      * @throws InvalidSplit
@@ -52,6 +54,6 @@ final readonly class CreateSharedTransactionAction
         $draft->paid_by = $payment->method->paidByShared() ? null : $paidBy;
         $draft->payment_method = $payment->method;
 
-        return $this->persist->handle($draft, $creator, $sharedAccount, $split, $payment->usesCard() ? $this->resolveCard->handle($creator, $sharedAccount, $payment) : null);
+        return $this->persist->handle($draft, $creator, $sharedAccount, $split, $payment->usesCard() ? $this->resolveCard->handle($creator, $sharedAccount, $payment) : ResolvedCard::none());
     }
 }

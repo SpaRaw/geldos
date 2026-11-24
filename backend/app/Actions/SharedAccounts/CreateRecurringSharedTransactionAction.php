@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Actions\SharedAccounts;
 
+use App\Domain\SharedAccounts\Exceptions\BookClosed;
+use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
+use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\SharedPayment;
 use App\Domain\SharedAccounts\SharedPaymentMethod;
@@ -25,7 +28,10 @@ final readonly class CreateRecurringSharedTransactionAction
      * Books one occurrence of a shared recurring rule as the rule's creator. The unique index on
      * (recurring_transaction_id, booked_on) stops a duplicate.
      *
+     * @throws BookClosed
+     * @throws CardUnavailable
      * @throws InvalidSplit
+     * @throws PotNotActive
      * @throws SplitSumMismatch
      * @throws UniqueConstraintViolationException when the occurrence is already booked
      */
