@@ -62,6 +62,6 @@ final readonly class ReleaseSharedTransactionClaimAction
             $this->database->connection()->afterCommit(static fn() => $creator->notify(new SharedTransactionClaimReleased($notice)));
         }
 
-        return $sharedTransaction->load(['category', 'shares']);
+        return $sharedTransaction->load(['category', 'shares', 'cardHolder']);
     }
 }

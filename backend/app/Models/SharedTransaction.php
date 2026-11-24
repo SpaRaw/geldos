@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $shared_account_id
  * @property int|null $settlement_id null while the booking is in the open book (ABS-01)
  * @property int $created_by
- * @property int|null $paid_by null while the payer is open (GEM-10)
+ * @property int|null $paid_by null while the payer is open (GEM-10) or when the shared account pays (GEM-25)
  * @property CarbonImmutable|null $claimed_at set when a member claimed the open entry (GEM-12)
  * @property TransactionType $type
  * @property int $amount_cents
@@ -32,13 +32,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property SplitMode $split_mode
  * @property int|null $recurring_transaction_id
  * @property SharedPaymentMethod $payment_method
- * @property string|null $card_digits snapshot of the card ending when paid by a private card
+ * @property string|null $card_digits snapshot of the card ending when paid by a card
+ * @property int|null $card_holder_id holder of the group card that paid (GEM-25)
+ * @property string|null $card_group_name name of the group the card belongs to, when paid by a card of another group
+ * @property int|null $source_shared_transaction_id the booking of another group that caused this expense (TRA-07)
+ * @property-read User|null $cardHolder
  * @property-read Category $category
  * @property-read Collection<int, SharedTransactionShare> $shares
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  */
-#[Fillable(['type', 'amount_cents', 'booked_on', 'description', 'category_id', 'paid_by', 'split_mode', 'payment_method', 'card_digits'])]
+#[Fillable(['type', 'amount_cents', 'booked_on', 'description', 'category_id', 'paid_by', 'split_mode', 'payment_method', 'card_digits', 'card_holder_id', 'card_group_name'])]
 final class SharedTransaction extends Model
 {
     /** @use HasFactory<SharedTransactionFactory> */
@@ -51,7 +55,7 @@ final class SharedTransaction extends Model
 
     public function isOpen(): bool
     {
-        return $this->paid_by === null;
+        return $this->paid_by === null && ! $this->payment_method->paidByShared();
     }
 
     /**
@@ -79,6 +83,14 @@ final class SharedTransaction extends Model
     }
 
     /**
+     * @return BelongsTo<User, $this>
+     */
+    public function cardHolder(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'card_holder_id');
+    }
+
+    /**
      * @return BelongsTo<Category, $this>
      */
     public function category(): BelongsTo
@@ -101,7 +113,17 @@ final class SharedTransaction extends Model
      */
     public function scopeOpen(Builder $query): void
     {
-        $query->whereNull('paid_by');
+        $query->whereNull('paid_by')->whereNotIn('payment_method', SharedPaymentMethod::paidBySharedValues());
+    }
+
+    /**
+     * Everything but open entries: a member paid or the shared account paid (GEM-25).
+     *
+     * @param Builder<SharedTransaction> $query
+     */
+    public function scopeNotOpen(Builder $query): void
+    {
+        $query->where(static fn(Builder $paid): Builder => $paid->whereNotNull('paid_by')->orWhereIn('payment_method', SharedPaymentMethod::paidBySharedValues()));
     }
 
     /**

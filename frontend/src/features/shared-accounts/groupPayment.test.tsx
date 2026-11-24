@@ -60,6 +60,52 @@ describe("payment method of a group booking (TRA-07)", () => {
     ).toBeChecked();
   });
 
+  it("pays with a group card, a shared transfer or my card of another group", async () => {
+    mockGroup({
+      paymentMethods: {
+        ...withCard,
+        last_used: null,
+        group_cards: [
+          { id: 7, digits: "9876", holder: { id: 1, name: "ann" } },
+        ],
+        foreign_group_cards: [
+          { id: 8, digits: "5555", group: { id: 20, name: "Haushalt" } },
+        ],
+        shared_transfer: true,
+      },
+    });
+    const requests: Recorded[] = [];
+    mockWrites(requests);
+    renderRoute("/shared/10");
+
+    const sheet = await openNewExpense();
+    const options = await within(payment(sheet)).findAllByRole("radio");
+
+    expect(options.map((option) => option.textContent)).toStrictEqual([
+      "9876 – ann",
+      "Überweisung vom Gemeinschaftskonto",
+      "Bar",
+      "Überweisung (privat)",
+      "1234 – ben privat",
+      "5555 – Haushalt",
+    ]);
+
+    await userEvent.click(
+      within(payment(sheet)).getByRole("radio", { name: "9876 – ann" }),
+    );
+
+    expect(within(sheet).getByText("Gemeinschaftskonto")).toBeVisible();
+
+    await fill(sheet);
+    await saveAndWait(sheet);
+
+    expect(requests[0]?.body).toMatchObject({
+      payment_method: "group_card",
+      card_id: 7,
+      paid_by: null,
+    });
+  });
+
   it("books cash by default with the payer chips and the open payer", async () => {
     mockGroup();
     const requests: Recorded[] = [];

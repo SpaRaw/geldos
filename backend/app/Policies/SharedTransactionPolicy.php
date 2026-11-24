@@ -31,8 +31,11 @@ final readonly class SharedTransactionPolicy
         return $sharedTransaction->claimed_at !== null && $sharedTransaction->paid_by === $user->id;
     }
 
+    /**
+     * TRA-07: the expense a card of another group caused is edited from the booking that caused it.
+     */
     private function isEditor(User $user, SharedTransaction $sharedTransaction): bool
     {
-        return ($sharedTransaction->claimed_at !== null ? $sharedTransaction->paid_by : $sharedTransaction->created_by) === $user->id;
+        return $sharedTransaction->source_shared_transaction_id === null && ($sharedTransaction->claimed_at !== null ? $sharedTransaction->paid_by : $sharedTransaction->created_by) === $user->id;
     }
 }

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Ledger\TransactionType;
 use App\Domain\SharedAccounts\PotMovementKind;
 use App\Domain\SharedAccounts\SettlementMode;
+use App\Domain\SharedAccounts\SharedPaymentMethod;
 use Carbon\CarbonImmutable;
 use Database\Factories\SharedAccountFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -98,18 +100,19 @@ final class SharedAccount extends Model
     }
 
     /**
-     * GEM-23: adds `bank_balance_cents`, Einzahlungen minus Auszahlungen, without a query per account.
+     * GEM-23, GEM-25: adds `bank_balance_cents`: Einzahlungen minus Auszahlungen, minus expenses and plus income the
+     * shared account paid itself. No query per account.
      *
      * @param Builder<SharedAccount> $query
      */
     public function scopeWithBankBalance(Builder $query): void
     {
-        $query->addSelect([
-            'shared_accounts.*',
-            'bank_balance_cents' => SharedPotMovement::query()
-                ->selectRaw('COALESCE(SUM(CASE WHEN kind = ? THEN amount_cents ELSE -amount_cents END), 0)', [PotMovementKind::Contribution->value])
-                ->whereColumn('shared_pot_movements.shared_account_id', 'shared_accounts.id'),
-        ]);
+        $query->addSelect('shared_accounts.*')->selectRaw(
+            '(SELECT COALESCE(SUM(CASE WHEN kind = ? THEN amount_cents ELSE -amount_cents END), 0) FROM shared_pot_movements WHERE shared_pot_movements.shared_account_id = shared_accounts.id)'
+            . ' + (SELECT COALESCE(SUM(CASE WHEN type = ? THEN amount_cents ELSE -amount_cents END), 0) FROM shared_transactions WHERE shared_transactions.shared_account_id = shared_accounts.id AND payment_method IN (?, ?))'
+            . ' AS bank_balance_cents',
+            [PotMovementKind::Contribution->value, TransactionType::Income->value, ...SharedPaymentMethod::paidBySharedValues()],
+        );
     }
 
     /**

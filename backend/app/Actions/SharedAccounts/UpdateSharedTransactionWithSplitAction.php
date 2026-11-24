@@ -9,6 +9,7 @@ use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
+use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Split;
 use App\Models\SharedTransaction;
@@ -33,6 +34,7 @@ final readonly class UpdateSharedTransactionWithSplitAction
      * @throws ClaimedPayerIsFixed
      * @throws InvalidSplit
      * @throws OpenPayerNeedsExpense
+     * @throws PotNotActive
      * @throws SplitSumMismatch
      */
     public function handle(User $editor, SharedTransaction $sharedTransaction, array $changes, Split $split): SharedTransaction
@@ -41,12 +43,12 @@ final readonly class UpdateSharedTransactionWithSplitAction
             $this->edit->lockAndAuthorize($editor, $sharedTransaction);
 
             $sharedTransaction->split_mode = $split->mode;
-            $cardAccounts = $this->edit->apply($sharedTransaction, $changes);
+            $card = $this->edit->apply($editor, $sharedTransaction, $changes);
 
             $this->replaceShares->handle($sharedTransaction, $split);
-            $this->edit->placeMirror($sharedTransaction, $cardAccounts);
+            $this->edit->placeMirror($sharedTransaction, $card);
 
-            return $sharedTransaction->load(['category', 'shares']);
+            return $sharedTransaction->load(['category', 'shares', 'cardHolder']);
         });
     }
 }

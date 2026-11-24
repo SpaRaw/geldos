@@ -8,9 +8,12 @@ use App\Domain\Ledger\TransactionType;
 use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
+use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
+use App\Domain\SharedAccounts\Exceptions\PotNotActive;
+use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
+use App\Domain\SharedAccounts\SharedPayment;
 use App\Domain\SharedAccounts\SharedPaymentMethod;
-use App\Models\Account;
 use App\Models\SharedTransaction;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Access\Gate;
@@ -21,7 +24,9 @@ final readonly class EditSharedTransaction
         private MirrorSharedTransactionAction $mirror,
         private LockSharedAccount $lock,
         private Gate $gate,
-        private MemberCards $memberCards,
+        private ResolvePaymentCard $resolveCard,
+        private EnsurePotIsActive $bankIsOn,
+        private LinkedGroupExpense $linkedExpense,
     ) {}
 
     /**
@@ -43,31 +48,38 @@ final readonly class EditSharedTransaction
 
     /**
      * GEM-13: the payer of a claimed entry stays the claimer; the creator may open the payer of an expense or set one.
-     * TRA-07: a `card_id` makes the card's owner the payer and returns the card's account for the mirror. Leaving the
-     * private card clears the digits.
+     * TRA-07: a `card_id` makes the card's owner the payer (the editor for a card of another group, no payer for a group
+     * card) and returns what the card decides. Leaving a card clears its snapshots. GEM-25: a booking the shared account
+     * pays has no payer, and it changes only while the bank account is on (GEM-32).
      *
      * @param array<string, mixed> $changes
      *
      * @throws CardUnavailable
      * @throws ClaimedPayerIsFixed
      * @throws OpenPayerNeedsExpense
-     *
-     * @return list<Account> the account of a newly chosen card, else empty
+     * @throws PotNotActive
      */
-    public function apply(SharedTransaction $sharedTransaction, array $changes): array
+    public function apply(User $editor, SharedTransaction $sharedTransaction, array $changes): ResolvedCard
     {
+        $wasPaidByShared = $sharedTransaction->payment_method->paidByShared();
+        $method = SharedPaymentMethod::tryFrom(is_string($changes['payment_method'] ?? null) ? $changes['payment_method'] : '') ?? $sharedTransaction->payment_method;
         $cardId = $changes['card_id'] ?? null;
         unset($changes['card_id']);
-        $cardAccounts = [];
+        $card = ResolvedCard::none();
 
         if (is_int($cardId)) {
-            $card = $this->memberCards->find($sharedTransaction->shared_account_id, $cardId);
-            $cardAccount = $card->account;
-            $cardAccounts = [$cardAccount];
-            $changes['paid_by'] = $cardAccount->user_id;
-            $changes['card_digits'] = $card->digits;
-        } elseif (($changes['payment_method'] ?? null) !== null && $changes['payment_method'] !== SharedPaymentMethod::PrivateCard->value) {
-            $changes['card_digits'] = null;
+            $card = $this->resolveCard->handle($editor, $sharedTransaction->sharedAccount()->firstOrFail(), new SharedPayment($method, $cardId));
+            $changes = [...$changes, 'paid_by' => $card->payerId === ResolvedCard::NONE ? null : $card->payerId, 'card_digits' => $card->digits, 'card_holder_id' => $card->holderId === ResolvedCard::NONE ? null : $card->holderId, 'card_group_name' => $card->cardGroups[0]->name ?? null];
+        } elseif (array_key_exists('payment_method', $changes) && ! $method->usesCard()) {
+            $changes = [...$changes, 'card_digits' => null, 'card_holder_id' => null, 'card_group_name' => null];
+        }
+
+        if ($method->paidByShared()) {
+            $changes['paid_by'] = null;
+        }
+
+        if ($wasPaidByShared || $method->paidByShared()) {
+            $this->bankIsOn->handle($sharedTransaction->shared_account_id);
         }
 
         $claimedBy = $sharedTransaction->claimed_at !== null ? $sharedTransaction->paid_by : null;
@@ -84,18 +96,25 @@ final readonly class EditSharedTransaction
 
         $sharedTransaction->save();
 
-        return $cardAccounts;
+        return $card;
     }
 
     /**
-     * @param list<Account> $cardAccounts
+     * The linked expense of another group follows every change (TRA-07); a switch away from such a card removes it.
+     *
+     * @throws BookClosed
+     * @throws InvalidSplit
+     * @throws PotNotActive
+     * @throws SplitSumMismatch
      */
-    public function placeMirror(SharedTransaction $sharedTransaction, array $cardAccounts): void
+    public function placeMirror(SharedTransaction $sharedTransaction, ResolvedCard $card): void
     {
         $this->mirror->handle($sharedTransaction);
 
-        foreach ($cardAccounts as $cardAccount) {
-            $this->mirror->moveTo($sharedTransaction, $cardAccount);
+        foreach ($card->mirrorAccounts as $mirrorAccount) {
+            $this->mirror->moveTo($sharedTransaction, $mirrorAccount);
         }
+
+        $this->linkedExpense->sync($sharedTransaction, $card->cardGroups);
     }
 }

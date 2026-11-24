@@ -1,6 +1,7 @@
 import { http, HttpResponse, type JsonBodyType } from "msw";
 
 import { server } from "@/test/msw-server";
+import type { SharedPaymentMethod } from "@/features/shared-accounts/paymentOptionsApi";
 
 const anna = { id: 1, username: "anna" };
 const ben = { id: 2, username: "ben" };
@@ -97,8 +98,10 @@ export interface TxFixture {
   description: string | null;
   category: { id: number; name: string };
   paid_by: number | null;
-  payment_method: "cash" | "private_transfer" | "private_card";
+  payment_method: SharedPaymentMethod;
   card_digits: string | null;
+  card_holder: { id: number; name: string } | null;
+  card_group: string | null;
   claimed: boolean;
   created_by: number;
   split: {
@@ -135,6 +138,8 @@ export function tx(
     paid_by: paidBy,
     payment_method: "cash",
     card_digits: null,
+    card_holder: null,
+    card_group: null,
     claimed: false,
     created_by: paidBy,
     split: {

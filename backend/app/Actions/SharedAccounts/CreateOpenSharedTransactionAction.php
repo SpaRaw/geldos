@@ -6,8 +6,10 @@ namespace App\Actions\SharedAccounts;
 
 use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Money;
+use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\OpenPayerNeedsExpense;
+use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\Split;
 use App\Models\SharedAccount;
@@ -23,8 +25,10 @@ final readonly class CreateOpenSharedTransactionAction
      * GEM-10: books an expense whose payer is open. It counts nowhere until a member claims it.
      * Participants must be members of the account; the caller validates that.
      *
+     * @throws BookClosed
      * @throws InvalidSplit
      * @throws OpenPayerNeedsExpense
+     * @throws PotNotActive
      * @throws SplitSumMismatch
      */
     public function handle(
@@ -46,6 +50,7 @@ final readonly class CreateOpenSharedTransactionAction
             $creator,
             $sharedAccount,
             $split,
+            ResolvedCard::none(),
         );
     }
 }

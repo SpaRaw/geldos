@@ -497,12 +497,15 @@
         "label": "Zahlungsart",
         "cash": "Bar",
         "transfer": "Überweisung (privat)",
-        "privateCard": "{{digits}} – {{name}} privat"
+        "privateCard": "{{digits}} – {{name}} privat",
+        "groupCard": "{{digits}} – {{name}}",
+        "sharedTransfer": "Überweisung vom Gemeinschaftskonto"
       },
       "openPayer": "Offen",
       "mirrorAccount": "Privatkonto für diese Buchung",
       "openPayerHint": "Noch kein Zahler. Die Buchung zählt erst, wenn ein Mitglied sie übernimmt.",
-      "claimedByYou": "Du hast diesen Eintrag übernommen. Gib ihn zurück, um den Zahler zu ändern."
+      "claimedByYou": "Du hast diesen Eintrag übernommen. Gib ihn zurück, um den Zahler zu ändern.",
+      "paidByGroup": "Gemeinschaftskonto"
     },
     "cards": {
       "title": "Karten",

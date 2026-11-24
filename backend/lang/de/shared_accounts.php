@@ -31,5 +31,5 @@ return [
     'card_unavailable' => 'Diese Karte kann für dieses Konto nicht verwendet werden.',
     'card_payer_is_owner' => 'Zahler einer Kartenbuchung ist der Besitzer der Karte.',
     'open_payer_needs_cash' => 'Nur eine Barbuchung kann ohne Zahler gebucht werden.',
-    'card_excludes_mirror_account' => 'Eine Karte kann nicht zusätzlich auf ein gescanntes Kartenkonto buchen.',
+    'card_excludes_mirror_account' => 'Eine Karte oder eine Buchung vom Gemeinschaftskonto kann nicht zusätzlich auf ein gescanntes Kartenkonto buchen.',
 ];

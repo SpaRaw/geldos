@@ -68,10 +68,16 @@ final class SharedPaymentMethodTest extends TestCase
 
         $response = $this->actingAs($me)->getJson($this->optionsUrl($shared))->assertOk();
 
-        $response->assertExactJson(['data' => ['private_cards' => [
-            ['id' => $mine->id, 'digits' => '1111', 'owner' => ['id' => $me->id, 'name' => $me->username]],
-            ['id' => $annas->id, 'digits' => '2222', 'owner' => ['id' => $anna->id, 'name' => $anna->username]],
-        ], 'last_used' => ['payment_method' => 'cash', 'card_id' => null]]]);
+        $response->assertExactJson(['data' => [
+            'private_cards' => [
+                ['id' => $mine->id, 'digits' => '1111', 'owner' => ['id' => $me->id, 'name' => $me->username]],
+                ['id' => $annas->id, 'digits' => '2222', 'owner' => ['id' => $anna->id, 'name' => $anna->username]],
+            ],
+            'group_cards' => [],
+            'foreign_group_cards' => [],
+            'shared_transfer' => false,
+            'last_used' => ['payment_method' => 'cash', 'card_id' => null],
+        ]]);
     }
 
     public function test_last_used_is_my_latest_booking_card(): void

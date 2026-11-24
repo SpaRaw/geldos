@@ -6,11 +6,12 @@ namespace App\Actions\SharedAccounts;
 
 use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Money;
+use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
+use App\Domain\SharedAccounts\Exceptions\PotNotActive;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
 use App\Domain\SharedAccounts\SharedPaymentMethod;
 use App\Domain\SharedAccounts\Split;
-use App\Models\Account;
 use App\Models\SharedAccount;
 use App\Models\SharedTransaction;
 use App\Models\User;
@@ -25,6 +26,8 @@ final readonly class PersistSharedTransaction
         private MirrorSharedTransactionAction $mirror,
         private LockSharedAccount $lock,
         private NotifySharedTransactionAdded $notify,
+        private EnsurePotIsActive $bankIsOn,
+        private LinkedGroupExpense $linkedExpense,
     ) {}
 
     public function draft(
@@ -48,18 +51,29 @@ final readonly class PersistSharedTransaction
     }
 
     /**
-     * `$cardAccounts` holds the account of the chosen private card, or nothing: the mirror then goes to the payer's target
+     * `$card` decides payer, mirror account and holder. Without a mirror account the mirror goes to the payer's target
      * account (VER-05).
      *
-     * @param list<Account> $cardAccounts
-     *
+     * @throws BookClosed
      * @throws InvalidSplit
+     * @throws PotNotActive
      * @throws SplitSumMismatch
      */
-    public function handle(SharedTransaction $draft, User $creator, SharedAccount $sharedAccount, Split $split, array $cardAccounts = []): SharedTransaction
+    public function handle(SharedTransaction $draft, User $creator, SharedAccount $sharedAccount, Split $split, ResolvedCard $card): SharedTransaction
     {
-        $created = $this->database->transaction(function () use ($draft, $creator, $sharedAccount, $split, $cardAccounts): SharedTransaction {
+        if ($card->chosen) {
+            $draft->paid_by = $card->payerId === ResolvedCard::NONE ? null : $card->payerId;
+            $draft->card_digits = $card->digits;
+            $draft->card_holder_id = $card->holderId === ResolvedCard::NONE ? null : $card->holderId;
+            $draft->card_group_name = $card->cardGroups[0]->name ?? null;
+        }
+
+        $created = $this->database->transaction(function () use ($draft, $creator, $sharedAccount, $split, $card): SharedTransaction {
             $this->lock->handle($sharedAccount->id);
+
+            if ($draft->payment_method->paidByShared()) {
+                $this->bankIsOn->handle($sharedAccount->id);
+            }
 
             $draft->creator()->associate($creator);
             $draft->setRelation('sharedAccount', $sharedAccount);
@@ -68,11 +82,15 @@ final readonly class PersistSharedTransaction
             $this->replaceShares->handle($draft, $split);
             $this->mirror->handle($draft);
 
-            foreach ($cardAccounts as $cardAccount) {
-                $this->mirror->moveTo($draft, $cardAccount);
+            foreach ($card->mirrorAccounts as $mirrorAccount) {
+                $this->mirror->moveTo($draft, $mirrorAccount);
             }
 
-            return $draft->loadMissing(['category', 'shares']);
+            if ($card->cardGroups !== []) {
+                $this->linkedExpense->sync($draft, $card->cardGroups);
+            }
+
+            return $draft->loadMissing(['category', 'shares', 'cardHolder']);
         });
 
         $this->database->connection()->afterCommit(fn() => $this->notify->handle($creator, $sharedAccount, $created));
