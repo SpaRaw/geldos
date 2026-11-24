@@ -195,6 +195,22 @@ final class GroupPaymentMethodTest extends TestCase
         self::assertSame(0, SharedTransaction::query()->count());
     }
 
+    public function test_the_bank_methods_with_a_null_payer_are_no_open_entry(): void
+    {
+        [$me, , $shared] = $this->pair();
+        $card = $this->groupCard($shared, '9876', $me);
+
+        $this->actingAs($me)->postJson($this->url($shared), $this->body($me, $shared, ['payment_method' => 'shared_transfer', 'paid_by' => null]))
+            ->assertCreated()->assertJsonPath('data.payment_method', 'shared_transfer')->assertJsonPath('data.paid_by', null);
+        $this->actingAs($me)->postJson($this->url($shared), $this->body($me, $shared, ['payment_method' => 'group_card', 'card_id' => $card->id, 'paid_by' => null]))
+            ->assertCreated()->assertJsonPath('data.payment_method', 'group_card')->assertJsonPath('data.paid_by', null);
+        self::assertSame(0, SharedTransaction::query()->open()->count());
+
+        $off = $this->pair(bank: false);
+        $this->actingAs($off[0])->postJson($this->url($off[2]), $this->body($off[0], $off[2], ['payment_method' => 'shared_transfer', 'paid_by' => null]))
+            ->assertUnprocessable()->assertJsonValidationErrors(['has_bank_account']);
+    }
+
     public function test_a_shared_paid_booking_cannot_combine_with_a_scanned_mirror_account(): void
     {
         [$me, , $shared] = $this->pair();
