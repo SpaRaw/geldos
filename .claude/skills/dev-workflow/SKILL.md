@@ -12,6 +12,11 @@ Style: write code per `ponytail` (full), comments and reports per `caveman`.
 - Code: smallest complete change. Reuse the codebase, stdlib or an installed dependency before new code. No option, abstraction or config nobody asked for. Repo rules win over ponytail: a red test first for every AC (also trivial ones), layers, strict settings.
 - Every `gh` comment, the report and every new code comment: caveman, even though they persist (overrides caveman's plain-prose rule for persisted text). A code comment says only the why, in one line. Do not rewrite existing comments. Docs stay plain English.
 
+Cost: every turn resends your whole context, so turns and context size are the bill.
+- `./task check`, `./task e2e` and tests run in the foreground with Bash `timeout: 600000` (check takes ~3 min, e2e ~2.5 min). Never `run_in_background`, `&`, `until` or `sleep` polls, `Monitor`: each poll is a full-context turn.
+- Locate first (`graphify`, `grep -n`), then read only the lines you need (`Read` with `offset`/`limit`). No `cat` of whole files. Long output: `| tail -n 60`.
+- Independent calls (reads, greps, tests) go in one message.
+
 1. **Setup**:
    - `./task setup`: deps, `.env`, knowledge graph. Once per worktree.
    - `git switch -c <feat|fix|chore>/<n>-<slug>`, e.g. `feat/12-recurring-transactions`.
@@ -33,7 +38,7 @@ Style: write code per `ponytail` (full), comments and reports per `caveman`.
 7. **Gates**, once, when the work is complete:
    - `./task fix` formats the files you changed (seconds).
    - `./task check` runs the gates of the areas you changed (backend, frontend or both). Fix and re-run until green.
-   - Backend or frontend code changed: `E2E_PORT=<port from your task> ./task e2e`. A changed journey needs its spec updated in the same ticket.
+   - Backend or frontend code changed: `E2E_PORT=<port from your task> ./task e2e`. Red: fix, then re-run only the failures with `./task e2e --last-failed`. A changed journey needs its spec updated in the same ticket.
    - Never weaken config, thresholds or tests. Never add ignores or casts to silence a rule. A rule blocks a valid design? Stop and report it.
 8. **Push for review**:
    - Commit with Conventional Commits, e.g. `feat(ledger): add recurring transactions (#12)`.
