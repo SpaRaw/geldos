@@ -100,6 +100,8 @@ export interface TxFixture {
   paid_by: number | null;
   payment_method: SharedPaymentMethod;
   card_digits: string | null;
+  card_holder: { id: number; name: string } | null;
+  card_group: string | null;
   claimed: boolean;
   created_by: number;
   split: {
@@ -136,6 +138,8 @@ export function tx(
     paid_by: paidBy,
     payment_method: "cash",
     card_digits: null,
+    card_holder: null,
+    card_group: null,
     claimed: false,
     created_by: paidBy,
     split: {

@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import type { Member } from "@/features/shared-accounts/membersApi";
@@ -44,17 +45,9 @@ export function useMethodText(
 ): string | null {
   const { t } = useTranslation();
 
-  if (transaction.payment_method === "shared_transfer") {
-    return t("sharedAccounts.expense.payment.sharedTransfer");
-  }
-  if (
-    transaction.payment_method === "group_card" ||
-    transaction.payment_method === "foreign_group_card"
-  ) {
-    return t("sharedAccounts.expense.payment.groupCard", {
-      digits: transaction.card_digits ?? "",
-      name: transaction.card_group ?? transaction.card_holder?.name ?? "",
-    });
+  const groupPaid = groupPaidText(transaction, t);
+  if (groupPaid !== null) {
+    return groupPaid;
   }
   if (transaction.paid_by === null) {
     return null;
@@ -75,4 +68,25 @@ export function useMethodText(
         digits,
         name: owner.username,
       });
+}
+
+/** Bookings paid with a group card or from the shared account name the card's holder or group (GEM-25). */
+function groupPaidText(
+  transaction: SharedTransaction,
+  t: TFunction,
+): string | null {
+  if (transaction.payment_method === "shared_transfer") {
+    return t("sharedAccounts.expense.payment.sharedTransfer");
+  }
+  if (
+    transaction.payment_method !== "group_card" &&
+    transaction.payment_method !== "foreign_group_card"
+  ) {
+    return null;
+  }
+
+  return t("sharedAccounts.expense.payment.groupCard", {
+    digits: transaction.card_digits ?? "",
+    name: transaction.card_group ?? transaction.card_holder?.name ?? "",
+  });
 }

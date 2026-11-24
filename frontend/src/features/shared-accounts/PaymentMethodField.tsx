@@ -94,8 +94,10 @@ function cardOfEntry(
 /** Applies my last used method to a new entry, or finds the card of a stored one, once the options are here. */
 function useApplyOptions(
   form: Form,
-  options: PaymentOptions | undefined,
-  choices: readonly CardChoice[],
+  {
+    options,
+    choices,
+  }: { options: PaymentOptions | undefined; choices: readonly CardChoice[] },
   entry: SharedTransaction | null,
 ): void {
   const appliedRef = useRef(false);
@@ -114,22 +116,31 @@ function useApplyOptions(
       return;
     }
 
-    const last = options.last_used;
-    const card = choices.find(
-      (own) => own.method === last?.payment_method && own.id === last.card_id,
-    );
-    if (card !== undefined) {
-      pick(form, card);
-    } else if (last?.payment_method === "private_transfer") {
-      form.setValue("payment_method", "private_transfer");
-    } else if (
-      last?.payment_method === "shared_transfer" &&
-      options.shared_transfer
-    ) {
-      form.setValue("payment_method", "shared_transfer");
-      form.setValue("paid_by", null);
-    }
+    applyLastUsed(form, options, choices);
   }, [form, options, choices, entry]);
+}
+
+/** My last used method of this group, while it is still on offer (TRA-07). */
+function applyLastUsed(
+  form: Form,
+  options: PaymentOptions,
+  choices: readonly CardChoice[],
+): void {
+  const last = options.last_used;
+  const card = choices.find(
+    (own) => own.method === last?.payment_method && own.id === last.card_id,
+  );
+  if (card !== undefined) {
+    pick(form, card);
+  } else if (last?.payment_method === "private_transfer") {
+    form.setValue("payment_method", "private_transfer");
+  } else if (
+    last?.payment_method === "shared_transfer" &&
+    options.shared_transfer
+  ) {
+    form.setValue("payment_method", "shared_transfer");
+    form.setValue("paid_by", null);
+  }
 }
 
 function pick(form: Form, card: CardChoice): void {
@@ -197,7 +208,7 @@ export function PaymentMethodField({
     name: ["payment_method", "card_id"],
   });
   const choices = useCardChoices(query.data, meId);
-  useApplyOptions(form, query.data, choices, entry);
+  useApplyOptions(form, { options: query.data, choices }, entry);
 
   if (entry?.claimed === true) {
     return null;

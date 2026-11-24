@@ -48,6 +48,40 @@ function PayerHint({
   );
 }
 
+/** A card or the group fixes who paid: shown, not chosen. */
+function FixedPayer({
+  method,
+  payer,
+  options,
+  account,
+  meId,
+}: {
+  readonly method: string;
+  readonly payer: number | null;
+  readonly options: readonly { value: string; label: string }[];
+  readonly account: SharedAccount;
+  readonly meId: number;
+}): JSX.Element {
+  const { t } = useTranslation();
+  const label =
+    method === "shared_transfer" || method === "group_card"
+      ? t("sharedAccounts.expense.paidByGroup")
+      : (options.find((option) => option.value === payerValue(payer))?.label ??
+        "");
+
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm font-medium">
+        {t("sharedAccounts.expense.paidBy")}
+      </p>
+      <p className="text-sm">{label}</p>
+      {payer === null ? null : (
+        <PayerHint payer={payer} account={account} meId={meId} />
+      )}
+    </div>
+  );
+}
+
 /**
  * Who paid. An expense may leave the payer open for a member to claim later (GEM-10). Once claimed, the payer
  * is fixed: the claimer gives the claim back instead (GEM-13). A rule
@@ -88,28 +122,15 @@ export function PayerField({
       member.id === meId ? t("sharedAccounts.expense.me") : member.username,
   }));
 
-  if (method === "shared_transfer" || method === "group_card") {
+  if (method !== "cash" && method !== "private_transfer") {
     return (
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium">
-          {t("sharedAccounts.expense.paidBy")}
-        </p>
-        <p className="text-sm">{t("sharedAccounts.expense.paidByGroup")}</p>
-      </div>
-    );
-  }
-  if (method === "private_card" || method === "foreign_group_card") {
-    return (
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium">
-          {t("sharedAccounts.expense.paidBy")}
-        </p>
-        <p className="text-sm">
-          {options.find((option) => option.value === payerValue(payer))
-            ?.label ?? ""}
-        </p>
-        <PayerHint payer={payer} account={account} meId={meId} />
-      </div>
+      <FixedPayer
+        method={method}
+        payer={payer}
+        options={options}
+        account={account}
+        meId={meId}
+      />
     );
   }
   if (type === "expense" && !repeat && method === "cash") {

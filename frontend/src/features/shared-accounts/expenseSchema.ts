@@ -2,16 +2,16 @@ import type { ParseKeys } from "i18next";
 import { z } from "zod";
 
 import type { Member } from "@/features/shared-accounts/membersApi";
-import type { SharedPaymentMethod } from "@/features/shared-accounts/paymentOptionsApi";
+import {
+  CARD_METHODS,
+  paymentMethodSchema,
+  type SharedPaymentMethod,
+} from "@/features/shared-accounts/paymentOptionsApi";
 import type {
   PaymentInput,
   SharedTransaction,
   SharedTransactionInput,
 } from "@/features/shared-accounts/transactionsApi";
-import {
-  CARD_METHODS,
-  paymentMethodSchema,
-} from "@/features/shared-accounts/api";
 import {
   SPLIT_MODES,
   basisPointsToPercentText,
