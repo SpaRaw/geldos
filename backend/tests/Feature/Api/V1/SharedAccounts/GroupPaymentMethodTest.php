@@ -10,6 +10,7 @@ use App\Actions\SharedAccounts\EnsureNoMovementRuleRunning;
 use App\Actions\SharedAccounts\LastUsedPayment;
 use App\Actions\SharedAccounts\LinkedGroupExpense;
 use App\Actions\SharedAccounts\ListPaymentOptionsAction;
+use App\Actions\SharedAccounts\LockSharedAccount;
 use App\Actions\SharedAccounts\ResolvePaymentCard;
 use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Exceptions\MoneyOverflow;
@@ -26,11 +27,14 @@ use App\Models\SharedTransaction;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Policies\SharedTransactionPolicy;
+use ArrayObject;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
@@ -43,6 +47,7 @@ use Tests\TestCase;
 #[CoversClass(LastUsedPayment::class)]
 #[CoversClass(PaymentMethodOptionsResource::class)]
 #[CoversClass(LinkedGroupExpense::class)]
+#[CoversClass(LockSharedAccount::class)]
 #[CoversClass(SharedPaymentMethod::class)]
 #[CoversClass(SharedTransactionResource::class)]
 #[CoversClass(SharedTransactionPolicy::class)]
@@ -376,6 +381,25 @@ final class GroupPaymentMethodTest extends TestCase
         self::assertSame(0, $this->balance($shared));
     }
 
+    public function test_create_edit_and_delete_lock_both_groups_in_id_order(): void
+    {
+        [$me, $anna, $lower] = $this->pair();
+        $higher = $this->join($this->group($me), $anna);
+        $card = $this->groupCard($lower, '5555', $me);
+        $locks = $this->recordLocks();
+
+        $id = $this->idOf($this->actingAs($me)->postJson($this->url($higher), $this->body($me, $higher, ['payment_method' => 'foreign_group_card', 'card_id' => $card->id]))->assertCreated());
+        self::assertSame([$lower->id, $higher->id], $locks[0] ?? []);
+
+        $locks->exchangeArray([]);
+        $this->actingAs($me)->patchJson($this->url($higher) . '/' . $id, ['description' => 'Edeka'])->assertOk();
+        self::assertSame([$lower->id, $higher->id], $locks[0] ?? []);
+
+        $locks->exchangeArray([]);
+        $this->actingAs($me)->deleteJson($this->url($higher) . '/' . $id)->assertNoContent();
+        self::assertSame([$lower->id, $higher->id], $locks[0] ?? []);
+    }
+
     public function test_an_explicit_other_payer_is_refused_with_a_foreign_card(): void
     {
         [$me, $anna, $shared] = $this->pair();
@@ -539,6 +563,23 @@ final class GroupPaymentMethodTest extends TestCase
         self::assertSame(1, SharedTransaction::query()->where('shared_account_id', $shared->id)->count());
         self::assertSame(1, SharedTransaction::query()->where('shared_account_id', $groupA->id)->count());
         self::assertSame(0, Transaction::query()->count());
+    }
+
+    /**
+     * Collects the ids of each `LockSharedAccount` call (one ordered `id in (...)` query; Laravel inlines integer keys).
+     *
+     * @return ArrayObject<int, list<int>>
+     */
+    private function recordLocks(): ArrayObject
+    {
+        $locks = new ArrayObject();
+        DB::listen(static function (QueryExecuted $query) use ($locks): void {
+            if (preg_match('/^select [`"]id[`"] from [`"]shared_accounts[`"] where .* in \(([\d, ]+)\) order by [`"]id[`"] asc/', $query->sql, $match) === 1) {
+                $locks->append(array_map(intval(...), explode(',', $match[1])));
+            }
+        });
+
+        return $locks;
     }
 
     /**

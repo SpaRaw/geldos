@@ -35,7 +35,7 @@ final readonly class DeleteSharedTransactionAction
     public function handle(User $editor, SharedTransaction $sharedTransaction): void
     {
         $this->database->transaction(function () use ($editor, $sharedTransaction): void {
-            $this->lock->handle($sharedTransaction->shared_account_id);
+            $this->lock->handle($sharedTransaction->shared_account_id, ...LinkedGroupExpense::groupsOf($sharedTransaction));
             $sharedTransaction->refresh();
             $this->gate->forUser($editor)->authorize('delete', $sharedTransaction);
 

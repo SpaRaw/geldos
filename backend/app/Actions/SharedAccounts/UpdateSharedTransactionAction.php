@@ -34,7 +34,7 @@ final readonly class UpdateSharedTransactionAction
     public function handle(User $editor, SharedTransaction $sharedTransaction, array $changes): SharedTransaction
     {
         return $this->database->transaction(function () use ($editor, $sharedTransaction, $changes): SharedTransaction {
-            $this->edit->lockAndAuthorize($editor, $sharedTransaction);
+            $this->edit->lockAndAuthorize($editor, $sharedTransaction, $changes);
 
             $card = $this->edit->apply($editor, $sharedTransaction, $changes);
             $this->edit->placeMirror($sharedTransaction, $card);

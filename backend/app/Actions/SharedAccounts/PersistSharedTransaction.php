@@ -69,7 +69,7 @@ final readonly class PersistSharedTransaction
         }
 
         $created = $this->database->transaction(function () use ($draft, $creator, $sharedAccount, $split, $card): SharedTransaction {
-            $this->lock->handle($sharedAccount->id);
+            $this->lock->handle($sharedAccount->id, ...array_map(static fn(SharedAccount $group): int => $group->id, $card->cardGroups));
 
             if ($draft->payment_method->paidByShared()) {
                 $this->bankIsOn->handle($sharedAccount->id);
