@@ -66,9 +66,9 @@ export function PayerField({
   readonly entry: SharedTransaction | null;
 }): JSX.Element {
   const { t } = useTranslation();
-  const [payer, type, repeat] = useWatch({
+  const [payer, type, repeat, method] = useWatch({
     control: form.control,
-    name: ["paid_by", "type", "repeat"],
+    name: ["paid_by", "type", "repeat", "payment_method"],
   });
 
   if (entry?.claimed === true) {
@@ -89,7 +89,22 @@ export function PayerField({
     label:
       member.id === meId ? t("sharedAccounts.expense.me") : member.username,
   }));
-  if (type === "expense" && !repeat) {
+
+  if (method === "private_card") {
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-medium">
+          {t("sharedAccounts.expense.paidBy")}
+        </p>
+        <p className="text-sm">
+          {options.find((option) => option.value === payerValue(payer))
+            ?.label ?? ""}
+        </p>
+        <PayerHint payer={payer} account={account} meId={meId} />
+      </div>
+    );
+  }
+  if (type === "expense" && !repeat && method === "cash") {
     options.push({ value: OPEN, label: t("sharedAccounts.expense.openPayer") });
   }
 

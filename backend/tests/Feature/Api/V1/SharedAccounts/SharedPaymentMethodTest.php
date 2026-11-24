@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Api\V1\SharedAccounts;
 
 use App\Actions\SharedAccounts\CreateSharedTransactionAction;
+use App\Actions\SharedAccounts\LastUsedPayment;
 use App\Actions\SharedAccounts\MemberCards;
 use App\Actions\SharedAccounts\MirrorSharedTransactionAction;
 use App\Actions\SharedAccounts\UpdateSharedTransactionAction;
 use App\Domain\SharedAccounts\SharedPaymentMethod;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListPaymentMethodsController;
+use App\Http\Resources\Api\V1\SharedAccounts\PaymentMethodOptionsResource;
 use App\Models\Account;
 use App\Models\AccountCardDigit;
 use App\Models\Category;
@@ -30,6 +32,8 @@ use Tests\TestCase;
  * TRA-07, VER-05, KON-09: shared bookings carry a payment method; a member's private card fixes payer and mirror account.
  */
 #[CoversClass(MemberCards::class)]
+#[CoversClass(LastUsedPayment::class)]
+#[CoversClass(PaymentMethodOptionsResource::class)]
 #[CoversClass(ListPaymentMethodsController::class)]
 #[CoversClass(CreateSharedTransactionAction::class)]
 #[CoversClass(UpdateSharedTransactionAction::class)]
@@ -57,7 +61,57 @@ final class SharedPaymentMethodTest extends TestCase
         $response->assertExactJson(['data' => ['private_cards' => [
             ['id' => $mine->id, 'digits' => '1111', 'owner' => ['id' => $me->id, 'name' => $me->username]],
             ['id' => $annas->id, 'digits' => '2222', 'owner' => ['id' => $anna->id, 'name' => $anna->username]],
-        ]]]);
+        ], 'last_used' => ['payment_method' => 'cash', 'card_id' => null]]]);
+    }
+
+    public function test_last_used_is_my_latest_booking_card(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $card = $this->card($anna, '1234');
+        $this->actingAs($me)->postJson($this->url($shared), $this->body($me, $shared, ['payment_method' => 'private_card', 'card_id' => $card->id]))->assertCreated();
+
+        $this->actingAs($me)->getJson($this->optionsUrl($shared))
+            ->assertJsonPath('data.last_used', ['payment_method' => 'private_card', 'card_id' => $card->id]);
+    }
+
+    public function test_last_used_transfer_has_no_card(): void
+    {
+        [$me, , $shared] = $this->pair();
+        $this->actingAs($me)->postJson($this->url($shared), $this->body($me, $shared, ['payment_method' => 'private_transfer']))->assertCreated();
+
+        $this->actingAs($me)->getJson($this->optionsUrl($shared))
+            ->assertJsonPath('data.last_used', ['payment_method' => 'private_transfer', 'card_id' => null]);
+    }
+
+    public function test_last_used_ignores_bookings_of_others(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $this->actingAs($anna)->postJson($this->url($shared), $this->body($anna, $shared, ['payment_method' => 'private_transfer']))->assertCreated();
+
+        $this->actingAs($me)->getJson($this->optionsUrl($shared))
+            ->assertJsonPath('data.last_used', ['payment_method' => 'cash', 'card_id' => null]);
+    }
+
+    public function test_last_used_is_cash_when_two_cards_of_the_owner_share_the_ending(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $first = $this->card($anna, '1234');
+        $this->card($anna, '1234');
+        $this->actingAs($me)->postJson($this->url($shared), $this->body($me, $shared, ['payment_method' => 'private_card', 'card_id' => $first->id]))->assertCreated();
+
+        $this->actingAs($me)->getJson($this->optionsUrl($shared))
+            ->assertJsonPath('data.last_used', ['payment_method' => 'cash', 'card_id' => null]);
+    }
+
+    public function test_last_used_falls_back_to_cash_when_the_card_is_gone(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $card = $this->card($anna, '1234');
+        $this->actingAs($me)->postJson($this->url($shared), $this->body($me, $shared, ['payment_method' => 'private_card', 'card_id' => $card->id]))->assertCreated();
+        $card->account->forceFill(['archived_at' => now()])->save();
+
+        $this->actingAs($me)->getJson($this->optionsUrl($shared))
+            ->assertJsonPath('data.last_used', ['payment_method' => 'cash', 'card_id' => null]);
     }
 
     public function test_the_options_hide_archived_and_non_member_cards(): void

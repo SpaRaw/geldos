@@ -7,7 +7,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { Member, SharedTransaction } from "@/features/shared-accounts/api";
 import { SharedExpenseSheet } from "@/features/shared-accounts/SharedExpenseSheet";
 import { ClaimButton } from "@/features/shared-accounts/GroupTransactionClaim";
-import { usePayerText } from "@/features/shared-accounts/payerText";
+import {
+  useMethodText,
+  usePayerText,
+} from "@/features/shared-accounts/payerText";
 import { useSharedTransactions } from "@/features/shared-accounts/queries";
 import { toSupportedLanguage, type SupportedLanguage } from "@/i18n";
 import { formatCents } from "@/lib/money";
@@ -49,6 +52,7 @@ function TransactionRow({
   const { t, i18n } = useTranslation();
   const lang = toSupportedLanguage(i18n.resolvedLanguage);
   const paidBy = usePayerText(transaction, members, meId);
+  const method = useMethodText(transaction, members);
   const mine = transaction.split.shares.find((share) => share.user_id === meId);
   const date = new Intl.DateTimeFormat(i18n.language, {
     dateStyle: "medium",
@@ -68,6 +72,7 @@ function TransactionRow({
         </span>
         <span className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
           <span>{paidBy}</span>
+          {method === null ? null : <span>{method}</span>}
           <span>
             {t("sharedAccounts.group.people", {
               count: transaction.split.shares.length,

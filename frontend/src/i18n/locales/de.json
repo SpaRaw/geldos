@@ -367,6 +367,10 @@
       "noDescription": "Ohne Beschreibung",
       "loadMore": "Mehr laden",
       "loadingMore": "Lädt ...",
+      "method": {
+        "cash": "Bar",
+        "transfer": "Überweisung"
+      },
       "payerOpen": "Zahler offen",
       "recordedBy": "erfasst von {{name}}",
       "recordedByYou": "von dir erfasst",
@@ -488,6 +492,12 @@
         "description": "„{{name}}“ wird für alle Mitglieder entfernt. Die Salden ändern sich.",
         "cancel": "Abbrechen",
         "submit": "Löschen"
+      },
+      "payment": {
+        "label": "Zahlungsart",
+        "cash": "Bar",
+        "transfer": "Überweisung (privat)",
+        "privateCard": "{{digits}} – {{name}} privat"
       },
       "openPayer": "Offen",
       "mirrorAccount": "Privatkonto für diese Buchung",

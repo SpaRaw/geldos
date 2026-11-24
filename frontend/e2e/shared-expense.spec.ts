@@ -61,6 +61,7 @@ test.describe("shared expense", () => {
       .filter({ hasText: description });
 
     await expect(row).toContainText("Du hast bezahlt");
+    await expect(row).toContainText("Bar");
     await expect(row).toContainText("Dein Anteil 7,00");
     // GEM-05/06: the net shows in the title row, the debt line lives in the group settings.
     await expect(page.getByText("+3,00")).toBeVisible();

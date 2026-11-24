@@ -43,6 +43,8 @@ describe(expenseSchema, () => {
       description: "",
       category_id: null,
       paid_by: 2,
+      payment_method: "cash",
+      card_id: null,
       repeat: false,
       interval: "monthly",
       end_on: "",
@@ -54,6 +56,21 @@ describe(expenseSchema, () => {
         { userId: 3, included: true, text: "" },
       ],
     });
+  });
+
+  it("sends the card with a private card and nothing for a stored card without id", () => {
+    const card = schema.safeParse(
+      values({ payment_method: "private_card", card_id: 5 }),
+    );
+    const stored = schema.safeParse(
+      values({ payment_method: "private_card", card_id: null }),
+    );
+
+    expect(card.success && card.data).toMatchObject({
+      payment_method: "private_card",
+      card_id: 5,
+    });
+    expect(stored.success && stored.data).not.toHaveProperty("payment_method");
   });
 
   it("turns the typed values into the API body", () => {
@@ -68,6 +85,7 @@ describe(expenseSchema, () => {
       description: "Pizza",
       category_id: 7,
       paid_by: 2,
+      payment_method: "cash",
       split: {
         mode: "equal",
         participants: [{ user_id: 1 }, { user_id: 2 }, { user_id: 3 }],
@@ -159,6 +177,8 @@ describe(expenseValuesOf, () => {
       description: "Pizza",
       category_id: 7,
       paid_by: 2,
+      payment_method: "cash",
+      card_id: null,
       repeat: false,
       interval: "monthly",
       end_on: "",

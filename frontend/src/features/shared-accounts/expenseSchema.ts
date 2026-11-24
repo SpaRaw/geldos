@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import type {
   Member,
+  PaymentInput,
+  SharedPaymentMethod,
   SharedTransaction,
   SharedTransactionInput,
 } from "@/features/shared-accounts/api";
@@ -33,6 +35,10 @@ export interface ExpenseInputValues {
   category_id: number | null;
   /** `null`: the payer is open (GEM-10). */
   paid_by: number | null;
+  /** TRA-07: a private card fixes the payer to its owner. */
+  payment_method: SharedPaymentMethod;
+  /** The id of the chosen private card; `null` for the other methods, and while a stored card is not resolved yet. */
+  card_id: number | null;
   /** TRA-05: a new entry can become a rule that starts on `booked_on`. */
   repeat: boolean;
   interval: "monthly" | "yearly";
@@ -83,6 +89,19 @@ function participantOf(
   return { user_id: entry.userId };
 }
 
+/** A stored card whose id is unknown (it left the group) is not sent, so an edit keeps it. */
+function paymentOf(
+  values: Pick<ExpenseInputValues, "payment_method" | "card_id">,
+): PaymentInput {
+  if (values.payment_method !== "private_card") {
+    return { payment_method: values.payment_method };
+  }
+
+  return values.card_id === null
+    ? {}
+    : { payment_method: "private_card", card_id: values.card_id };
+}
+
 /**
  * Mirrors `CreateSharedTransactionRequest`. The amount and the per-member values are typed in the UI language.
  * An empty description is sent as `null`, which also clears it on update. The split follows the backend
@@ -109,6 +128,8 @@ export function expenseSchema(
         ),
       category_id: z.number().nullable(),
       paid_by: z.number().nullable(),
+      payment_method: z.enum(["cash", "private_transfer", "private_card"]),
+      card_id: z.number().nullable(),
       repeat: z.boolean(),
       interval: z.enum(["monthly", "yearly"]),
       end_on: z.string(),
@@ -156,6 +177,7 @@ export function expenseSchema(
         description: values.description === "" ? null : values.description,
         category_id: values.category_id,
         paid_by: values.paid_by,
+        ...paymentOf(values),
         split: {
           mode: values.mode,
           participants: split.participants.map((entry) =>
@@ -185,6 +207,8 @@ export function newExpenseValues(
     description: "",
     category_id: null,
     paid_by: meId,
+    payment_method: "cash",
+    card_id: null,
     ...repeatOff,
     mode: "equal",
     shares: members.map((member) => ({
@@ -227,6 +251,8 @@ export function expenseValuesOf(
     description: transaction.description ?? "",
     category_id: transaction.category.id,
     paid_by: transaction.paid_by,
+    payment_method: transaction.payment_method,
+    card_id: null,
     ...repeatOff,
     mode,
     shares: members.map((member) => {

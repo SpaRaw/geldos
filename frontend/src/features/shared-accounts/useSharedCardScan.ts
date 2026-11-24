@@ -30,6 +30,8 @@ export function useSharedCardScan({
       setMatchedAccountId(null);
       void match(scan.cardDigits).then((hit) => {
         if (hit !== null) {
+          form.setValue("payment_method", "cash");
+          form.setValue("card_id", null);
           form.setValue("paid_by", meId);
           form.setValue("mirror_account_id", String(hit.id));
           setMatchedAccountId(String(hit.id));

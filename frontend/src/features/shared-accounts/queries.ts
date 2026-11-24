@@ -20,6 +20,7 @@ import {
   createSharedTransaction,
   deleteSharedTransaction,
   fetchBalances,
+  fetchPaymentOptions,
   fetchSharedAccount,
   fetchSharedTransactions,
   inviteSharedAccountMember,
@@ -35,6 +36,7 @@ import {
   type CreateSharedAccountInput,
   type GroupCardInput,
   type Member,
+  type PaymentOptions,
   type SharedAccount,
   type SharedTransaction,
   type NewSharedTransactionInput,
@@ -68,6 +70,13 @@ export function useInvitableFriends(): UseQueryResult<readonly Member[]> {
   return useQuery({
     queryKey: friendsKey,
     queryFn: listInvitableFriends,
+  });
+}
+
+export function usePaymentOptions(id: number): UseQueryResult<PaymentOptions> {
+  return useQuery({
+    queryKey: ["shared-accounts", "payment-options", id],
+    queryFn: async () => fetchPaymentOptions(id),
   });
 }
 

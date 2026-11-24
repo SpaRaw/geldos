@@ -19,7 +19,7 @@ import { AmountField } from "@/features/accounts/AmountField";
 import { OptionGroup } from "@/features/ledger/OptionGroup";
 import { receiptValues } from "@/features/ledger/receiptValues";
 import type { SharedTransaction } from "@/features/shared-accounts/api";
-import { PayerField } from "@/features/shared-accounts/ExpensePayerField";
+import { PaymentSection } from "@/features/shared-accounts/PaymentMethodField";
 import { CardPayerHints } from "@/features/shared-accounts/SharedCardScan";
 import { useSharedCardScan } from "@/features/shared-accounts/useSharedCardScan";
 import { SharedRepeatFields } from "@/features/shared-accounts/SharedRepeatFields";
@@ -231,7 +231,7 @@ export function SharedExpenseForm(props: FormProps): JSX.Element {
           />
         )}
         <ScanHint scan={scan} field="bookedOn" />
-        <PayerField
+        <PaymentSection
           form={form}
           account={account}
           meId={meId}

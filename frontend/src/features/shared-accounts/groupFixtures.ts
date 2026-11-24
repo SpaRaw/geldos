@@ -31,7 +31,21 @@ export interface GroupMock {
   readonly pages?: Record<number, JsonBodyType>;
   /** Unconfirmed settlement payments; none by default. */
   readonly openPayments?: readonly JsonBodyType[];
+  /** Answer of `GET .../payment-methods`; no private cards and cash as last used by default. */
+  readonly paymentMethods?: JsonBodyType;
 }
+
+/** Ben private card, as `payment-methods` lists it. */
+export const bensCard = {
+  id: 55,
+  digits: "1234",
+  owner: { id: 2, name: "ben" },
+};
+
+export const cashOnly = {
+  private_cards: [],
+  last_used: { payment_method: "cash", card_id: null },
+} satisfies JsonBodyType;
 
 /** Answers the group endpoints for shared account 10 (anna, ben, cleo). */
 export function mockGroup(options: GroupMock = {}): void {
@@ -50,6 +64,9 @@ export function mockGroup(options: GroupMock = {}): void {
           members: [anna, ben, cleo],
         },
       }),
+    ),
+    http.get("/api/v1/shared-accounts/10/payment-methods", () =>
+      HttpResponse.json({ data: options.paymentMethods ?? cashOnly }),
     ),
     http.get("/api/v1/shared-accounts/10/balances", () =>
       HttpResponse.json({ data: options.balances ?? owing }),
@@ -80,6 +97,8 @@ export interface TxFixture {
   description: string | null;
   category: { id: number; name: string };
   paid_by: number | null;
+  payment_method: "cash" | "private_transfer" | "private_card";
+  card_digits: string | null;
   claimed: boolean;
   created_by: number;
   split: {
@@ -114,6 +133,8 @@ export function tx(
     description,
     category: { id: 7, name: "Lebensmittel" },
     paid_by: paidBy,
+    payment_method: "cash",
+    card_digits: null,
     claimed: false,
     created_by: paidBy,
     split: {
