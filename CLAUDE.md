@@ -16,7 +16,7 @@ Stack: Laravel 13 / PHP 8.5 API in `backend/`, React 19 + TS + shadcn/ui PWA in 
 - PHP runs in Docker via `bin/php`, `bin/composer`. Never use host `php` (8.3, missing ext).
 
 ## Rules
-- Main session coordinates: planning, decisions, short edits. Long implement, debug or PR-repair loops go to the matching role agent (Sonnet) with a self-contained prompt. One topic per session.
+- Main session coordinates: planning, decisions, short edits. Long implement, debug or PR-repair loops go to the matching role agent (Sonnet) with a self-contained prompt. One topic per session. Up to 3 ready tickets: the main session runs them itself (dev agent, gates, PR) without `sprint-orchestrator`, whose idle waits re-write its whole context cache. Code gate spawns pass `effort: "low"`.
 - Cross-file questions (callers, impact, how parts connect): ask the graph (`graphify explain|affected|path|query`, see below). A file you already know: just read it.
 - TDD: failing test first, then minimal code, then refactor. No production code without a red test.
 - SOLID + layers in `docs/architecture.md` (phpat-enforced). Thin controllers, one Action per use case, pure Domain.

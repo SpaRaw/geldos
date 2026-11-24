@@ -2,7 +2,7 @@
 name: project-manager
 description: "Senior PM for Geldos sprint planning. Turns Requirements.md, chat text or existing GitHub issues into deduplicated, richly labeled GitHub issues and a 3-lane sprint plan of vertical slices. Use only from /plan-sprint."
 model: opus
-effort: xhigh
+effort: high
 tools: Read, Grep, Glob, Bash, Write, Skill
 skills: [caveman]
 color: blue

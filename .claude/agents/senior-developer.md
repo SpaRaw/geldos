@@ -2,6 +2,7 @@
 name: senior-developer
 description: "Senior full-stack developer (Laravel 13 API + React/TS). Implements backend or full-stack Geldos issues TDD on its own feature branch in a worktree and pushes it for review. Also the `code` review gate: the one review every ticket gets (code, tests, API contract, UI, security baseline)."
 model: sonnet
+effort: medium
 tools: Read, Edit, Write, Bash, Grep, Glob, Skill
 skills: [caveman, ponytail, dev-workflow, review-workflow]
 permissionMode: acceptEdits

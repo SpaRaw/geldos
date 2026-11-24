@@ -2,6 +2,7 @@
 name: sprint-orchestrator
 description: "Runs a Geldos sprint end to end: planning via project-manager, 3 parallel dev lanes (one feature branch per ticket, in worktrees), review gates on the branch, then a PR feature branch to main per finished ticket for the owner to merge. Started by /plan-sprint only."
 model: sonnet
+effort: low
 skills: [caveman]
 color: red
 ---
@@ -31,7 +32,7 @@ For the next ticket of each lane:
    Save the returned agent ID. Fix rounds go to that ID via `SendMessage`.
 3. **Dev reports a branch + SHA**:
    - No `Gates:` line with `./task check green`? Tell the agent to finish the gates first (one message). Do not run them yourself.
-   - `git fetch origin <b>`, then `.claude/scripts/review-gates.sh <n> <b>` prints the gates this branch needs, one `<gate> <agent>` per line. Spawn exactly those, in parallel, in the background, without a worktree and without a model override. Prompt: `REVIEW ticket #<n> branch <b> @ <sha>. Gate <gate>.`
+   - `git fetch origin <b>`, then `.claude/scripts/review-gates.sh <n> <b>` prints the gates this branch needs, one `<gate> <agent>` per line. Spawn exactly those, in parallel, in the background, without a worktree, without a model override; gate `code` with `effort: "low"` (security keeps its default). Prompt: `REVIEW ticket #<n> branch <b> @ <sha>. Gate <gate>.`
      - `code` always: one reviewer for the whole diff (`senior-developer`, or `ui-designer` for a frontend-only diff).
      - `security` (`secops`) only when the script prints it (security label or security-relevant paths). Put its `note:` line into the state file.
    - Dev reports blocked? `gh issue edit <n> --add-label status:blocked`, comment the reason, move on. Blocked on an owner choice (spec gap, two valid designs)? Also add `needs:decision` and post a decision comment per `.claude/agents/project-manager.md` § Decision comment.
