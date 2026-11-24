@@ -4,6 +4,8 @@
     "allow": [
       "Bash(./task)",
       "Bash(./task *)",
+      "Bash(E2E_PORT=* ./task e2e *)",
+      "Bash(E2E_PORT=* ./task e2e)",
       "Bash(bin/php *)",
       "Bash(bin/composer *)",
       "Bash(.claude/scripts/gh-labels.sh)",
