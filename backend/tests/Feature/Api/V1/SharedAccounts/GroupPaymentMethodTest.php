@@ -7,6 +7,7 @@ namespace Tests\Feature\Api\V1\SharedAccounts;
 use App\Actions\Dashboard\OwnShareLedger;
 use App\Actions\SharedAccounts\ComputePotBalanceAction;
 use App\Actions\SharedAccounts\EnsureNoMovementRuleRunning;
+use App\Actions\SharedAccounts\LastUsedPayment;
 use App\Actions\SharedAccounts\LinkedGroupExpense;
 use App\Actions\SharedAccounts\ListPaymentOptionsAction;
 use App\Actions\SharedAccounts\ResolvePaymentCard;
@@ -39,6 +40,7 @@ use Tests\TestCase;
  */
 #[CoversClass(ResolvePaymentCard::class)]
 #[CoversClass(ListPaymentOptionsAction::class)]
+#[CoversClass(LastUsedPayment::class)]
 #[CoversClass(PaymentMethodOptionsResource::class)]
 #[CoversClass(LinkedGroupExpense::class)]
 #[CoversClass(SharedPaymentMethod::class)]
@@ -75,8 +77,38 @@ final class GroupPaymentMethodTest extends TestCase
                 ['id' => $mine->id, 'digits' => '1111', 'holder' => ['id' => $me->id, 'name' => $me->username]],
                 ['id' => $annas->id, 'digits' => '2222', 'holder' => ['id' => $anna->id, 'name' => $anna->username]],
             ])
-            ->assertExactJsonStructure(['data' => ['private_cards', 'group_cards', 'foreign_group_cards', 'shared_transfer']])
+            ->assertExactJsonStructure(['data' => ['private_cards', 'group_cards', 'foreign_group_cards', 'shared_transfer', 'last_used']])
             ->assertJsonPath('data.foreign_group_cards', [['id' => $myForeign->id, 'digits' => '5555', 'group' => ['id' => $other->id, 'name' => 'Haushalt']]]);
+    }
+
+    public function test_last_used_is_my_latest_group_booking_method(): void
+    {
+        [$me, $anna, $shared] = $this->pair();
+        $mine = $this->groupCard($shared, '1111', $me);
+        $this->groupCard($shared, '2222', $anna);
+        $other = $this->join($this->group($me, name: 'Haushalt'), $anna);
+        $foreign = $this->groupCard($other, '5555', $me);
+        $last = fn(): TestResponse => $this->actingAs($me)->getJson($this->optionsUrl($shared));
+
+        $this->actingAs($me)->postJson($this->url($shared), $this->body($me, $shared, ['payment_method' => 'shared_transfer']))->assertCreated();
+        $last()->assertJsonPath('data.last_used', ['payment_method' => 'shared_transfer', 'card_id' => null]);
+
+        $this->actingAs($me)->postJson($this->url($shared), $this->body($me, $shared, ['payment_method' => 'group_card', 'card_id' => $mine->id]))->assertCreated();
+        $last()->assertJsonPath('data.last_used', ['payment_method' => 'group_card', 'card_id' => $mine->id]);
+
+        $this->actingAs($me)->postJson($this->url($shared), $this->body($me, $shared, ['payment_method' => 'foreign_group_card', 'card_id' => $foreign->id]))->assertCreated();
+        $last()->assertJsonPath('data.last_used', ['payment_method' => 'foreign_group_card', 'card_id' => $foreign->id]);
+    }
+
+    public function test_last_used_is_cash_when_the_group_card_is_gone(): void
+    {
+        [$me, , $shared] = $this->pair();
+        $card = $this->groupCard($shared, '1111', $me);
+        $this->actingAs($me)->postJson($this->url($shared), $this->body($me, $shared, ['payment_method' => 'group_card', 'card_id' => $card->id]))->assertCreated();
+        $card->delete();
+
+        $this->actingAs($me)->getJson($this->optionsUrl($shared))
+            ->assertJsonPath('data.last_used', ['payment_method' => 'cash', 'card_id' => null]);
     }
 
     public function test_with_the_bank_account_off_no_bank_option_is_offered(): void

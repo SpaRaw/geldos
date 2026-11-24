@@ -46,7 +46,9 @@ final readonly class LastUsedPayment
     }
 
     /**
-     * @param Collection<int, AccountCardDigit|SharedAccountCard> $matches
+     * @template TCard of AccountCardDigit|SharedAccountCard
+     *
+     * @param Collection<int, TCard> $matches
      */
     private function only(SharedPaymentMethod $method, Collection $matches): SharedPayment
     {

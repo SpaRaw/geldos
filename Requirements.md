@@ -98,7 +98,7 @@ Stand: 2026-11-10. Die Verweise `(R…)` beziehen sich auf die Nummern der urspr
 
   Bei einer Karte steht der Zahler damit fest und ist nicht änderbar. Die Liste zeigt die Zahlungsart an jeder Buchung.
 
-  **Standard** beim Erfassen ist eine Karte: zuerst eine Gruppenkarte dieses Gemeinschaftskontos, deren Karteninhaber der Erfassende ist, sonst seine erste private Karte (Zielkonto VER-05 zuerst), sonst „Bar“. (Geändert 2026-11-18, vorher „Bar“.)
+  **Standard** beim Erfassen ist die Zahlungsart der letzten eigenen Buchung im Gemeinschaftskonto (bei einer Karte dieselbe Karte), sonst „Bar“. Ist die Karte nicht mehr wählbar oder nicht eindeutig, gilt „Bar“. (Geändert 2026-11-24, vorher erste Gruppenkarte oder private Karte, davor „Bar“.)
 
 ### 4.5 Gemeinschaftskonten
 

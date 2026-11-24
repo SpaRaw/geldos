@@ -6,6 +6,9 @@ export const paymentMethodSchema = z.enum([
   "cash",
   "private_transfer",
   "private_card",
+  "shared_transfer",
+  "group_card",
+  "foreign_group_card",
 ]);
 
 export type SharedPaymentMethod = z.infer<typeof paymentMethodSchema>;
