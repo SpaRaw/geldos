@@ -167,6 +167,44 @@ export async function fetchBalances(id: number): Promise<Balances> {
   return z.object({ data: balancesSchema }).parse(response.data).data;
 }
 
+const paymentMethodSchema = z.enum([
+  "cash",
+  "private_transfer",
+  "private_card",
+]);
+
+export type SharedPaymentMethod = z.infer<typeof paymentMethodSchema>;
+
+const paymentOptionsSchema = z.object({
+  private_cards: z.array(
+    z.object({
+      id: z.number(),
+      digits: z.string(),
+      owner: z.object({ id: z.number(), name: z.string() }),
+    }),
+  ),
+  /** My latest booking's method in this group (TRA-07); the default of the next one. */
+  last_used: z
+    .object({
+      payment_method: paymentMethodSchema,
+      card_id: z.number().nullable(),
+    })
+    .nullable(),
+});
+
+export type PaymentOptions = z.infer<typeof paymentOptionsSchema>;
+export type PrivateCard = PaymentOptions["private_cards"][number];
+
+export async function fetchPaymentOptions(
+  accountId: number,
+): Promise<PaymentOptions> {
+  const response = await http.get<unknown>(
+    `/shared-accounts/${String(accountId)}/payment-methods`,
+  );
+
+  return z.object({ data: paymentOptionsSchema }).parse(response.data).data;
+}
+
 const splitModeSchema = z.enum(SPLIT_MODES);
 
 /** Mirrors `SharedTransactionResource`. */
@@ -179,6 +217,9 @@ const sharedTransactionSchema = z.object({
   category: z.object({ id: z.number(), name: z.string() }),
   /** `null` while the payer is open: nobody has claimed the expense yet (GEM-10). */
   paid_by: z.number().nullable(),
+  payment_method: paymentMethodSchema,
+  /** Card ending of a private card payment (TRA-07). */
+  card_digits: z.string().nullable(),
   /** A member claimed the open entry; the payer is then fixed and the claimer edits it (GEM-12, GEM-13). */
   claimed: z.boolean(),
   created_by: z.number(),
@@ -222,7 +263,9 @@ export async function fetchSharedTransactions(
 }
 
 /** Body of `POST`/`PATCH .../transactions`. A percent value is a decimal text (`"33.33"`), an absolute one is cents. */
-export type SharedTransactionInput = SharedTransactionValues & PayerInput;
+export type SharedTransactionInput = SharedTransactionValues &
+  PayerInput &
+  PaymentInput;
 
 /** Body of `POST .../transactions`: OCR-07 may name the account of the scanned card for the mirror (VER-05). */
 export type NewSharedTransactionInput = SharedTransactionInput & {
@@ -249,9 +292,16 @@ export interface PayerInput {
   readonly paid_by: number | null;
 }
 
+/** TRA-07: how it was paid. A private card needs `card_id` and fixes the payer to its owner. */
+export interface PaymentInput {
+  readonly payment_method?: SharedPaymentMethod;
+  readonly card_id?: number;
+}
+
 /** Body of `POST .../recurring-transactions`: a rule books on its schedule, so it has a start and no booking date (TRA-05). */
 export type SharedRecurringInput = Omit<SharedTransactionValues, "booked_on"> &
-  PayerInput & {
+  PayerInput &
+  PaymentInput & {
     readonly interval: "monthly" | "yearly";
     readonly start_on: string;
     readonly end_on?: string;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources\Api\V1\SharedAccounts;
 
+use App\Domain\SharedAccounts\SharedPayment;
 use App\Models\AccountCardDigit;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -18,7 +19,15 @@ use Override;
 final class PaymentMethodOptionsResource extends JsonResource
 {
     /**
-     * @return array{private_cards: list<array{id: int, digits: string, owner: array{id: int, name: string}}>}
+     * @param Collection<int, AccountCardDigit> $cards
+     */
+    public function __construct(Collection $cards, private readonly SharedPayment $lastUsed)
+    {
+        parent::__construct($cards);
+    }
+
+    /**
+     * @return array{private_cards: list<array{id: int, digits: string, owner: array{id: int, name: string}}>, last_used: array{payment_method: string, card_id: int|null}}
      */
     #[Override]
     public function toArray(Request $request): array
@@ -31,6 +40,10 @@ final class PaymentMethodOptionsResource extends JsonResource
                     'owner' => ['id' => $card->account->user->id, 'name' => $card->account->user->username],
                 ])
                 ->all()),
+            'last_used' => [
+                'payment_method' => $this->lastUsed->method->value,
+                'card_id' => $this->lastUsed->usesCard() ? $this->lastUsed->cardId : null,
+            ],
         ];
     }
 }

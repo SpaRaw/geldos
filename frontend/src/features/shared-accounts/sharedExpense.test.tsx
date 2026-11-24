@@ -132,6 +132,7 @@ describe("shared expense form", () => {
             description: "Pizza",
             category_id: 7,
             paid_by: 1,
+            payment_method: "cash",
             split: {
               mode: "equal",
               participants: [{ user_id: 1 }, { user_id: 2 }, { user_id: 3 }],

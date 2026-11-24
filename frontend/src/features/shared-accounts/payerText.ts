@@ -35,3 +35,31 @@ export function usePayerText(
     ? t("sharedAccounts.group.paidByFormer")
     : t("sharedAccounts.group.paidBy", { name: payer });
 }
+
+/** How an entry was paid (TRA-07); `null` while the payer is open, since nobody has paid yet. */
+export function useMethodText(
+  transaction: SharedTransaction,
+  members: readonly Member[],
+): string | null {
+  const { t } = useTranslation();
+
+  if (transaction.paid_by === null) {
+    return null;
+  }
+  if (transaction.payment_method === "cash") {
+    return t("sharedAccounts.group.method.cash");
+  }
+  if (transaction.payment_method === "private_transfer") {
+    return t("sharedAccounts.group.method.transfer");
+  }
+
+  const owner = members.find((member) => member.id === transaction.paid_by);
+  const digits = transaction.card_digits ?? "";
+
+  return owner === undefined
+    ? digits
+    : t("sharedAccounts.expense.payment.privateCard", {
+        digits,
+        name: owner.username,
+      });
+}
