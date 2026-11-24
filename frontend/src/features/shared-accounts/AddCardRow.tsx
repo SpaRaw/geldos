@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CARD_DIGITS_MAX_COUNT } from "@/features/accounts/schemas";
 import { useCurrentUser } from "@/features/identity/queries";
-import type { Member } from "@/features/shared-accounts/api";
+import type { Member } from "@/features/shared-accounts/membersApi";
 import { HolderSelect } from "@/features/shared-accounts/HolderSelect";
 import { groupCardDigitsSchema } from "@/features/shared-accounts/schemas";
 

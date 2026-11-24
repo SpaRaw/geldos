@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentUser } from "@/features/identity/queries";
-import type { SharedTransaction } from "@/features/shared-accounts/api";
+import type { SharedTransaction } from "@/features/shared-accounts/transactionsApi";
 import { DeleteExpenseConfirm } from "@/features/shared-accounts/DeleteExpenseConfirm";
 import type { SharedExpensePreset } from "@/features/shared-accounts/expensePreset";
 import { SharedExpenseForm } from "@/features/shared-accounts/SharedExpenseForm";

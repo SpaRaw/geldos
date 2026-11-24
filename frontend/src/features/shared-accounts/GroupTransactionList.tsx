@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Member, SharedTransaction } from "@/features/shared-accounts/api";
+import type { Member } from "@/features/shared-accounts/membersApi";
+import type { SharedTransaction } from "@/features/shared-accounts/transactionsApi";
 import { SharedExpenseSheet } from "@/features/shared-accounts/SharedExpenseSheet";
 import { ClaimButton } from "@/features/shared-accounts/GroupTransactionClaim";
 import {

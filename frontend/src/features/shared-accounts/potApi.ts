@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { ensureCsrfCookie, http } from "@/lib/api/http";
+import { ensureCsrfCookie, http, MAX_PAGE_SIZE } from "@/lib/api/http";
 
 function potUrl(sharedAccountId: number): string {
   return `/shared-accounts/${String(sharedAccountId)}/pot`;
@@ -64,15 +64,13 @@ export interface PotMovementChange {
   readonly account_id?: number;
 }
 
-const MAX_PER_PAGE = 100;
-
 /** The newest movements. The API caps the page size; the month view (GEM-19) covers older months. */
 export async function fetchPotMovements(
   sharedAccountId: number,
 ): Promise<PotMovement[]> {
   const response = await http.get<unknown>(
     `${potUrl(sharedAccountId)}/movements`,
-    { params: { per_page: MAX_PER_PAGE } },
+    { params: { per_page: MAX_PAGE_SIZE } },
   );
 
   return movementListSchema.parse(response.data).data;

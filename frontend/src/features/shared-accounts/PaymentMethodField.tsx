@@ -4,12 +4,12 @@ import { useTranslation } from "react-i18next";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { OptionGroup } from "@/features/ledger/OptionGroup";
+import type { SharedAccount } from "@/features/shared-accounts/groupApi";
 import type {
   PaymentOptions,
   PrivateCard,
-  SharedAccount,
-  SharedTransaction,
-} from "@/features/shared-accounts/api";
+} from "@/features/shared-accounts/paymentOptionsApi";
+import type { SharedTransaction } from "@/features/shared-accounts/transactionsApi";
 import { PayerField } from "@/features/shared-accounts/ExpensePayerField";
 import type { ExpenseInputValues } from "@/features/shared-accounts/expenseSchema";
 import { usePaymentOptions } from "@/features/shared-accounts/queries";

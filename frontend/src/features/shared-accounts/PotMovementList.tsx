@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Member } from "@/features/shared-accounts/api";
+import type { Member } from "@/features/shared-accounts/membersApi";
 import type { PotMovement } from "@/features/shared-accounts/potApi";
 import { PotMovementEditSheet } from "@/features/shared-accounts/PotMovementEditSheet";
 import { usePotMovements } from "@/features/shared-accounts/potQueries";

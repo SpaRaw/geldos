@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { Avatar } from "@/components/Avatar";
 import { PendingButton } from "@/components/form/PendingButton";
-import type { Member } from "@/features/shared-accounts/api";
+import type { Member } from "@/features/shared-accounts/membersApi";
 import type { SettlementPayment } from "@/features/shared-accounts/settlementApi";
 import { validationMessage } from "@/features/shared-accounts/settlementMessages";
 import {

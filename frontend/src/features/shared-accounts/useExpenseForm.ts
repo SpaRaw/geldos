@@ -3,10 +3,8 @@ import { useForm, useWatch, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-import type {
-  SharedAccount,
-  SharedTransaction,
-} from "@/features/shared-accounts/api";
+import type { SharedAccount } from "@/features/shared-accounts/groupApi";
+import type { SharedTransaction } from "@/features/shared-accounts/transactionsApi";
 import {
   expenseSchema,
   expenseValuesOf,

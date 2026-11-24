@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { Avatar } from "@/components/Avatar";
 import { Input } from "@/components/ui/input";
-import type { Member } from "@/features/shared-accounts/api";
+import type { Member } from "@/features/shared-accounts/membersApi";
 import {
   rowOf,
   useMemberName,

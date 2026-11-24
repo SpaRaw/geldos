@@ -2,7 +2,7 @@ import { CheckCircleIcon } from "@phosphor-icons/react";
 import type { JSX, Ref } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Member } from "@/features/shared-accounts/api";
+import type { Member } from "@/features/shared-accounts/membersApi";
 import type { SettlementPayment } from "@/features/shared-accounts/settlementApi";
 import { useMemberName } from "@/features/shared-accounts/useMemberName";
 import { toSupportedLanguage } from "@/i18n";

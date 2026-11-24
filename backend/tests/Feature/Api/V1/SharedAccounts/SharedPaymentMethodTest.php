@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\V1\SharedAccounts;
 
+use App\Actions\SharedAccounts\CreateOpenSharedTransactionAction;
 use App\Actions\SharedAccounts\CreateSharedTransactionAction;
+use App\Actions\SharedAccounts\CreateSharedTransactionOnAccountAction;
+use App\Actions\SharedAccounts\EditSharedTransaction;
 use App\Actions\SharedAccounts\LastUsedPayment;
 use App\Actions\SharedAccounts\MemberCards;
 use App\Actions\SharedAccounts\MirrorSharedTransactionAction;
+use App\Actions\SharedAccounts\PersistSharedTransaction;
 use App\Actions\SharedAccounts\UpdateSharedTransactionAction;
+use App\Actions\SharedAccounts\UpdateSharedTransactionWithSplitAction;
 use App\Domain\SharedAccounts\SharedPaymentMethod;
 use App\Http\Controllers\Api\V1\SharedAccounts\ListPaymentMethodsController;
 use App\Http\Resources\Api\V1\SharedAccounts\PaymentMethodOptionsResource;
@@ -31,12 +36,17 @@ use Tests\TestCase;
 /**
  * TRA-07, VER-05, KON-09: shared bookings carry a payment method; a member's private card fixes payer and mirror account.
  */
+#[CoversClass(CreateOpenSharedTransactionAction::class)]
+#[CoversClass(CreateSharedTransactionOnAccountAction::class)]
+#[CoversClass(PersistSharedTransaction::class)]
 #[CoversClass(MemberCards::class)]
 #[CoversClass(LastUsedPayment::class)]
 #[CoversClass(PaymentMethodOptionsResource::class)]
 #[CoversClass(ListPaymentMethodsController::class)]
 #[CoversClass(CreateSharedTransactionAction::class)]
 #[CoversClass(UpdateSharedTransactionAction::class)]
+#[CoversClass(UpdateSharedTransactionWithSplitAction::class)]
+#[CoversClass(EditSharedTransaction::class)]
 #[CoversClass(MirrorSharedTransactionAction::class)]
 #[CoversClass(SharedPaymentMethod::class)]
 final class SharedPaymentMethodTest extends TestCase

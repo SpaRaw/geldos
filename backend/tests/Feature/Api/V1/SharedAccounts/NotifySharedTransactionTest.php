@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Api\V1\SharedAccounts;
 
 use App\Actions\SharedAccounts\CreateSharedTransactionAction;
+use App\Actions\SharedAccounts\NotifySharedTransactionAdded;
+use App\Actions\SharedAccounts\PersistSharedTransaction;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\SharedAccount;
@@ -19,6 +21,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
+#[CoversClass(NotifySharedTransactionAdded::class)]
+#[CoversClass(PersistSharedTransaction::class)]
 #[CoversClass(CreateSharedTransactionAction::class)]
 #[CoversClass(SharedTransactionAdded::class)]
 #[CoversClass(SharedTransactionNotice::class)]

@@ -6,9 +6,13 @@ namespace Tests\Feature\Api\V1\SharedAccounts;
 
 use App\Actions\SharedAccounts\CreateSharedTransactionAction;
 use App\Actions\SharedAccounts\DeleteSharedTransactionAction;
+use App\Actions\SharedAccounts\EditSharedTransaction;
 use App\Actions\SharedAccounts\ListSharedTransactionsAction;
+use App\Actions\SharedAccounts\NotifySharedTransactionAdded;
+use App\Actions\SharedAccounts\PersistSharedTransaction;
 use App\Actions\SharedAccounts\ReplaceSharesAction;
 use App\Actions\SharedAccounts\UpdateSharedTransactionAction;
+use App\Actions\SharedAccounts\UpdateSharedTransactionWithSplitAction;
 use App\Domain\Ledger\TransactionLimits;
 use App\Domain\SharedAccounts\BasisPoints;
 use App\Domain\SharedAccounts\Split;
@@ -36,6 +40,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
+#[CoversClass(NotifySharedTransactionAdded::class)]
+#[CoversClass(PersistSharedTransaction::class)]
 #[CoversClass(CreateSharedTransactionController::class)]
 #[CoversClass(ListSharedTransactionsController::class)]
 #[CoversClass(UpdateSharedTransactionController::class)]
@@ -43,6 +49,8 @@ use Tests\TestCase;
 #[CoversClass(CreateSharedTransactionAction::class)]
 #[CoversClass(ListSharedTransactionsAction::class)]
 #[CoversClass(UpdateSharedTransactionAction::class)]
+#[CoversClass(UpdateSharedTransactionWithSplitAction::class)]
+#[CoversClass(EditSharedTransaction::class)]
 #[CoversClass(DeleteSharedTransactionAction::class)]
 #[CoversClass(CreateSharedTransactionRequest::class)]
 #[CoversClass(UpdateSharedTransactionRequest::class)]

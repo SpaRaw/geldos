@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Ledger;
 
-use App\Actions\SharedAccounts\CreateSharedTransactionAction;
+use App\Actions\SharedAccounts\CreateRecurringSharedTransactionAction;
 use App\Domain\Ledger\RecurrenceSchedule;
 use App\Domain\SharedAccounts\Exceptions\InvalidSplit;
 use App\Domain\SharedAccounts\Exceptions\SplitSumMismatch;
@@ -19,7 +19,7 @@ use Psr\Log\LoggerInterface;
 final readonly class GenerateSharedRecurringTransactionsAction
 {
     public function __construct(
-        private CreateSharedTransactionAction $createSharedTransaction,
+        private CreateRecurringSharedTransactionAction $createRecurring,
         private LoggerInterface $logger,
     ) {}
 
@@ -89,7 +89,7 @@ final readonly class GenerateSharedRecurringTransactionsAction
     private function book(RecurringTransaction $rule, Split $split, CarbonImmutable $bookedOn): bool
     {
         try {
-            $this->createSharedTransaction->handleRecurring($rule, $split, $bookedOn);
+            $this->createRecurring->handle($rule, $split, $bookedOn);
         } catch (UniqueConstraintViolationException) {
             return false;
         } catch (InvalidSplit|SplitSumMismatch $invalid) {

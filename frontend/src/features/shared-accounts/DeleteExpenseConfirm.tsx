@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { PendingButton } from "@/components/form/PendingButton";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
-import type { SharedTransaction } from "@/features/shared-accounts/api";
+import type { SharedTransaction } from "@/features/shared-accounts/transactionsApi";
 import { useDeleteSharedTransaction } from "@/features/shared-accounts/queries";
 
 interface DeleteExpenseConfirmProps {

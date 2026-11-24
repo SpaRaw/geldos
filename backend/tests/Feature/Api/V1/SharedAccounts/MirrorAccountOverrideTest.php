@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Api\V1\SharedAccounts;
 
+use App\Actions\SharedAccounts\CreateOpenSharedTransactionAction;
 use App\Actions\SharedAccounts\CreateSharedTransactionAction;
+use App\Actions\SharedAccounts\CreateSharedTransactionOnAccountAction;
 use App\Actions\SharedAccounts\MirrorSharedTransactionAction;
+use App\Actions\SharedAccounts\PersistSharedTransaction;
 use App\Http\Controllers\Api\V1\SharedAccounts\CreateSharedTransactionController;
 use App\Http\Requests\Api\V1\SharedAccounts\CreateSharedTransactionRequest;
 use App\Models\Account;
@@ -22,6 +25,9 @@ use Tests\TestCase;
 /**
  * OCR-07, VER-05: a scanned own card books the mirror of this expense on that card's account, not the target account.
  */
+#[CoversClass(CreateOpenSharedTransactionAction::class)]
+#[CoversClass(CreateSharedTransactionOnAccountAction::class)]
+#[CoversClass(PersistSharedTransaction::class)]
 #[CoversClass(CreateSharedTransactionAction::class)]
 #[CoversClass(MirrorSharedTransactionAction::class)]
 #[CoversClass(CreateSharedTransactionController::class)]

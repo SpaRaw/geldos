@@ -6,8 +6,10 @@ namespace Tests\Feature\Api\V1\SharedAccounts;
 
 use App\Actions\SharedAccounts\ClaimSharedTransactionAction;
 use App\Actions\SharedAccounts\DeleteSharedTransactionAction;
+use App\Actions\SharedAccounts\EditSharedTransaction;
 use App\Actions\SharedAccounts\ReleaseSharedTransactionClaimAction;
 use App\Actions\SharedAccounts\UpdateSharedTransactionAction;
+use App\Actions\SharedAccounts\UpdateSharedTransactionWithSplitAction;
 use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Split;
 use App\Domain\SharedAccounts\SplitMode;
@@ -29,6 +31,8 @@ use Tests\TestCase;
  */
 #[CoversClass(BookClosed::class)]
 #[CoversClass(UpdateSharedTransactionAction::class)]
+#[CoversClass(UpdateSharedTransactionWithSplitAction::class)]
+#[CoversClass(EditSharedTransaction::class)]
 #[CoversClass(DeleteSharedTransactionAction::class)]
 #[CoversClass(ClaimSharedTransactionAction::class)]
 #[CoversClass(ReleaseSharedTransactionClaimAction::class)]

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import type { Member } from "@/features/shared-accounts/api";
+import type { Member } from "@/features/shared-accounts/membersApi";
 import type {
   SplitEvaluation,
   SplitRow,

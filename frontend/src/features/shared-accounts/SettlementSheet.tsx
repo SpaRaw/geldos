@@ -5,7 +5,7 @@ import { BottomSheet } from "@/components/BottomSheet";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { SharedAccount } from "@/features/shared-accounts/api";
+import type { SharedAccount } from "@/features/shared-accounts/groupApi";
 import { SettlementDoneList } from "@/features/shared-accounts/SettlementDoneList";
 import { SettlementPaymentRow } from "@/features/shared-accounts/SettlementPaymentRow";
 import type { SettlementPayment } from "@/features/shared-accounts/settlementApi";

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { ensureCsrfCookie, http } from "@/lib/api/http";
+import { ensureCsrfCookie, http, MAX_PAGE_SIZE } from "@/lib/api/http";
 
 /** Mirrors `SavingsGoalResource`. `progress_bp` is basis points (10000 = reached). */
 export const savingsGoalSchema = z.object({
@@ -28,11 +28,9 @@ export interface SavingsGoalInput {
   readonly ends_on: string;
 }
 
-const MAX_PER_PAGE = 100;
-
 export async function fetchSavingsGoals(): Promise<SavingsGoal[]> {
   const response = await http.get<unknown>("/savings-goals", {
-    params: { per_page: MAX_PER_PAGE },
+    params: { per_page: MAX_PAGE_SIZE },
   });
 
   return listSchema.parse(response.data).data;

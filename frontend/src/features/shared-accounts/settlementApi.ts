@@ -1,8 +1,6 @@
 import { z } from "zod";
 
-import { http } from "@/lib/api/http";
-
-const MAX_PAGE_SIZE = 100;
+import { http, MAX_PAGE_SIZE } from "@/lib/api/http";
 
 /** Mirrors `SettlementPaymentResource`. Only a PayPal.me link is ever rendered as a link target. */
 const settlementPaymentSchema = z.object({
