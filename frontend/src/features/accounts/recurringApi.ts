@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { PaymentFields } from "@/features/ledger/api";
-import { ensureCsrfCookie, http } from "@/lib/api/http";
+import { ensureCsrfCookie, http, MAX_PAGE_SIZE } from "@/lib/api/http";
 
 /**
  * Mirrors `RecurringTransactionResource`. `next_on` is null once the rule has ended. A shared rule has no `account_id`;
@@ -47,11 +47,9 @@ export interface CreateRecurringInput extends PaymentFields {
   readonly end_on?: string | undefined;
 }
 
-const MAX_PER_PAGE = 100;
-
 export async function fetchRecurring(): Promise<Recurring[]> {
   const response = await http.get<unknown>("/recurring-transactions", {
-    params: { per_page: MAX_PER_PAGE },
+    params: { per_page: MAX_PAGE_SIZE },
   });
 
   return listSchema.parse(response.data).data;

@@ -1,7 +1,7 @@
 import { isAxiosError } from "axios";
 import { z } from "zod";
 
-import { http } from "@/lib/api/http";
+import { http, MAX_PAGE_SIZE } from "@/lib/api/http";
 
 const userSchema = z.object({ id: z.number(), username: z.string() });
 
@@ -41,7 +41,6 @@ export interface QrProof {
   readonly c: string;
 }
 
-const MAX_PAGE_SIZE = 100;
 const UNPROCESSABLE = 422;
 
 export async function listFriends(): Promise<readonly FriendUser[]> {

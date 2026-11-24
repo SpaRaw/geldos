@@ -4,7 +4,7 @@ import {
   groupCardSchema,
   memberSchema,
 } from "@/features/shared-accounts/membersApi";
-import { http } from "@/lib/api/http";
+import { http, MAX_PAGE_SIZE } from "@/lib/api/http";
 
 export const sharedAccountSchema = z.object({
   id: z.number(),
@@ -28,8 +28,6 @@ export interface CreateSharedAccountInput {
   readonly has_bank_account: boolean;
   readonly member_ids: readonly number[];
 }
-
-const MAX_PAGE_SIZE = 100;
 
 export async function listSharedAccounts(): Promise<readonly SharedAccount[]> {
   const response = await http.get<unknown>("/shared-accounts", {

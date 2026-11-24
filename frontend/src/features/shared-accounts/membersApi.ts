@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { http } from "@/lib/api/http";
+import { http, MAX_PAGE_SIZE } from "@/lib/api/http";
 
 export const memberSchema = z.object({
   id: z.number(),
@@ -17,8 +17,6 @@ export const groupCardSchema = z.object({
 
 export type GroupCard = z.infer<typeof groupCardSchema>;
 export type Member = z.infer<typeof memberSchema>;
-
-const MAX_PAGE_SIZE = 100;
 
 /** `null` resets the target to the main account. */
 export async function setTargetAccount(

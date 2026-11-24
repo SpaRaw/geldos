@@ -11,6 +11,8 @@ const API_ORIGIN = import.meta.env.VITE_API_URL ?? "";
  * session cookie travels with `withCredentials` and axios echoes the `XSRF-TOKEN` cookie (domain `.sparaw.de`).
  * Feature code must use this client; direct axios imports are blocked by ESLint.
  */
+export const MAX_PAGE_SIZE = 100;
+
 export const http: AxiosInstance = axios.create({
   baseURL: `${API_ORIGIN}/api/v1`,
   withCredentials: true,
