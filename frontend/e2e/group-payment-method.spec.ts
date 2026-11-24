@@ -48,6 +48,8 @@ test.describe("group payment method (TRA-07)", () => {
     await sheet.getByRole("combobox", { name: /^Kategorie/u }).click();
     await page.getByPlaceholder("Kategorie suchen oder anlegen").fill(category);
     await page.getByRole("option", { name: /anlegen/u }).click();
+    // Creating the category is a request: save only once the popover closed with it picked.
+    await expect(page.getByRole("listbox")).toBeHidden();
     await sheet.getByRole("button", { name: "Speichern" }).click();
 
     await expect(page.getByText("Buchung gespeichert.")).toBeVisible();
