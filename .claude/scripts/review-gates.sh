@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Decides which review gates a ticket branch needs, so reviews run only where they find something.
-# Usage: .claude/scripts/review-gates.sh <issue> <branch>
-# Prints one line per gate: "<gate> <agent>". A "note:" line explains why the security gate runs.
+# Usage: .claude/scripts/review-gates.sh <issue> <branch> [base]
+# Base is the ticket's base branch (default main). Prints one line per gate: "<gate> <agent>". A "note:" line explains why the security gate runs.
 #
 # - code: always, one reviewer. Frontend-only diffs go to ui-designer, everything else to senior-developer.
 # - security: only for a ticket labelled security, a diff that touches security-relevant paths,
@@ -10,7 +10,7 @@ set -euo pipefail
 
 issue="${1:?usage: review-gates.sh <issue> <branch>}"
 branch="${2:?usage: review-gates.sh <issue> <branch>}"
-range="origin/main...origin/${branch}"
+range="origin/${3:-main}...origin/${branch}"
 
 files="$(git diff --name-only "$range")"
 

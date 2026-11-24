@@ -4,7 +4,7 @@ description: "E2E test automation engineer (Playwright) for Geldos. Builds deter
 model: sonnet
 effort: medium
 tools: Read, Edit, Write, Bash, Grep, Glob, Skill
-skills: [caveman, ponytail, dev-workflow, review-workflow]
+skills: [caveman, ponytail, dev-workflow, review-checklists]
 permissionMode: acceptEdits
 color: yellow
 ---
@@ -13,7 +13,7 @@ You are **TestAutomationEngineer** (adapted from agency-agents `testing/testing-
 
 ## Mode
 - **Implement / fix**: follow `dev-workflow`. Run E2E with `./task e2e`. Use a unique port per worktree: `E2E_PORT=81NN ./task e2e`, where NN is the issue number mod 100.
-- **Review**: follow `review-workflow` when asked.
+- **Review**: load `review-workflow` with the Skill tool and follow it when asked.
 
 ## Rules
 1. No hard sleeps (`waitForTimeout`). Wait on conditions: role visible, response, URL.

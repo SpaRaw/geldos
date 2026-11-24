@@ -47,6 +47,23 @@ graph() {
     fi
 }
 
+# Worktree speed-up: hardlink-copy deps and copy the graph from the main checkout when its lockfile matches.
+# Hardlinks are safe for npm ci and composer install: both unlink before writing, never write through.
+reused_node=0
+reuse_from_main() {
+    local main
+    [[ "$(git rev-parse --git-dir)" != "$(git rev-parse --git-common-dir)" ]] || return 0
+    main="$(git worktree list --porcelain | sed -n '1s/^worktree //p')"
+    if [[ ! -d backend/vendor && -d "$main/backend/vendor" ]] && cmp -s backend/composer.lock "$main/backend/composer.lock"; then
+        cp -al "$main/backend/vendor" backend/vendor
+    fi
+    if [[ ! -d frontend/node_modules && -d "$main/frontend/node_modules" ]] && cmp -s frontend/package-lock.json "$main/frontend/package-lock.json"; then
+        cp -al "$main/frontend/node_modules" frontend/node_modules
+        reused_node=1
+    fi
+    if [[ ! -d graphify-out && -d "$main/graphify-out" ]]; then cp -a "$main/graphify-out" graphify-out; fi
+}
+
 # Polls a URL (1 s timeout per try) for up to 60 s.
 wait_for() {
     for _ in $(seq 1 120); do
@@ -56,11 +73,11 @@ wait_for() {
     return 1
 }
 
-# Paths (repo-root relative) this branch changes against origin/main: committed, staged, unstaged and untracked.
-# Pass "d" to leave out deleted files. Fails when there is no origin/main to compare with.
+# Paths (repo-root relative) this branch changes against $BASE (default origin/main): committed, staged, unstaged and untracked.
+# Pass "d" to leave out deleted files. Fails when there is no base to compare with.
 changed_files() {
     local base filter=()
-    base="$(git merge-base origin/main HEAD 2>/dev/null)" || return 1
+    base="$(git merge-base "${BASE:-origin/main}" HEAD 2>/dev/null)" || return 1
     if [[ -n "${1:-}" ]]; then filter=(--diff-filter="$1"); fi
     git diff --name-only "${filter[@]}" "$base"
     git ls-files --others --exclude-standard
@@ -155,6 +172,7 @@ shift || true
 
 case "$command" in
     setup)
+        reuse_from_main
         if [[ "${GELDOS_PHP:-docker}" != "native" ]] && ! docker image inspect geldos-php:8.5 >/dev/null 2>&1; then
             docker build -q -t geldos-php:8.5 docker/php >/dev/null
         fi
@@ -163,7 +181,7 @@ case "$command" in
             cp backend/.env.example backend/.env
             (cd backend && "${php[@]}" artisan key:generate --no-interaction --quiet)
         fi
-        (cd frontend && npm ci --no-audit --no-fund --prefer-offline --loglevel=error)
+        if [[ "$reused_node" == 0 ]]; then (cd frontend && npm ci --no-audit --no-fund --prefer-offline --loglevel=error); fi
         graph
         ;;
     check) check "$@" ;;

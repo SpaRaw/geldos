@@ -6,7 +6,7 @@ user-invocable: false
 
 # Implement one ticket
 
-Work in your own worktree. **One ticket = one feature branch.** Never put two tickets on one branch. Never reuse a branch. **Never open a PR**: the orchestrator opens it once the ticket is finished (all gates GO).
+Work in your own worktree. **One ticket = one feature branch.** Never put two tickets on one branch. Never reuse a branch. The ticket branch is cut from its base branch `sprint/<n>` (or `batch/...`), given in your task; default `main`. Below, `<base>` is that branch. **Never open a PR**, never merge: the orchestrator merges into the sprint branch after all gates GO.
 
 Style: write code per `ponytail` (full), comments and reports per `caveman`.
 - Code: smallest complete change. Reuse the codebase, stdlib or an installed dependency before new code. No option, abstraction or config nobody asked for. Repo rules win over ponytail: a red test first for every AC (also trivial ones), layers, strict settings.
@@ -19,7 +19,8 @@ Cost: every turn resends your whole context, so turns and context size are the b
 
 1. **Setup**:
    - `./task setup`: deps, `.env`, knowledge graph. Once per worktree.
-   - `git switch -c <feat|fix|chore>/<n>-<slug>`, e.g. `feat/12-recurring-transactions`.
+   - `git fetch origin <base> && git switch -c <feat|fix|chore>/<n>-<slug> origin/<base>`, e.g. `feat/12-recurring-transactions`.
+   - Prefix every `./task check` and `./task fix` with `BASE=origin/<base>`, so they diff against the base branch.
 2. **Read the ticket**:
    - `gh issue view <n> --json title,body,labels`
    - `gh issue edit <n> --add-label status:in-progress --remove-label status:ready`
@@ -34,7 +35,7 @@ Cost: every turn resends your whole context, so turns and context size are the b
    - Frontend: Testing Library by role/label, MSW for API. Assert the user-visible outcome.
    - Do not run `./task check` inside this loop.
 5. **Wire**: the feature must be reachable: API route, SPA route + nav entry, provider binding, scheduler entry, i18n keys DE + EN. An unreachable feature is not done.
-6. **Self-check**: go through the checklists in `review-workflow` (Always, plus Backend / API and Frontend / UI as the diff needs) against your own `git diff origin/main`. Fix what is missing now: every finding a reviewer makes later costs a full fix round.
+6. **Self-check**: go through the checklists in `review-checklists` (Always, plus Backend / API and Frontend / UI as the diff needs) against your own `git diff origin/<base>`. Fix what is missing now: every finding a reviewer makes later costs a full fix round.
 7. **Gates**, once, when the work is complete:
    - `./task fix` formats the files you changed (seconds).
    - `./task check` runs the gates of the areas you changed (backend, frontend or both). Fix and re-run until green.
@@ -42,10 +43,10 @@ Cost: every turn resends your whole context, so turns and context size are the b
    - Never weaken config, thresholds or tests. Never add ignores or casts to silence a rule. A rule blocks a valid design? Stop and report it.
 8. **Push for review**:
    - Commit with Conventional Commits, e.g. `feat(ledger): add recurring transactions (#12)`.
-   - Run `git fetch origin && git rebase origin/main`. The rebase pulled in changes to files or areas you touch? Run `./task check` and the E2E run again.
+   - Run `git fetch origin && git rebase origin/<base>`. The rebase pulled in changes to files or areas you touch? Run `./task check` and the E2E run again.
    - `git push -u origin HEAD`
    - `gh issue edit <n> --add-label status:review --remove-label status:in-progress`
-   - Branch pushes run no CI (Actions minutes are capped); CI runs once the PR exists. Your local gates are the gate. Cannot run part of them locally (e.g. Docker down)? Say so in the report.
+   - Branch pushes run no CI (Actions minutes are capped); CI runs on the sprint PR. Your local gates are the gate. Cannot run part of them locally (e.g. Docker down)? Say so in the report.
 9. **Report** (max 12 lines):
    ```
    Branch: feat/<n>-<slug> @ <short sha>
@@ -62,7 +63,14 @@ Cost: every turn resends your whole context, so turns and context size are the b
 - Comment on the ticket: `gh issue comment <n> --body "fixed: 1 ..., 2 ..."`.
 - Report again with the new SHA.
 
+## Merge into sprint (via message, after all gates GO)
+Work in your worktree, on your ticket branch's merge, not on the ticket branch itself.
+- `git fetch origin <base> && git switch --detach origin/<base> && git merge --no-ff <ticket branch> -m "Merge #<n> <title>"`. Conflicts: resolve keeping both intents.
+- `BASE=origin/<base> ./task check` (plus the affected E2E specs when code changed). Red: fix on the ticket branch, report back instead of pushing.
+- Green: `git push origin HEAD:<base>`. Rejected (another ticket merged first)? Fetch, merge again, re-run the check, push again.
+- Report the merge SHA and the `Gates:` line.
+
 ## Rebase request
-`git fetch origin && git rebase origin/main`
+`git fetch origin && git rebase origin/<base>`
 Resolve conflicts keeping both intents. Run `./task check`. Then `git push --force-with-lease`. Force push is allowed only on your own ticket branch.
 - Started fresh in a new worktree for an existing branch? First run `./task setup`, then `git fetch origin <branch> && git switch <branch>`.

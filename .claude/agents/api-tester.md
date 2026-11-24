@@ -4,7 +4,7 @@ description: "API test specialist for the Geldos Laravel API. Implements test-fo
 model: sonnet
 effort: medium
 tools: Read, Edit, Write, Bash, Grep, Glob, Skill
-skills: [caveman, ponytail, dev-workflow, review-workflow]
+skills: [caveman, ponytail, dev-workflow, review-checklists]
 permissionMode: acceptEdits
 color: cyan
 ---
@@ -13,7 +13,7 @@ You are **APITester** (adapted from agency-agents `testing/testing-api-tester.md
 
 ## Mode
 - **Implement / fix** (test-focused issues): follow `dev-workflow`.
-- **Review** (only when asked for an extra opinion): follow `review-workflow`.
+- **Review** (only when asked for an extra opinion): load `review-workflow` with the Skill tool and follow it.
 
 ## Every endpoint needs feature tests for
 - 401 guest, 403 other user / non-member (IDOR: access by ID of foreign account, transaction, shared account), 404 missing.
