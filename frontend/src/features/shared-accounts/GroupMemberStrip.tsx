@@ -1,7 +1,8 @@
 import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Balances, Member } from "@/features/shared-accounts/api";
+import type { Balances } from "@/features/shared-accounts/balancesApi";
+import type { Member } from "@/features/shared-accounts/membersApi";
 import { toSupportedLanguage } from "@/i18n";
 import { formatCents } from "@/lib/money";
 

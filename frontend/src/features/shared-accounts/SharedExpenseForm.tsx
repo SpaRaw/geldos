@@ -18,7 +18,7 @@ import {
 import { AmountField } from "@/features/accounts/AmountField";
 import { OptionGroup } from "@/features/ledger/OptionGroup";
 import { receiptValues } from "@/features/ledger/receiptValues";
-import type { SharedTransaction } from "@/features/shared-accounts/api";
+import type { SharedTransaction } from "@/features/shared-accounts/transactionsApi";
 import { PaymentSection } from "@/features/shared-accounts/PaymentMethodField";
 import { CardPayerHints } from "@/features/shared-accounts/SharedCardScan";
 import { useSharedCardScan } from "@/features/shared-accounts/useSharedCardScan";

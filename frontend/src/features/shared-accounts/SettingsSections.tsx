@@ -9,7 +9,7 @@ import type { Account } from "@/features/accounts/api";
 import { useAccounts } from "@/features/accounts/queries";
 import { useSavingsGoals } from "@/features/savings/queries";
 import { useCurrentUser } from "@/features/identity/queries";
-import type { SharedAccount } from "@/features/shared-accounts/api";
+import type { SharedAccount } from "@/features/shared-accounts/groupApi";
 import { FriendPicker } from "@/features/shared-accounts/FriendPicker";
 import {
   useInviteSharedAccountMember,

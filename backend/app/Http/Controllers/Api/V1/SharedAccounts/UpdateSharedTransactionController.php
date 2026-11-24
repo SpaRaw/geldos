@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\SharedAccounts;
 
 use App\Actions\SharedAccounts\UpdateSharedTransactionAction;
+use App\Actions\SharedAccounts\UpdateSharedTransactionWithSplitAction;
 use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
@@ -21,7 +22,10 @@ use Illuminate\Container\Attributes\CurrentUser;
 
 final readonly class UpdateSharedTransactionController
 {
-    public function __construct(private UpdateSharedTransactionAction $updateSharedTransaction) {}
+    public function __construct(
+        private UpdateSharedTransactionAction $updateSharedTransaction,
+        private UpdateSharedTransactionWithSplitAction $updateWithSplit,
+    ) {}
 
     /**
      * @throws BookClosed
@@ -38,7 +42,7 @@ final readonly class UpdateSharedTransactionController
 
         return new SharedTransactionResource(
             $request->has('split')
-                ? $this->updateSharedTransaction->handleWithSplit($user, $transaction, $changes, SplitInput::from($request))
+                ? $this->updateWithSplit->handle($user, $transaction, $changes, SplitInput::from($request))
                 : $this->updateSharedTransaction->handle($user, $transaction, $changes),
         );
     }

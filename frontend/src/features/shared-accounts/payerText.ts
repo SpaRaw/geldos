@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
-import type { Member, SharedTransaction } from "@/features/shared-accounts/api";
+import type { Member } from "@/features/shared-accounts/membersApi";
+import type { SharedTransaction } from "@/features/shared-accounts/transactionsApi";
 
 /** "Payer open, recorded by X" for an open entry (GEM-11), else who paid. */
 export function usePayerText(

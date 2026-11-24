@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\SharedAccounts;
 
+use App\Actions\SharedAccounts\CreateOpenSharedTransactionAction;
 use App\Actions\SharedAccounts\CreateSharedTransactionAction;
+use App\Actions\SharedAccounts\CreateSharedTransactionOnAccountAction;
 use App\Domain\Ledger\TransactionType;
 use App\Domain\Shared\Money;
 use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
@@ -24,7 +26,11 @@ use Symfony\Component\HttpFoundation\Response;
 
 final readonly class CreateSharedTransactionController
 {
-    public function __construct(private CreateSharedTransactionAction $createSharedTransaction) {}
+    public function __construct(
+        private CreateSharedTransactionAction $createSharedTransaction,
+        private CreateSharedTransactionOnAccountAction $createOnAccount,
+        private CreateOpenSharedTransactionAction $createOpen,
+    ) {}
 
     /**
      * @throws CardUnavailable
@@ -42,7 +48,7 @@ final readonly class CreateSharedTransactionController
         $split = SplitInput::from($request);
 
         $sharedTransaction = match (true) {
-            $request->has('mirror_account_id') => $this->createSharedTransaction->handleOnAccount(
+            $request->has('mirror_account_id') => $this->createOnAccount->handle(
                 $user,
                 $sharedAccount,
                 $type,
@@ -53,7 +59,7 @@ final readonly class CreateSharedTransactionController
                 $split,
                 $user->accounts()->findOrFail($request->integer('mirror_account_id')),
             ),
-            $request->has('paid_by') && $request->input('paid_by') === null => $this->createSharedTransaction->handleOpen($user, $sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split),
+            $request->has('paid_by') && $request->input('paid_by') === null => $this->createOpen->handle($user, $sharedAccount, $type, $amount, $bookedOn, $description, $categoryId, $split),
             default => $this->createSharedTransaction->handle(
                 $user,
                 $sharedAccount,

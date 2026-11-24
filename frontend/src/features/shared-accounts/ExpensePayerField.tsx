@@ -3,10 +3,8 @@ import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { OptionGroup } from "@/features/ledger/OptionGroup";
-import type {
-  SharedAccount,
-  SharedTransaction,
-} from "@/features/shared-accounts/api";
+import type { SharedAccount } from "@/features/shared-accounts/groupApi";
+import type { SharedTransaction } from "@/features/shared-accounts/transactionsApi";
 import type { ExpenseInputValues } from "@/features/shared-accounts/expenseSchema";
 
 interface FieldProps {

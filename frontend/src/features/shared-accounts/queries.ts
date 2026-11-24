@@ -14,37 +14,45 @@ import { recurringKey } from "@/features/accounts/recurringQueries";
 import { accountTransactionsKey } from "@/features/accounts/transactionsQueries";
 import { dashboardKey } from "@/features/ledger/queries";
 import {
-  claimSharedTransaction,
+  fetchBalances,
+  type Balances,
+} from "@/features/shared-accounts/balancesApi";
+import {
   createSharedAccount,
+  fetchSharedAccount,
+  inviteSharedAccountMember,
+  leaveSharedAccount,
+  listSharedAccounts,
+  replaceGroupCards,
+  updateSharedAccount,
+  type CreateSharedAccountInput,
+  type GroupCardInput,
+  type SharedAccount,
+  type UpdateSharedAccountInput,
+} from "@/features/shared-accounts/groupApi";
+import {
+  listInvitableFriends,
+  setTargetAccount,
+  type Member,
+} from "@/features/shared-accounts/membersApi";
+import {
+  fetchPaymentOptions,
+  type PaymentOptions,
+} from "@/features/shared-accounts/paymentOptionsApi";
+import {
+  claimSharedTransaction,
   createSharedRecurring,
   createSharedTransaction,
   deleteSharedTransaction,
-  fetchBalances,
-  fetchPaymentOptions,
-  fetchSharedAccount,
   fetchSharedTransactions,
-  inviteSharedAccountMember,
-  leaveSharedAccount,
-  listInvitableFriends,
-  listSharedAccounts,
   releaseSharedTransactionClaim,
-  replaceGroupCards,
-  setTargetAccount,
-  updateSharedAccount,
   updateSharedTransaction,
-  type Balances,
-  type CreateSharedAccountInput,
-  type GroupCardInput,
-  type Member,
-  type PaymentOptions,
-  type SharedAccount,
   type SharedTransaction,
   type NewSharedTransactionInput,
   type SharedRecurringInput,
   type SharedTransactionInput,
   type SharedTransactionPage,
-  type UpdateSharedAccountInput,
-} from "@/features/shared-accounts/api";
+} from "@/features/shared-accounts/transactionsApi";
 
 export const listKey = ["shared-accounts", "list"] as const;
 const friendsKey = ["shared-accounts", "friends"] as const;

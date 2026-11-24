@@ -4,7 +4,7 @@ import { useFieldArray, useForm, type FieldArrayWithId } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-import type { SharedAccount } from "@/features/shared-accounts/api";
+import type { SharedAccount } from "@/features/shared-accounts/groupApi";
 import { generalMessages } from "@/features/shared-accounts/cardErrors";
 import { useReplaceGroupCards } from "@/features/shared-accounts/queries";
 import {

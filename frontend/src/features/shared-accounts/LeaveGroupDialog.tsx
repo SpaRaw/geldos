@@ -13,7 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useCurrentUser } from "@/features/identity/queries";
-import type { SharedAccount } from "@/features/shared-accounts/api";
+import type { SharedAccount } from "@/features/shared-accounts/groupApi";
 import { PotMovementSheet } from "@/features/shared-accounts/PotMovementSheet";
 import { useLeaveSharedAccount } from "@/features/shared-accounts/queries";
 import { toSupportedLanguage } from "@/i18n";

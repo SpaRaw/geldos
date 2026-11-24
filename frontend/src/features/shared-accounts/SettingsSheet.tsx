@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { SharedAccount } from "@/features/shared-accounts/api";
+import type { SharedAccount } from "@/features/shared-accounts/groupApi";
 import { GroupCardsSection } from "@/features/shared-accounts/GroupCardsSection";
 import { BankAccountChoice } from "@/features/shared-accounts/BankAccountChoice";
 import { LeaveGroupSection } from "@/features/shared-accounts/LeaveGroupSection";

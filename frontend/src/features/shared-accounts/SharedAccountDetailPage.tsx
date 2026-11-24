@@ -7,7 +7,7 @@ import { Link, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentUser } from "@/features/identity/queries";
-import type { SharedAccount } from "@/features/shared-accounts/api";
+import type { SharedAccount } from "@/features/shared-accounts/groupApi";
 import { GroupMemberStrip } from "@/features/shared-accounts/GroupMemberStrip";
 import { GroupTransactionList } from "@/features/shared-accounts/GroupTransactionList";
 import { GroupNet } from "@/features/shared-accounts/GroupNet";

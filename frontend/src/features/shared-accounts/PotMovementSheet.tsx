@@ -17,7 +17,7 @@ import { AmountField } from "@/features/accounts/AmountField";
 import { useAccounts } from "@/features/accounts/queries";
 import { OptionGroup } from "@/features/ledger/OptionGroup";
 import { todayIso } from "@/features/savings/schemas";
-import type { Member } from "@/features/shared-accounts/api";
+import type { Member } from "@/features/shared-accounts/membersApi";
 import type { PotMovementKind } from "@/features/shared-accounts/potApi";
 import {
   potMovementSchema,

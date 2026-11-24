@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Console;
 
 use App\Actions\Ledger\GenerateSharedRecurringTransactionsAction;
+use App\Actions\SharedAccounts\CreateRecurringSharedTransactionAction;
+use App\Actions\SharedAccounts\PersistSharedTransaction;
 use App\Console\Commands\GenerateRecurringTransactions;
 use App\Domain\SharedAccounts\Split;
 use App\Domain\SharedAccounts\SplitMode;
@@ -27,6 +29,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\LoggerInterface;
 use Tests\TestCase;
 
+#[CoversClass(CreateRecurringSharedTransactionAction::class)]
+#[CoversClass(PersistSharedTransaction::class)]
 #[CoversClass(GenerateRecurringTransactions::class)]
 #[CoversClass(GenerateSharedRecurringTransactionsAction::class)]
 final class GenerateSharedRecurringTransactionsCommandTest extends TestCase

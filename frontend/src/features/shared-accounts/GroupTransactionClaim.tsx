@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import type { SharedTransaction } from "@/features/shared-accounts/api";
+import type { SharedTransaction } from "@/features/shared-accounts/transactionsApi";
 import {
   useClaimSharedTransaction,
   useReleaseSharedTransactionClaim,

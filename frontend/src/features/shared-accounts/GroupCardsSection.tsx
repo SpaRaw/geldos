@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { useTranslation } from "react-i18next";
 
 import { PendingButton } from "@/components/form/PendingButton";
-import type { SharedAccount } from "@/features/shared-accounts/api";
+import type { SharedAccount } from "@/features/shared-accounts/groupApi";
 import { AddCardRow } from "@/features/shared-accounts/AddCardRow";
 import { rowMessages } from "@/features/shared-accounts/cardErrors";
 import { CardRow } from "@/features/shared-accounts/GroupCardRow";

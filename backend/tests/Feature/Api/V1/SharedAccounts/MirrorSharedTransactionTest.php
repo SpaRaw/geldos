@@ -6,8 +6,11 @@ namespace Tests\Feature\Api\V1\SharedAccounts;
 
 use App\Actions\SharedAccounts\CreateSharedTransactionAction;
 use App\Actions\SharedAccounts\DeleteSharedTransactionAction;
+use App\Actions\SharedAccounts\EditSharedTransaction;
 use App\Actions\SharedAccounts\MirrorSharedTransactionAction;
+use App\Actions\SharedAccounts\PersistSharedTransaction;
 use App\Actions\SharedAccounts\UpdateSharedTransactionAction;
+use App\Actions\SharedAccounts\UpdateSharedTransactionWithSplitAction;
 use App\Domain\Shared\Exceptions\MoneyOverflow;
 use App\Http\Resources\Api\V1\Ledger\TransactionResource;
 use App\Models\Account;
@@ -21,9 +24,12 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\TestCase;
 
+#[CoversClass(PersistSharedTransaction::class)]
 #[CoversClass(MirrorSharedTransactionAction::class)]
 #[CoversClass(CreateSharedTransactionAction::class)]
 #[CoversClass(UpdateSharedTransactionAction::class)]
+#[CoversClass(UpdateSharedTransactionWithSplitAction::class)]
+#[CoversClass(EditSharedTransaction::class)]
 #[CoversClass(DeleteSharedTransactionAction::class)]
 #[CoversClass(TransactionResource::class)]
 #[CoversClass(TransactionPolicy::class)]

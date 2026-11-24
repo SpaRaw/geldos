@@ -4,7 +4,7 @@ import { useWatch, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { OptionGroup } from "@/features/ledger/OptionGroup";
-import type { Member } from "@/features/shared-accounts/api";
+import type { Member } from "@/features/shared-accounts/membersApi";
 import { TypedSplit } from "@/features/shared-accounts/ExpenseTypedSplit";
 import {
   rowOf,

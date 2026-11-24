@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import type { Member, SharedAccount } from "@/features/shared-accounts/api";
+import type { SharedAccount } from "@/features/shared-accounts/groupApi";
+import type { Member } from "@/features/shared-accounts/membersApi";
 import type { PotMovementKind } from "@/features/shared-accounts/potApi";
 import { PotMovementList } from "@/features/shared-accounts/PotMovementList";
 import { PotMovementSheet } from "@/features/shared-accounts/PotMovementSheet";

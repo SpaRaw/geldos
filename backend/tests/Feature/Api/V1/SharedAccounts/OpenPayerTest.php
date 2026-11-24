@@ -7,13 +7,18 @@ namespace Tests\Feature\Api\V1\SharedAccounts;
 use App\Actions\Dashboard\OwnShareLedger;
 use App\Actions\SharedAccounts\ClaimSharedTransactionAction;
 use App\Actions\SharedAccounts\ComputeSharedAccountBalancesAction;
+use App\Actions\SharedAccounts\CreateOpenSharedTransactionAction;
 use App\Actions\SharedAccounts\CreateSharedTransactionAction;
 use App\Actions\SharedAccounts\DeleteSharedTransactionAction;
+use App\Actions\SharedAccounts\EditSharedTransaction;
 use App\Actions\SharedAccounts\LeaveSharedAccountAction;
 use App\Actions\SharedAccounts\MirrorSharedTransactionAction;
+use App\Actions\SharedAccounts\NotifySharedTransactionAdded;
+use App\Actions\SharedAccounts\PersistSharedTransaction;
 use App\Actions\SharedAccounts\ReleaseSharedTransactionClaimAction;
 use App\Actions\SharedAccounts\TriggerSettlementAction;
 use App\Actions\SharedAccounts\UpdateSharedTransactionAction;
+use App\Actions\SharedAccounts\UpdateSharedTransactionWithSplitAction;
 use App\Domain\SharedAccounts\Exceptions\BookClosed;
 use App\Domain\SharedAccounts\Exceptions\CardUnavailable;
 use App\Domain\SharedAccounts\Exceptions\ClaimedPayerIsFixed;
@@ -53,8 +58,13 @@ use Tests\TestCase;
 /**
  * GEM-10..GEM-15: shared expenses booked with an open payer and claimed later.
  */
+#[CoversClass(CreateOpenSharedTransactionAction::class)]
+#[CoversClass(NotifySharedTransactionAdded::class)]
+#[CoversClass(PersistSharedTransaction::class)]
 #[CoversClass(CreateSharedTransactionAction::class)]
 #[CoversClass(UpdateSharedTransactionAction::class)]
+#[CoversClass(UpdateSharedTransactionWithSplitAction::class)]
+#[CoversClass(EditSharedTransaction::class)]
 #[CoversClass(DeleteSharedTransactionAction::class)]
 #[CoversClass(ClaimSharedTransactionAction::class)]
 #[CoversClass(ReleaseSharedTransactionClaimAction::class)]

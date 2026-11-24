@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 
-import type { Member } from "@/features/shared-accounts/api";
+import type { Member } from "@/features/shared-accounts/membersApi";
 
 const selectClass =
   "h-11 rounded-md border border-input bg-transparent px-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
