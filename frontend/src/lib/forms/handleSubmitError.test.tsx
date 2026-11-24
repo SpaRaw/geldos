@@ -37,13 +37,21 @@ const genericMessage =
   "Etwas ist schiefgelaufen. Bitte später erneut versuchen.";
 
 /** Test-only form: the shared form primitives plus server error handling, no feature logic. */
-function TestForm(): JSX.Element {
+function TestForm({
+  rename,
+}: {
+  rename?: Record<string, string> | undefined;
+}): JSX.Element {
   const form = useForm<Values>({ defaultValues: { name: "", currency: "" } });
   const save = form.handleSubmit(async (values) => {
     try {
       await http.post("/things", values);
     } catch (error) {
-      handleSubmitError(error, form.setError, fields);
+      handleSubmitError(
+        error,
+        form.setError,
+        rename === undefined ? fields : { fields, rename },
+      );
     }
   });
 
@@ -94,10 +102,10 @@ function TestForm(): JSX.Element {
   );
 }
 
-function renderForm(): void {
+function renderForm(rename?: Record<string, string>): void {
   render(
     <>
-      <TestForm />
+      <TestForm rename={rename} />
       <Toaster />
     </>,
   );
@@ -136,6 +144,18 @@ describe(handleSubmitError, () => {
     expect(screen.getByText("Währung ist ungültig.")).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
     expect(screen.queryByText(genericMessage)).not.toBeInTheDocument();
+  });
+
+  it("shows a renamed API field on its form field", async () => {
+    respondWith(422, { errors: { name_x: ["Name ist bereits vergeben."] } });
+    renderForm({ name_x: "name" });
+
+    await submit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Name ist bereits vergeben.",
+    );
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
   });
 
   it("marks an input with a field error aria-invalid and describes it by the message", async () => {

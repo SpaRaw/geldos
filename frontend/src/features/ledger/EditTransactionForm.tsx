@@ -6,27 +6,15 @@ import {
   type RefObject,
   type SubmitEvent,
 } from "react";
-import {
-  Controller,
-  useForm,
-  type Control,
-  type Path,
-  type UseFormReturn,
-} from "react-hook-form";
+import { useForm, type Path, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-import { CategoryControl } from "@/components/form/CategoryControl";
+import { CategoryField } from "@/components/form/CategoryField";
 import { PendingButton } from "@/components/form/PendingButton";
 import { TextField } from "@/components/form/TextField";
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Form } from "@/components/ui/form";
 import { AmountField } from "@/features/accounts/AmountField";
 import type { Account } from "@/features/accounts/api";
 import type { AccountTransaction } from "@/features/accounts/transactionsApi";
@@ -38,7 +26,7 @@ import {
 } from "@/features/ledger/editSchema";
 import { primaryOutline } from "@/features/ledger/formStyles";
 import { PaymentOptions } from "@/features/ledger/PaymentOptions";
-import { OptionGroup } from "@/features/ledger/OptionGroup";
+import { TypeField } from "@/features/ledger/TypeField";
 import { useUpdateTransaction } from "@/features/ledger/queries";
 import { accountRows } from "@/features/ledger/accountRows";
 import { DetailList } from "@/features/ledger/TransactionDetails";
@@ -112,64 +100,6 @@ function useEditForm(
     form,
     submit: (event) => void form.handleSubmit(onSubmit)(event),
   };
-}
-
-function TypeField({
-  control,
-}: {
-  readonly control: Control<EditInputValues>;
-}): JSX.Element {
-  const { t } = useTranslation();
-
-  return (
-    <Controller
-      control={control}
-      name="type"
-      render={({ field }) => (
-        <OptionGroup
-          label={t("ledger.fields.type")}
-          variant="segmented"
-          options={types.map((type) => ({
-            value: type,
-            label: t(`ledger.types.${type}`),
-          }))}
-          value={field.value}
-          onChange={(value) => {
-            field.onChange(types.find((type) => type === value) ?? "expense");
-          }}
-        />
-      )}
-    />
-  );
-}
-
-function CategoryField({
-  control,
-  initialName,
-}: {
-  readonly control: Control<EditInputValues>;
-  readonly initialName: string | undefined;
-}): JSX.Element {
-  const { t } = useTranslation();
-
-  return (
-    <FormField
-      control={control}
-      name="category_id"
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>{t("ledger.fields.category")}</FormLabel>
-          <CategoryControl
-            value={field.value}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-            {...(initialName === undefined ? {} : { initialName })}
-          />
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
 }
 
 function PaymentField({
@@ -263,7 +193,9 @@ export function EditTransactionForm({
         className="flex flex-col gap-4"
         onSubmit={submit}
       >
-        {transfer ? null : <TypeField control={form.control} />}
+        {transfer ? null : (
+          <TypeField control={form.control} name="type" types={types} />
+        )}
         <AmountField
           control={form.control}
           name="amount_cents"
@@ -273,6 +205,7 @@ export function EditTransactionForm({
         {transfer ? null : (
           <CategoryField
             control={form.control}
+            name="category_id"
             initialName={transaction.category?.name}
           />
         )}

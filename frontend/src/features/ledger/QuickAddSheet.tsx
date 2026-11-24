@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { BottomSheet } from "@/components/BottomSheet";
+import { CategoryField } from "@/components/form/CategoryField";
 import { TextField } from "@/components/form/TextField";
 import {
   CardHint,
@@ -17,18 +18,15 @@ import { AmountField } from "@/features/accounts/AmountField";
 import { useAccounts } from "@/features/accounts/queries";
 import { useCreateRecurring } from "@/features/accounts/recurringQueries";
 import { AccountChips } from "@/features/ledger/AccountChips";
-import {
-  CategoryField,
-  SubmitFooter,
-  TypeField,
-} from "@/features/ledger/QuickAddFields";
+import { SubmitFooter } from "@/features/ledger/QuickAddFields";
+import { TypeField } from "@/features/ledger/TypeField";
 import { QuickAddPayment } from "@/features/ledger/QuickAddPayment";
 import { DateAndRepeatFields } from "@/features/ledger/RepeatFields";
 import {
   quickAddDefaults,
   type QuickAddPreset,
 } from "@/features/ledger/quickAddPreset";
-import { quickAddFailed } from "@/features/ledger/quickAddSubmitError";
+import { handleSubmitError } from "@/lib/forms/handleSubmitError";
 import { useBook } from "@/features/ledger/queries";
 import { useCardMatch } from "@/features/ledger/useCardMatch";
 import { receiptValues } from "@/features/ledger/receiptValues";
@@ -46,6 +44,8 @@ interface QuickAddSheetProps {
   /** Type and accounts the form starts with, e.g. Umbuchung from the accounts page. Read when the sheet opens. */
   readonly preset?: QuickAddPreset | undefined;
 }
+
+const transactionTypes = ["expense", "income", "transfer"] as const;
 
 const fields = [
   "type",
@@ -172,7 +172,10 @@ function useQuickAddForm(
       }
       onDone();
     } catch (error) {
-      quickAddFailed(error, form.setError, fields);
+      handleSubmitError(error, form.setError, {
+        fields,
+        rename: { start_on: "booked_on" },
+      });
     }
   };
 
@@ -244,7 +247,11 @@ function QuickAddForm({
           }}
         />
         <ReceiptPreview scan={scan} />
-        <TypeField form={form} />
+        <TypeField
+          control={form.control}
+          name="type"
+          types={transactionTypes}
+        />
         <AmountField
           control={form.control}
           name="amount_cents"
@@ -253,7 +260,9 @@ function QuickAddForm({
           inputClassName="h-auto py-2 text-4xl placeholder:text-ink-400 md:text-4xl"
         />
         <ScanHint scan={scan} field="totalCents" />
-        {transfer ? null : <CategoryField form={form} />}
+        {transfer ? null : (
+          <CategoryField control={form.control} name="category_id" />
+        )}
         <TextField
           control={form.control}
           name="description"

@@ -1,22 +1,16 @@
 import { useState, type JSX } from "react";
-import { Controller, type UseFormReturn } from "react-hook-form";
+import type { UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-import { CategoryControl } from "@/components/form/CategoryControl";
+import { CategoryField } from "@/components/form/CategoryField";
 import { PendingButton } from "@/components/form/PendingButton";
 import { TextField } from "@/components/form/TextField";
 import { ReceiptPreview, ScanHint } from "@/components/receipt/ReceiptReview";
 import { ReceiptScanButton } from "@/components/receipt/ReceiptScanButton";
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Form } from "@/components/ui/form";
 import { AmountField } from "@/features/accounts/AmountField";
-import { OptionGroup } from "@/features/ledger/OptionGroup";
+import { TypeField } from "@/features/ledger/TypeField";
 import { receiptValues } from "@/features/ledger/receiptValues";
 import type { SharedTransaction } from "@/features/shared-accounts/api";
 import { PaymentSection } from "@/features/shared-accounts/PaymentMethodField";
@@ -47,65 +41,36 @@ interface FieldProps {
   readonly form: UseFormReturn<ExpenseInputValues>;
 }
 
-/** Income always has a payer, so switching to it replaces an open payer with me (GEM-10). */
-function TypeField({
+function ExpenseTypeField({
   form,
   meId,
 }: FieldProps & { readonly meId: number }): JSX.Element {
-  const { t } = useTranslation();
-
   return (
-    <Controller
+    <TypeField
       control={form.control}
       name="type"
-      render={({ field }) => (
-        <OptionGroup
-          label={t("ledger.fields.type")}
-          variant="segmented"
-          options={types.map((type) => ({
-            value: type,
-            label: t(`ledger.types.${type}`),
-          }))}
-          value={field.value}
-          onChange={(value) => {
-            const type = types.find((option) => option === value) ?? "expense";
-            field.onChange(type);
-            if (type === "income" && form.getValues("paid_by") === null) {
-              form.setValue("paid_by", meId);
-            }
-          }}
-        />
-      )}
+      types={types}
+      onSelect={(type) => {
+        // Income always has a payer, so switching to it replaces an open payer with me (GEM-10).
+        if (type === "income" && form.getValues("paid_by") === null) {
+          form.setValue("paid_by", meId);
+        }
+      }}
     />
   );
 }
 
-function CategoryField({
+function ExpenseCategoryField({
   form,
   transaction,
 }: FieldProps & {
   readonly transaction: SharedTransaction | null;
 }): JSX.Element {
-  const { t } = useTranslation();
-
   return (
-    <FormField
+    <CategoryField
       control={form.control}
       name="category_id"
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>{t("ledger.fields.category")}</FormLabel>
-          <CategoryControl
-            value={field.value}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-            {...(transaction === null
-              ? {}
-              : { initialName: transaction.category.name })}
-          />
-          <FormMessage />
-        </FormItem>
-      )}
+      initialName={transaction?.category.name}
     />
   );
 }
@@ -203,7 +168,7 @@ export function SharedExpenseForm(props: FormProps): JSX.Element {
           />
         ) : null}
         <ReceiptPreview scan={scan} />
-        <TypeField form={form} meId={meId} />
+        <ExpenseTypeField form={form} meId={meId} />
         <AmountField
           control={form.control}
           name="amount_cents"
@@ -219,7 +184,7 @@ export function SharedExpenseForm(props: FormProps): JSX.Element {
           autoComplete="off"
         />
         <ScanHint scan={scan} field="merchant" />
-        <CategoryField form={form} transaction={transaction} />
+        <ExpenseCategoryField form={form} transaction={transaction} />
         {transaction === null ? (
           <SharedRepeatFields form={form} meId={meId} />
         ) : (

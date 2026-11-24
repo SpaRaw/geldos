@@ -28,7 +28,7 @@ import {
 } from "@/features/accounts/recurringSchemas";
 import { centsToInput } from "@/features/savings/schemas";
 import { OptionGroup } from "@/features/ledger/OptionGroup";
-import { submitFailed } from "@/features/accounts/recurringSubmitError";
+import { handleSubmitError } from "@/lib/forms/handleSubmitError";
 import { recurringTitle } from "@/features/accounts/recurringTitle";
 import { toSupportedLanguage } from "@/i18n";
 import { zodInputResolver } from "@/lib/forms/zodInputResolver";
@@ -97,7 +97,10 @@ function useRecurringForm(
       toast.success(t("recurring.edit.success"));
       onDone();
     } catch (error) {
-      submitFailed(error, form.setError);
+      handleSubmitError(error, form.setError, {
+        fields: recurringFields,
+        rename: { amount_cents: "amount" },
+      });
     }
   };
 
@@ -147,6 +150,8 @@ function EditRecurringContent({
     </BottomSheet>
   );
 }
+
+const recurringFields = ["amount", "interval", "end_on"] as const;
 
 const dateClass =
   "h-11 w-full rounded-md border border-input bg-transparent px-3 text-base";
