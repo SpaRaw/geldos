@@ -29,6 +29,18 @@ final readonly class LinkedGroupExpense
     ) {}
 
     /**
+     * The group of the linked expense of `$source`, to lock in id order with its own (`LockSharedAccount`).
+     *
+     * @return list<int>
+     */
+    public static function groupsOf(SharedTransaction $source): array
+    {
+        $groupId = SharedTransaction::query()->where('source_shared_transaction_id', $source->id)->value('shared_account_id');
+
+        return is_int($groupId) ? [$groupId] : [];
+    }
+
+    /**
      * A delete of `$source` takes the linked expense with it.
      *
      * @throws BookClosed

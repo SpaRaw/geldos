@@ -33,8 +33,10 @@ final readonly class UpdateSharedTransactionAction
      */
     public function handle(User $editor, SharedTransaction $sharedTransaction, array $changes): SharedTransaction
     {
-        return $this->database->transaction(function () use ($editor, $sharedTransaction, $changes): SharedTransaction {
-            $this->edit->lockAndAuthorize($editor, $sharedTransaction);
+        $otherGroups = $this->edit->otherGroups($sharedTransaction, $changes);
+
+        return $this->database->transaction(function () use ($editor, $sharedTransaction, $changes, $otherGroups): SharedTransaction {
+            $this->edit->lockAndAuthorize($editor, $sharedTransaction, $otherGroups);
 
             $card = $this->edit->apply($editor, $sharedTransaction, $changes);
             $this->edit->placeMirror($sharedTransaction, $card);

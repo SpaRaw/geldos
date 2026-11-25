@@ -39,8 +39,10 @@ final readonly class UpdateSharedTransactionWithSplitAction
      */
     public function handle(User $editor, SharedTransaction $sharedTransaction, array $changes, Split $split): SharedTransaction
     {
-        return $this->database->transaction(function () use ($editor, $sharedTransaction, $changes, $split): SharedTransaction {
-            $this->edit->lockAndAuthorize($editor, $sharedTransaction);
+        $otherGroups = $this->edit->otherGroups($sharedTransaction, $changes);
+
+        return $this->database->transaction(function () use ($editor, $sharedTransaction, $changes, $otherGroups, $split): SharedTransaction {
+            $this->edit->lockAndAuthorize($editor, $sharedTransaction, $otherGroups);
 
             $sharedTransaction->split_mode = $split->mode;
             $card = $this->edit->apply($editor, $sharedTransaction, $changes);
