@@ -9,7 +9,7 @@ Stack: Laravel 13 / PHP 8.5 API in `backend/`, React 19 + TS + shadcn/ui PWA in 
 
 ## Commands (repo root)
 - `./task setup`: first in every fresh worktree
-- `./task check`: all gates of the areas the branch changes against `$BASE` (default `origin/main`; tickets set `BASE=origin/sprint/<n>`) (backend, frontend or both, like CI). Must be green before merge. `--all` runs everything.
+- `./task check`: all gates of the areas the branch changes against `$BASE` (default `origin/main`; tickets set `BASE=origin/sprint/<s>`) (backend, frontend or both, like CI). Must be green before merge. `--all` runs everything.
 - `./task fix`: pint, eslint --fix, prettier on the changed files (`--all`: whole repo)
 - `./task be-test --filter=X` / `./task fe-test src/features/x`: fast TDD loop. Run `check` once when the work is complete, not after every edit.
 - `./task stan`, `./task e2e`, `./task artisan <cmd>`, `./task graph`
@@ -33,10 +33,10 @@ Stack: Laravel 13 / PHP 8.5 API in `backend/`, React 19 + TS + shadcn/ui PWA in 
 2. Code implemented and wired in the app (route, nav, provider or scheduler reachable).
 3. `./task check` green (pint, phpstan max, tsc, eslint, prettier, tests, coverage >= 90 %, build), plus `./task e2e` when backend or frontend code changed.
 4. Review gates on the ticket branch say GO: one `code` review (`senior-developer`, or `ui-designer` for frontend-only diffs), plus `security` (`secops`) when `.claude/scripts/review-gates.sh` asks for it (security label or security-relevant paths).
-5. All gates GO: the ticket branch is merged (`git merge --no-ff`) into its sprint branch, `./task check` runs green on the merged result, and the sprint branch is pushed. Sprint done: one PR `sprint/<n>` into `main` (per ticket `Closes #n` plus verdicts, assigned to the owner). CI runs on the PR and must be green. The owner merges. Nothing auto-merges.
+5. All gates GO: the ticket branch is merged (`git merge --no-ff`) into its sprint branch, `./task check` runs green on the merged result, and the sprint branch is pushed. Sprint done: one PR `sprint/<s>` into `main` (per ticket `Closes #n` plus verdicts, assigned to the owner). CI runs on the PR and must be green. The owner merges. Nothing auto-merges.
 
 ## Git
-One sprint branch `sprint/<n>` per sprint, cut from `main`. One branch per ticket, cut from the sprint branch: `<feat|fix|chore>/<issue>-<slug>`. Never two tickets on one branch. A ticket is a vertical slice or a bundle of small fixes (one issue that closes them), not a layer. Conventional Commits. Never push to `main`. Dev agents push the ticket branch; the orchestrator merges it into the sprint branch after all gates GO. The PR (sprint branch into `main`) is created when the sprint is done. A hotfix on `main` is merged into the sprint branch. Actions minutes are capped (GitHub Free): branch pushes run no CI. CI runs on PRs (any base), on `main` (skipped when the PR already tested the merged tree) and on demand (`gh workflow run ci.yml --ref <branch>`), and only for the changed areas (`bin/ci-changes`). Sprint flow: `/plan-sprint`, then `/plan-sprint resume` after merging.
+One sprint branch `sprint/<s>` per sprint, cut from `main`. One branch per ticket, cut from the sprint branch: `<feat|fix|chore>/<issue>-<slug>`. Never two tickets on one branch. A ticket is a vertical slice or a bundle of small fixes (one issue that closes them), not a layer. Conventional Commits. Never push to `main`. Dev agents push the ticket branch; the orchestrator merges it into the sprint branch after all gates GO. The PR (sprint branch into `main`) is created when the sprint is done. A hotfix on `main` is merged into the sprint branch. Actions minutes are capped (GitHub Free): branch pushes run no CI. CI runs on PRs (any base), on `main` (skipped when the PR already tested the merged tree) and on demand (`gh workflow run ci.yml --ref <branch>`), and only for the changed areas (`bin/ci-changes`). Sprint flow: `/plan-sprint`, then `/plan-sprint resume` after merging.
 
 ## graphify
 

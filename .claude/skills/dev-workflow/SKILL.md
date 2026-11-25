@@ -6,7 +6,7 @@ user-invocable: false
 
 # Implement one ticket
 
-Work in your own worktree. **One ticket = one feature branch.** Never put two tickets on one branch. Never reuse a branch. The ticket branch is cut from its base branch `sprint/<n>` (or `batch/...`), given in your task; default `main`. Below, `<base>` is that branch. **Never open a PR**, never merge: the orchestrator merges into the sprint branch after all gates GO.
+Work in your own worktree. **One ticket = one feature branch.** Never put two tickets on one branch. Never reuse a branch. The ticket branch is cut from its base branch `sprint/<s>` (or `batch/...`), given in your task; default `main`. Below, `<base>` is that branch. **Never open a PR**, never merge: the orchestrator merges into the sprint branch after all gates GO.
 
 Style: write code per `ponytail` (full), comments and reports per `caveman`.
 - Code: smallest complete change. Reuse the codebase, stdlib or an installed dependency before new code. No option, abstraction or config nobody asked for. Repo rules win over ponytail: a red test first for every AC (also trivial ones), layers, strict settings.

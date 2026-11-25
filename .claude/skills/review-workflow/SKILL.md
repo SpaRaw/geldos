@@ -14,7 +14,7 @@ Gates:
 
 1. **Context**:
    - `gh issue view <n> --json body` for the ACs.
-   - `<base>` is the ticket's base branch: `sprint/<n>` (or `batch/...`) from the prompt, default `main`.
+   - `<base>` is the ticket's base branch: `sprint/<s>` (or `batch/...`) from the prompt, default `main`.
    - `git fetch origin <b> <base>`
    - `git diff --stat origin/<base>...origin/<b>`, then `git diff origin/<base>...origin/<b> -- . ':!*.lock' ':!*package-lock.json'`.
    - **Re-review** (the prompt says `since <old sha>` and lists the earlier findings): read only `git diff <old sha>..origin/<b>`. Check that each earlier finding is fixed and that the fix broke nothing. Do not review the whole branch again and do not raise new findings on code that did not change.

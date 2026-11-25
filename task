@@ -59,6 +59,8 @@ reuse_from_main() {
     fi
     if [[ ! -d frontend/node_modules && -d "$main/frontend/node_modules" ]] && cmp -s frontend/package-lock.json "$main/frontend/package-lock.json"; then
         cp -al "$main/frontend/node_modules" frontend/node_modules
+        # vite/vitest write their caches in place: unlink so they never touch main's inodes
+        rm -rf frontend/node_modules/.vite frontend/node_modules/.vitest-cache
         reused_node=1
     fi
     if [[ ! -d graphify-out && -d "$main/graphify-out" ]]; then cp -a "$main/graphify-out" graphify-out; fi

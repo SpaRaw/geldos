@@ -1,6 +1,6 @@
 ---
 name: plan-sprint
-description: "Plan and run a Geldos sprint for 3 parallel dev agents: few, substantial tickets (vertical slices, small fixes bundled), one feature branch per ticket, merged into the sprint branch `sprint/<n>`; one PR from the sprint branch into main for the owner to merge. Input is a requirements file, requirement text from the chat, existing GitHub issues, or resume. Planning runs on Opus (high); orchestration, development and reviews run on Sonnet in the background."
+description: "Plan and run a Geldos sprint for 3 parallel dev agents: few, substantial tickets (vertical slices, small fixes bundled), one feature branch per ticket, merged into the sprint branch `sprint/<s>`; one PR from the sprint branch into main for the owner to merge. Input is a requirements file, requirement text from the chat, existing GitHub issues, or resume. Planning runs on Opus (high); orchestration, development and reviews run on Sonnet in the background."
 argument-hint: "[path/to/requirements.md | issues | resume | free text]  (empty = Requirements.md + open issues)"
 disable-model-invocation: true
 ---
