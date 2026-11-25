@@ -31,21 +31,35 @@ final readonly class EditSharedTransaction
     ) {}
 
     /**
-     * The caller authorized `$editor` before the lock. A claim can move the rights in between (GEM-13), so the entry
-     * is read again under the lock and authorized once more. A booking of a closed book never changes (ABS-03).
-     *
-     * The linked group and a newly chosen card's group are locked with it, in id order (TRA-07).
+     * The linked group and a newly chosen card's group of an edit (TRA-07). Call it before the transaction: a plain read
+     * inside would open the REPEATABLE READ snapshot before the lock, and the re-read under the lock would go stale.
      *
      * @param array<string, mixed> $changes
      *
-     * @throws BookClosed
+     * @return list<int>
      */
-    public function lockAndAuthorize(User $editor, SharedTransaction $sharedTransaction, array $changes = []): void
+    public function otherGroups(SharedTransaction $sharedTransaction, array $changes): array
     {
         $newCardGroup = ($changes['payment_method'] ?? null) === SharedPaymentMethod::ForeignGroupCard->value && is_int($changes['card_id'] ?? null)
             ? SharedAccountCard::query()->whereKey($changes['card_id'])->value('shared_account_id')
             : null;
-        $this->lock->handle($sharedTransaction->shared_account_id, ...LinkedGroupExpense::groupsOf($sharedTransaction), ...(is_int($newCardGroup) ? [$newCardGroup] : []));
+
+        return [...LinkedGroupExpense::groupsOf($sharedTransaction), ...(is_int($newCardGroup) ? [$newCardGroup] : [])];
+    }
+
+    /**
+     * The caller authorized `$editor` before the lock. A claim can move the rights in between (GEM-13), so the entry
+     * is read again under the lock and authorized once more. A booking of a closed book never changes (ABS-03).
+     *
+     * `$otherGroups` (from `otherGroups()`) are locked with it, in id order (TRA-07).
+     *
+     * @param list<int> $otherGroups
+     *
+     * @throws BookClosed
+     */
+    public function lockAndAuthorize(User $editor, SharedTransaction $sharedTransaction, array $otherGroups = []): void
+    {
+        $this->lock->handle($sharedTransaction->shared_account_id, ...$otherGroups);
         $sharedTransaction->refresh();
         $this->gate->forUser($editor)->authorize('update', $sharedTransaction);
 

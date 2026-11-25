@@ -34,8 +34,11 @@ final readonly class DeleteSharedTransactionAction
      */
     public function handle(User $editor, SharedTransaction $sharedTransaction): void
     {
-        $this->database->transaction(function () use ($editor, $sharedTransaction): void {
-            $this->lock->handle($sharedTransaction->shared_account_id, ...LinkedGroupExpense::groupsOf($sharedTransaction));
+        // Read before the transaction: inside, it would open the REPEATABLE READ snapshot before the lock.
+        $linkedGroups = LinkedGroupExpense::groupsOf($sharedTransaction);
+
+        $this->database->transaction(function () use ($editor, $sharedTransaction, $linkedGroups): void {
+            $this->lock->handle($sharedTransaction->shared_account_id, ...$linkedGroups);
             $sharedTransaction->refresh();
             $this->gate->forUser($editor)->authorize('delete', $sharedTransaction);
 
