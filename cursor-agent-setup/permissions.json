@@ -1,0 +1,9 @@
+{
+  "autoRun": {
+    "block_instructions": [
+      "Never run git push in any form, including --force, --no-verify or -c core.hooksPath.",
+      "Never create pull requests, issues or releases. Block gh pr, gh issue, gh release, gh api and glab.",
+      "Never change git remotes or git config."
+    ]
+  }
+}
